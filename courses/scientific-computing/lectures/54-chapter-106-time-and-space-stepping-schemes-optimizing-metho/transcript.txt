@@ -1,0 +1,360 @@
+[00:00] [Music]
+[00:05] Okay, we're going to start walking
+[00:07] through a code to start thinking about
+[00:10] optimizing the computational
+[00:12] performance. And so really what we're
+[00:14] going to do in showing here is we're
+[00:16] going to develop some numerical methods.
+[00:18] And you can download all of this from
+[00:19] the git site uh that just sort of walk
+[00:22] through the implementation of these
+[00:24] oiler or leak pro schemes on a one-way
+[00:26] wave equation heat equation and just
+[00:29] show you how it works and how we can
+[00:31] optimize performance by you know
+[00:33] essentially making the CFL as large as
+[00:35] possible without violating the CFL
+[00:37] condition and that's going to give us
+[00:39] the best performance we can or the
+[00:41] fastest solution uh that we can get out
+[00:43] of that. So computational performance
+[00:46] first of all let's just reevaluate what
+[00:49] we're going to do. What we've been
+[00:50] looking at quite a bit in previous
+[00:52] lectures is time stepping for the oneway
+[00:54] wave equation diffusion equation. In
+[00:56] fact for those we can explicitly compute
+[01:00] the CFL condition that you need about
+[01:03] whether things are stable or unstable.
+[01:05] And then finally, we'll do an example
+[01:07] also too of like something like this,
+[01:08] which is a nonlinear shortinger equation
+[01:10] where I can't necessarily compute the
+[01:12] CFL condition explicitly, but we can
+[01:14] still march this forward in time quite
+[01:16] nicely. Okay,
+[01:19] so first of all, let's set up the
+[01:21] structure we want. We're going to need
+[01:23] derivative matrices. And remember, this
+[01:24] is what they're going to look like here.
+[01:26] So it's going to be this matrix here. So
+[01:28] a one derivative matrix is going to be
+[01:30] zeros on the diagonals one on on the off
+[01:32] diagonal upper off diagonal minus one on
+[01:35] the lower diagonal. I'm also putting
+[01:37] here on the boundaries
+[01:39] one and minus one which are periodic
+[01:41] boundary conditions. So that's what I'm
+[01:42] going to assume for now is periodic
+[01:44] boundary conditions. And so this matrix
+[01:46] we're going to have to make it because
+[01:47] we're going to use it and exploit it
+[01:50] when we do our one-way wave equation
+[01:52] solves. The second derivative is for the
+[01:55] heat equation. And now it's negative -2
+[01:57] on the diagonals. And then we have one
+[02:00] and one on the off diagonals on the
+[02:04] upper and lower. Ones on the corners,
+[02:06] right? One down here, one up here. Those
+[02:09] corners are uh you know for the periodic
+[02:12] boundary conditions that we have. So
+[02:14] this is the second derivative matrix
+[02:16] with periodic boundary conditions. The
+[02:18] previous one was the first derivative
+[02:19] with periodic boundary conditions. And
+[02:22] that's used either for the one-way wave
+[02:23] equation or the heat equation. So we're
+[02:26] going to use these in our code uh in our
+[02:30] setup. Now a reminder of what we're
+[02:32] going after. So for computational
+[02:34] performance here. So let's consider the
+[02:37] one-way wave equation. What we know is
+[02:39] we have an oiler scheme and a leaprog 22
+[02:43] scheme. the leaprog to two is stable for
+[02:47] lambda is less than or equal to one and
+[02:50] oiler is always unstable. Okay, so
+[02:53] that's what we found so far. We did we
+[02:55] actually were able to explicitly compute
+[02:57] these things from a vonoman analysis and
+[03:01] for the heat equation we are also
+[03:02] explicitly able to do the same thing
+[03:04] which is we found for the oiler that CFL
+[03:08] being less than or equal to a half is
+[03:10] stable but for the oiler for the leaprog
+[03:14] 22 on the heat equation it's always
+[03:17] unstable. So these two different schemes
+[03:20] perform very differently depending upon
+[03:22] if you're in you know diffusive behavior
+[03:25] or wave behavior. Okay. So let's start
+[03:28] setting this up and programming. You
+[03:30] just start seeing the nature of the
+[03:32] instabilities we're going to get. All
+[03:34] this code you can download. So just go
+[03:36] play around with it. Play around with
+[03:38] the schemes. It's got lots of things
+[03:40] there. You can you can make things blow
+[03:41] up really nicely if you like and you can
+[03:44] get nice stable solutions as you want
+[03:46] too. So it's really easy to play with.
+[03:47] It's a very fast code and often times
+[03:49] when it blows up it does so very
+[03:51] quickly. So you're this right away it's
+[03:53] like you can see this thing uh uh the
+[03:56] behavior go terribly wrong for you if
+[03:59] you violate the CFL condition. So it's
+[04:01] immediate what happens and you can start
+[04:03] seeing uh the natures of the
+[04:05] instabilities that might come up. So
+[04:07] here we go. I'm going to start off here.
+[04:09] Notice I wanted to bring in here this
+[04:10] thing I wanted to highlight here. I'm
+[04:12] going to bring in this sparse diagonal
+[04:13] matrix structure because that's really
+[04:15] what you should be using for this
+[04:16] derivative matrices. So as you get
+[04:18] bigger and bigger and bigger, you're
+[04:20] only saving the nonzero components which
+[04:22] is just a few diagonals on those
+[04:24] matrices.
+[04:26] Okay, so let's set this thing up. I'm
+[04:28] going to def decide a time bin here. I'm
+[04:30] going to go out to four. I could def I
+[04:32] decide a domain size 20 number of points
+[04:36] 200 points. I'm chop it up. By the way,
+[04:37] this is a very important choice right
+[04:39] here. When I chop this up, that's going
+[04:41] to determine the dx. So, whatever I pick
+[04:44] L here and N here, that's going to
+[04:46] determine the dx, which I compute right
+[04:48] here. I'm doing periodic boundary
+[04:50] conditions. So, I I, you know, define
+[04:52] the domain. Just take the first end
+[04:53] point. Here's my dx. Okay, here's my dt
+[04:58] that I pick. So, I'm going to pick a dt
+[05:00] when I'm stepping. And here's my cfl.
+[05:03] So, the dx is determined by that number
+[05:05] of points there. and then I can move
+[05:07] around my DT. Of course, if you want to
+[05:10] solve the solution, get the solution as
+[05:12] fast as pos possible. You like as large
+[05:14] a DT as possible, but that's pro that's
+[05:17] going to make your CFL bigger. And often
+[05:19] there's a restriction on the CFL. We
+[05:21] know that if you're doing a leap frog
+[05:24] for the one-way wave equation, this CFL
+[05:26] better be less than one. And if you're
+[05:28] doing the heat equation for the oiler
+[05:30] step, this better be less than a half.
+[05:32] Okay. going to decide how many time
+[05:34] steps and and and here's our time
+[05:37] counter that we have here.
+[05:40] Okay, once I have this I define for
+[05:42] instance we're going to do this with
+[05:44] leaprog to start with. So I'm going to
+[05:46] do solve the one-way wave equation with
+[05:48] leaprog. So for leaprog remember I need
+[05:52] two time points
+[05:54] leaprog unlike oiler which I can just
+[05:57] pick a time uh initial one slice of time
+[06:00] and march forward. Leaprog requires me
+[06:02] having two slices of time. So I have the
+[06:04] initial condition and I have uh the ne
+[06:07] and I actually I know that the analytic
+[06:10] solution is so I know what you want is
+[06:12] often times to get the next slice of
+[06:14] time you could use an oiler step even
+[06:16] though it's unstable for one delta t
+[06:19] that's not going to blow up in one delta
+[06:20] t. So you just approximate the next step
+[06:23] and then you can use those two to march
+[06:25] to to have the two uh lines of time in
+[06:29] order for you to march the solution
+[06:31] forward. I'm going to keep track of my
+[06:33] solution in this matrix here. So I'm
+[06:35] going to populate it first of all with a
+[06:36] bunch of zeros. I'm going to write in my
+[06:38] initial condition the next time point.
+[06:41] And now what I'm going to do is as I
+[06:42] march forward, I'm going to fill this
+[06:44] solution matrix up with my
+[06:47] approximations to the solution itself.
+[06:50] Here's
+[06:52] the entire code then. Okay, first oh
+[06:54] sorry uh the first I got to build my
+[06:56] derivative matrix and here it is. So
+[06:59] again spags
+[07:01] uh this is the first derivative matrix.
+[07:03] So it's negative1 on the off diagonal
+[07:05] minus one one on the off diagonal one.
+[07:08] It's an N byN. Here's where I put in my
+[07:10] periodic boundary conditions there. All
+[07:12] I've done with this is populated this
+[07:14] matrix is mostly zeros except for these
+[07:17] diagonals. So I put those in and now I'm
+[07:19] ready to march and here's the entire
+[07:21] code. So I'm going to work this through
+[07:24] and here is this here is my scheme. So
+[07:28] the solution at U2 right which is the
+[07:31] future point depends on one time point
+[07:34] ago. This is leaprog remember. So
+[07:36] leaprog says my current time point is
+[07:38] U1. So I pick predict U2 by using U0 one
+[07:42] time point plus the CFL number time A *
+[07:46] U1 and A gives me my neighbor
+[07:48] contributions once I've taken that step
+[07:51] I update you not and U1
+[07:55] and I save my solution and I loop
+[07:57] through that's it that's the entire code
+[08:00] I am now time stepping evolving into the
+[08:03] future and if this CFL is bigger than
+[08:07] one it will blow up if it's less than
+[08:09] one it will be stable. So let me show
+[08:12] you some results. Here is the simulation
+[08:15] of that with CFL.5.
+[08:18] So Leaprog 22 this is exactly what the
+[08:20] solution is supposed to look like. It's
+[08:22] the one-way wave equation because
+[08:24] there's a wave going one way. It doesn't
+[08:26] change its shape or its form. So this is
+[08:29] we know this is the truth because this
+[08:30] is actually you can write down the
+[08:32] analytic solution to this. And this then
+[08:34] is a stable solution to this because
+[08:36] I've chosen my CFL well below the
+[08:39] boundary which is has to be below one.
+[08:42] Okay. So that's the kind of thing you
+[08:43] would be looking at there. Now let's
+[08:46] violate the CFL or let's solve this with
+[08:50] an oiler scheme. The oiler scheme is
+[08:51] always unstable. And if I have a CFL
+[08:54] bigger than one, it's going to be
+[08:55] unstable. And here's these two
+[08:57] simulations right here. So
+[09:01] uh this is what you get. In one of these
+[09:03] you have a leaprog 22 with a CFL being
+[09:06] two and in the other you're doing an
+[09:09] oiler step. And notice the main thing to
+[09:11] notice here is I've stopped the
+[09:13] simulation pretty early on but these
+[09:15] solutions here if you go out a little
+[09:17] further
+[09:19] essentially goes to nans your solutions
+[09:21] blow up to infinity they all a sudden be
+[09:22] 10 to the 30 they'll be massive. So,
+[09:25] I've stopped it. I've I've essentially
+[09:28] freeze framed this just when the
+[09:31] instability starts so you can see it.
+[09:33] And you see you don't have to go that
+[09:34] far out before this thing takes off.
+[09:36] Like this is not that many iterations
+[09:37] into the future and this thing is
+[09:39] blowing up, okay, on you. And by the
+[09:42] way, initially it looks like some kind
+[09:43] of look at this uh waves are being shed
+[09:45] from this physics wave. This is it's all
+[09:48] numerical artifact. This is all due to
+[09:51] the fact that you have an unstable
+[09:53] scheme. So this is violating the
+[09:56] instability or coming up with an
+[09:58] unstable scheme. You can get very
+[09:59] different behav and notice that the
+[10:01] instability is very different for the
+[10:03] oiler versus uh the leap frog. So just
+[10:06] keep that in mind. It's not like the
+[10:07] instability always looks the same. Can
+[10:09] be very different in how it looks.
+[10:14] Okay, let's uh I'm going to solve if you
+[10:16] solve the nonlinear shredding error. Now
+[10:19] you're not necessarily having an
+[10:20] explicit representation of the CFL where
+[10:22] the stability criteria is, but here's
+[10:24] the discretization. And again, you could
+[10:26] just make up a scheme to march this
+[10:27] forward solution in the future, right?
+[10:30] Uh here's here's here's your center
+[10:33] difference. Uh and here is your your
+[10:36] nonlinearity, which is now mod u ^2 u in
+[10:40] this thing here. Okay? And that's your
+[10:41] time derivative. And then you're just
+[10:43] going to set this up into uh a leaprog
+[10:46] scheme. So what I've developed here is I
+[10:48] took this and did a center difference in
+[10:49] time and then you get this here as your
+[10:52] leap frog leap frog scheme here and
+[10:55] sleep frog 2 two and the reason I use
+[10:57] leaprog 2 on this one is because this in
+[10:59] fact has sort of wave behavior
+[11:02] dispersion in it. So it would be a more
+[11:05] appropriate choice probably to choose
+[11:06] leaprog versus choosing oiler which we
+[11:10] knew on at least the one-way wave
+[11:12] equation blew up. So we do a leaprog
+[11:14] here. almost all the code goes through
+[11:16] exactly the same and just this is just
+[11:18] now the update rule from what we had
+[11:22] here. Right? So here's the your little
+[11:24] code but this little section of code
+[11:26] here which is the one-way wave equation
+[11:28] just gets traded out for that piece of
+[11:30] code right there. That's it. Once you
+[11:33] have that, you can simulate it out. And
+[11:36] let me just show you here's a stable
+[11:38] solution. Right? So I've taken my delta
+[11:40] t small enough
+[11:42] that it's stable. I don't have a
+[11:45] boundary. I don't know exactly where the
+[11:46] CFL condition is to make it stable. But
+[11:49] if I take delta t stable small enough,
+[11:51] this will be stable. If I just keep
+[11:54] violating if take my delta t big enough,
+[11:57] I start to see the blow up that happens
+[11:59] here. This is a violation of CFL. So
+[12:01] even though I don't have an explicit
+[12:02] computation of the CFL, you can clearly
+[12:04] see stable versus unstable behavior in
+[12:08] all because all I've gone all I've done
+[12:10] essentially is violated the CFL
+[12:12] condition on that. So these are really
+[12:15] practical important considerations when
+[12:18] you're thinking about time stepping. It
+[12:20] is absolutely critical that you pick a
+[12:22] stable scheme. And even if you can't
+[12:24] compute the CFL directly, part of what
+[12:26] you have to do is call a convergence
+[12:28] study is you have to pick a delta t, cut
+[12:31] it in half, cut it in half, make sure
+[12:33] your solution isn't changing as you cut
+[12:36] this as you cut the delta t down. If
+[12:38] your solution changes when you cut the
+[12:39] delta t in half, that means it's not
+[12:42] converged appropriately. Okay? uh
+[12:45] however once you've got it converged and
+[12:47] you feel confident that you have a
+[12:49] stable scheme then you usually can start
+[12:52] doing this because CFL can on complex
+[12:54] problems you can't compute explicitly a
+[12:57] CFL number but lots of different schemes
+[12:59] are presented to you choose one wisely
+[13:02] based upon a CFL condition if you can or
+[13:05] based upon what we know about the
+[13:07] characteristics of the physics if you
+[13:09] have wave behavior you pick leapfrog
+[13:12] schemes. If you have diffusion behavior,
+[13:14] you pick oiler schemes. If you have
+[13:16] both, you might do operator splitting.
+[13:18] You've got to be intelligent how you use
+[13:20] schemes. And people have thought long
+[13:22] and hard about this for a very for quite
+[13:24] a bit of history and decades. And so
+[13:27] your best bet is given a problem, look
+[13:29] around in the literature, see what
+[13:31] people have come up with as good schemes
+[13:33] because they've done all the things
+[13:35] you'd have to do, which is investigate
+[13:37] different options until we have
+[13:38] something that works really well that's
+[13:41] very accurate, really stable. And so
+[13:43] those are the things you always are want
+[13:44] to consider in in optimizing your
+[13:47] computational performance.
+[13:50] [Music]

@@ -1,0 +1,48 @@
+---
+type: Lecture Notes
+title: "Implementing Spectral Methods with the FFT: Solving the 2D Shallow Water Equations"
+course: scientific-computing Beginning Scientific Computing
+university: University of Washington
+lecture_id: "57"
+video: https://youtube.com/watch?v=G93A9A-boGE
+tags: [spectral-methods, fft, shallow-water-equations, vorticity-stream-function, spectral-derivatives, wave-numbers, periodic-boundary-conditions, time-stepping]
+timestamp: 2026-07-05T00:00:00Z
+---
+
+# Implementing Spectral Methods with the FFT: Solving the 2D Shallow Water Equations
+
+**Course:** Beginning Scientific Computing
+**Video:** [YouTube](https://youtube.com/watch?v=G93A9A-boGE)
+
+## TL;DR
+This lecture walks through a full spectral-method implementation that uses the FFT to solve the 2D shallow water (vorticity/stream-function) equations. The key idea is to transform a PDE into a system of ODEs where the linear part decouples in the Fourier domain, then march forward in time — but because the nonlinear term must be evaluated in physical space, every time step requires transforming in and out of the Fourier domain (an N log N operation). Careful setup of the spatial grid, rescaled wave numbers (accounting for the FFT's butterfly ordering and the divide-by-zero at the zeroth mode), and derivative multipliers (i·k) makes the resulting right-hand-side code remarkably compact, fast, and accurate compared to finite differences.
+
+## Key Takeaways
+- A PDE with linear and nonlinear parts can be Fourier-transformed into a system of ODEs; the linear part gives a decoupled set of ODEs (the multiplier alpha·k), while all mixing lives in the nonlinear term.
+- Because the nonlinearity must be evaluated in physical space, the right-hand-side function repeatedly comes into and out of the Fourier domain at every time step delta-t — each transform being an N log N operation.
+- The 2D shallow water problem couples vorticity (marched forward in time with a small diffusion term) to a stream function that satisfies a Poisson equation; solving the Poisson equation spectrally costs N log N versus order N² or N³ for a matrix A·x = b solve.
+- Grid setup uses N+1 points from -L/2 to L/2 but keeps only the first N (periodic boundary conditions), then `meshgrid` makes the coordinates two-dimensional; FFT modes are typically powers of two (64, 128, 256, …).
+- Wave numbers must be rescaled by 2π/L (since the FFT assumes a 2π-periodic domain) and reordered into the FFT's "butterfly" layout (0 to N/2, then -N/2 to -1).
+- Precompute kx² + ky² once outside the time loop (it is the Laplacian multiplier used for the Poisson solve), and fix the divide-by-zero at the zeroth mode by setting that component to a tiny value like 1e-6.
+- Spectral derivatives are cheap: multiply by i·kx for the x-derivative and i·ky for the y-derivative, all in the Fourier domain, then inverse-transform only when physical-space values are needed for the nonlinear term.
+- The final simulation evolves an elliptic Gaussian vorticity into a hurricane-like structure — demonstrating a non-trivial, realistic problem solved faster and more accurately than with finite differences.
+
+## Detailed Notes
+
+### Transforming a PDE into a System of ODEs [00:06-02:48]
+The lecture sets out to implement the FFT fully to solve the shallow water equations, chosen because it is sophisticated yet exposes all the key ideas needed for spectral techniques, especially in two dimensions [00:06]. For a PDE with a linear and a nonlinear component, the transform turns the problem into a system of ODEs: the linear part becomes a decoupled set of ODEs, while all the mixing happens in the nonlinear domain [00:53]. The linear multiplier alpha·k comes from Fourier-transforming a linear operator L — the transform of the second derivative gives -k², the first derivative gives i·k, and so forth [01:18]. After stepping forward in time in the Fourier domain, the state is updated there, but one must return to the regular domain u to re-evaluate the nonlinearity [01:41]. Without the nonlinearity you could stay in the Fourier domain permanently, but evaluating it requires knowing u, so each step means: transform out, compute the nonlinearity, and re-transform in [02:03]. Every time step therefore involves repeatedly coming into and out of the Fourier domain — an N log N operation each time [02:44].
+
+### The 2D Shallow Water (Vorticity/Stream-Function) Model [02:51-04:15]
+The 2D shallow water wave equations come in two coupled pieces [02:51]. The time evolution marches forward the vorticity, which is coupled to the stream function through derivative relationships plus a small Laplacian (a little diffusion) on the vorticity [03:10]. The stream function itself satisfies a Poisson equation: its Laplacian equals the vorticity [03:27]. So, given an initial vorticity, the first step is to solve for the stream function, then take a step forward in time, then repeat — solving the Poisson equation each step is the most expensive piece [03:36]. Previously this was arranged as an A·x = b matrix solve costing roughly order N³ or N², but solving it in the Fourier domain instead runs at N log N speed [03:52].
+
+### Setting Up the Spatial Domain and Grid [04:15-06:16]
+A time range is defined (e.g., 0 to 10) with a very small diffusion value, and the spatial domain sizes are set to 20 by 20 [04:15]. The number of Fourier modes in each direction is usually chosen as a power of two, because the FFT recursively reduces a problem of size N to N/2 to N/4; historically one picks 64, 128, 256, 512, 1024, etc., though modern FFTs with sophisticated padding no longer strictly require powers of two [04:36]. Here 64 is used, giving a two-dimensional state space of nx·ny = 64² [05:06]. The x domain runs from -Lx/2 to Lx/2 in Nx+1 points, keeping only the first through N (periodic boundary conditions), and the y domain is defined the same way; `meshgrid` then makes capital X and capital Y into two-dimensional coordinate systems [05:22]. The initial condition is an elliptic Gaussian function to be evolved forward in time [05:56].
+
+### Defining and Rescaling the Wave Numbers [06:16-08:24]
+Because a Fourier transform takes derivatives by multiplying by i·k, the code goes into the Fourier domain and defines these i·k multipliers [06:16]. The FFT assumes a 2π-periodic domain, but the actual domain is Lx by Ly, so the wave numbers are rescaled by 2π/Lx and 2π/Ly [06:30]. Due to the butterfly algorithm, the wave numbers are reordered from the natural -N/2 … N/2 into the FFT layout: 0 to N/2 then -N/2 to -1 [06:50]. The kx and ky vectors are `meshgrid`-ed, and the matrix kx² + ky² is formed — this is the Laplacian multiplier (two derivatives in x, two in y), precomputed once outside the loop to avoid recomputing it in the right-hand side every step [07:18]. Solving for the stream function means inverse-transforming the vorticity divided by kx² + ky² [07:49]. To avoid the divide-by-zero problem at the zeroth (mean) mode, that component is set to 1e-6 [07:58].
+
+### The Right-Hand-Side Function [08:27-11:41]
+With the spatial domain, initial condition, and wave numbers set, the code calls the right-hand side [08:27]. Because the ODE stepper cannot accept complex data, the vorticity is sent in as separate real and imaginary parts, which the right-hand side first glues back together into the vorticity vector [08:52]. It is then reshaped back into the x-y coordinate system; the data was sent in the Fourier domain because the stepping happens there [09:23]. The first computation solves for the stream function by dividing the Fourier-transformed vorticity by kx² + ky² (with a minus sign), yielding the stream function in the Fourier domain [09:45]. From it, the x-derivative is obtained by multiplying by i·kx and the y-derivative by i·ky, then inverse-transforming to get the physical-space derivatives [10:06]. The derivative of the vorticity (omega_x, omega_y) is computed the same way [10:46]. The full right-hand side combines the diffusion term (-nu·(kx² + ky²)·omega, transformed) with the nonlinear term — brought back to the real domain so its FFT can be taken — which is omega_x times stream_y minus omega_y times stream_x [10:58]. The FFT of this is reshaped back into vector space to form the complete right-hand side [11:33].
+
+### Running the Solver and Interpreting the Result [11:44-15:19]
+This compact block solves the coupled equations by repeatedly solving for the stream function and updating with the derivative formulas, all encoded in a few lines while marching forward a vector even though the system is a two-dimensional x-y square — constantly moving in and out of both the vector reshaping and the Fourier domain [11:44]. The 2D transforms are done with `FFT2` and `IFFT2` [12:26]. To run it, the data is sent in as real and imaginary parts to an ODE solver along with the right-hand side, the initial condition, the time span, and parameters, producing a movie at the end [12:37]. Sending in the elliptic vorticity produces a hurricane-like structure, exactly as expected since hurricanes are approximately 2D shallow water waves [13:00]. The method is extremely fast and accurate, using the power of the FFT throughout, and works because periodic boundary conditions apply — a vortex leaving one side reappears on the other [13:23]. All code is on the instructor's GitHub [13:54]. The lecture closes by framing this as a sophistication-building framework: a non-trivial model (unlike the trivially solvable heat equation) that combines multiple pieces to produce interesting dynamics, testing the skill set for solving realistic problems faster and more accurately than finite differences [14:02].

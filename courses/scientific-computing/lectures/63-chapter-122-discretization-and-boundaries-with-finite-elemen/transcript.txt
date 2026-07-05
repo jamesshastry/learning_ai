@@ -1,0 +1,531 @@
+[00:00] [Music]
+[00:06] Okay, so in the previous lecture we
+[00:09] talked about how to generate a mesh for
+[00:13] your domain for very complex geometry or
+[00:16] multifysics systems and how to define uh
+[00:19] an interpolent patch or a finite element
+[00:22] and its values on one of the patches
+[00:24] there. So now what we're going to do is
+[00:26] talk about how do we now start talking
+[00:28] about solving PTEES on that mesh using
+[00:33] those finite elements. Okay. So the
+[00:35] first thing we're going to do is revisit
+[00:37] this picture. So this picture here is to
+[00:39] talk about I'm going to approximate my
+[00:41] PTE in patches like this where every
+[00:44] patch is in fact a little simplex
+[00:46] element. We're going to start with
+[00:47] simplex elements because they're the
+[00:49] simplest thing to work with and I'll
+[00:51] also tell you a little bit more about
+[00:53] this as we go along. So that's the idea
+[00:55] though approximate the PTE there. But of
+[00:58] course now this solution itself
+[01:04] uh obeys a PTE. So these points on the
+[01:07] solution actually must be constrained by
+[01:10] being a solution to a partial
+[01:12] differential equation that we're going
+[01:13] to impose in this system. Right? They
+[01:15] just can't be anywhere they want. We
+[01:17] have to say solve this but with the
+[01:19] constraints that the solution points
+[01:21] these points that we have are in fact
+[01:24] solutions to some PD or approximate PD
+[01:27] with some accuracy.
+[01:29] So let's talk about the PD we want to
+[01:31] consider here in this example. I'm going
+[01:34] to start off with an elliptic PTE. In
+[01:37] other words, there's no explicit time
+[01:38] dependence. There's no time marching.
+[01:40] It's just a steady state solution. Now
+[01:42] if you'll recall when I first started
+[01:44] talking about discretization especially
+[01:46] when we started talking about in the
+[01:47] context of finite differences I also
+[01:50] started off with a timeindependent
+[01:53] problem which was solving for the stream
+[01:56] function in terms of the vort vorticity
+[01:58] which is the poison equation and there
+[02:00] what we just wanted to consider is just
+[02:02] how do you discretise set up the problem
+[02:04] for solution and that ended up in ax
+[02:06] equal to b and similarly this time
+[02:09] dependent problem is going to end up in
+[02:11] an ax equal equal to b. Okay. And mostly
+[02:14] what I want to show you is how this
+[02:16] architecture is going to work. So what
+[02:18] you're looking at here is this has two
+[02:20] derivatives in x, two derivatives in y,
+[02:22] but it's u with a non-constant
+[02:25] coefficient here in front of that second
+[02:26] derivative. So p and q and there's a
+[02:30] generic r function of with some forcing
+[02:33] f. Okay. And what we're going to do is
+[02:36] specify this on some complex boundary.
+[02:38] So on one portion of the boundary we
+[02:40] specify what U is on the second portion
+[02:43] of the boundary we specify you know a
+[02:46] much more sophisticated given a normal
+[02:50] uh tan a normal direction on the
+[02:52] boundary and so we specify something
+[02:54] quite a bit more complicated. Okay. And
+[02:57] so let me show you a picture of this.
+[02:58] This is what might maybe it looks like
+[03:00] and a lot of finite element textbooks
+[03:02] you'll see a kidneyshaped bean like this
+[03:05] and say this is my domain. And of
+[03:07] course, soon as you plot this domain,
+[03:09] you understand right away that this is
+[03:11] very hard for finite differences or
+[03:14] spectral methods to do. And so right
+[03:16] away, even with a simple kidney shape,
+[03:19] it sort of takes you out of side of
+[03:22] doing finite differences and spectral
+[03:23] methods and it puts you in a frame of
+[03:25] meth a frame of reference of finite
+[03:28] elements. And so on part of the domain
+[03:30] this s1 which is over here we just
+[03:32] specified the solution by by uh here we
+[03:36] go back here by this g of xy but on the
+[03:39] second part of the boundary we're going
+[03:41] to look at the normal direction we're
+[03:43] going to you know we're going to impose
+[03:47] some kind of boundary condition that's
+[03:48] more complex sorry come back here which
+[03:51] is related to the normal across that
+[03:55] derivative the normal and the tangent
+[03:57] plus the solution solution itself. So
+[03:59] this is a this is kind of trying to
+[04:01] illustrate that you can do very complex
+[04:02] boundary conditions in solving these
+[04:04] finite element representations.
+[04:07] So that's your boundary that's your
+[04:09] domain. How do we get a solution for
+[04:12] this? Now we've talked about is the
+[04:14] first step is to generate a mesh. So the
+[04:17] mesh is going to be let's say if we use
+[04:19] simplex method we get to pick a a method
+[04:21] to use. We'd love to use simplex but
+[04:23] there is kind of an issue with this. So
+[04:25] if I use a simplex method, it's based on
+[04:27] a plane
+[04:29] complex on quadratics and then multiplex
+[04:32] based upon with this extra nonlinear
+[04:34] term there. So the problem with using a
+[04:37] simplex method here
+[04:40] in this problem that has two
+[04:42] derivatives, if you take two derivatives
+[04:44] of this, it's just zero. In other words,
+[04:47] a second derivative conveys no
+[04:49] information at all to you. And so a
+[04:53] simplex method is not appropriate to use
+[04:56] if you're going to have two derivatives.
+[04:58] Okay, so this is a huge issue. Um, but I
+[05:02] would really like to work with simplex
+[05:04] methods because they're so simple,
+[05:07] right? Parameterized by not many terms.
+[05:09] So is there any way I could still do
+[05:12] this problem and work with the simplex
+[05:14] method? And the answer is yes. And the
+[05:17] way what we're going to do is we're
+[05:19] going to take the PTE as formulated here
+[05:22] which is a second order uh PTE because
+[05:25] it's got the highest der is second order
+[05:27] in X and Y and we're going to turn this
+[05:29] into its weak form. So we're going to
+[05:32] use what's called the variational
+[05:33] principle and turn this into the weak
+[05:35] form. And in the weak form the highest
+[05:38] derivative is one derivative. So if I
+[05:41] take one derivative of my simplex I
+[05:43] retain information. So this is an
+[05:45] important step to take because what it
+[05:48] does for you is it allows you to use
+[05:50] simplex methods all the way up into
+[05:52] second order PTE. Okay. And it then
+[05:55] allows you a much simpler representation
+[05:57] and a much simpler solution solve. So
+[06:00] the way we do this uh write it in weak
+[06:03] form is we consider the following
+[06:05] calculus variation arguments. We're
+[06:08] gonna talk about having here um
+[06:12] in the weak form defining this function
+[06:15] I which is the integral of some function
+[06:18] f over the volume plus the boundary
+[06:20] conditions parameterize g. So f and g
+[06:23] this is the boundary conditions because
+[06:25] we're only integrating over the surface
+[06:26] here. We're integrating over the volume.
+[06:29] Okay. And so what we're going to think
+[06:31] about is uh taking derivatives of this
+[06:34] function f for instance. This is in the
+[06:36] interior. So this is where the PTE would
+[06:39] would work. This interior in the volume
+[06:42] this is for the boundary conditions. But
+[06:43] in the interior what we're going to
+[06:45] think about is this function f is if I
+[06:47] take variational derivatives of this. So
+[06:50] the the the variational derivative is a
+[06:53] generalization
+[06:55] of the derivative concept itself through
+[06:58] calculus of variations. But that
+[07:00] derivative is defined by the following.
+[07:03] So you take the the partial d of f with
+[07:06] respect to f ofx then x derivative take
+[07:10] the partial d of y with respect to f of
+[07:12] y the y derivative and so forth minus
+[07:15] dfd
+[07:17] and that's equal to zero. So this is
+[07:19] essentially like minimizing this
+[07:21] solution by taking this variational
+[07:23] derivative of calculus of variations.
+[07:26] Okay. So this is called the weak form.
+[07:30] This is the weak form of the PTE here.
+[07:32] That's the weak form of the boundary
+[07:33] conditions and here's what the
+[07:35] variations tell us. So let's go compute
+[07:38] this. What in other words what we want
+[07:40] to do is we want to figure out a
+[07:42] variational formulation weak form of the
+[07:45] PTE we're considering.
+[07:48] Okay. So remember here's the PD we're
+[07:50] considering. It's derivative of X P of
+[07:53] XY DUX dy q DUY plus R UF. Okay. And
+[08:00] here are the boundary conditions. I'm
+[08:01] mostly going to focus just on this just
+[08:03] the PD. In other words, inside that
+[08:04] volume, how do I parameterize the PTE?
+[08:07] The boundary conditions follow in the
+[08:09] similar fashion through. Okay.
+[08:12] So, I'm going to define this integrant
+[08:14] here IU which is given by this here. So
+[08:19] 12 integrate over the domain. So I had
+[08:22] volume and surface, but now this is a 2D
+[08:24] problem. So this is inside the 2D domain
+[08:27] and that's on the boundary of that
+[08:28] domain. And here is this integrant that
+[08:31] we want to look at here. It's p of xy
+[08:34] which is the p of x I had right here
+[08:38] times
+[08:40] dudx^2
+[08:42] q d u d y^2 minus r u ^2 fu and then
+[08:46] here's the boundary terms on let's say
+[08:49] just s1 and so the integrant of this
+[08:52] thing is given by here. So this is this
+[08:54] integral term here. And what I'm going
+[08:56] to do now is take the variational
+[08:59] derivative of this I here of this
+[09:03] integrant in the domain. So as this
+[09:06] means and I'm going to take the
+[09:07] variational derivative of this with
+[09:09] respect to u. And what you're going to
+[09:11] see what comes out is when you minimize
+[09:15] that the the result is in fact the
+[09:17] original PD. So in other words I've
+[09:19] framed this in its weak form or its
+[09:21] integral form by doing so. So here we
+[09:23] go. Let's go ahead and do this calculus
+[09:25] of variations. So I take that integrant
+[09:27] here. Take it's variational derivative
+[09:30] with respect to you. And here's what
+[09:32] that formula this is straight from
+[09:34] calculus of variations. Whether or not
+[09:36] you had a calculus of variations uh
+[09:39] course it doesn't matter. I'm just
+[09:41] telling you this is a generalization of
+[09:42] the derivative this formula here. And
+[09:44] we're going to just plug our IFD into
+[09:47] this formula. So we're going to take IFD
+[09:49] take the derivative with respect to U of
+[09:51] X. So u u ofx u of y these are
+[09:54] independent variables at this point. So
+[09:57] when we take the u of x derivative u y
+[09:59] of derivative with respect to u this is
+[10:01] what we get. We combine terms and
+[10:04] shorten it and this is what you get. In
+[10:05] other words it's the pd equal to zero.
+[10:08] So the variation of this integrant with
+[10:12] respect to u gives you back the p. So we
+[10:15] recovered the pd as the minimization of
+[10:19] this integrant function. And that's
+[10:21] exactly what we want to do. Now is
+[10:23] that's the weak forms uh representation
+[10:26] of this which is given by this right
+[10:28] here. Now here is the huge advantage of
+[10:31] why you'd want to do this because this
+[10:32] looks like I just made a bunch of things
+[10:34] complicated when I didn't need to. But
+[10:36] then when I look at this,
+[10:39] what's the highest derivative in x?
+[10:42] I have a u of x^2. I have a u of y^2. I
+[10:46] don't have a second derivative anymore.
+[10:48] In other words, I can use my simplex
+[10:51] element because the highest derivative
+[10:54] here is only one which means I don't
+[10:56] have to take two derivatives which means
+[10:58] I can make use of this very
+[11:00] conveniently.
+[11:02] Okay. So now I again coming back to here
+[11:06] I really wanted to use this because it's
+[11:08] a very simple representation and a lot
+[11:11] less costly than using this or using
+[11:13] this and instead of
+[11:17] taking the cost to here doubling the
+[11:20] size of my computations because I have
+[11:23] six points instead of three to get this
+[11:26] I instead rewrote the PTE and kept the
+[11:30] cost here and the simplicity here.
+[11:32] There's only one derivative needed. And
+[11:34] if I take one derivative of this, right,
+[11:37] you get one derivative X, you get B. One
+[11:39] derivative Y, you get C. So you get
+[11:41] information by taking derivatives versus
+[11:43] before if we took two derivatives. I
+[11:46] don't have any information to be gained
+[11:47] by that.
+[11:49] Okay. So now that we have that
+[11:51] formulation,
+[11:53] now we construct the solution. The
+[11:57] solution itself is an expansion in terms
+[11:59] of these basis elements. the f of eyes
+[12:02] xy fi gamma i. So in other words, these
+[12:05] are all my little finite elements that
+[12:07] are around my domain. And the gamma i is
+[12:09] sort of the waiting in front of the
+[12:11] each. So I have to compute all of these
+[12:12] and their weights. Okay? And by the way,
+[12:16] the there's two things that are
+[12:17] happening here. When I discretize,
+[12:19] there's all the interior points. In
+[12:21] other words, the ones that don't touch
+[12:23] the boundary don't have to satisfy
+[12:25] anything on s1 or s2. Those are here. So
+[12:28] there's n elements that don't touch the
+[12:31] battery the boundary and then there are
+[12:33] the elements the finite elements you
+[12:36] which is the n plus1 to the m all of
+[12:39] which touch boundaries. So these have to
+[12:42] satisfy the boundary conditions these
+[12:43] are just satisfying the pd on the
+[12:45] interior. Okay
+[12:48] I already told you this but all of this
+[12:50] is going to lead you to a giant ax equal
+[12:54] to b at the end of this thing. Okay. So,
+[12:58] what we're going to do is take that
+[12:59] solution and plug it in now to our
+[13:03] integral formulation I view. Okay. So,
+[13:07] we just throw in what the solution looks
+[13:10] like and expand. Throw everything in
+[13:13] expand in these element bases. So this
+[13:15] is my expansion that I have and I can
+[13:18] then start rearrange and I'm going to
+[13:20] differentiate now this solution with
+[13:22] remember before I was differentiating
+[13:24] with respect to u but now I'm going to
+[13:26] differentiate with respect to each of
+[13:27] the interior points in order to uh the
+[13:31] parameterization of the inner points the
+[13:32] weights of the inner points and set it
+[13:34] to zero and minimize this and
+[13:38] that's the computation that's going to
+[13:40] give me the solution uh of my PTE. So if
+[13:44] you take the derivative of this with
+[13:45] respect to the parameters, look for the
+[13:48] minimum. By the way, there is no
+[13:49] maximum. I don't there's no maximum
+[13:51] error. I can make the biggest error
+[13:52] possible. So there is a minimum error
+[13:55] which is if I choose these elements
+[13:56] correctly to satisfy uh this thing being
+[13:59] zero. Okay. So here's the partial
+[14:02] differential you do with respect to this
+[14:04] parameter.
+[14:06] And now and again this is a lot of
+[14:08] algebra you have to do here. You're
+[14:10] going to collect all your terms and it's
+[14:13] going to just be a giant ax equal to b.
+[14:17] Here's what x is. Again, those are all
+[14:20] the and this is just in the interior
+[14:22] right now. You have to do this for the
+[14:24] boundary terms as well. So for the
+[14:25] interior terms, here's what we're trying
+[14:27] to solve, right? We're trying to figure
+[14:29] out what these weights are. Uh the b are
+[14:32] given by these parameters beta which are
+[14:34] given by these integrals here. And the
+[14:36] matrix elements a are given by these
+[14:39] integrals here. Okay. So once you
+[14:42] actually have all this this is the ax=
+[14:47] to b and here are the b and the a
+[14:49] coefficients. So you have to build a and
+[14:53] b in order to get the weights and once
+[14:56] you have those you can glue all of this
+[14:58] together. Okay. So that is
+[15:03] the management of the of all of this
+[15:05] that you have to do once you clean up
+[15:07] finite elements. It is a lot of
+[15:09] managerial work. But we've already seen
+[15:11] this before. Remember when we first
+[15:14] started talking about discretization and
+[15:16] we started talking about that 2D
+[15:19] uh poison equation we had to start
+[15:22] thinking about how do I arrange my data
+[15:24] so that when I multiply by matrix A it's
+[15:26] two deriv X two deriv
+[15:29] important that you start to recognize
+[15:31] that in most of these PD systems a lot
+[15:34] of the work is organizational work
+[15:37] arrangement and you see it here and I'm
+[15:40] not going to go through all these
+[15:41] details because there pain to work out.
+[15:43] Uh, and it's a lot of algebra and it's
+[15:46] not helpful necessarily to see it on a
+[15:47] YouTube video. You could certainly just
+[15:50] work it out yourself or just understand
+[15:52] there was a lot of work because I have
+[15:55] some good news. The good news is
+[15:59] so now the good news. The good news is
+[16:01] finite element. This management of
+[16:03] constructing all of this uh it's a
+[16:06] one-time process. Like once you've done
+[16:07] it once for generic P and Q and so
+[16:10] forth, you could build an algorithm that
+[16:12] just takes now any new P and Q. In fact,
+[16:14] that's exactly what people have done in
+[16:16] the community is packaged up a bunch of
+[16:19] application areas and they've already
+[16:20] coded it up. So the first thing you got
+[16:23] to do is generate a mesh. And I'm going
+[16:25] back to this picture here of this MCL39
+[16:27] where here's a mesh that you might
+[16:30] generate uh in order to solve for the
+[16:33] flow physics over this car. Right? This
+[16:35] is the MCL39.
+[16:37] It's crushing it this year in Formula 1.
+[16:39] And so you might want to say, "Oh,
+[16:41] what's going on? What's special about
+[16:42] it?" You could do some flow phys
+[16:43] simulations of this if you'd like. You
+[16:45] can download this. In fact, mesh
+[16:48] generation is also just its own
+[16:51] commercial enterprise. I'm going to take
+[16:53] you to this. If you want to see
+[16:54] something really interesting, go to like
+[16:55] turbosquid.com.
+[16:57] And in turbosquid.com
+[16:59] Oh, let me get this airplane going
+[17:00] again.
+[17:02] Come on. I want you to see this. So,
+[17:05] there we go. So, these are all meshes
+[17:07] you can actually just buy or download
+[17:09] from this website. So, here you have
+[17:12] this fighter jet. You have this this
+[17:14] MCL39. Here is a dragon with completely
+[17:19] uh with a mesh on it. So in other words,
+[17:21] they have almost anything you want. The
+[17:23] human body, human anatomy, animals,
+[17:26] buildings,
+[17:27] you can buy all kinds of generated
+[17:31] meshes. So the meshing itself is in fact
+[17:35] uh inside of the domain of a lot of uh
+[17:38] interest for a lot of people and you can
+[17:39] buy a lot of meshes or generate your own
+[17:41] through CAD. Okay, but this is an
+[17:44] expensive trick right here. But it's
+[17:47] something that people have made
+[17:48] commercially available to you. So you
+[17:50] can do very complex problems either by
+[17:53] looking online at what resources you
+[17:55] have available for mesh generation uh or
+[17:58] using something like CAD to generate a
+[18:00] mesh for the application you have in
+[18:02] mind. Okay. Once you have that mesh, you
+[18:05] can import it into a bunch of different
+[18:08] types of tools. Some are open source,
+[18:11] some are paid tools. I want to highlight
+[18:13] both because depending upon where you
+[18:15] sit in industry or if you sit in
+[18:18] academics, uh you might want to have you
+[18:20] might have options around what you might
+[18:22] use. So let me start off with Ancis and
+[18:24] Commol. Ancis is probably one of the
+[18:26] leaders in finite elements. So the
+[18:28] package here is uh it's a paid package.
+[18:31] Both of those are paid packages, but
+[18:33] they are commercial grade. They have the
+[18:36] mesh generation physics solvers all
+[18:39] these things directly embedded inside of
+[18:41] their packages. Same thing with console.
+[18:43] Console actually was came out of a long
+[18:46] time ago out of mat lab from the PD
+[18:48] toolbox to uh fem lab and all to
+[18:51] console. So console also solves a lot of
+[18:54] multifysics systems. That's what they
+[18:56] are known for multifysics systems mesh
+[18:59] generation solving on complex
+[19:01] geometries. So these are commercial
+[19:02] packages that depending upon where you
+[19:04] work or sit you might have access to
+[19:07] have cheaper licenses for academics and
+[19:09] so you could do a lot of design work
+[19:11] there as well and simulation work.
+[19:14] Phoenix Fire Drake open foam these are
+[19:16] all open- source packages. Open foam is
+[19:20] especially good for fluid dynamics. So
+[19:22] if you want to do flow physics this is
+[19:24] probably one of the best packages
+[19:25] available. Lot of people have built
+[19:28] infrastructure upon open foam, but it
+[19:30] will do mesh generation and solution
+[19:32] techniques all built together at once.
+[19:35] There's always an overhead of learning
+[19:36] to use any of these packages, but that
+[19:39] overhead is a lot cheaper than writing
+[19:41] your own code. That's for sure. Phoenix
+[19:44] and Fire Drake are sort of two of the
+[19:45] standards for more broad uh finite
+[19:48] element implementations beyond fluids.
+[19:51] And so I would always recommend Fenix or
+[19:52] Fighter also to you as something that
+[19:55] you can just pip install and they have a
+[19:57] lot of examples that you can start
+[19:59] playing with right away. Again
+[20:01] developing the mesh,
+[20:04] imposing complex boundaries, complex
+[20:06] domains, multifysics systems, all these
+[20:08] can handle these kind of uh these
+[20:11] issues. And so what you're doing now is
+[20:13] using this entire infrastructure of
+[20:15] management that you can see happens with
+[20:17] finite elements which from the mesh
+[20:19] generation to building the meshes and
+[20:21] coding it to AXB the solvers. It's all
+[20:24] done for you in these packages. And so
+[20:25] you can concentrate on solving problems
+[20:28] versus managing all of the the solutions
+[20:32] there. So that's where I'm going to end
+[20:34] here with finite elements. Uh we're not
+[20:36] going to actually write code for this
+[20:38] because ultimately that means picking
+[20:41] uh one of these resources to use and
+[20:44] typically people would pick whatever is
+[20:46] available to them or that choice is
+[20:48] dictated very much by your application
+[20:50] area but just to say that there's so
+[20:54] much infrastructure available for you
+[20:56] around finite elements. It is sort of
+[20:58] this you know commercial solves of PTEs
+[21:00] are now very mature in these packages
+[21:03] and f and mesh generation is also very m
+[21:06] mature uh and you can see this even go
+[21:08] by going on turbos squid to just to see
+[21:11] all the kinds of things you can download
+[21:13] and that sort of really finishes off how
+[21:15] we would handle finite elements which is
+[21:17] in some sense the commercial leader for
+[21:20] solving PDbased systems for complex
+[21:23] geometries multifysics systems this is
+[21:25] what you would use and then you could
+[21:27] use one These packages to aid in quickly
+[21:30] getting solutions out.
+[21:33] [Music]

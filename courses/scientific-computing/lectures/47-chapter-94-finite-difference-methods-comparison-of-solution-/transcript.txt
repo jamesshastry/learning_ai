@@ -1,0 +1,456 @@
+[00:06] So we're going to talk start talking
+[00:08] about when we've been talking about ax
+[00:10] equal to b it's typically been in
+[00:12] relationship to this streamlike stream
+[00:14] function solving from the vorticity.
+[00:18] So we show that the pon equation
+[00:21] generates a large ax equal to b. And so
+[00:23] I want to talk about some of the
+[00:24] practical implications of this when you
+[00:26] start to implement these things
+[00:28] numerically. And I want to not only talk
+[00:30] about how we might solve it with the
+[00:32] FFT, how we might solve it also more
+[00:34] rapidly with iterative schemes. And
+[00:37] how would we represent this matrix A
+[00:39] under discretization that is largely
+[00:42] zeros is very sparse. In fact,
+[00:46] just because scientific computing
+[00:47] typically generates this, we are often
+[00:49] working with very sparse matrices. So
+[00:51] it's important to take advantage of that
+[00:53] in terms of the memory footprint as
+[00:55] well. So, I'm going to show you all of
+[00:57] these things in terms of comparing and
+[01:00] overcoming some of the computational
+[01:01] difficulties we're going to encounter
+[01:03] when we solve realistic problems. Not
+[01:05] even ones that are that hard. These are
+[01:07] just things we're going to have to deal
+[01:08] with immediately as we start to solve
+[01:11] any kind of problem at all. Okay. So
+[01:14] first of all, I want to start off with
+[01:16] the for transform and talk the usage of
+[01:18] the for transform and some of the issues
+[01:20] that we have right away and how we would
+[01:22] take a derivative of it because that's
+[01:24] exactly what we're going to have to do
+[01:26] in context of this poison equation we
+[01:30] want to solve. So first of all, let's
+[01:32] build a function and think about taking
+[01:34] in fft. So it's kind of as simple as
+[01:37] this. Here you go. We define a domain.
+[01:40] We're going to find a domain of size 20.
+[01:42] We're going to have 128 points and
+[01:44] since it's periodic boundary conditions,
+[01:46] this is very important. So I define a
+[01:48] domain with n plus one points.
+[01:51] But the last point is the same as the
+[01:52] first because it's periodic boundary
+[01:54] conditions. So I can remove it. That's
+[01:56] exactly what I've done right here. Okay,
+[01:58] that's an important step. You don't
+[02:01] solve for the same point over again. You
+[02:03] have the f the first end points and the
+[02:05] n plus1 point is the first point. Okay,
+[02:07] that's what it means to have the
+[02:08] periodic boundary conditions. And what
+[02:10] I'm going to do here is take a function
+[02:12] here. The function is given by just
+[02:14] Gaussian and then just FFT it. And as
+[02:17] simple as this np fft
+[02:20] function I have it there's one other
+[02:23] command you want to know. So once I've
+[02:25] done that I'm in the 4A domain and if
+[02:27] you want to inverse for a transform you
+[02:29] just if okay but I also have this
+[02:33] function here. You're probably wondering
+[02:35] like well what's FFT shift? Well, I'm
+[02:37] going to show you that in a minute
+[02:39] because one of the things that happens
+[02:40] if we look carefully at the FFT
+[02:42] algorithm, it does a what's called a
+[02:44] butterfly sort of algorithm in which
+[02:48] the structure of this is to intermix
+[02:52] the the points. It turns in it turns a
+[02:54] problem of size n into two problems of
+[02:57] size n /2 to four problems of size n / 4
+[03:00] to eight problems of size n over 8 all
+[03:02] the way to its n problems of size one by
+[03:04] one. And so that's how this n byn log n
+[03:08] by this n login algorithm works. It
+[03:10] turns this problem into a bunch of one
+[03:12] by1's which then get glued back together
+[03:15] through this butterfly type
+[03:17] architecture. I'm not going to go into
+[03:19] detail that now but it does have a
+[03:22] practical impact on what you're doing
+[03:24] with the FFT. In particular, if you take
+[03:27] the FFT, here's the Gaussian that we
+[03:30] took
+[03:31] FFT of
+[03:34] the FFT of a Gaussian is Gaussian. But
+[03:36] of course, when I take the FFT, this is
+[03:37] what I get. Doesn't look like a Gaussian
+[03:39] at all. Right? You get these edges with
+[03:41] large oscillations. And in fact, this is
+[03:46] simply to a consequence of that
+[03:48] butterfly algorithm that we have for the
+[03:50] FFT. So if what the FFT shift does is it
+[03:55] brings it back to this representation
+[03:57] here and then what we do instead of look
+[04:00] essentially the FFT also multiplies
+[04:02] every other one by negative one. So if
+[04:04] we were just look at the absolute value
+[04:05] of it it becomes the Gaussian that we
+[04:07] would expect. So in other words wrapped
+[04:10] up in the FFT is if you want to look at
+[04:12] the FFT data in the for domain it's not
+[04:16] in the way you would have it structured.
+[04:19] if wave numbers get shifted like this.
+[04:22] And so you have to have that in mind
+[04:23] when you're working in the FFT domain.
+[04:25] And the reason they don't shift it back
+[04:26] is because it costs computational time.
+[04:29] The whole idea of this is to go as fast
+[04:31] as pop possible with your computational
+[04:33] algorithm. And so it's not going to do
+[04:36] this for you because that's costing
+[04:38] overhead in computational time. It's
+[04:39] going to leave like here. And then you
+[04:41] have to understand that when you take an
+[04:42] FFT, it assumes you're on a 2 pi
+[04:45] periodic domain and it's doing this to
+[04:46] your data and you're in the shifted
+[04:48] domain. So you remember I'm going to
+[04:50] emphasize this again. If you're doing
+[04:52] scientific computing, you have your
+[04:55] number one job is to be the manager of
+[04:58] your algorithm. A lot of the underlying
+[05:00] stuff, the algorithms built in are going
+[05:03] to take care of it for you. But if
+[05:04] you're not organized about understanding
+[05:06] what's happening in your code, like for
+[05:08] instance, if you use FFT that this is
+[05:09] happening, you're going to be in trouble
+[05:11] when you try to solve this. Same thing
+[05:13] with making sure you've organized your
+[05:16] data correctly and you have the right
+[05:17] differentiation matrices. This is all
+[05:19] very important from an administrative
+[05:22] point of view of getting the code
+[05:23] correctly done.
+[05:25] So let's talk about then one of the most
+[05:28] important results of FFT in addition to
+[05:31] the n login speed you have this
+[05:33] derivative relationship here. So if you
+[05:35] take the nth derivative of something,
+[05:38] all you have to do is multiply in the
+[05:39] for domain by i k to the nth power and
+[05:42] then inverse for transform and you have
+[05:44] the derivative. So let's compute some
+[05:46] derivatives. Let's actually use this in
+[05:48] practice. I'm going to show you this in
+[05:49] practice how to do this. And here's a
+[05:51] little code that's going to do it. First
+[05:53] I'm going to define a domain size 208
+[05:56] points. A linear space goes negative L
+[05:58] over2 to L over2 and n plus1 points. And
+[06:01] I just take out the first end points.
+[06:03] Remember the end the last point is same
+[06:04] as the first. I'm going to define two
+[06:06] functions hyperbolic secant hyperbolic
+[06:08] tangent because in fact we're going to
+[06:11] differentiate hyperbolic secant which we
+[06:14] can actually write down analytic
+[06:15] solution techniques for the first
+[06:17] derivative, second derivative, third
+[06:18] derivative and so forth. And we're going
+[06:20] to compare our method to the exact
+[06:23] derivatives that we can compute. Okay?
+[06:26] And so here's what we're going to do.
+[06:27] We're going to take this here's my
+[06:29] function and we're going to fft it.
+[06:30] That's called ut. So just NP FFT FFT U.
+[06:35] I'm now in the for domain. So all I have
+[06:37] to do is apply this formula. Once I'm in
+[06:39] the for domain, all I have to do is
+[06:40] multiply by I K.
+[06:44] Okay. So how do I define K? Well, couple
+[06:48] very important assumptions. The FFT
+[06:50] thinks that you're working on a 2 pi
+[06:52] periodic domain. But notice I structured
+[06:55] my entire algorithm to be on a domain
+[06:56] that's size L. So to take into account
+[07:00] this scaling difference between the 2 pi
+[07:01] and your L, here it is right here.
+[07:03] There's a 2 pi over L multiplication
+[07:06] that goes on right here. This is a
+[07:08] scaling factor. So that if you work on a
+[07:10] domain size L, this scales it down to 2
+[07:13] pi. What you're seeing here now are the
+[07:16] wave numbers. In other words, when you
+[07:17] do for a transform, you represent terms
+[07:19] of e to the i kx where it's like you
+[07:23] know cosine 1x cosine 2x cosine 3x.
+[07:26] Those are the integers that you have and
+[07:28] that's what these are here. Except for
+[07:31] you understand that you did this. You
+[07:34] did this thing when you did the
+[07:35] butterfly flipping. And so the range
+[07:38] goes from 0 to n /2 and then minus n /2
+[07:41] back to to zero. So this is the flip
+[07:44] that you have. FFT shift undoes it. But
+[07:47] we're going to use this because when we
+[07:48] take derivatives when FFT, it assumes
+[07:52] that we're in the shifted frame. And so
+[07:53] we're going to use this as our wave
+[07:55] numbers. And so to compute derivatives,
+[07:58] here's how easy it is. First derivative,
+[08:00] multiply by i k * ut. Second derivative
+[08:05] k^ 2 * ut. Third derivative
+[08:08] i k cubed, right? And then you just
+[08:11] invert these. Just do the inverse for a
+[08:13] transform, which is f oft.
+[08:16] And you're back in real space.
+[08:18] That's as simple as it gets. And in
+[08:20] fact, this is one of the most accurate
+[08:21] way to compute derivatives. if you have
+[08:24] periodic boundary conditions. Okay, so
+[08:27] anytime you have periodic boundary
+[08:28] conditions, you should definitely always
+[08:30] be thinking about using a 4A transform.
+[08:34] So here are the comparisons. The
+[08:36] original function is this blue here. So
+[08:38] it's just a Gaussian. And then you start
+[08:41] seeing for instance the first deriv is
+[08:42] in pink here. And we've compare put
+[08:44] we've plotted directly on there the dots
+[08:47] which are the exact solution. and
+[08:51] then the approximation which is a line
+[08:54] and the second and third derivative
+[08:55] there as well. In fact, these are highly
+[08:57] accurate derivatives for these
+[08:58] functions. And so what you have here is
+[09:00] a very simple way to produce derivatives
+[09:04] with an FFT assuming that you have
+[09:06] boundary conditions. This is about the
+[09:08] fastest way you can do a derivative and
+[09:09] one of the most accurate ways you can do
+[09:11] a derivative as well. Okay, and this
+[09:13] shows it. So this is again you can
+[09:15] download all of this from a git and run
+[09:17] through all this code. So you just have
+[09:19] it there for you to play around with.
+[09:23] So let's move on to sparse matrices. So
+[09:25] that's one of the issues is how do I do
+[09:27] derivatives practically with the f oft.
+[09:29] Another is how do I represent matrices
+[09:32] like this? It's mostly zeros. So just
+[09:35] think about the memory constraints. If
+[09:36] this is an n byn matrix then memory wise
+[09:39] I'd have to save order n squared to
+[09:43] compete keep this matrix a in memory.
+[09:46] But you notice it's almost all zeros. In
+[09:48] fact, there's only nine diagonals on
+[09:50] this matrix that matter. So really, I
+[09:52] should have 9 * n is all I need to keep
+[09:56] to represent this matrix. By the way,
+[09:59] for a long time in scientific computing,
+[10:01] people know this. They want to have a
+[10:03] small memory footprint and make use of
+[10:05] the fact that most differentiation
+[10:07] matrices are massively sparse. And so
+[10:11] they've invented an entire framework to
+[10:13] represent these data matrices. So I want
+[10:16] to start building this out in a code
+[10:18] base. So for instance, this is a top
+[10:20] view of that matrix where only the
+[10:22] nonzero elements show up as white. So
+[10:25] that's the structure of the matrix that
+[10:27] you have. And so what we want to do is
+[10:30] how do I build this matrix and only keep
+[10:33] the nonzero components in memory. Okay.
+[10:37] And you can do this with sparse sparse
+[10:39] diagonals. So you can bring this in
+[10:42] import from scypi
+[10:44] sparse import spice sparse diag and what
+[10:47] this is going to allow us to do is have
+[10:49] this infrastructure for sparity there.
+[10:51] Now I'm going to do a very simple
+[10:53] example of the matrix I just showed you
+[10:55] right which is this one here which what
+[10:57] I did is I assumed I have five points in
+[10:58] X five and Y which is not nearly enough
+[11:00] but just for illustrative purposes but
+[11:03] it's a 5x5 this becomes a 25x 25 matrix
+[11:06] and so it's five points in X five points
+[11:09] in Y so the total matrix is going to be
+[11:11] that squared and here's how you would do
+[11:13] it so first of all I mostly have
+[11:17] diagonals that either have ones on the
+[11:19] diagonals or occasional ones
+[11:22] or occasional zeros. So in fact this
+[11:25] structure of this matrix you really have
+[11:26] to study it to see it to see where for
+[11:29] instance on this off diagonal it's
+[11:30] mostly ones with an occasional zero
+[11:33] mostly ones with an occasional zero and
+[11:35] over here you get a one 0 0 0 1 0 0 0 1
+[11:40] so forth so building this matrix I've
+[11:43] said this before that you have to
+[11:44] understand how this matrix is built this
+[11:46] came directly as a consequence of the
+[11:48] discretization and x and y with periodic
+[11:51] boundary conditions
+[11:53] That was in the first lecture in this
+[11:55] series. And so it is really important.
+[11:59] Your entire job really is to organize
+[12:02] this matrix because once you have it,
+[12:05] the rest is going to be very easy for us
+[12:07] to do.
+[12:09] And here's how you build this matrix
+[12:10] though, right? You would start saying,
+[12:12] okay, I first got to be a vectors that
+[12:14] are mostly ones and then zero, ones and
+[12:16] zeros. So I build these all up in here.
+[12:18] And this is what exactly what this is
+[12:20] doing. So area point I put a zero or I
+[12:22] put a one depending if I have the 0 one
+[12:24] matrix. And so I'm going to build all
+[12:27] these. These are going to be my diagonal
+[12:29] elements. My nine diagonals I'm going to
+[12:31] lay down in that matrix. And how do I
+[12:33] put them down there is now I use this
+[12:38] essentially the spdx framework. So first
+[12:41] of all where are the diagonals? They're
+[12:43] this these are what the diagonals are.
+[12:44] These are the matrices that are going to
+[12:46] be in the diagonals. And you can verify
+[12:48] for yourself where they're going to be.
+[12:50] And this is going to be where they're
+[12:51] positioned. So the zero position is the
+[12:54] main diagonal. This is above the
+[12:55] diagonal. This is below the diagonal. So
+[12:57] one above di diagonal I'm going to put.
+[13:00] So on the diagonal zero I put
+[13:02] negative4s.
+[13:04] One above the diagonal is essentially
+[13:06] going to be this matrix E3. One below is
+[13:09] this E2. And you can look we just built
+[13:11] them. And then spag says tell me what
+[13:15] you're putting on where you're putting
+[13:17] it on and the size of this matrix. This
+[13:20] is the entire solution technique here.
+[13:22] And what this builds for you is it
+[13:24] builds a sparse diagonal matrix with
+[13:26] nine entries.
+[13:28] It is really critical you know how to
+[13:30] build this. This is the in fact the
+[13:32] entire solution technique del square s=
+[13:35] omega. You're mostly your job is to
+[13:37] understand how this matrix is built
+[13:39] because once you have it then it's
+[13:42] really easy to solve from there. But if
+[13:44] you don't know how to build this you
+[13:45] don't really know how to solve this.
+[13:47] Again we have to switch your mindset of
+[13:50] thinking about you are a manager of the
+[13:52] data and your job is to understand how
+[13:54] you're basically putting all your data
+[13:56] together in a compact way because the
+[13:58] rest of it's just going to be ax equal
+[13:59] to b.
+[14:01] So that's how we do a sparse model. Last
+[14:05] thing I want to cover is again so we've
+[14:09] got the FFT for fast solves sparse
+[14:11] representation. The last thing we want
+[14:13] to talk about is what about the
+[14:15] iterative solvers that are sort of
+[14:17] kind of higherend and a lot of these are
+[14:19] built in directly into scikitlearn or
+[14:22] sorry into python and site scypi
+[14:26] and so I want to go through some of
+[14:27] these because they're commonly used they
+[14:29] are used everywhere in practice for
+[14:30] largecale computing as a fast and
+[14:33] efficient way to solve these axe equal
+[14:35] to b problems. So I'm just going to
+[14:38] introduce two of them GMRES and BICG
+[14:41] stabs which are sort of common but
+[14:43] there's others that are out there and
+[14:45] essentially what it is you're going to
+[14:47] call in from the sparse linear algebra
+[14:48] package and notice that it's capable of
+[14:50] using sparse representations of matrices
+[14:53] but all you do is say the solution x is
+[14:56] gmraz a b so it's ax equal to b you give
+[14:59] me the a and the b solve that's it so
+[15:03] the blend above is you're you're
+[15:05] actually in notice this is coming from
+[15:07] the sparse linear algebra package and
+[15:09] you bring in GMRES or you bring in biccg
+[15:12] and you just give me the A and the B and
+[15:13] this thing will actually use these
+[15:15] advanced iteration techniques to solve
+[15:18] your problem directly that AX in an
+[15:21] efficient manner and the goal with these
+[15:23] is to beat order N squ right lmposition
+[15:28] is going to be your baseline target of
+[15:30] what you got to build beat which is N
+[15:32] squ and N squ is a lot to pay FFT T is N
+[15:37] log N. And if you can do an FFT, you do
+[15:39] an FFT. But sometimes the boundary
+[15:41] conditions aren't amanable to the FFT.
+[15:43] So you want to try to use something like
+[15:45] this.
+[15:47] And by the way, these algorithms have a
+[15:49] lot of different things you can bring
+[15:50] in, a lot of flags. You can specify how
+[15:53] accurate you want it to be. You have to
+[15:55] specify the number of iterations,
+[15:57] preconditioning matrices, the initial
+[15:59] guess vector. You always want to
+[16:01] initially guess it when you're time
+[16:02] stepping. you if you don't give it a
+[16:05] guess, it just starts off with a guess
+[16:06] of zeros. But what you want to do is
+[16:08] say, well, if I'm solving the solution,
+[16:10] the solution in the future is not that
+[16:12] big of a change from what it is right
+[16:13] now. So I'll use the current value of my
+[16:15] stream functions for instance as the
+[16:18] guess for the future, which is only
+[16:19] delta t into the future and that will
+[16:22] really cut down a number of iterations.
+[16:24] If you don't do this, it's a stupid way
+[16:25] to solve it. So you want to use this,
+[16:28] always use the x0, you can restart it
+[16:30] and so forth. So lot of optionality with
+[16:32] these codes. These are very
+[16:33] sophisticated. We're not going to go
+[16:34] into detail of how they're actually
+[16:36] structured and work, but they are
+[16:38] available to you really easily, just
+[16:40] like the FFT. One line of code and you
+[16:43] have all the power of this methodology
+[16:45] available to you to solve fairly
+[16:48] sophisticated problems that arise like
+[16:51] the ax equal to b we have for solving
+[16:53] that string function equation.
+[16:56] So that's kind of it. These are really
+[16:58] practical tips of things you actually
+[17:01] have to think about. These aren't just
+[17:03] esoteric. They're like every day. If
+[17:05] you're going to use FFT, if you're going
+[17:07] to represent these m discretization
+[17:09] matrices in sparse form and if you're
+[17:13] going to use some higherend iterative
+[17:14] schemes to beat the order n squared
+[17:17] bottleneck of a computational algorithm,
+[17:19] all these are not they're again not
+[17:22] esoteric. They're like generic things
+[17:23] that you have to be considering for
+[17:26] every time you start thinking about any
+[17:27] kind of serious PTE solvers that you're
+[17:30] going to be using in general.
