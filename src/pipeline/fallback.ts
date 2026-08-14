@@ -30,20 +30,36 @@ export async function fallbackTranscribe(videoId: string): Promise<TranscribeRes
 
   try {
     // Download auto-generated captions.
+    //
     // Batch ingests (a whole conference playlist) hammer YouTube hard enough to
-    // draw HTTP 429s, so back off and retry rather than failing the talk outright.
+    // draw HTTP 429s, and once a video is throttled the plain client keeps
+    // getting refused for hours. Browser impersonation clears it immediately —
+    // verified A/B on the same video, same minute: 429 without, 35KB with.
+    //
+    // Impersonation needs curl_cffi (0.10.x–0.15.x) importable by yt-dlp, so
+    // fall through to the default client when it isn't installed, and finally
+    // to a cached VTT from an earlier run.
     progress('Downloading auto-generated captions...');
-    try {
-      execSync(
-        `yt-dlp --write-auto-sub --sub-lang en --skip-download --sub-format vtt ` +
-        `--retries 5 --extractor-retries 3 --sleep-requests 2 ` +
-        `-o "${outputPath}" "${url}"`,
-        { stdio: 'pipe', timeout: 180000 }
-      );
-    } catch (e) {
-      // A 429 here is common mid-batch. If a previous run already left the
-      // captions in the temp dir, prefer those over failing the whole talk.
-      if (!existsSync(vttPath)) throw e;
+    const captionFlags =
+      '--write-auto-sub --sub-lang en --skip-download --sub-format vtt ' +
+      '--retries 5 --extractor-retries 3 --sleep-requests 2';
+
+    let downloadError: unknown = null;
+    for (const impersonate of ['--impersonate chrome ', '']) {
+      try {
+        execSync(
+          `yt-dlp ${impersonate}${captionFlags} -o "${outputPath}" "${url}"`,
+          { stdio: 'pipe', timeout: 180000 }
+        );
+        downloadError = null;
+        break;
+      } catch (e) {
+        downloadError = e;
+      }
+    }
+
+    if (downloadError) {
+      if (!existsSync(vttPath)) throw downloadError;
       warn('Caption download failed — reusing cached captions from a previous run');
     }
 
