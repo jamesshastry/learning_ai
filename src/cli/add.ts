@@ -6,6 +6,7 @@ import { readYaml, writeYaml, ensureDir } from '../utils/files.js';
 import { loadConfig } from '../utils/config.js';
 import { success, error, info, progress } from '../utils/logger.js';
 import type { CourseConfig, PlaylistVideo } from '../types.js';
+import { artifactConfigPath, readArtifactConfigAt, writeArtifactConfigAt } from '../utils/artifacts.js';
 
 /**
  * Register the `learn add` command.
@@ -40,7 +41,7 @@ export function addCommand(program: Command): void {
         // Check if course already exists
         const courseDir = resolve(config.projectRoot, 'courses', courseName);
         const courseYamlPath = resolve(courseDir, 'course.yaml');
-        const existing = readYaml<CourseConfig>(courseYamlPath);
+        const existing = readArtifactConfigAt(courseYamlPath);
         if (existing) {
           error(`Course "${courseName}" already exists at ${courseDir}`);
           process.exit(1);
@@ -90,7 +91,7 @@ export function addCommand(program: Command): void {
 
         // Write course.yaml
         ensureDir(courseDir);
-        writeYaml(courseYamlPath, courseConfig);
+        writeArtifactConfigAt(courseYamlPath, courseConfig);
         ensureDir(resolve(courseDir, 'lectures'));
 
         if (videos.length > 0) {
@@ -118,8 +119,8 @@ export function addCommand(program: Command): void {
     .action(async (courseName: string, youtubeUrl: string, opts: { title?: string }) => {
       try {
         const config = loadConfig();
-        const courseYamlPath = resolve(config.projectRoot, 'courses', courseName, 'course.yaml');
-        const courseConfig = readYaml<CourseConfig>(courseYamlPath);
+        const courseYamlPath = artifactConfigPath(config.projectRoot, courseName);
+        const courseConfig = readArtifactConfigAt(courseYamlPath);
 
         if (!courseConfig) {
           error(`Course "${courseName}" not found. Run \`learn add --name ${courseName} --empty\` first.`);
@@ -151,7 +152,7 @@ export function addCommand(program: Command): void {
           status: 'pending',
         });
 
-        writeYaml(courseYamlPath, courseConfig);
+        writeArtifactConfigAt(courseYamlPath, courseConfig);
         success(`Added lecture ${nextId}: ${title}`);
         info(`Process with: learn process "${youtubeUrl}" --course ${courseName}`);
       } catch (e) {

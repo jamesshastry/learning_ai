@@ -8,6 +8,7 @@ import { analyzeLecture } from '../pipeline/analyze.js';
 import { analyzeLectureGemini } from '../pipeline/analyze-gemini.js';
 import type { CourseConfig, TranscriptSegment } from '../types.js';
 import chalk from 'chalk';
+import { artifactConfigPath, artifactItemsDir, readArtifactConfigAt } from '../utils/artifacts.js';
 
 /**
  * Register the `learn reprocess` command.
@@ -39,7 +40,7 @@ export function reprocessCommand(program: Command): void {
           process.exit(1);
         }
 
-        const lecturesDir = resolve(config.projectRoot, 'courses', courseName, 'lectures');
+        const lecturesDir = artifactItemsDir(config.projectRoot, courseName);
         if (!existsSync(lecturesDir)) {
           error(`Course "${courseName}" not found.`);
           process.exit(1);
@@ -81,8 +82,8 @@ export function reprocessCommand(program: Command): void {
           });
 
         // Get lecture title from the course config
-        const courseConfig = readYaml<CourseConfig>(
-          resolve(config.projectRoot, 'courses', courseName, 'course.yaml')
+        const courseConfig = readArtifactConfigAt(
+          artifactConfigPath(config.projectRoot, courseName)
         );
         const lecture = courseConfig?.lectures.find(l => l.id === paddedId);
         const title = lecture?.title ?? matchingDir.replace(/^\d+-/, '').replace(/-/g, ' ');

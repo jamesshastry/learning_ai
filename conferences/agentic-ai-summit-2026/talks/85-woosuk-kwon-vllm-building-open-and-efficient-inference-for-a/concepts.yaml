@@ -1,0 +1,110 @@
+concepts:
+  - name: vLLM
+    aliases: [vLLM inference engine]
+    definition: >-
+      Open-source LLM inference engine started ~3 years ago at UC Berkeley, exposing an
+      offline Python batch API (LLM.generate) and an OpenAI/Anthropic-compatible online
+      server (vllm serve) while handling model loading, scheduling, and memory internally.
+    tags: [llm-inference, open-source, serving]
+    timestamps: ["00:23", "01:05"]
+
+  - name: Workload-Aware Model Parallelism
+    aliases: [parallelism tuning, mixed parallelism]
+    definition: >-
+      The practice of selecting and tuning among vLLM's seven parallelism types (tensor,
+      pipeline, data, expert, sequence, and two context parallelisms) for a specific model,
+      cluster, and workload shape, since no single configuration is universally optimal.
+    tags: [model-parallelism, performance-tuning, distributed-inference]
+    timestamps: ["04:21", "05:30", "07:10"]
+    relations:
+      - target: vLLM
+        type: component_of
+        note: vLLM implements all seven parallelisms and their mixtures as a common substrate
+      - target: Decode Context Parallelism
+        type: enables
+        note: decode context parallelism is one of the strategies in the tunable space
+
+  - name: Decode Context Parallelism
+    aliases: [context parallelism for decode]
+    definition: >-
+      A parallelism strategy that shards work around the KV cache during decoding; unlike
+      tensor, pipeline, data, expert, and sequence parallelism, it has no counterpart in
+      the training world and is specific to inference.
+    tags: [model-parallelism, kv-cache, decoding]
+    timestamps: ["04:44"]
+    relations:
+      - target: Workload-Aware Model Parallelism
+        type: instance_of
+        note: one of the seven parallelism types vLLM must select and tune among
+
+  - name: Hybrid Attention Models
+    aliases: [hybrid models, mixed attention]
+    definition: >-
+      Modern LLMs that interleave global (full) attention layers with cheaper mechanisms
+      such as sliding-window or linear attention (e.g. Kimi Delta Attention), which is what
+      makes ~1M-token contexts feasible since global attention alone is too memory-hungry.
+    tags: [long-context, attention, linear-attention]
+    timestamps: ["07:56"]
+    relations:
+      - target: Dynamic KV Cache Partitioning
+        type: enabled_by
+        note: their divergent per-layer memory behavior is what forces dynamic memory splits
+
+  - name: Dynamic KV Cache Partitioning
+    aliases: [shared memory pool, dynamic partitioning]
+    definition: >-
+      vLLM's replacement for statically reserving fixed percentages of GPU memory per
+      attention type: a single shared memory pool with a per-attention-type allocator, so
+      linearly growing full-attention KV and fixed-size linear-attention state rebalance
+      automatically as batch size and context length change.
+    tags: [kv-cache, memory-management, gpu]
+    timestamps: ["09:20", "09:45"]
+    relations:
+      - target: vLLM
+        type: component_of
+        note: implemented inside the engine so users never tune the split themselves
+      - target: Hybrid Attention Models
+        type: enables
+        note: makes serving mixed-attention architectures practical without wasted memory
+
+  - name: KV Connector
+    aliases: [KV cache offloading, hierarchical KV cache]
+    definition: >-
+      A vLLM abstraction that stores idle KV cache from long-lived, intermittent agent
+      sessions to external memory (CPU RAM, disk, or distributed pools like Mooncake) and
+      brings it back on demand, so previous-turn tokens are never recomputed.
+    tags: [kv-cache, agents, long-context, memory-hierarchy]
+    timestamps: ["10:55", "12:00"]
+    relations:
+      - target: Prefill Disaggregation
+        type: enables
+        note: the same abstraction carries KV movement between prefill and decode instances
+      - target: vLLM
+        type: component_of
+        note: core mechanism for multi-turn agent session performance
+
+  - name: Prefill Disaggregation
+    aliases: [prefill/decode disaggregation, disaggregated serving]
+    definition: >-
+      A serving topology in which distinct GPU groups run prefill and decode, requiring
+      dynamic KV cache movement from prefill instances to decode instances or to a
+      distributed KV storage pool; the DeepSeek B200 prefill tuning example used this setup.
+    tags: [serving-architecture, kv-cache, distributed-inference]
+    timestamps: ["05:30", "12:24"]
+    relations:
+      - target: Workload-Aware Model Parallelism
+        type: contrasts_with
+        note: disaggregation changes the workload shape, so the optimal parallelism differs from single-host TP
+
+  - name: Hardware Backend Plug-in
+    aliases: [multi-backend support, accelerator plug-in]
+    definition: >-
+      vLLM's extension structure that lets 10+ accelerator families (NVIDIA GPU, Google TPU,
+      AMD GPU, and other industry chips) share the engine core while customizing
+      backend-specific parts, motivated by token demand exceeding global GPU supply.
+    tags: [hardware, tpu, gpu, portability]
+    timestamps: ["13:01", "13:38"]
+    relations:
+      - target: vLLM
+        type: extends
+        note: extends the engine to all available compute behind a standardized inference API

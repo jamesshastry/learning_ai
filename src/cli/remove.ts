@@ -5,6 +5,7 @@ import { loadConfig } from '../utils/config.js';
 import { readYaml, writeYaml } from '../utils/files.js';
 import { success, error, info, warn } from '../utils/logger.js';
 import type { CourseConfig } from '../types.js';
+import { artifactConfigPath, artifactItemsDir, readArtifactConfigAt, writeArtifactConfigAt } from '../utils/artifacts.js';
 
 /**
  * Register the `learn remove` command.
@@ -19,8 +20,8 @@ export function removeCommand(program: Command): void {
     .action(async (courseName: string, lectureId: string, opts: { keepFiles: boolean }) => {
       try {
         const config = loadConfig();
-        const courseYamlPath = resolve(config.projectRoot, 'courses', courseName, 'course.yaml');
-        const courseConfig = readYaml<CourseConfig>(courseYamlPath);
+        const courseYamlPath = artifactConfigPath(config.projectRoot, courseName);
+        const courseConfig = readArtifactConfigAt(courseYamlPath);
 
         if (!courseConfig) {
           error(`Course "${courseName}" not found.`);
@@ -42,12 +43,12 @@ export function removeCommand(program: Command): void {
 
         // Remove from YAML
         courseConfig.lectures.splice(lectureIndex, 1);
-        writeYaml(courseYamlPath, courseConfig);
+        writeArtifactConfigAt(courseYamlPath, courseConfig);
 
         // Remove files from disk
         if (!opts.keepFiles) {
           const { readdirSync, existsSync } = await import('fs');
-          const lecturesDir = resolve(config.projectRoot, 'courses', courseName, 'lectures');
+          const lecturesDir = artifactItemsDir(config.projectRoot, courseName);
           if (existsSync(lecturesDir)) {
             const matchingDirs = readdirSync(lecturesDir).filter(d =>
               d.split('-')[0] === paddedId

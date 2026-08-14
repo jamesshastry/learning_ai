@@ -6,6 +6,7 @@ import { GoogleGenAI } from '@google/genai';
 import { loadConfig, defaultModel } from '../utils/config.js';
 import { readText, writeText } from '../utils/files.js';
 import { success, error, info, progress } from '../utils/logger.js';
+import { artifactItemsDir } from '../utils/artifacts.js';
 
 /**
  * Register the `learn translate` command.
@@ -37,7 +38,7 @@ export function translateCommand(program: Command): void {
           process.exit(1);
         }
 
-        const lecturesDir = resolve(config.projectRoot, 'courses', courseName, 'lectures');
+        const lecturesDir = artifactItemsDir(config.projectRoot, courseName);
         if (!existsSync(lecturesDir)) {
           error(`Course "${courseName}" not found.`);
           process.exit(1);

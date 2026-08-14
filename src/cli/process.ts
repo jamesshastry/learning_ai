@@ -10,6 +10,7 @@ import { analyzeLecture } from '../pipeline/analyze.js';
 import { analyzeLectureGemini } from '../pipeline/analyze-gemini.js';
 import { slugify } from '../pipeline/playlist.js';
 import type { CourseConfig, TranscribeResult, TranscriptSegment, AnalysisResult } from '../types.js';
+import { artifactConfigPath, readArtifactConfigAt, writeArtifactConfigAt } from '../utils/artifacts.js';
 
 /**
  * Register the `learn process` command.
@@ -54,8 +55,8 @@ export function processCommand(program: Command): void {
       }
 
       const courseName = opts.course.toLowerCase();
-      const courseYamlPath = resolve(config.projectRoot, 'courses', courseName, 'course.yaml');
-      const courseConfig = readYaml<CourseConfig>(courseYamlPath);
+      const courseYamlPath = artifactConfigPath(config.projectRoot, courseName);
+      const courseConfig = readArtifactConfigAt(courseYamlPath);
 
       if (!courseConfig) {
         error(`Course "${courseName}" not found. Run \`learn add\` first.`);
@@ -107,7 +108,7 @@ export function processCommand(program: Command): void {
           result = await fallbackTranscribe(videoId);
         } else {
           lecture.status = 'transcribing';
-          writeYaml(courseYamlPath, courseConfig);
+          writeArtifactConfigAt(courseYamlPath, courseConfig);
 
           result = await transcribeVideo(videoId);
           if (!result) {
@@ -139,7 +140,7 @@ export function processCommand(program: Command): void {
           const providerLabel = provider === 'claude' ? 'Claude' : 'Gemini';
           step(4, totalSteps, `Analyzing with ${providerLabel}...`);
           lecture.status = 'analyzing';
-          writeYaml(courseYamlPath, courseConfig);
+          writeArtifactConfigAt(courseYamlPath, courseConfig);
 
           analysis = await runAnalysis(
             provider, result.segments, lecture.title,
@@ -180,7 +181,7 @@ export function processCommand(program: Command): void {
         } else {
           lecture.status = analysis && analysis.concepts.length > 0 ? 'completed' : 'partial';
         }
-        writeYaml(courseYamlPath, courseConfig);
+        writeArtifactConfigAt(courseYamlPath, courseConfig);
 
         success(`Processed: ${lecture.title}`);
         info(`Transcript: ${resolve(lectureDir, 'transcript.txt')}`);
@@ -195,7 +196,7 @@ export function processCommand(program: Command): void {
       } catch (e) {
         lecture.status = 'error';
         lecture.error = (e as Error).message;
-        writeYaml(courseYamlPath, courseConfig);
+        writeArtifactConfigAt(courseYamlPath, courseConfig);
         error(`Processing failed: ${(e as Error).message}`);
         process.exit(1);
       }

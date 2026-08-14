@@ -6,6 +6,7 @@ import { readYaml, writeYaml } from '../utils/files.js';
 import { success, error, info } from '../utils/logger.js';
 import type { CourseConfig, ConceptsYaml } from '../types.js';
 import chalk from 'chalk';
+import { artifactConfigPath, artifactItemsDir, artifactNames, readArtifactConfigAt, writeArtifactConfigAt } from '../utils/artifacts.js';
 
 /**
  * Register the `learn tag` command.
@@ -21,8 +22,8 @@ export function tagCommand(program: Command): void {
     .action(async (courseName: string, lectureId: string, opts: { add?: string; remove?: string }) => {
       try {
         const config = loadConfig();
-        const courseYamlPath = resolve(config.projectRoot, 'courses', courseName, 'course.yaml');
-        const courseConfig = readYaml<CourseConfig>(courseYamlPath);
+        const courseYamlPath = artifactConfigPath(config.projectRoot, courseName);
+        const courseConfig = readArtifactConfigAt(courseYamlPath);
 
         if (!courseConfig) {
           error(`Course "${courseName}" not found.`);
@@ -45,7 +46,7 @@ export function tagCommand(program: Command): void {
 
         // Auto-derive tags from concepts if no manual tags exist
         if (currentTags.size === 0 && !opts.add) {
-          const lecturesDir = resolve(config.projectRoot, 'courses', courseName, 'lectures');
+          const lecturesDir = artifactItemsDir(config.projectRoot, courseName);
           const matchingDir = readdirSync(lecturesDir).find(d => d.split('-')[0] === paddedId);
           if (matchingDir) {
             const concepts = readYaml<ConceptsYaml>(resolve(lecturesDir, matchingDir, 'concepts.yaml'));
@@ -63,13 +64,13 @@ export function tagCommand(program: Command): void {
           const newTags = opts.add.split(',').map(t => t.trim().toLowerCase());
           for (const tag of newTags) currentTags.add(tag);
           lecture.tags = Array.from(currentTags);
-          writeYaml(courseYamlPath, courseConfig);
+          writeArtifactConfigAt(courseYamlPath, courseConfig);
           success(`Tags updated for lecture ${paddedId}: ${Array.from(currentTags).join(', ')}`);
         } else if (opts.remove) {
           const removeTags = opts.remove.split(',').map(t => t.trim().toLowerCase());
           for (const tag of removeTags) currentTags.delete(tag);
           lecture.tags = Array.from(currentTags);
-          writeYaml(courseYamlPath, courseConfig);
+          writeArtifactConfigAt(courseYamlPath, courseConfig);
           success(`Tags updated for lecture ${paddedId}: ${Array.from(currentTags).join(', ')}`);
         } else {
           // Display current tags
@@ -102,23 +103,22 @@ export function lecturesCommand(program: Command): void {
     .action(async (opts: { tag?: string; unwatched: boolean; course?: string }) => {
       try {
         const config = loadConfig();
-        const coursesDir = resolve(config.projectRoot, 'courses');
 
-        if (!existsSync(coursesDir)) {
+        if (artifactNames(config.projectRoot).length === 0) {
           info('No courses found.');
           return;
         }
 
         const courseDirs = opts.course
           ? [opts.course]
-          : readdirSync(coursesDir).filter(d => d !== 'synthesis' && !d.startsWith('.'));
+          : artifactNames(config.projectRoot);
 
         const tagLower = opts.tag?.toLowerCase();
         let totalMatches = 0;
 
         for (const courseDir of courseDirs) {
-          const courseConfig = readYaml<CourseConfig>(
-            resolve(coursesDir, courseDir, 'course.yaml')
+          const courseConfig = readArtifactConfigAt(
+            artifactConfigPath(config.projectRoot, courseDir)
           );
           if (!courseConfig) continue;
 
@@ -135,7 +135,7 @@ export function lecturesCommand(program: Command): void {
 
               if (!hasManualTag) {
                 // Check concept tags
-                const lecturesDir = resolve(coursesDir, courseDir, 'lectures');
+                const lecturesDir = artifactItemsDir(config.projectRoot, courseDir);
                 const matchingDir = readdirSync(lecturesDir).find(d =>
                   d.split('-')[0] === lecture.id
                 );

@@ -6,6 +6,7 @@ import { GoogleGenAI } from '@google/genai';
 import { loadConfig, defaultModel } from '../utils/config.js';
 import { readText, writeText, ensureDir } from '../utils/files.js';
 import { success, error, info, progress } from '../utils/logger.js';
+import { artifactItemsDir } from '../utils/artifacts.js';
 
 /**
  * Register the `learn compare` command.
@@ -49,7 +50,7 @@ export function compareCommand(program: Command): void {
             return;
           }
 
-          const lecturesDir = resolve(config.projectRoot, 'courses', courseName, 'lectures');
+          const lecturesDir = artifactItemsDir(config.projectRoot, courseName);
           if (!existsSync(lecturesDir)) {
             error(`Course "${courseName}" not found.`);
             process.exit(1);

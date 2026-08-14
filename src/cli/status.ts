@@ -1,11 +1,9 @@
 import { Command } from 'commander';
-import { resolve } from 'path';
-import { existsSync, readdirSync } from 'fs';
 import { loadConfig } from '../utils/config.js';
-import { readYaml } from '../utils/files.js';
 import { error, info, formatStatus, formatDuration } from '../utils/logger.js';
 import type { CourseConfig } from '../types.js';
 import chalk from 'chalk';
+import { loadAllArtifacts, loadArtifact } from '../utils/artifacts.js';
 
 /**
  * Register the `learn status` command.
@@ -19,44 +17,28 @@ export function statusCommand(program: Command): void {
     .action(async (courseName?: string) => {
       try {
         const config = loadConfig();
-        const coursesDir = resolve(config.projectRoot, 'courses');
-
-        if (!existsSync(coursesDir)) {
-          info('No courses found. Run `learn add` to add a course.');
-          return;
-        }
 
         if (courseName) {
-          // Show status for a specific course
-          const courseYamlPath = resolve(coursesDir, courseName, 'course.yaml');
-          const courseConfig = readYaml<CourseConfig>(courseYamlPath);
-          if (!courseConfig) {
-            error(`Course "${courseName}" not found.`);
+          // Show status for a specific course or conference
+          const artifact = loadArtifact(config.projectRoot, courseName);
+          if (!artifact) {
+            error(`No course or conference named "${courseName}".`);
             process.exit(1);
+            return;
           }
-          printCourseStatus(courseConfig);
+          printCourseStatus(artifact.config, artifact.ref.itemLabel);
         } else {
-          // Show status for all courses
-          const courseDirs = readdirSync(coursesDir)
-            .filter(d => {
-              const yamlPath = resolve(coursesDir, d, 'course.yaml');
-              return existsSync(yamlPath);
-            })
-            .sort();
+          // Show status for everything in the library
+          const artifacts = loadAllArtifacts(config.projectRoot);
 
-          if (courseDirs.length === 0) {
-            info('No courses found. Run `learn add` to add a course.');
+          if (artifacts.length === 0) {
+            info('Nothing tracked yet. Run `learn add` or `learn conference add`.');
             return;
           }
 
-          for (const dir of courseDirs) {
-            const courseConfig = readYaml<CourseConfig>(
-              resolve(coursesDir, dir, 'course.yaml')
-            );
-            if (courseConfig) {
-              printCourseStatus(courseConfig);
-              console.log(); // Blank line between courses
-            }
+          for (const artifact of artifacts) {
+            printCourseStatus(artifact.config, artifact.ref.itemLabel);
+            console.log(); // Blank line between artifacts
           }
         }
       } catch (e) {
@@ -67,9 +49,12 @@ export function statusCommand(program: Command): void {
 }
 
 /**
- * Print formatted status for a single course.
+ * Print formatted status for a single artifact.
+ *
+ * `itemLabel` is "lecture" for courses and "talk" for conferences — the
+ * counts and per-item lines are otherwise identical.
  */
-function printCourseStatus(course: CourseConfig): void {
+function printCourseStatus(course: CourseConfig, itemLabel = 'lecture'): void {
   const university = course.university ? ` (${course.university})` : '';
   console.log(chalk.bold(`${course.name.toUpperCase()} ${course.title}${university}`));
 
@@ -102,7 +87,8 @@ function printCourseStatus(course: CourseConfig): void {
     counts.pending > 0 ? chalk.dim(`${counts.pending} pending`) : null,
   ].filter(Boolean);
 
-  console.log(`  Lectures: ${parts.join(' | ')}`);
+  const heading = `${itemLabel.charAt(0).toUpperCase()}${itemLabel.slice(1)}s`;
+  console.log(`  ${heading}: ${parts.join(' | ')}`);
 
   for (const lecture of course.lectures) {
     const status = formatStatus(lecture.status);

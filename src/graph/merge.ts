@@ -3,6 +3,7 @@ import { resolve } from 'path';
 import { readYaml } from '../utils/files.js';
 import { debug, info, warn } from '../utils/logger.js';
 import type { Concept, ConceptsYaml, ConceptRelation } from '../types.js';
+import { artifactItemsDir, artifactNames } from '../utils/artifacts.js';
 
 /**
  * A merged concept in the knowledge graph.
@@ -239,12 +240,11 @@ function loadAllConcepts(projectRoot: string): Array<{
   lectureId: string;
 }> {
   const entries: Array<{ concept: Concept; course: string; lectureId: string }> = [];
-  const coursesDir = resolve(projectRoot, 'courses');
 
-  if (!existsSync(coursesDir)) return entries;
+  if (artifactNames(projectRoot).length === 0) return entries;
 
-  for (const courseDir of readdirSync(coursesDir)) {
-    const lecturesDir = resolve(coursesDir, courseDir, 'lectures');
+  for (const courseDir of artifactNames(projectRoot)) {
+    const lecturesDir = artifactItemsDir(projectRoot, courseDir);
     if (!existsSync(lecturesDir)) continue;
 
     for (const lectureDir of readdirSync(lecturesDir)) {

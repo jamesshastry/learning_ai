@@ -6,6 +6,7 @@ import { readYaml } from '../utils/files.js';
 import { error, info } from '../utils/logger.js';
 import type { CourseConfig } from '../types.js';
 import chalk from 'chalk';
+import { artifactConfigPath, artifactNames, readArtifactConfigAt } from '../utils/artifacts.js';
 
 interface ScoredLecture {
   course: string;
@@ -33,9 +34,8 @@ export function nextCommand(program: Command): void {
     .action(async (opts: { focus?: string; count: string }) => {
       try {
         const config = loadConfig();
-        const coursesDir = resolve(config.projectRoot, 'courses');
 
-        if (!existsSync(coursesDir)) {
+        if (artifactNames(config.projectRoot).length === 0) {
           info('No courses found.');
           return;
         }
@@ -43,12 +43,12 @@ export function nextCommand(program: Command): void {
         const count = parseInt(opts.count, 10) || 3;
         const candidates: ScoredLecture[] = [];
 
-        const courseDirs = readdirSync(coursesDir)
+        const courseDirs = artifactNames(config.projectRoot)
           .filter(d => d !== 'synthesis' && !d.startsWith('.'));
 
         for (const courseDir of courseDirs) {
-          const courseConfig = readYaml<CourseConfig>(
-            resolve(coursesDir, courseDir, 'course.yaml')
+          const courseConfig = readArtifactConfigAt(
+            artifactConfigPath(config.projectRoot, courseDir)
           );
           if (!courseConfig) continue;
 

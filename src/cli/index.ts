@@ -31,6 +31,7 @@ import { scheduleCommand } from './schedule.js';
 import { translateCommand } from './translate.js';
 import { obsidianCommand } from './obsidian.js';
 import { auditCommand } from './audit.js';
+import { conferenceCommand } from './conference.js';
 
 const program = new Command();
 
@@ -39,8 +40,9 @@ program
   .description('Personal learning acceleration system for AI courses')
   .version('0.4.0');
 
-// Course management
+// Artifact management
 addCommand(program);
+conferenceCommand(program);
 statusCommand(program);
 refreshCommand(program);
 removeCommand(program);

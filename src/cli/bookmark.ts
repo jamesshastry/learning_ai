@@ -6,6 +6,7 @@ import { readYaml, writeYaml, readText } from '../utils/files.js';
 import { success, error, info } from '../utils/logger.js';
 import type { CourseConfig } from '../types.js';
 import chalk from 'chalk';
+import { artifactConfigPath, readArtifactConfigAt, writeArtifactConfigAt } from '../utils/artifacts.js';
 
 interface Bookmark {
   timestamp: string;
@@ -38,8 +39,8 @@ export function bookmarkCommand(program: Command): void {
     ) => {
       try {
         const config = loadConfig();
-        const courseYamlPath = resolve(config.projectRoot, 'courses', courseName, 'course.yaml');
-        const courseConfig = readYaml<CourseConfig>(courseYamlPath);
+        const courseYamlPath = artifactConfigPath(config.projectRoot, courseName);
+        const courseConfig = readArtifactConfigAt(courseYamlPath);
 
         if (!courseConfig) {
           error(`Course "${courseName}" not found.`);
@@ -85,7 +86,7 @@ export function bookmarkCommand(program: Command): void {
           if (lecture.bookmarks.length === before) {
             warn(`No bookmark found at ${opts.remove}`);
           } else {
-            writeYaml(courseYamlPath, courseConfig);
+            writeArtifactConfigAt(courseYamlPath, courseConfig);
             success(`Removed bookmark at ${opts.remove}`);
           }
           return;
@@ -107,7 +108,7 @@ export function bookmarkCommand(program: Command): void {
         // Sort by timestamp
         lecture.bookmarks.sort((a, b) => a.timestamp.localeCompare(b.timestamp));
 
-        writeYaml(courseYamlPath, courseConfig);
+        writeArtifactConfigAt(courseYamlPath, courseConfig);
 
         const videoUrl = lecture.video_id
           ? `\n  → https://youtube.com/watch?v=${lecture.video_id}&t=${timestampToSeconds(timestamp)}`

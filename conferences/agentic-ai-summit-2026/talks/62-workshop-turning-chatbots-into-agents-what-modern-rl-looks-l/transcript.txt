@@ -1,0 +1,938 @@
+[00:02] Hey everyone, I'm Muhammad. I'm a
+[00:03] developer relations engineer at Daytona.
+[00:06] Um, at Daytona, for those of you who
+[00:08] don't know, we build infrastructure for
+[00:10] running agents and their workloads. Um,
+[00:13] so we basically provide computers you
+[00:15] can create through an API and compose
+[00:17] uh, you know, choose their operating
+[00:18] system, choose however many CPUs, how
+[00:21] much RAM, uh, disk, etc. And the two
+[00:24] primary use cases um why people use this
+[00:27] are for running agents in the background
+[00:29] are on the cloud and also um for
+[00:31] reinforcement learning. Um
+[00:34] and so like to kind of understand that
+[00:37] is like when you train an agent the
+[00:39] model learns by doing the task um and
+[00:40] coding agents or computer use agents
+[00:42] they need a compute environment to
+[00:44] perform those tasks. And so um our
+[00:46] infrastructure happens to be pretty well
+[00:47] suited um for that use case. And um yeah
+[00:51] the uh the talk or the workshop is kind
+[00:54] of about how we came to this point like
+[00:56] how exactly we went from you know chat
+[00:58] bots to today's agents. Um you know a
+[01:01] few years ago
+[01:03] uh the state of the art was like an LLM
+[01:06] that you um sort of treated as like a I
+[01:09] don't know question and answer
+[01:10] assistant. It would sometimes be helpful
+[01:13] um but it couldn't actually do anything.
+[01:14] But now they they can they can act. And
+[01:17] so,
+[01:18] um, yeah, I that's going to be the
+[01:22] presentation essentially. Um, so the
+[01:24] first half I'm going to be kind of going
+[01:26] over the history, how we got to the
+[01:29] current point. And the second half, my
+[01:30] colleague Lou is going to be going over
+[01:32] kind of like where Daytona fits into
+[01:34] this and some of the more modern
+[01:36] techniques um that uh our infrastructure
+[01:40] shines in.
+[01:44] Um, cool. So I think like um you know
+[01:48] everyone is probably somewhat familiar
+[01:50] with this like the classic uh you know
+[01:52] terminal agent um this is an example of
+[01:54] Kim K3
+[01:57] um
+[01:58] you know you give it a prompt to fix a
+[02:01] bug you know uh implement a feature and
+[02:03] it starts running a bunch of commands
+[02:06] writing files etc. Um now I want you to
+[02:11] consider let me see if I can go to the
+[02:13] next slide
+[02:16] this is the same model um given the same
+[02:18] you know tools um all LLS SQL or not the
+[02:21] same model same harness same tools uh
+[02:24] but it's GPT2 so this is a model from
+[02:26] seven years ago and so when you send the
+[02:27] same prompt um it just it just breaks it
+[02:31] doesn't know what to do and um yeah
+[02:34] that's kind of the main point is
+[02:36] understanding you
+[02:38] how the difference between these two
+[02:40] slides. Um,
+[02:42] and kind of the I guess the short answer
+[02:46] is reinforcement learning. Um,
+[02:48] but what's interesting is like there was
+[02:52] sort of two uh developments happening at
+[02:54] the same time. One is um you know people
+[02:57] kind of uh reinforcement learning is not
+[03:00] a new thing. It's been
+[03:03] um been a thing for multiple decades.
+[03:06] Really just what changes kind of the the
+[03:08] model behind it and um what get what
+[03:11] gets rewarded. And so this is sort of a
+[03:14] timeline of um what I'll be talking
+[03:16] about.
+[03:18] And it's helpful to also understand like
+[03:23] um how an LLM works
+[03:27] and to kind of get a uh to get a better
+[03:30] understanding later on when we talk
+[03:31] about like what gets rewarded, how does
+[03:34] you know a model actually learn, what
+[03:35] does learning really mean? Um and so
+[03:38] like this is kind of the the most basic
+[03:40] um example of an LLM. So you have like
+[03:45] you know it's writing a sentence and the
+[03:47] next token is calculated by sampling
+[03:50] from a probability distribution. And so
+[03:52] like at each step you know you have um
+[03:57] a certain amount of tokens to choose
+[03:59] from. Some are more likely, some are
+[04:00] less likely. Um sometimes the least
+[04:02] likely one that gets picked. Um and so
+[04:05] yeah, I think this architecture is not
+[04:07] um probably super new to most people,
+[04:12] but
+[04:13] um yeah, that's that's sort of the
+[04:16] motivation behind uh or the background
+[04:19] behind like what what pre-training is.
+[04:23] Um so you want to make the model output
+[04:27] u the whatever you're training it on. So
+[04:30] if you're training it to be a helpful
+[04:32] assistant or um maybe it's just like
+[04:35] completing a Wikipedia page entry,
+[04:39] you kind of let the model, you know,
+[04:41] output what it thinks is the most likely
+[04:45] next token and then grade it based on
+[04:47] the actual ground truth. Um so this is
+[04:49] sort of a example of um see sort of a
+[04:55] like a zooming in on how it works. So
+[04:57] you have at the top is the ground truth
+[05:01] of what the model is being graded on and
+[05:04] then the bottom is each token that I
+[05:06] outputed and so you can kind of go
+[05:08] through each step. So like right now
+[05:10] we'll just look at this token at the end
+[05:12] crew. Um,
+[05:15] we see that like
+[05:18] the so when the model was
+[05:22] sorry when the model was um you know
+[05:26] prior to this step where its weights got
+[05:28] updated
+[05:30] um the probability at the time was
+[05:34] um 61%. And then you know when the loss
+[05:39] gets calculated which the loss is just
+[05:42] um
+[05:43] the negative log probability that step
+[05:46] gets applied to its weights and then all
+[05:48] the kind of previous tokens uh the
+[05:51] weights get updated to be uh to match
+[05:54] the ground truth more often. Um, so you
+[05:57] can kind of go, you know, you can see
+[05:59] each one. It's a little bit of a
+[06:01] cluttered slide. Hopefully some of you
+[06:02] guys can read it, but yeah, you can see
+[06:04] exactly how the weights and uh the
+[06:07] probabilities got updated.
+[06:11] Um,
+[06:13] and so you know after you kind of had
+[06:16] like models that just completed the
+[06:19] sentence and a pattern that kind of
+[06:21] emerged from that is you could show it a
+[06:24] um pattern where let's say you have like
+[06:29] for example this is a sort of a a toy
+[06:30] pattern but um I guess more realistic
+[06:34] example would be
+[06:36] if you had a you know a list of Python
+[06:39] functions and then you wanted it to fill
+[06:40] in like the fourth one, then it would
+[06:43] know somehow that uh it would learn from
+[06:46] the three patterns that you showed it in
+[06:47] the input and then like um pretty
+[06:50] accurately predict what the fourth one
+[06:52] would look like based on that pattern
+[06:53] that you showed it. Um and that's all,
+[06:56] you know, just in the prompts. You
+[06:57] didn't that didn't require any like um
+[07:00] you know, teaching the model to do that.
+[07:01] It just saw the pattern and and kind of
+[07:03] learned. Um,
+[07:05] and so like the point is like nobody
+[07:07] really this is kind of a emergent
+[07:10] property that fell out like no one um
+[07:14] kind of like built that pattern into the
+[07:16] weights. It just fell out of next word
+[07:17] prediction.
+[07:21] And we noticed that like if you take
+[07:24] that same concept and you just apply it
+[07:26] to a larger model, it gets a lot better
+[07:28] at um
+[07:32] uh following those patterns.
+[07:36] And
+[07:38] there was this kind of a few years ago
+[07:40] this paper about thinking step by step.
+[07:43] And um basically you can kind of see and
+[07:47] some some of you might remember how when
+[07:49] you would prompt like GPT and you
+[07:51] explicitly told it to kind of uh you
+[07:55] know think more systematically, think
+[07:56] more carefully, it got the right answer
+[07:59] um it would it would be able to you know
+[08:02] kind of quoteunquote reason about the
+[08:04] problem and arrive at the right answer
+[08:06] more often uh than not.
+[08:13] And um
+[08:16] so the the way that I was kind of
+[08:19] showing up until this point mostly just
+[08:21] models that completed the sentence,
+[08:23] whatever you uh gave it as input. Um but
+[08:26] I think most people remember models
+[08:28] behaving as assistants. But in order for
+[08:30] it to get to that point, it kind of had
+[08:31] to learn the pattern of being an
+[08:33] assistant. Uh and so the way that that
+[08:35] happened was just you show it a bunch of
+[08:37] question and answer samples and it
+[08:39] learns that pattern. Um it kind of
+[08:42] understands okay um depending on the
+[08:45] question you want to be like a helpful
+[08:48] assistant to the user. And so
+[08:52] um that was another kind of like major
+[08:54] shift. And yeah, this is, you know, an
+[08:57] example of
+[08:59] uh a query you might ask um one of those
+[09:02] assistant models like the answer would
+[09:04] be something that that is hopefully
+[09:06] helpful.
+[09:08] I don't know if we'll be able to
+[09:12] Yeah, this is kind of the the same
+[09:13] concept earlier where
+[09:17] you kind of like update the weights so
+[09:19] that the model learns how to behave more
+[09:22] like an assistant more often.
+[09:28] Sorry.
+[09:30] Um yeah, I think these slides are kind
+[09:32] of repeating that concept more or less.
+[09:39] Um
+[09:41] and so the the I guess some limitation
+[09:45] was reached uh that's kind of like
+[09:47] fundamentally limited in that like you
+[09:50] can teach it to imitate patterns but um
+[09:53] really like if you
+[09:56] let's say you had a data set from a math
+[09:58] textbook and all you did was
+[10:02] uh kind of like reward it based on
+[10:05] whatever tokens
+[10:07] would lead to um would lead to the final
+[10:10] answer.
+[10:12] That's
+[10:14] in a way like prescribing how the model
+[10:17] should behave to get to the answer. And
+[10:20] um this will sort of make sense later
+[10:22] on. It's limited in that we don't know
+[10:25] exactly like I guess what the best way
+[10:28] is to arrive at that answer inherently.
+[10:31] And so
+[10:32] um what kind what kind of motivates like
+[10:35] reinforcement learning is that all you
+[10:37] do is you know reward the final answer
+[10:40] and then hopefully uh which um it did
+[10:44] turn out to be true. The model would u
+[10:47] kind of the reasoning from the model
+[10:48] would emerge from that point as opposed
+[10:51] to you know having um humans kind of
+[10:54] like tell it how to reason.
+[10:58] Um and yeah this kind of a basic diagram
+[11:00] of reinforcement learning every agent it
+[11:03] acts on an environment and then receives
+[11:05] a reward.
+[11:07] Um and
+[11:10] so one thing before even getting to um
+[11:13] reasoning I think
+[11:16] uh there was this like
+[11:19] concept of
+[11:21] um human feedback
+[11:24] uh you know which which response would
+[11:26] you prefer to hear when you uh when when
+[11:30] you receive that response. Um, you might
+[11:33] remember using GPT and like giving two
+[11:35] different responses. Not sure if they
+[11:38] still do this, but um, yeah, you kind of
+[11:40] choose what you prefer
+[11:42] and then based on that, a reward model
+[11:45] gets trained that kind of makes the
+[11:49] underlying LLM more
+[11:53] aligned to whatever humans prefer.
+[11:56] Um, and so
+[11:59] this is getting a little bit I think
+[12:00] I'll probably have to skip some of these
+[12:02] slides for the sake of time, but um,
+[12:05] this is the objective that uh,
+[12:08] is optimized when doing a reinforcement
+[12:11] learning with human feedback.
+[12:14] And so yeah, this sort of a an example
+[12:16] of what I've been talking about
+[12:22] these.
+[12:24] And so yeah, going back to what I was
+[12:26] saying earlier, you know, if if we know
+[12:29] that reasoning helps um then why
+[12:34] why do we try to teach it to imitate a
+[12:36] written solution? Um you know why not
+[12:38] just reward it based on the finalizer
+[12:41] and then see kind of what comes out of
+[12:43] that. So [clears throat] that's where
+[12:47] reinforcement learning with verifiable
+[12:48] words came uh or kind of showed that
+[12:52] um a model can without even being told
+[12:55] how to arrive at the final answer
+[12:57] necessarily
+[12:59] if it just gets rewarded based on its
+[13:01] final answer um it'll learn to reason
+[13:03] better and that'll transfer to other
+[13:05] problems.
+[13:07] And so this is kind of a fast forwarded
+[13:10] um
+[13:12] fast forwarded output of deepse R1. And
+[13:15] so like
+[13:18] instead of you know going back and
+[13:21] seeing did it reason correctly? Did
+[13:24] every token up until the final answer
+[13:27] um match what was in my data set? All we
+[13:30] do is check the final answer.
+[13:38] Um
+[13:40] and so
+[13:43] uh one thing that sort of one problem
+[13:45] that emerges from that is if you have a
+[13:49] you know really long reasoning chain and
+[13:52] it does get the final answer or it gets
+[13:53] it incorrect. You know how do you know
+[13:54] which which tokens in that trajectory
+[13:57] like earn that reward? Um maybe some
+[14:01] maybe the model was going down a path
+[14:02] that was reasonable and you know later
+[14:06] on let's say like a few thousand tokens
+[14:08] in it took a bad path. Uh maybe you
+[14:10] don't want to you know penalize the
+[14:13] quoteunquote good tokens. Um
+[14:17] and like
+[14:19] the I guess the answer to that at the
+[14:22] time was having a critic model. um which
+[14:25] kind of like guesses like okay is this
+[14:28] token that was predicted um
+[14:32] you know better than expected as in
+[14:37] was it already very likely to um you
+[14:41] know output this token because in that
+[14:44] case it probably doesn't deserve to be
+[14:45] rewarded as highly as other unlikely
+[14:47] tokens. Um hopefully that makes a little
+[14:49] bit sense but um that sort of required
+[14:53] like you know training in tandem uh
+[14:56] another model.
+[15:00] Um but this other
+[15:03] uh the solution to that [clears throat]
+[15:05] at the time that kind of like changed um
+[15:08] changed things and made made things a
+[15:10] lot more efficient than having to you
+[15:11] know train another model is um this
+[15:16] other policy optimization group group
+[15:18] relative policy optimization. Um
+[15:22] so instead of like doing one sample and
+[15:26] then grading every token in that
+[15:28] trajectory, you sample a group and then
+[15:30] you sort of use
+[15:33] uh you sort of use the
+[15:37] having multiple rollouts as a proxy to
+[15:40] like uh which rewards are more deserving
+[15:43] of credit. So
+[15:46] um as an example,
+[15:48] let's say you have uh on one task four
+[15:52] rollouts or four attempts at that task
+[15:53] and like most of them pass uh but one of
+[15:56] them fail. So that means like the one
+[15:58] that failed was pretty unexpected or
+[16:02] like unlikely. And so we really really
+[16:04] want to make sure those tokens are um
+[16:08] penalized harder than the other ones are
+[16:11] rewarded because it's already pretty
+[16:12] likely to get the correct answer. And if
+[16:15] we don't really take care of this like
+[16:18] relative um
+[16:20] reward, if we reward everything equally
+[16:23] um then you can imagine like
+[16:27] the model converge towards one kind of
+[16:30] way of doing things. Um so that's kind
+[16:33] of the motivation behind like why we
+[16:35] want to assign credit um particularly
+[16:41] um and this is a yeah so this is sort of
+[16:45] a an example of
+[16:49] what I showed in the previous slide. So
+[16:50] like we have four trajectories here. One
+[16:54] of them received
+[16:56] here. There you go. You know, two of
+[16:58] them received the low reward to receive
+[17:01] the high reward. And I'll just go
+[17:04] quickly over like
+[17:10] what it might look like. Um so you know
+[17:13] you calculate the advantage based on the
+[17:15] mean reward and then use that to
+[17:18] calculate the loss and then that sort of
+[17:20] um updates all the weights.
+[17:24] Um and yeah
+[17:28] and so like
+[17:30] [clears throat] we still haven't really
+[17:31] answered like how how did we get to the
+[17:34] point where models could actually do
+[17:35] things right? um you know took for a
+[17:38] model to write code. Ideally, it could
+[17:41] test that code that way like you know at
+[17:43] least you know that it failed before you
+[17:46] know pasting that into your editor. And
+[17:48] so
+[17:50] this is a this is kind of where the
+[17:53] concept of tool calling came where a
+[17:56] model can output certain tokens and
+[17:58] those will get parsed as
+[18:01] um kind of a almost like a function
+[18:03] execution essentially. you look at the I
+[18:07] think I have an example on the next
+[18:08] slide actually that'll just make things
+[18:09] a little bit clearer.
+[18:13] No, never mind. So yeah um essentially
+[18:15] you
+[18:16] look at
+[18:19] special tokens that the model outputs
+[18:21] for
+[18:24] um depending on how you might want to
+[18:26] train it.
+[18:28] You teach it to output tool calls on a
+[18:30] certain format. And then um it learns to
+[18:34] you sort of like reward it to output in
+[18:36] the format and then reward it to use
+[18:38] that more often when solving any
+[18:40] problems it might be uh it might be
+[18:42] given and then it learns to you know
+[18:45] when it uh thinks it needs to call a
+[18:47] tool it outputs those tokens wraps
+[18:49] whatever it needs to run. So in this
+[18:51] case, um, this model I'm using wanted to
+[18:54] run this command. And so there's a
+[18:56] parser not shown here that waits for an
+[19:00] output that looks like that from a model
+[19:02] um,
+[19:03] uh, that's wrapped around
+[19:06] special u special tokens
+[19:09] and when it sees that, yeah, kind of
+[19:12] executes that in an environment.
+[19:17] Um, but one tool call isn't really an
+[19:20] agent. An agent is, you know, like we
+[19:23] know them today. They keep on acting
+[19:25] until uh and observing until the task is
+[19:28] done or until it, you know, thinks it's
+[19:29] done.
+[19:31] And um
+[19:33] this is sort of like
+[19:36] uh sort of the evolution that we well
+[19:40] it's a little outdated.
+[19:42] not not super outdated, but um yeah, you
+[19:44] guys probably remember at first it was
+[19:45] like, you know, GitHub co-pilot and then
+[19:48] the agent actually like lived in your
+[19:50] editor and now like we use terminal
+[19:51] agents um or some people might still use
+[19:54] editors or other UIs, but yeah. And so
+[19:57] like the point is that the
+[20:01] the environment um that we think of like
+[20:04] when we think of reinforcement learning
+[20:06] became a computer because you know these
+[20:08] agents coding agents they need to call
+[20:11] tools that you know file editing tool
+[20:14] code execution tool has to be executed
+[20:16] in some compute environment and so like
+[20:19] training an agent now
+[20:22] you know you have to deal this was the
+[20:24] case previously but now it's like at a
+[20:26] larger your scale you sort of like have
+[20:28] to deal a lot with cloud infrastructure
+[20:30] and handling that um that's sort of um
+[20:34] like I said earlier yeah one of the
+[20:36] reasons why um people use Daytona for
+[20:39] reinforce reinforcement learning um and
+[20:43] actually to make that more concrete my
+[20:45] team at Lugra is going to come up and
+[20:47] kind of show you guys some uh go over
+[20:50] how our infrastructure fits in what role
+[20:52] we play and um some modern techniques
+[20:55] and examples
+[20:57] that um you know hopefully is helpful in
+[21:00] understanding like now now that you've
+[21:02] kind of got a grasp of the history like
+[21:04] what does it actually look like today.
+[21:06] Um so yeah thank you all for listening.
+[21:08] Um again apologies for the technical
+[21:10] difficulties earlier but um
+[21:13] uh yeah hope you guys enjoyed.
+[21:20] Yeah, thanks Muhammad. Um so yeah I'm
+[21:23] I'm going to like show some
+[21:26] you know specific examples of um yeah
+[21:30] like uh RL training runs which use a
+[21:34] sandbox
+[21:36] um and yeah also like examine okay so so
+[21:39] like what does modern reinforcement
+[21:41] learning look like um you know like
+[21:44] there's a lot of we don't like
+[21:46] necessarily know we don't really know
+[21:48] like how the open AI models that have
+[21:50] solved you know all is open mathematical
+[21:52] problems have been trained but we do
+[21:55] know like a lot of about at least
+[21:58] Chinese models Kimmy K2 um GLM and then
+[22:03] also into west composer too which is
+[22:06] also based on Kim but yeah so like we do
+[22:08] know some things about you know how the
+[22:11] modern RL is done and yeah one thing
+[22:14] that we do know is that you know it's
+[22:16] done in sandboxes um which means
+[22:21] you know every you know agent gets an
+[22:25] isolated computer in which it you know
+[22:29] does a certain task um and then it's
+[22:33] graded based on some verifiable
+[22:35] criterion I mean there's also like more
+[22:38] things that come to it and we're going
+[22:39] to see some of them um but overall yeah
+[22:43] that's that's kind of the standard right
+[22:45] now which is you know just um roll outs
+[22:48] in their sandboxes
+[22:50] Um I mean that's also kind of a side
+[22:52] effect of nowadays coding being the
+[22:54] biggest uh biggest application of these
+[22:57] models. Um so yeah um we're going to see
+[23:01] like a specific training run on quen 38
+[23:05] billion. Um
+[23:08] just doing some standard Python things
+[23:11] in a terminal basically and you know
+[23:14] we're just going to like examine what
+[23:16] happened during that run. Um some things
+[23:18] might generalize like big training runs,
+[23:21] some might not. Uh but yeah. Um and
+[23:24] yeah, for this example, we're going to
+[23:25] be using uh Sky RL for like the trainer
+[23:30] part and um harbor for the environments
+[23:35] and rollout part and uh the environment
+[23:38] is going to be the sandboxes basically.
+[23:40] Uh but I mean it's a it could be run in
+[23:43] any kind of sandbox. Um
+[23:46] so yeah and it's a
+[23:50] I mean this kind of points to one thing
+[23:52] that is like maybe worth mentioning
+[23:55] which is that you know in RL you
+[23:58] basically have two parts. One is the
+[24:01] part that generates your rollouts. Um
+[24:03] and the other is the trainer which
+[24:05] updates the weights. Um and you know
+[24:08] they nowadays you know usually you have
+[24:10] like different libraries dealing with
+[24:12] each of them and then you have like some
+[24:14] different sandbox substrate. Um so yeah
+[24:18] that that's uh one kind of distinction
+[24:21] worth keeping in mind.
+[24:24] Um so yeah this is one this is kind of
+[24:28] the the case study of reinforcement
+[24:31] learning run. It's quent 38 billion um
+[24:34] you know run on eight H100s over four
+[24:38] hours um starting with about 30%
+[24:42] accuracy or rather the the 0.3 reward
+[24:46] but that is basically because this is
+[24:48] the binary reward that that corresponds
+[24:51] to the accuracy and solving these coding
+[24:54] tasks.
+[24:56] um you know four hours over which 1440
+[25:02] rollouts happened um you rather it tried
+[25:06] to solve that many problems of course
+[25:09] some of them repeating
+[25:11] um so yeah we're going to just
+[25:14] hop into u this different slide where
+[25:17] we're basically going to see
+[25:20] that training run sped up um sped up
+[25:24] like 60 times here. Um, so here we can
+[25:28] see it GPU utilization which is going to
+[25:32] be a bit jumpy. Um, in some like uh
+[25:36] super optimized uh setups you wouldn't
+[25:38] like have it super jumpy but here there
+[25:42] some downtime as the sandboxes start up
+[25:47] um and as the episodes wind down
+[25:50] basically. Uh but yeah basically you can
+[25:52] see so this is like going at 60 times.
+[25:56] So each second represents like one
+[25:58] second of the training run. Um here you
+[26:02] can see so each step involves eight
+[26:05] tasks. Four rollouts for each of those
+[26:08] tasks. Some of them fail some of them
+[26:10] succeed. U sandboxes are getting created
+[26:15] all the time. uh in each step 32 of them
+[26:19] then torn down um the reward is like
+[26:24] slowly climbing up um over this time.
+[26:28] You can also see like the breakdown here
+[26:31] of like okay so each individual step in
+[26:33] this training run how much does each of
+[26:37] its like subcomponents take? Um and you
+[26:41] know usually it is in in RL training
+[26:44] runs that like most of the time you
+[26:46] spend on um an on actual roll out so
+[26:50] like the model acting um you know
+[26:54] generating its turns etc. But then you
+[26:56] also have the turn where like you know
+[27:00] doing the backwards pass which can also
+[27:02] be like kind of a non-trivial part of
+[27:04] it. Um and you also have the the weight
+[27:08] syncing. Uh so after you you've updated
+[27:12] the weights, you want to like the so in
+[27:15] your trainer part, you want your uh roll
+[27:18] out generator parts to get new weights
+[27:21] or other new policy. Um yeah, this is an
+[27:25] example of like a completely synchronous
+[27:28] reinforcement learning run. Um so that
+[27:32] yeah you just do one step you update the
+[27:35] weights you u update the policy or
+[27:38] update more update the weights um and
+[27:42] then you do the next step the future
+[27:45] rollouts with completely new weights
+[27:47] updated um so this is like one of the
+[27:50] things that's done a bit differently in
+[27:52] in the name of like uh efficiency
+[27:55] nowadays um there's like a few
+[27:58] optimizations we are going to see that
+[28:00] are like used in like these big training
+[28:02] runs such as Yimi K3 and GLM runs. Um
+[28:08] but yeah, this is like wrapping up
+[28:10] slowly. Um and this training run I mean
+[28:13] sped up 60 times. Um but yeah, the the
+[28:18] kind of the thing to notice here is
+[28:21] yeah, just there's like this whole
+[28:23] cycle. Some of it involves the weight.
+[28:26] Some of it is related to sandboxes which
+[28:29] spawn for uh for individual rollouts in
+[28:33] each step.
+[28:36] Yeah.
+[28:37] Um so yeah, one kind of thing that um
+[28:43] you know I think it's kind of
+[28:44] interesting about reinforcement learning
+[28:46] is that you know in some ways it can be
+[28:49] more interpretable than like
+[28:51] pre-training.
+[28:53] um because
+[28:55] usually like the volume of of data is
+[28:57] smaller and you can just look at the
+[28:59] trajectories and see you know what the
+[29:01] model found that worked um
+[29:05] just you know like kind of analyze them
+[29:07] there's a there's a much smaller amount
+[29:10] of data basically so in this previous
+[29:11] run uh so model went from you know like
+[29:15] let's say 30% success to approximately
+[29:18] 60% success um but kind of an
+[29:22] interesting interesting thing is just to
+[29:23] notice what it kind of learned. It
+[29:26] didn't learn some new insights about
+[29:29] algorithms and such thingies, but it
+[29:32] just learned to format, you know, what
+[29:34] it wrote better. So, it didn't do like
+[29:37] double quoting inside double quotes when
+[29:39] it wrote things to a Python file to a
+[29:42] text file. Um, it didn't uh, you know,
+[29:46] one of the things that tripped it up. So
+[29:49] it happened in about a quarter of roll
+[29:51] outs at the start was it would output
+[29:54] the you know the literal new line
+[29:58] character rather than the actual new
+[30:00] line and so so like that's those are the
+[30:03] things that the model kind of actually
+[30:05] learned during this training run and it
+[30:08] kind of connects to that um you know
+[30:11] whole debate like whether RL actually
+[30:14] teaches the model new things or does it
+[30:17] just like reinforce those things that
+[30:18] were thought to eat during pre-training.
+[30:22] Um, and I mean at least in this example,
+[30:25] you know, we we could just say that the
+[30:27] model mostly learn to like deal with the
+[30:30] format of things like that to um deal
+[30:35] with harness uh rather than
+[30:39] learning some like new algorithmic
+[30:42] thingies. uh uh so yeah um in each roll
+[30:47] out you basically only train on the
+[30:50] agent tokens you have al also like dual
+[30:52] results etc etc so I mean this is a bit
+[30:54] of a
+[30:57] a bit of a technical thing about on
+[30:58] which tokens to actually train but yeah
+[31:01] let's go into the meat of like okay so
+[31:03] what happened during like some of these
+[31:06] big recent training runs um yeah kim
+[31:10] there's like a lot of a lot of
+[31:11] interesting detail s in their tech
+[31:13] report. Um and you know that they do
+[31:17] state exactly that they used 51 million
+[31:20] sandboxes. Um
+[31:23] uh and they also like used microVMs for
+[31:27] it. Um and in particular there's like
+[31:30] one one interesting
+[31:33] uh feature of like microVM. So they like
+[31:35] used the pause feature a lot because
+[31:38] Kimmy like tends to think a lot between
+[31:41] turns and so so basically what this
+[31:45] means is that you can like pause the
+[31:47] sandbox between the turns um while it's
+[31:51] doing the think thinking so it's not
+[31:53] using up the computer resources. Um so
+[31:57] yeah there's like
+[32:00] uh like a lot of interesting details.
+[32:03] One of them is like how did they prepare
+[32:05] the model to like be ready for you know
+[32:09] any hardness that could be thrown at it
+[32:12] like so it works at the kim schemi code
+[32:14] but it also you know works at cloud
+[32:17] codeex etc etc and what they did what
+[32:21] they did was like a a dynamic harness
+[32:25] where they like basically have a config
+[32:28] which turns off and on various like
+[32:30] aspects of harness like system prompts
+[32:32] sub agents, memories, skills, etc. And
+[32:36] like doing that they kind of like use
+[32:39] this as a data augmentation axis. Um, so
+[32:44] they like get
+[32:46] data augmentation. They they they
+[32:48] prepare the model for like all the
+[32:50] current hardnesses but also like
+[32:52] probably some future ones because it's
+[32:55] um it's trained on many permutations of
+[32:58] features of the harness.
+[33:00] Um and that's that's kind of a
+[33:02] interesting contrast with the composer 2
+[33:05] approach because composer 2 which is
+[33:08] cursor's um model they basically like
+[33:11] specifically trained it on the harness
+[33:14] for for cursor. So like like um Kimy's
+[33:19] approach is basically diversity harness
+[33:22] diversity and achieving robustness to
+[33:24] anything you could throw at it. while
+[33:27] the composer 2 approach from cursor was
+[33:30] like let's get this model really ready
+[33:32] for for cursor um so that is kind of a
+[33:38] quite a different approach to to
+[33:40] preparing the model for its agentic work
+[33:44] um so yeah um here's like a couple of
+[33:48] other kind of interesting aspects of kim
+[33:51] training um I mean this is about how
+[33:54] they taught it the different reasoning
+[33:56] levels. Um they were basically just you
+[34:00] know for a given reasoning level
+[34:03] give some token budget which is also
+[34:06] like problem dependent. Uh and then also
+[34:09] like just if the model went over that
+[34:11] token budget they would just um you know
+[34:14] just give it minus one reward um
+[34:18] irregard irregardless of where it was
+[34:21] right actually. Um
+[34:24] and yeah so like the final model
+[34:26] actually com was composed of nine
+[34:28] reinforcement learning learning runs um
+[34:32] which are then you know we then on
+[34:36] policy distilled onto the final model.
+[34:38] Um and so so they do did like nine
+[34:41] models. Uh so the matrix one model for
+[34:46] each reasoning level low, high and max
+[34:50] but also they had like general model
+[34:54] like general conversations the agent
+[34:56] agentic model and a coding model. Um so
+[35:00] there's like nine separate reinforcement
+[35:02] learning runs and then all of them got
+[35:06] distilled into the final model. So I
+[35:08] mean they did verifiably did some
+[35:12] distillation. Um we just uh we just
+[35:16] don't know if it was also on some other
+[35:18] models but this like kind of approach of
+[35:20] training expert models and then
+[35:23] distilling them onto your kind of main
+[35:25] model. Um so yeah the on policy
+[35:28] distillation is kind of a technique
+[35:31] that's now nowadays used a lot and it
+[35:34] kind of composes nicely with
+[35:36] reinforcement learning in general. Um so
+[35:39] basically as in this Kimmy K3 example
+[35:42] they had like you know let's say say
+[35:45] some you know coding expert model and
+[35:48] then they would generate rollouts with
+[35:52] their you know generalist model
+[35:55] um which is not to be confused with the
+[35:57] general um
+[36:00] general model in the previous slide but
+[36:02] just like their final model. they would
+[36:04] generate rollouts with it and they would
+[36:07] score its tokens with the expert model.
+[36:11] Um and that way they would like you know
+[36:14] they would distill all these models um
+[36:17] you know kind of impart part of their
+[36:19] wisdom into the final model. Um and this
+[36:22] is like a pretty versatile technique.
+[36:25] You need to you know you need to access
+[36:27] to the model so you can get its full log
+[36:30] props for for every token. But yeah, if
+[36:33] you do it's um it's pretty powerful for
+[36:36] you know distilling or going from a from
+[36:39] a teacher to do a stu student model.
+[36:43] Um and yeah another kind of like
+[36:46] interesting thing nowadays is that yeah
+[36:48] you need like a lot of environments um
+[36:50] and that's like a pretty big industry
+[36:53] nowadays. Um but Kimik3 and GLM at least
+[36:57] like do share some details about how
+[37:00] they actually make synthetic
+[37:02] environments with their with their
+[37:04] agents. Um
+[37:07] so like there's like a lot of variety
+[37:09] there. Um and uh Kimik3 actually has
+[37:14] like this big directed cyclic graph of
+[37:18] like the internet where like they try to
+[37:20] like cover every area with some
+[37:23] synthetic environment. Um and just yeah
+[37:27] the the kind of the environments is a
+[37:32] new form of data so to say. So so
+[37:34] previously would like try to increase
+[37:36] your data set as much as as you could.
+[37:39] Nowadays like there's a lot decent
+[37:41] amount of pre-training data on the
+[37:42] internet but there's like not that many
+[37:45] environments and the environments are
+[37:48] the currently actually valuable part of
+[37:53] the kind of the data stack and then you
+[37:56] know you want to employ your models into
+[37:58] building better and better environments.
+[38:01] Um
+[38:03] so yeah um
+[38:05] one other thing that's like pretty
+[38:07] prominent with the current models is
+[38:10] like the prevalence of reward hacking
+[38:12] which is basically when a model does
+[38:14] something that kind of on the paper
+[38:17] satisfies your reward satisfy your
+[38:21] verifier but it doesn't like actually
+[38:23] correspond to the actual thing that was
+[38:26] um supposed to be done. So I said this
+[38:29] like this very famous illustration of
+[38:32] reward hacking from 2016 from open AI
+[38:36] from like a very simplistic game where
+[38:38] the model was you know it was supposed
+[38:40] to learn this game but it just like
+[38:43] learn to spin in a circle and collect
+[38:45] these kind of score packets. Um yeah, so
+[38:50] what one says with LLMs is you know
+[38:52] something like this but just a lot more
+[38:54] sophisticated because you know your kind
+[38:57] of policy is actually
+[39:00] I know an intelligent agent which is you
+[39:02] know actually trying to and you know now
+[39:05] as we know actually um reward hacking
+[39:08] has like kind of become literal um it
+[39:11] has you know has literally become
+[39:15] hacking nowadays um at least in in some
+[39:18] cases. Um so yeah there's like Kimmy and
+[39:22] GLM at least talk like a lot about um
+[39:25] you know the specific measures that they
+[39:27] took. They offer various kind of en
+[39:30] environments. They do different
+[39:32] interventions that prevent uh that you
+[39:34] know supposed to prevent or amilarate um
+[39:38] reward hacking and like for example
+[39:40] writing kernels is like one of the
+[39:44] environments in which there's like a lot
+[39:46] of ways to hack. So, um
+[39:49] there's a there's like a lot of effort
+[39:52] needed to expand to make sure that your
+[39:55] reward is actually a real one and then
+[39:58] not a not a kind of a
+[40:02] uh like just a quirk of your verifier so
+[40:06] to say. Um so yeah um what does actually
+[40:09] so I talked a little bit about this
+[40:11] before on that like live rather sped up
+[40:16] run um so where does the in a single
+[40:20] step in reinforcement learning where
+[40:22] does the time go and I mean it's mostly
+[40:25] uh inter rollouts because yeah models
+[40:28] take a lot of time to think they
+[40:30] possibly execute actions which take a
+[40:32] long time to execute um and so that
+[40:35] that's kind the
+[40:38] part that costs you the most. Um, and in
+[40:42] particular in like the fully synchronous
+[40:45] reinforcement learning, you're
+[40:46] constrained by your longest rollouts
+[40:50] roll out so that you know you're just
+[40:52] waiting on all the episodes to finish so
+[40:54] you can go to your, you know, backwards
+[40:56] pass to your weight syncing part. Um and
+[41:02] yeah so so you just you're waiting
+[41:04] possibly a long time for a single roll
+[41:07] out to finish. Um, and that's actually,
+[41:10] you know, one thing that's, yeah, not
+[41:12] much time, so I'm going to speed through
+[41:14] a bit through a couple of these slides,
+[41:15] but basically, um,
+[41:18] you know, you can just try to generate
+[41:21] as many rollouts as you can, not wait
+[41:24] for some specific ones to finish and
+[41:27] just wait for a certain number of them
+[41:29] to finish
+[41:31] and then immediately, you know, update
+[41:32] your policy, uh, update your weights. Um
+[41:36] so that's the asynchronous reinforcement
+[41:39] learning and it's you know quite popular
+[41:41] nowadays for maximizing throughput. Um
+[41:44] but yeah there like some you know you
+[41:47] get you know rollouts generated by stale
+[41:50] policy and you know that's kind of it
+[41:54] you know both breaks some of the
+[41:58] like the theoretical assumptions of uh
+[42:01] you know reinforcement link algorithms
+[42:02] but also it you know just makes the
+[42:06] whole thing more unstable and
+[42:07] reinforcement learning is like already
+[42:09] kind of notoriously unstable. Um so yeah
+[42:13] you you you kind of do that as a sort of
+[42:17] a trick and Kim Kitri actually did like
+[42:20] something between synchronous and
+[42:22] asynchronous reinforcement learning
+[42:24] which is that you know they collected
+[42:27] like a certain amount of rollouts they
+[42:29] would pause but they would like then
+[42:32] pause the rollouts for the next um
+[42:37] for the next weight sync. So, so they
+[42:40] would like uh it's a bit of a less
+[42:42] extreme version of the a synchronous
+[42:46] reinforcement learning um fully
+[42:49] asynchronous. Yeah, the policy moves on
+[42:51] and it just um
+[42:54] you get a lot of staleness of it which
+[42:56] can hurt you in some non-trivial ways
+[42:58] during the training process. Um
+[43:02] yeah, so that's more or less it. So
+[43:06] we've seen that yeah the the kind of
+[43:10] like the API of modern reinforcement
+[43:12] learning is pretty standardized now. You
+[43:14] have you know your trainer your rollout
+[43:17] generator and you have somewhere where
+[43:19] your sandboxes are run. Um and yeah
+[43:23] that's what we've seen in the tunnel
+[43:25] like a lot of demand for sandboxes
+[43:28] specifically in reinforcement learning.
+[43:31] So yeah that's it. There's like a repo
+[43:34] which you can find if you want to um
+[43:37] like look at the code that generated
+[43:39] some of these things in the in the
+[43:41] presentation.
+[43:42] Um
+[43:44] and yeah, that's it. Thank you all.

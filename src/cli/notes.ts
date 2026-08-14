@@ -4,6 +4,7 @@ import { existsSync, readdirSync } from 'fs';
 import { loadConfig } from '../utils/config.js';
 import { readText } from '../utils/files.js';
 import { error, info } from '../utils/logger.js';
+import { artifactItemsDir } from '../utils/artifacts.js';
 
 /**
  * Register the `learn notes` command.
@@ -17,7 +18,7 @@ export function notesCommand(program: Command): void {
     .action(async (courseName: string, lectureId?: string) => {
       try {
         const config = loadConfig();
-        const lecturesDir = resolve(config.projectRoot, 'courses', courseName, 'lectures');
+        const lecturesDir = artifactItemsDir(config.projectRoot, courseName);
 
         if (!existsSync(lecturesDir)) {
           error(`Course "${courseName}" not found or has no lectures.`);
@@ -81,7 +82,7 @@ export function notesCommand(program: Command): void {
     .action(async (courseName: string, lectureId: string) => {
       try {
         const config = loadConfig();
-        const lecturesDir = resolve(config.projectRoot, 'courses', courseName, 'lectures');
+        const lecturesDir = artifactItemsDir(config.projectRoot, courseName);
         const lectureDirs = readdirSync(lecturesDir).filter(d => !d.startsWith('.')).sort();
         const paddedId = lectureId.padStart(2, '0');
         const matchingDir = lectureDirs.find(d => d.split('-')[0] === paddedId);

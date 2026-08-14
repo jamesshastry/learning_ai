@@ -5,6 +5,7 @@ import { loadConfig } from '../utils/config.js';
 import { readYaml, readText, writeText, ensureDir, readJson } from '../utils/files.js';
 import { success, error, info, progress } from '../utils/logger.js';
 import type { CourseConfig, LectureEntry, Concept } from '../types.js';
+import { artifactConfigPath, artifactItemsDir, artifactNames, readArtifactConfigAt } from '../utils/artifacts.js';
 
 // ─── Shared types ────────────────────────────────────────────────
 
@@ -2031,18 +2032,17 @@ export interface SiteResult {
 export async function generateSite(projectRoot: string, outputDir: string): Promise<SiteResult> {
   ensureDir(outputDir);
 
-  const coursesDir = resolve(projectRoot, 'courses');
   const pages: Array<{ path: string; content: string }> = [];
 
   // ── Load courses ──
   const courses: CourseWithReadings[] = [];
-  if (existsSync(coursesDir)) {
-    const courseDirs = readdirSync(coursesDir)
+  if (artifactNames(projectRoot).length > 0) {
+    const courseDirs = artifactNames(projectRoot)
       .filter(d => d !== 'synthesis' && !d.startsWith('.'));
 
     for (const courseDir of courseDirs) {
-      const courseConfig = readYaml<CourseWithReadings>(
-        resolve(coursesDir, courseDir, 'course.yaml')
+      const courseConfig = readArtifactConfigAt<CourseWithReadings>(
+        artifactConfigPath(projectRoot, courseDir)
       );
       if (courseConfig) courses.push(courseConfig);
     }
@@ -2089,7 +2089,7 @@ export async function generateSite(projectRoot: string, outputDir: string): Prom
     });
 
     // Lecture pages
-    const lecturesDir = resolve(coursesDir, courseConfig.name, 'lectures');
+    const lecturesDir = artifactItemsDir(projectRoot, courseConfig.name);
     if (!existsSync(lecturesDir)) continue;
 
     for (const lectureDir of readdirSync(lecturesDir).filter(d => !d.startsWith('.')).sort()) {
@@ -2190,7 +2190,7 @@ export async function generateSite(projectRoot: string, outputDir: string): Prom
   // Search index: key snippets from all notes
   const searchIndex: Array<{ course: string; lecture: string; text: string }> = [];
   for (const courseConfig of courses) {
-    const lectDir = resolve(coursesDir, courseConfig.name, 'lectures');
+    const lectDir = artifactItemsDir(projectRoot, courseConfig.name);
     if (!existsSync(lectDir)) continue;
     for (const ld of readdirSync(lectDir).filter(d => !d.startsWith('.')).sort()) {
       const notes = readText(resolve(lectDir, ld, 'notes.md'));
@@ -2214,7 +2214,7 @@ export async function generateSite(projectRoot: string, outputDir: string): Prom
   // Quiz data: all concepts as flashcard-style questions
   const quizData: Array<{ name: string; definition: string; course: string; lecture: string }> = [];
   for (const courseConfig of courses) {
-    const lectDir = resolve(coursesDir, courseConfig.name, 'lectures');
+    const lectDir = artifactItemsDir(projectRoot, courseConfig.name);
     if (!existsSync(lectDir)) continue;
     for (const ld of readdirSync(lectDir).filter(d => !d.startsWith('.')).sort()) {
       const conceptsData = readYaml<ConceptsYaml>(resolve(lectDir, ld, 'concepts.yaml'));

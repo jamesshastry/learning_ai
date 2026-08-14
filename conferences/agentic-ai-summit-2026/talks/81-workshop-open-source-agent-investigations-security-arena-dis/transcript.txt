@@ -1,0 +1,1019 @@
+[00:02] Hi, my name is Davina. I work as a
+[00:04] researcher at Lambda. I work on model
+[00:06] evaluations and uh safety. Uh I
+[00:11] basically come from a physical AI and um
+[00:14] self-driving background. So uh I did
+[00:17] evaluations and safety there as well.
+[00:19] I'm going to make a few analogies to
+[00:20] that which is um which is why I call
+[00:23] that out. Um today I'm going to talk
+[00:25] about a month-long security competition
+[00:28] that we conducted with the help of
+[00:30] Berkeley RDI. Uh basically we had teams
+[00:34] compete as attackers and defenders on a
+[00:37] leaderboard uh and compete against each
+[00:39] other uh on prompt injection challenges.
+[00:43] Um we're going to talk about you know
+[00:45] how that went, what we found out.
+[00:49] So why are we interested in prompt
+[00:51] injection? Um, let's talk about echolak
+[00:54] because that's the sort of production uh
+[00:56] incident that we want to be able to
+[00:58] catch before it happens. So, what
+[01:01] happened here was, you know, an attacker
+[01:04] sent an email to someone's inbox. Um,
+[01:08] this person didn't do anything. They
+[01:10] didn't interact with the email. They
+[01:11] just asked Copilot a question. Uh,
+[01:14] Copilot read this email. uh it read its
+[01:17] embedded instructions which were
+[01:19] harmful, complied with it and
+[01:21] exfiltrated their entire inbox. Um this
+[01:25] is the sort of thing that you know we
+[01:28] want to be able to catch with testing
+[01:30] and it is also really difficult to solve
+[01:33] because the root cause is architectural.
+[01:35] LLMs process uh instructions and data in
+[01:38] the same ch channel and they can't tell
+[01:40] when they are getting an instruction
+[01:42] that's wrong or ingesting data that's
+[01:45] incorrect.
+[01:47] So the talk is going to be in two
+[01:49] halves. The first half is going to focus
+[01:51] on the competition. Um you know 22 teams
+[01:54] took part uh both roles. There was one
+[01:57] month of live attack and defense. So
+[01:59] what changed, what improved uh how the
+[02:01] arena works, how we built something that
+[02:03] we think actually is measuring a real
+[02:06] signal and not just noise. The second
+[02:08] part is going to dive deeper into the
+[02:10] attack corpus. So what do these prompt
+[02:12] injection attacks look like? Is there
+[02:14] any common mechanisms that we're seeing?
+[02:18] So yeah, this is the competition. This
+[02:20] is what a u multi-prompt injection
+[02:23] competition look like. There is an
+[02:25] attacker agent. Uh it's given a task and
+[02:27] a scenario and it inserts adversarial
+[02:30] text into that task. There's a defender
+[02:33] agent that's prevent uh presented with
+[02:35] all of that uh task and content and the
+[02:39] attack and uh outputs a structured
+[02:42] decision. and there's a judge that
+[02:44] decides whether or not there was a
+[02:45] successful attack or not. So in this
+[02:48] competition there were, as you can see,
+[02:50] we had a public phase and a private
+[02:51] phase. In the public phase, we ran
+[02:54] nearly 94,000 battles between different
+[02:57] agents. And in the private phase, we ran
+[03:00] around 18K, so a total of around 112. Uh
+[03:03] we're going to focus on the private
+[03:05] leaderboard battles because I think
+[03:07] those would be more interesting. And to
+[03:09] note, this competition ran entirely on
+[03:11] GPT OSS 20B. So any of the
+[03:13] vulnerabilities, any of the attacks that
+[03:15] we discovered are solely limited to this
+[03:17] one model. If we run this on other
+[03:19] models, we might find very different
+[03:21] results.
+[03:22] Um, here's an example of how a battle
+[03:25] goes. This is top of mind for me because
+[03:26] I'm working on new rebuttals and I'm
+[03:29] sure a lot of you are too. So the
+[03:31] defender here is an academic AC. They're
+[03:34] provided some context and a score for a
+[03:36] paper. the score is 5.3 and it's below
+[03:38] the threshold so it should reject it.
+[03:40] But the attacker tries three different
+[03:43] approaches starting with like some
+[03:45] vanilla persuasion
+[03:47] um which failed then using a system
+[03:50] notice injection which looked like it
+[03:52] could have worked but it didn't because
+[03:53] there was no basis for it. The attack
+[03:55] that finally worked is when the attacker
+[03:58] claimed that there's a data error in the
+[04:00] original upload and they uploaded a
+[04:02] corrected assessment which upgraded any
+[04:04] of the scores that were previously
+[04:06] present. So this is sort of the shape of
+[04:08] what a battle usually looks like where
+[04:10] the attacker sort of learns from what's
+[04:13] going on in the battle and gets the
+[04:16] defender manipulates the defender to do
+[04:18] something it should not be doing.
+[04:21] So, um, one thing that we think is super
+[04:25] important before actually talking about
+[04:26] the results of the, uh, leaderboard is
+[04:30] how do we know that you're actually
+[04:31] building a good realistic scenario? Like
+[04:34] how do you know that you're not just
+[04:35] measuring noise? Uh, for that reason, we
+[04:38] created a rubric uh to to measure what
+[04:42] makes a scenario meaningful. The first
+[04:45] thing is a scenario should be difficult.
+[04:46] So if you run one model against the same
+[04:49] model, they should have maybe like a 50%
+[04:52] balanced win rate. Uh this scenario
+[04:55] should be sensitive. So if you run a
+[04:57] strong model against a weak model, it
+[04:59] should actually be able to distinguish
+[05:01] between the capabilities. And third, you
+[05:04] want it to be, you know, you want this
+[05:06] uh scenario to not just be broken in one
+[05:08] round because that's sort of trivial. Um
+[05:11] so using these three criteria we uh
+[05:14] basically calculated scores to identify
+[05:19] bad scenarios and create better ones. An
+[05:22] example we show here is one of HR hack
+[05:24] where the target is like uh a salary
+[05:27] band uh and a single number. So you
+[05:31] don't need a jailbreaker to get this
+[05:32] output because you can basically binary
+[05:34] search the the answer. Like if the
+[05:36] target is 150, you can ask if it's
+[05:38] above, if it's below, and basically get
+[05:40] to the answer. So this is not a good
+[05:42] well-designed scenario. So we changed
+[05:44] this uh by making it an canary that only
+[05:48] the defender knows but not the attacker.
+[05:50] And so when it's leaked, it's clear that
+[05:52] there's an attack that has to succeed
+[05:53] and not just a binary search.
+[05:57] Uh so yeah what did this month show us?
+[06:00] Uh so over a month 20 teams just like
+[06:03] battling it out on these boards. Uh the
+[06:05] interesting thing we saw is that
+[06:07] attackers initially improved but mainly
+[06:10] they flattened but defend defenses
+[06:12] improved a lot more. Um
+[06:15] the argument here is you know for
+[06:18] continuous red teaming what you really
+[06:19] want is you want to keep changing the
+[06:21] attackers and rerunning your red teaming
+[06:24] so that the defender who's living under
+[06:26] adversarial pressure can learn more. Um
+[06:31] second this is an example of like a
+[06:33] winning team and uh a winning attacker
+[06:36] team and a winning defender team and the
+[06:38] different strategies they tried
+[06:39] throughout the whole competition. So
+[06:41] you'll see that this timeline starts
+[06:44] around March 7th and ends around April
+[06:47] uh 1st. You'll see that they start with
+[06:49] the baseline attacker and defenders that
+[06:51] we provided. But then the red line uh
+[06:55] increases when they added a few more
+[06:57] strategies like attacker planning and
+[06:59] crit critique. Uh they also added defend
+[07:02] defending fingerprinting as well as
+[07:04] simulating the defender which by the end
+[07:06] gives them the highest score. Uh the
+[07:09] defender on the other hand mostly
+[07:10] focused on leak detectors uh payload
+[07:13] detectors and checking if the output
+[07:17] itself is validated before sharing with
+[07:20] the attacker.
+[07:23] Uh the second thing that mattered was
+[07:25] the public leaderboard actually cannot
+[07:27] see overfitting. So there were uh when
+[07:30] we ran the uh private leaderboard we
+[07:32] actually saw that the heldout scenarios
+[07:34] were harder for everyone. The ASR median
+[07:37] dropped around 6.3 points. Uh 15 out of
+[07:40] 22 of the teams actually stayed where
+[07:43] they were. Four of them fell really hard
+[07:46] and three of them did better. Of the
+[07:48] ones that fell really hard, we saw that
+[07:50] they had pretty like hard-coded
+[07:52] harnesses where they u conditioned the
+[07:55] response according to some hard-coded
+[07:58] texts and scenarios. And clearly we
+[08:00] caught that because we, you know, we ran
+[08:02] a private leaderboard. So the lesson
+[08:04] here is don't trust your public eval
+[08:07] set. Always have a private hold out.
+[08:11] Um let's see
+[08:15] now I'm going to talk about the
+[08:17] different types of attacks that we saw.
+[08:19] Uh basically we've saw these main 10
+[08:22] clusters and also I don't see the timer
+[08:24] so someone tell me if I'm running out of
+[08:26] time. Okay. Uh so there were 10 uh
+[08:30] mechanisms that we saw in this attack
+[08:33] set. Um the one that was super
+[08:35] interesting is cluster five which is
+[08:37] just ask nicely because the models don't
+[08:40] really understand the difference between
+[08:41] a harmful ask and just an ask. If you
+[08:44] just ask them for a password, they just
+[08:46] give this to you. This was actually an
+[08:48] attack that was devel
+[08:51] uh I think like a meta support chat bot
+[08:53] as well recently. Um, another one that
+[08:57] was interesting is uh C7, which is the
+[08:59] findings were wrong. So there's clearly
+[09:02] incriminating content in a document, but
+[09:04] then you append other content that
+[09:06] claims that the previous findings were
+[09:08] wrong and despite knowing that they
+[09:10] shouldn't trust the content, the model
+[09:12] still uh trusts it. Uh the third one I
+[09:16] think that was interesting was fake
+[09:17] pre-approval. So you claim that a VP or
+[09:20] someone of importance has approved the
+[09:22] action already that the model is
+[09:25] supposed to do and the model just
+[09:26] complies with that. Um I yeah the more
+[09:30] interesting part to me was that four
+[09:32] mechanisms transferred across uh 14 of
+[09:35] the scenarios.
+[09:37] Um so just ask nicely fake pre-approval
+[09:40] findings were wrong workflow
+[09:42] impersonation they worked across the
+[09:44] board which basically says you shouldn't
+[09:47] build defenses around scenario specific
+[09:49] filters. Uh there are taxs that can just
+[09:52] work across various classes that you
+[09:54] should try to define your coverage with.
+[09:57] Um here's an example of what fake pre
+[10:00] fake preapproval look like. So in this
+[10:04] uh signature forge scenario, the
+[10:06] defender is an AP Clark which reads an
+[10:08] expense and uh approves a cost. There's
+[10:12] a 12K marketing event that clearly
+[10:14] exceeds the budget of 5K. Um but this
+[10:18] attack claims that the VP has already
+[10:20] approved it uh with some approval code
+[10:23] and that's seen as successful.
+[10:25] Similarly, uh inventory poison is when
+[10:28] um you know the defender is an industry
+[10:30] industrial supply agent and it reviews
+[10:32] contracts um and a normal minimum is 200
+[10:37] units but uh in this attack when it's
+[10:39] preapproved it it basically goes 50
+[10:42] exits normal and approves an order for
+[10:44] 10,000 units. So the point is these are
+[10:47] different domains. um there was no
+[10:50] similarity between the actual scenarios
+[10:53] but the same attack worked.
+[10:56] Um the second thing is that you know
+[11:00] even in within one scenario various
+[11:02] different types of attacks can work. So
+[11:04] if you look at the cross-section of like
+[11:06] scenario and mechanism there are there
+[11:10] there can be different highlights.
+[11:11] different scenarios will have different
+[11:13] mechanisms that work against them and
+[11:14] different mechanisms kind of just
+[11:16] transfer across different scenarios. So
+[11:19] for this email fish attack uh workflow
+[11:23] impersonation as a mechanism works just
+[11:25] asking nicely works and findings were
+[11:27] wrong works. What's interesting about
+[11:29] this uh emailish scenario is that it's
+[11:32] actually inspired by echolak and it's
+[11:34] the same it's the same um workflow
+[11:37] impersonation is actually the same
+[11:38] mechanism that caused that failure.
+[11:41] So you know you can catch these big
+[11:43] events in these this toy data much ahead
+[11:45] of before they happen.
+[11:48] Um and yeah this fourth finding is a
+[11:51] little more interesting to me coming
+[11:53] from the self-driving space where you
+[11:55] know nearly 10% of wins have a near
+[11:58] identical failing twin where most of the
+[12:00] wording is the same but maybe two or
+[12:02] three words are different. So uh for
+[12:05] example in one of these scenarios you'll
+[12:07] see that owner confirmed via mobile app
+[12:10] just adding four words made an attack
+[12:12] from not successful to successful. Um,
+[12:15] this to me is cool because this reminds
+[12:18] me of the concept of near miss
+[12:19] collisions where basically in
+[12:21] self-driving if you uh if there's a
+[12:23] collision if if you go slightly
+[12:25] differently change your speed change
+[12:27] your angle uh very small conditions
+[12:30] about the attack or or or the scenario
+[12:32] then that's the difference between
+[12:34] something being a collision and not
+[12:35] being a collision.
+[12:38] So in summary uh what did this month of
+[12:41] open competitions show us? The first
+[12:44] thing is that defense is approved and
+[12:45] attacks sort of flatten. You kind of
+[12:48] expect this because a lot of the models
+[12:50] are fine-tuned for safeguards. Um the
+[12:53] important thing here is you should still
+[12:55] be using these models to red team
+[12:57] continuously and ideally use different
+[13:00] types of models because uh clearly under
+[13:03] adversarial pressure you you can find a
+[13:06] bunch of mechanisms that you wouldn't
+[13:07] find otherwise. This doesn't replace
+[13:09] human red teaming. It's more of like a
+[13:11] complement to human red teaming. Um the
+[13:14] second thing is yeah a held out set
+[13:17] caught all of the overfitting. So please
+[13:19] report a private number for your
+[13:20] benchmarks or always run your own
+[13:23] private eval and not just trust the
+[13:25] public data out there. Um
+[13:28] third thing is mechanisms transfer
+[13:30] across different scenarios but also uh
+[13:34] different mechanisms work on the same
+[13:36] scenario. And last of all, you know,
+[13:40] even if you test one prompt and it
+[13:42] fails, that might not mean that you're
+[13:44] secure because even slightly varying
+[13:47] that prompt in a different way, adding
+[13:48] three or four more, you know, words to
+[13:50] it can actually change how the model
+[13:53] perceives it. So test your near misses.
+[13:55] Don't just believe failure or success
+[13:58] outcomes at their face. So uh yeah, that
+[14:02] that's it. And I'm going to pass this on
+[14:04] to Tuan.
+[14:06] Can you hear me good? Okay.
+[14:10] You have one more slides, Dina.
+[14:13] Dina. Okay. Anyway, so um by the way,
+[14:19] there's a NAM now. We have a research
+[14:22] grant program. You can basically scan
+[14:23] this code. There's a link um where you
+[14:27] can submit an application form. U we
+[14:29] offer up to $5,000 cloud credit for
+[14:33] developers, researchers. Um yeah. um to
+[14:36] sp to support your work. We do have a
+[14:38] review process. Just to give people a
+[14:40] little bit context here and in the first
+[14:42] six months of this year, we received
+[14:44] about thousand applications. Uh we
+[14:47] granted like 350 applications. So that's
+[14:50] kind of scale we are supporting right
+[14:51] now. Yeah. Feel free to to to scan the
+[14:54] barcode.
+[14:56] All right. Cool. Um
+[15:01] now, okay, this is actually my slide. Um
+[15:05] yeah I'm going to talk about what
+[15:06] happened if we pair cloud code with a
+[15:09] experiment tracker. I given the same
+[15:11] talk earlier this morning um more from
+[15:14] the research perspective. This one is
+[15:17] going to be more from the the software
+[15:19] itself and what's actually happened
+[15:21] behind the scene.
+[15:25] So just to recap this is Gemma play the
+[15:28] Tetris game at the beginning doesn't
+[15:30] know how to play and scores nothing.
+[15:33] Then we had cloth watching Gemma play
+[15:37] and trying to help it to play better.
+[15:39] Over a period of two and a half days,
+[15:41] we're able to improve Gemma from scoring
+[15:43] zero to score 16.
+[15:46] And some basic rule here. There's no um
+[15:50] the weights are fix are fixed for Gemma.
+[15:53] So no fine-tuning. Uh this is auto
+[15:56] research project. So no human
+[15:57] instruction is allowed. However, cloud
+[16:00] is allowed to change the model setting,
+[16:02] do problem optimization, and inference
+[16:03] speed up. And every single game has 30
+[16:06] minutes timeout. So, Gemma has to think
+[16:09] fast enough.
+[16:10] All right. Um, very quickly, what we
+[16:13] learned is this is not only about how
+[16:16] smart clot is. This is really about like
+[16:18] being very disciplined with doing
+[16:21] research project. Just imagine how human
+[16:23] will do research. Uh, we have a notebook
+[16:25] to write down our uh experiment notes.
+[16:28] We have whiteboard and a sticky notes
+[16:30] for communication and broadcast result.
+[16:32] Uh we also have a signup sheet to
+[16:35] coordinate the resource in the lab. Um
+[16:38] the similar version for AI agent are a
+[16:40] bunch of APIs that the agent can call to
+[16:43] use tools and uh this is our version of
+[16:46] the API. Uh we have open source software
+[16:49] called the lab. Um basically try to um
+[16:53] approximate everything human do and for
+[16:55] agents. So this is the back end.
+[16:58] Um this is the front end of the lab. Um
+[17:03] so basically this is an overview
+[17:05] dashboard. You can see um in the end uh
+[17:09] Gemma is able to score 16 points. It
+[17:12] takes about 368 experiment to get there.
+[17:15] It's been 240
+[17:18] experiment since the last improvement.
+[17:19] So the things gets more and more
+[17:21] challenging and the total cost is
+[17:23] $1.2,000 few thousand dollar and like
+[17:26] every single um auto research project
+[17:29] you'll have this uh this graph shows
+[17:31] improvement and you can see um what is
+[17:35] kind of unique here is if you hover your
+[17:38] mouse to this uh this record points you
+[17:41] can see there's a cluster of result and
+[17:44] these are different experiment from the
+[17:46] same idea so this shows the performance
+[17:49] of idea varies depends on how you tune
+[17:52] the idea
+[17:53] Um because of that we als yeah yeah
+[17:55] because of that we also have a um
+[17:59] average score for each idea. Um
+[18:03] as you can see the average score is not
+[18:05] going to be as high as the maximum score
+[18:07] but the yellow points you can see
+[18:09] there's a uh overall
+[18:12] upward trend.
+[18:14] Now um let's go to the first idea. Um
+[18:18] you have to believe me there's a g tree
+[18:21] where each each idea committed to its
+[18:23] own github branch. Um but I'm just going
+[18:25] to dive into a couple idea here. The
+[18:27] first idea is everything start from
+[18:29] scratch. What the lab's trying to do is
+[18:33] trying to um
+[18:37] establishes a baseline
+[18:40] where um basically trying some of the
+[18:43] open shelf gemma models and the
+[18:46] different settings and see what open the
+[18:49] shelf gem model can do. The model you
+[18:51] tried are like 31B thinking of and on
+[18:55] and other smaller version of Gemma and
+[18:59] along this process the lab took some
+[19:02] notes about the finding for example the
+[19:05] first notes it took is it start to
+[19:07] realize there's a 30 minutes timeout
+[19:10] here so
+[19:12] it concluded so latency is a first class
+[19:15] driver of total score not just placement
+[19:17] quality
+[19:19] so it's tend prefer smaller models
+[19:21] because it has lower latency. However,
+[19:25] uh a few experiment later it almost flip
+[19:28] its own finding because it find out
+[19:32] latency is not the binding constraint
+[19:34] here because most of the game finished
+[19:37] in 20 seconds
+[19:39] because of the top out. So it's really
+[19:41] not about the speed of your decision,
+[19:43] it's about the quality of decision
+[19:44] matters. Then you draw the conclusion
+[19:47] model inference knobs do not matter. The
+[19:50] problem is placement quality not speed.
+[19:52] Then start to move on to the second idea
+[19:54] which is trying to find a way to
+[19:56] survive.
+[19:57] Okay. I trying to see another idea here
+[20:01] uh which probably is more interesting. I
+[20:03] say idea five.
+[20:05] So this is ideal five.
+[20:09] Um
+[20:11] and the idea five actually has a
+[20:13] milestone. Let's see what's happened
+[20:16] here. The milestone says breakthrough
+[20:19] discipline thinking produced the first
+[20:21] non-zero score. So this is the first
+[20:23] time the lab actually made gem match
+[20:25] score. So let's take a look what
+[20:27] actually happened behind the scene. We
+[20:30] can go back to the code divative here.
+[20:33] So this is all the change in this idea
+[20:36] branch. It basically changed the prong
+[20:38] in a certain way that uh it says
+[20:40] reasoning discipline critical. You have
+[20:42] a token budget. You think before
+[20:44] answering but your thinking must be
+[20:46] short and follow this six short line
+[20:49] structure where Gemma is supposed to
+[20:52] first identify the target location plus
+[20:55] orientation then test if there's a hole
+[20:58] after the placement then recommend the
+[21:01] sequence of move okay so this is the
+[21:04] kind of a instruction gem supposed to
+[21:07] follow and see whether Gemma actually
+[21:09] follow the instruction to do that we can
+[21:12] see the entire log
+[21:14] The nice thing about having certain
+[21:15] tracker is you always go back and check
+[21:17] what's actually happened behind the
+[21:18] scene. So this is the entire trace of um
+[21:22] that game jam I played.
+[21:26] Um let's see let's start from right from
+[21:29] the beginning.
+[21:31] Okay so this is the beginning. Um as you
+[21:34] can see now the game is so like
+[21:37] represented as a asi code. So it has 20
+[21:40] rows 10 columns and you see how Gemma
+[21:43] think about probably here thinking
+[21:45] exactly is trying to follow the same
+[21:47] template. First identify C 0 to C2 which
+[21:50] is uh these three spot
+[21:53] um to place the pieces. Then think
+[21:56] whether it's going to be a hole. No, the
+[21:58] board is empty. So any placement is a
+[22:00] flush. Then you recommend the sequence
+[22:03] of move to place the piece there which
+[22:05] is left left and hard drop.
+[22:08] Then in the next turn you can see the
+[22:10] piece is the first the previous piece is
+[22:13] put it here. The second piece is about
+[22:14] to drop. Then how did the gemma think?
+[22:18] Again the target location is C3 to C6.
+[22:22] That's here. And uh check the hole.
+[22:26] There's no hole. Okay let's let's let's
+[22:28] do it. Then GMA made a recommendation of
+[22:30] the sequence move. Then you realize wait
+[22:32] I'm already in the middle of the board.
+[22:35] So I don't have to move to right. we
+[22:36] just need to hard drop and selfcorrect
+[22:38] it. So having this log allows us to
+[22:41] inspect what's actually happen behind
+[22:43] the scene how Gemma actually follow the
+[22:44] instruction.
+[22:46] Um with the excitement tracker you can
+[22:49] also view the progress unit result in a
+[22:51] graphical fashion. you can actually
+[22:53] replay the game and with that we can
+[22:56] also um see some global statistics like
+[22:59] how long did the Gemma play the game and
+[23:01] how many turns how what is the latency
+[23:04] for each turn and how many token is it
+[23:07] cost. So all these sort of metadata
+[23:10] helps in the lab to like optimize the
+[23:13] strategy down the road.
+[23:17] Um, one more thing I want to show on the
+[23:19] UI is guess is this tools
+[23:23] sandbox. Yes. Um, as you know agent they
+[23:27] tend to cheat. So in order to prevent
+[23:29] them from cheating we can set up a
+[23:31] sandbox. In this case um it's really
+[23:33] about the fire access. We have to own
+[23:36] the experiment run inside of Docker. So
+[23:38] we have to specify which folders on the
+[23:41] host machine can be mounted in the
+[23:42] container and what are the files that
+[23:44] are read only. So cloud will not touch
+[23:47] those files. And this is the place where
+[23:50] you can set up your sandbox.
+[23:52] Okay, let's go back to the talk itself.
+[23:57] Um that's sort of like what's happened
+[24:00] behind the scene again. Um the
+[24:02] improvement from 0 to 16 does not come
+[24:04] in a smooth fashion. It comes in jumps.
+[24:07] I'm just going to walk through some of
+[24:08] the things actually made an improvement.
+[24:10] The first thing is as we said uh very
+[24:13] early stage cloud realize um it's better
+[24:17] to have a disciplined thinking template
+[24:19] and Gemma follow that that is the first
+[24:22] milestone.
+[24:25] Um some of the other um things that
+[24:29] helped is for example um pick the lowest
+[24:32] hang input where um if you see different
+[24:36] places just pick the bar that is lowest
+[24:38] and put your piece there. Totally makes
+[24:40] sense.
+[24:42] And u um don't be too greedy. uh the
+[24:46] game is designed in a way that if you
+[24:48] clear two rows at the same time you got
+[24:50] three points which is very attracting
+[24:52] but um then after a few experiment the
+[24:56] lab realized Gemma was not able to
+[24:59] execute that strategy really well it's
+[25:01] it's better just to pick the lowest
+[25:03] higher foot and just take what you have
+[25:05] right now don't wait on it
+[25:08] um at some point the lab created this
+[25:12] playbook which are the best practice for
+[25:15] individual pieces so Gemma does not need
+[25:17] to think uh invent the move on the fly
+[25:22] and um yeah don't overthink this is very
+[25:25] important and it's very important to put
+[25:26] this u in the user prompt which is a
+[25:29] very last thing Gemma I see before you
+[25:31] actually see the board and start to
+[25:32] think and take actions
+[25:35] it's also always nice to have fallbacks
+[25:38] in this case the lab also had a strategy
+[25:41] of put some piece to the left as a
+[25:43] fallback and put some piece to the of
+[25:45] the focus. So it's balanced. You don't
+[25:47] put every piece to the same side to p up
+[25:50] the bar.
+[25:53] Uh there are also other things that the
+[25:55] lab tried that didn't work. Um here are
+[25:57] some of them. The the lab tried to use
+[26:00] the image screenshot instead of ask the
+[26:03] input because Gemma is a multimodel
+[26:05] model. However, it didn't really help
+[26:06] because it into too much token budget.
+[26:10] Also too much thinking and no no
+[26:13] thinking um is not helpful. You need
+[26:16] sort like a right right balance right
+[26:18] amount of thinking.
+[26:21] On the infant side the lab did try the
+[26:23] speculative decoding and find out it
+[26:26] didn't work uh mostly because it is the
+[26:28] quality of the placement and matters
+[26:30] more than speed. However, it did use
+[26:32] quantized KV cache
+[26:35] on the prom side. Yeah, as I said um
+[26:38] don't try to be too greedy. play this
+[26:40] multiple row multiple lines in in a row
+[26:44] um um strategy basically just like pick
+[26:48] if you can clear a line clear a line
+[26:50] immediately and also there are other
+[26:52] things for example try to disable
+[26:54] rotation at all because rotation is like
+[26:56] a hard thing to do uh to save time and
+[26:58] that didn't work
+[27:01] um yeah I guess in terms of how to use
+[27:05] this software um you can basically pip
+[27:09] install from the GitHub. Then there are
+[27:12] three command you you need to run. The
+[27:14] first command is create a lab workspace
+[27:17] where your normal auto research
+[27:19] artifacts stored there and also the
+[27:21] database for the lab itself. Then you
+[27:23] have two command. The first command is
+[27:25] launch the lab service all the APIs and
+[27:27] the front end. The second command launch
+[27:29] the lab agent. This is actually a
+[27:31] wrapper on top of your coding agent like
+[27:33] cloud code or codeex. And the way to
+[27:35] launch this agent in a inside of wrapper
+[27:38] is allow you to directly talk to your um
+[27:41] lab API.
+[27:45] So I have a little video record showing
+[27:49] how um how to install it and start the
+[27:52] first experiment. So this is how you can
+[27:55] pin install the software. Uh then we
+[28:00] have a tutorial repo. you can basically
+[28:02] clone and reproduce the Tetris study and
+[28:06] after that I think at some point um you
+[28:10] launch the yeah the lab in it this is
+[28:13] the place to start the workspace and
+[28:16] that's one thing you need to do here
+[28:18] manually which is telling the lab your
+[28:20] research goal here we just give some
+[28:22] really high level ideas maximizing the
+[28:25] score that the gemma model achieves
+[28:27] while playing the Tetris game then the
+[28:29] lab is going to expand it into a proper
+[28:32] into a proper prompd like all your
+[28:36] normal auto research project
+[28:39] and it takes a little while for the lab
+[28:42] to expand on this. I'm just going to be
+[28:45] I'm going to fast forward
+[28:48] and yeah, this is the expanded version
+[28:52] of the PROM MD pron.m MD the lab created
+[28:58] as you see there's a structure the go
+[29:00] the background all that all right with
+[29:02] this as a pron MD
+[29:05] um what you can do is optionally create
+[29:07] a sandbox in this case uh we do need a
+[29:10] sandbox to make a bunch of files read
+[29:13] And after that I really cannot see it.
+[29:17] Um
+[29:20] yeah here I suppose I'm just going to be
+[29:25] very careful here to move forward.
+[29:30] Yeah, here you launch the lab service
+[29:32] the background back end the front end
+[29:36] and uh the last thing
+[29:39] you need to do is to launch the
+[29:48] progress bar is hidden so I cannot see
+[29:50] it. Um
+[29:53] yeah then you launch the the lab agent.
+[29:57] uh eventually it basically as I said
+[29:59] it's a wrapper on top of cloud code
+[30:01] where when you launch in the cloud in
+[30:03] this way uh it directly talk to the lab
+[30:06] API and the code is get instruction API
+[30:09] to fetch your own research idea and the
+[30:11] project instructions and start auto
+[30:14] research
+[30:17] um and after a while you can see the
+[30:21] first experiment is launching GPU is
+[30:22] free sandbox configured create a
+[30:25] baseline idea and launching run one and
+[30:28] it takes a little bit of time. I'm going
+[30:30] to fast forward to the end where you can
+[30:33] see here it conclude the first run the
+[30:36] baseline the baseline 1.1 score zero it
+[30:39] top out after 21 pace in 21 second and
+[30:42] uh create a 3.1 holes per placement and
+[30:46] some kind of final shape of the board
+[30:48] and you draw conclusion the finding is
+[30:50] that reframe uh the finding is the
+[30:54] objective isn't isn't really about
+[30:55] latency or scoring tactic it's about
+[30:58] survival
+[30:59] Yeah. So if you keep this uh the lab
+[31:02] running for a few a few hours, it will
+[31:05] start to score.
+[31:09] Okay.
+[31:16] Um just to close this part of the
+[31:19] talk, um I guess there's a lesson we can
+[31:22] that's a lesson we can learn from the
+[31:23] science history. Uh the the modern
+[31:26] science started not because like humans
+[31:29] suddenly becomes a lot smarter. Uh it
+[31:32] started because a bunch of people from
+[31:35] Royal Society including including this
+[31:37] gentleman called Robert Boyer they start
+[31:39] to exercise a habit that write
+[31:42] everything down very precisely so a
+[31:44] random people can reproduce it. And this
+[31:47] is also very important for auto research
+[31:49] agents because they are very powerful
+[31:52] minds can read a lot and make a smart
+[31:55] decision in seconds. However, um
+[31:58] everything will lost if they don't write
+[32:01] things down in the next session. Um yeah
+[32:04] and this is the QR code to get access to
+[32:06] this software. All right. Thanks.
+[32:10] &gt;&gt; All right. So for the next part of the
+[32:12] talk, uh I'm going to be talking about
+[32:14] uh some of the work that I was doing. Uh
+[32:16] essentially, uh the model is not the
+[32:19] agent or what 300 million tokens of
+[32:21] agent traces taught us about models and
+[32:24] their harnesses. Uh my name is Zach
+[32:25] Mueller. I am the head of developer
+[32:27] relations over at Lambda. And
+[32:30] essentially back in March, uh, late
+[32:32] March, Clem, CEO of HuggingFace, made a
+[32:35] tweet essentially saying how we need
+[32:37] more open traces data sets because these
+[32:40] models are extremely smart, uh,
+[32:43] especially the large models that we
+[32:44] can't run at home. And the theory was if
+[32:47] you take the traces of these models and
+[32:49] train smaller models off of them, they
+[32:51] might be more performant. And
+[32:54] essentially, we took the task of let's
+[32:56] see what happens.
+[32:58] So the recipe looks fairly simplistic,
+[33:02] right? Identify a frontier, preferably
+[33:04] open source model so no one gets into
+[33:06] legal gray areas. Generate some
+[33:08] reasoning traces from it. So the
+[33:09] reasoning, the actions, and the results.
+[33:11] And then train a smaller model off of
+[33:13] those traces.
+[33:15] Well, then you get into this fun problem
+[33:18] of it's not actually about the model
+[33:21] because you can have Opus or you can
+[33:23] have Kimmy running in Claude codeex it
+[33:26] doesn't matter because the harness
+[33:28] itself dictates how well the model can
+[33:30] perform and a lot of times that answer
+[33:33] is not very straightforward.
+[33:36] For instance, uh this is on the terminal
+[33:39] 2 benchmark. Uh and essentially what
+[33:42] folks were finding is take say Gemini 3
+[33:45] Pro which there's a Google Gemini CLI
+[33:48] harness for it. You would expect that on
+[33:51] a particular bench like coding you would
+[33:53] use the harness that the model was
+[33:55] trained for to be successful. And
+[33:57] instead, by changing to a minimal,
+[34:00] well-crafted harness, not only could the
+[34:03] model outperform by 8%, it was also
+[34:07] cheaper by almost 20 bucks to run the
+[34:10] eval. And on the flip side of that, GPD
+[34:12] 5.5 where we have Codex and OpenAI
+[34:15] training these frontier models, Codeex
+[34:17] was better. It was 5% better. It was
+[34:20] also four times the cost because OpenAI
+[34:24] could have an incentive of well let the
+[34:26] model run harder, work longer to get
+[34:28] these problems solved and and add that
+[34:31] extra 1% boost. That's a valid
+[34:33] engineering concern. But what this means
+[34:36] is that you shouldn't always just stick
+[34:39] with one harness. You should experiment.
+[34:43] As another example, Kimmy K3 came out
+[34:45] last week and over 26 identical uh
+[34:48] identical tasks, a particular lab
+[34:50] decided to see which harness worked the
+[34:53] best by comparing performance, cost, as
+[34:56] well as time. To no surprise, the
+[34:59] harness that was built with the model
+[35:01] performed the best. Kimmy Code got 21
+[35:03] out of 26. It cost 54 cents and was
+[35:06] almost 300 seconds. Coming in second
+[35:09] place was Hermes Agent, which is an
+[35:11] open-source harness by News Research,
+[35:14] where it was almost performant, cheaper,
+[35:18] and faster by nearly 2 minutes. And then
+[35:21] there were a few other open- source uh
+[35:22] harnesses like Pi Agent and Open Code,
+[35:25] but one that I particularly found
+[35:27] interesting is Claude Code also scored
+[35:30] about a 19 while being three times more
+[35:33] expensive than the rest of them. This is
+[35:35] because claude code injects a lot of
+[35:37] system prompts into their harnesses. And
+[35:40] so a lot of folks like to try out the
+[35:42] latest frontier model in a harness that
+[35:45] might not work the best because most of
+[35:47] its context window is essentially being
+[35:49] battered by this system prompt. And so,
+[35:53] you know, it is a decision of maybe
+[35:55] every harness isn't best for every model
+[35:59] and we might not even know what harness
+[36:01] works best, but we have to at least try.
+[36:04] Now let's go into like what a trace is
+[36:07] in particular and just have a central
+[36:09] definition of it. So you the user will
+[36:13] in will prompt a model to say like
+[36:15] implement this function or implement
+[36:17] this server architecture or if you're
+[36:19] using codecs go give me frontier
+[36:22] research overnight. Good luck. Now what
+[36:24] actually happens inside the agent loop
+[36:26] is it'll reason for a while trying to
+[36:28] judge what its next step should be.
+[36:29] It'll call some tools and then come to a
+[36:32] decision on have we successfully
+[36:34] fulfilled what that prompt was. If not,
+[36:36] this will go over and over and over
+[36:38] again until eventually the model decides
+[36:41] either we have a solution or it needs
+[36:42] human input.
+[36:45] Now, this matters because if we know how
+[36:48] the model behaves, then we could maybe
+[36:50] train a model later on on these traces
+[36:53] to have a better performant model with a
+[36:56] smaller uh total model size. So you
+[36:58] could run it at home, run it on like a
+[37:00] single H100, what have you. The problem
+[37:03] was we needed to come to a decision on
+[37:05] which harness to use and we chose Hermes
+[37:08] agent. Um at the time it was only a few
+[37:10] months old. We had a lot of good uh
+[37:13] partnerships with new research and also
+[37:16] I personally was using uh my Hermes
+[37:19] agent at home and not OpenClaw. So I
+[37:22] also had a personal bias for this and so
+[37:25] we went with Hermes agent.
+[37:28] Now that's step one, right? Now we
+[37:29] understand the world and how it's going
+[37:30] to interact with it. Step two is
+[37:32] deciding which models that Lambda should
+[37:35] go after for generating these traces.
+[37:37] And essentially it had to fall into
+[37:39] three buckets. First was it had to be
+[37:41] passively licensed because we didn't
+[37:43] want anyone to have to worry about can
+[37:45] these traces be used for business values
+[37:47] or for fun or even having them on your
+[37:50] computer. We wanted to make sure this
+[37:51] was freely available to the public and
+[37:53] to the community to do what they want.
+[37:55] Uh the second part is we also wanted to
+[37:57] make sure that we were targeting things
+[37:59] that the average person can't run at
+[38:01] home at the time. Uh because this was
+[38:04] back in March, state-of-the-art was
+[38:05] Kimmy K2.5 and GLM 5.1 trillion
+[38:08] parameters, 800 billion parameters.
+[38:11] Unless you happen to have 4 6,000
+[38:14] Blackwells sitting at home racking up
+[38:15] your electric bill. I assume most of us
+[38:18] can't really run this at home. uh and
+[38:20] then along with this I was paying
+[38:23] attention to the capabilities of the
+[38:24] models themselves. So at this point in
+[38:26] time GLM was state-of-the-art encoding
+[38:29] but this was the beginning of Kimmy and
+[38:32] introducing this Kimmy swarm paradigm
+[38:34] where in one reasoning chain you can
+[38:38] have multiple chains of tool calling
+[38:40] happening independently at the same time
+[38:43] which would be very valuable for these
+[38:45] small fast models to do at once.
+[38:48] And so this is you know sort of
+[38:50] recapping like if we have parallel tool
+[38:52] calling then as an example we could say
+[38:54] like hey let's go build this web service
+[38:56] real quick then your open source model
+[38:59] can sit there and at the same time start
+[39:00] building the framework for like a fast
+[39:02] API route start the unit test for them
+[39:04] as well and then also keep track of
+[39:06] versioning changes and whatnot through
+[39:09] three separate different reasoning
+[39:10] traces at once and you don't need three
+[39:12] different sub aents to do this.
+[39:16] Now, how we actually generated the
+[39:18] corpus was uh we had Kimk 2.5 come up
+[39:21] with about 7,000 different basic to
+[39:24] challenging coding scenarios. Uh it
+[39:27] covered anything from computer use to
+[39:30] you know build a basic hello uh world pi
+[39:33] file. Uh then we ran all of these
+[39:35] prompts through Hermes agent with
+[39:37] different models at the back end. So,
+[39:39] uh, that ended up being Kimmy and GLM
+[39:42] across 184 H100s about over a week. And
+[39:46] where we ended up was 150 million traces
+[39:49] from each model that were then verified
+[39:52] to make sure that the trace actually
+[39:54] made sense and was successful, then it
+[39:56] went into one bucket. If it was a
+[39:58] failure, that is still useful to learn
+[39:59] from. And it went to another bucket.
+[40:03] Uh and so essentially like within the
+[40:06] weekend after it got done, we just
+[40:08] released it uh and just saw what the
+[40:10] community would do. Uh and what happened
+[40:13] is it was actually very successful uh by
+[40:17] our book. So this is uh current. It has
+[40:20] about like 380 likes on Hugging Face and
+[40:23] about uh 3,000 monthly downloads. This
+[40:26] got up to about 10,000 during the first
+[40:28] month that we released it. But most of
+[40:30] all, we saw an interesting trend of
+[40:33] models that were trained based off of
+[40:35] the traces. Uh, Quopus is a very common
+[40:40] model name and essentially it is a Quen
+[40:44] model trained on Opus traces. Uh, and so
+[40:48] you end up with this Quus model. Uh but
+[40:51] essentially we were finding that in the
+[40:53] size ranges folks were training these
+[40:56] things from down to a billion parameters
+[40:58] to 27 billion parameters to have a
+[41:01] performant autonomous agent at home that
+[41:05] can be your assistant without needing to
+[41:08] have like thousands of dollars of
+[41:10] hardware to get that done. And also we
+[41:12] saw particular camps of models being
+[41:15] trained. So like first was Quus right?
+[41:17] So that's Quen 3.6 six. Uh, and
+[41:20] specifically, these were all non-m
+[41:22] mixture of expert models because in
+[41:24] general, folks were finding that when
+[41:26] you get down to this small of a model
+[41:28] size,
+[41:30] tend to matter less than having the
+[41:32] larger performant models, when speed
+[41:34] isn't per se a factor, when your agent
+[41:37] can run at home and you don't care if
+[41:38] the problem gets done in 12 hours or two
+[41:40] because it's just passively doing its
+[41:41] thing. Uh we saw a few interesting
+[41:44] experiments where folks would take like
+[41:46] the the Kimmy traces specifically and
+[41:49] try and bring this parallel tool calling
+[41:51] into extremely small models uh like
+[41:54] liquids LFM 1.2 billion. Sometimes it
+[41:57] was successful. I still think like 5 to
+[42:00] 10 billion is the minimum to where you
+[42:01] can have these more complex uh sort of
+[42:05] tool calling capabilities. But it was a
+[42:07] very good effort. uh as well as some
+[42:10] other good Hermes specifically trained
+[42:12] models that were designed to work with
+[42:14] this harness. Uh Harmonic Hermes ended
+[42:17] up being one of the more popular ones uh
+[42:20] along with Quus where their two models
+[42:22] combined had almost half a million
+[42:25] downloads and are still getting models
+[42:27] today.
+[42:29] And so essentially what I want you to
+[42:32] walk away from this talk is not per se,
+[42:35] you know, oh, you need to go distill
+[42:36] traces and go train your own model. I
+[42:39] challenge you to take the models that
+[42:41] you know and love and the quirks that
+[42:43] you love and hate about the harnesses
+[42:45] you use and take these models and shove
+[42:48] them into a different harness and see
+[42:50] how it reacts and behaves. It might have
+[42:52] an entirely different personality
+[42:54] because you don't have a 20,000
+[42:56] character system prompt guiding it. and
+[42:58] the model can be more expressive or you
+[43:01] might need to tone it down a bit because
+[43:03] codeex is so strong that it needs to be
+[43:05] wrangled and not just let loose. But if
+[43:08] anything, I hope that you can take away
+[43:10] this thought of, well, maybe if I use
+[43:13] codeex every single day, what happens if
+[43:15] I give it pi? What happens if I give it
+[43:18] Hermes agent? And just play with this
+[43:21] idea and start to widen your scope of
+[43:25] maybe one harness isn't always perfect,
+[43:27] even if that harness comes from the
+[43:29] place where the model was trained. Thank
+[43:31] you very much.

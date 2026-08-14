@@ -5,6 +5,7 @@ import { readYaml, writeYaml } from '../utils/files.js';
 import { success, error, info, warn } from '../utils/logger.js';
 import type { CourseConfig, ConfidenceLevel } from '../types.js';
 import chalk from 'chalk';
+import { artifactConfigPath, artifactNames, readArtifactConfigAt, writeArtifactConfigAt } from '../utils/artifacts.js';
 
 /**
  * Register the `learn watch` command.
@@ -28,8 +29,8 @@ export function watchCommand(program: Command): void {
     }) => {
       try {
         const config = loadConfig();
-        const courseYamlPath = resolve(config.projectRoot, 'courses', courseName, 'course.yaml');
-        const courseConfig = readYaml<CourseConfig>(courseYamlPath);
+        const courseYamlPath = artifactConfigPath(config.projectRoot, courseName);
+        const courseConfig = readArtifactConfigAt(courseYamlPath);
 
         if (!courseConfig) {
           error(`Course "${courseName}" not found.`);
@@ -49,7 +50,7 @@ export function watchCommand(program: Command): void {
         if (opts.unwatch) {
           lecture.watched = false;
           lecture.watched_date = undefined;
-          writeYaml(courseYamlPath, courseConfig);
+          writeArtifactConfigAt(courseYamlPath, courseConfig);
           success(`Unmarked: ${lecture.title}`);
           return;
         }
@@ -83,7 +84,7 @@ export function watchCommand(program: Command): void {
             : opts.note;
         }
 
-        writeYaml(courseYamlPath, courseConfig);
+        writeArtifactConfigAt(courseYamlPath, courseConfig);
 
         const confIcon = confidenceIcon(lecture.confidence ?? 'medium');
         success(`Watched: ${lecture.title} ${confIcon}`);
@@ -109,23 +110,22 @@ export function reviewCommand(program: Command): void {
     .action(async (opts: { course?: string }) => {
       try {
         const config = loadConfig();
-        const coursesDir = resolve(config.projectRoot, 'courses');
         const { readdirSync, existsSync } = await import('fs');
 
-        if (!existsSync(coursesDir)) {
+        if (artifactNames(config.projectRoot).length === 0) {
           info('No courses found.');
           return;
         }
 
         const courseDirs = opts.course
           ? [opts.course]
-          : readdirSync(coursesDir).filter(d => !d.startsWith('.'));
+          : artifactNames(config.projectRoot);
 
         let totalReview = 0;
 
         for (const courseDir of courseDirs) {
-          const courseConfig = readYaml<CourseConfig>(
-            resolve(coursesDir, courseDir, 'course.yaml')
+          const courseConfig = readArtifactConfigAt(
+            artifactConfigPath(config.projectRoot, courseDir)
           );
           if (!courseConfig) continue;
 
@@ -176,16 +176,15 @@ export function progressCommand(program: Command): void {
     .action(async () => {
       try {
         const config = loadConfig();
-        const coursesDir = resolve(config.projectRoot, 'courses');
         const { readdirSync, existsSync } = await import('fs');
 
-        if (!existsSync(coursesDir)) {
+        if (artifactNames(config.projectRoot).length === 0) {
           info('No courses found.');
           return;
         }
 
-        const courseDirs = readdirSync(coursesDir)
-          .filter(d => existsSync(resolve(coursesDir, d, 'course.yaml')));
+        const courseDirs = artifactNames(config.projectRoot)
+          .filter(d => existsSync(artifactConfigPath(config.projectRoot, d)));
 
         let totalWatched = 0;
         let totalLectures = 0;
@@ -193,8 +192,8 @@ export function progressCommand(program: Command): void {
         console.log(chalk.bold('\n📊 Learning Progress\n'));
 
         for (const courseDir of courseDirs) {
-          const courseConfig = readYaml<CourseConfig>(
-            resolve(coursesDir, courseDir, 'course.yaml')
+          const courseConfig = readArtifactConfigAt(
+            artifactConfigPath(config.projectRoot, courseDir)
           );
           if (!courseConfig) continue;
 

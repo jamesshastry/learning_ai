@@ -7,6 +7,7 @@ import { readYaml, readText } from '../utils/files.js';
 import { success, error, info, progress } from '../utils/logger.js';
 import { generateSite } from './site.js';
 import type { CourseConfig, ConceptsYaml } from '../types.js';
+import { artifactConfigPath, artifactItemsDir, artifactNames, readArtifactConfigAt } from '../utils/artifacts.js';
 
 /**
  * Register the `learn serve` command.
@@ -50,7 +51,6 @@ export function serveCommand(program: Command): void {
           }
 
           const queryLower = query.toLowerCase();
-          const coursesDir = resolve(config.projectRoot, 'courses');
           const results: Array<{
             course: string;
             lecture: string;
@@ -58,17 +58,17 @@ export function serveCommand(program: Command): void {
             matches: Array<{ line: number; text: string }>;
           }> = [];
 
-          if (!existsSync(coursesDir)) {
+          if (artifactNames(config.projectRoot).length === 0) {
             res.json({ results: [] });
             return;
           }
 
           const courseDirs = courseFilter
             ? [courseFilter]
-            : readdirSync(coursesDir).filter(d => !d.startsWith('.') && d !== 'synthesis');
+            : artifactNames(config.projectRoot);
 
           for (const courseDir of courseDirs) {
-            const lecturesDir = resolve(coursesDir, courseDir, 'lectures');
+            const lecturesDir = artifactItemsDir(config.projectRoot, courseDir);
             if (!existsSync(lecturesDir)) continue;
 
             for (const lecDir of readdirSync(lecturesDir).filter(d => !d.startsWith('.')).sort()) {
@@ -114,7 +114,6 @@ export function serveCommand(program: Command): void {
             course?: string; lectureId?: string;
           };
 
-          const coursesDir = resolve(config.projectRoot, 'courses');
           const concepts: Array<{
             name: string;
             definition: string;
@@ -125,10 +124,10 @@ export function serveCommand(program: Command): void {
 
           const courseDirs = courseName
             ? [courseName]
-            : readdirSync(coursesDir).filter(d => !d.startsWith('.') && d !== 'synthesis');
+            : artifactNames(config.projectRoot);
 
           for (const courseDir of courseDirs) {
-            const lecturesDir = resolve(coursesDir, courseDir, 'lectures');
+            const lecturesDir = artifactItemsDir(config.projectRoot, courseDir);
             if (!existsSync(lecturesDir)) continue;
 
             for (const lecDir of readdirSync(lecturesDir).filter(d => !d.startsWith('.')).sort()) {
@@ -166,14 +165,13 @@ export function serveCommand(program: Command): void {
           }
 
           // Gather context from notes
-          const coursesDir = resolve(config.projectRoot, 'courses');
           let context = '';
           const courseDirs = courseName
             ? [courseName]
-            : readdirSync(coursesDir).filter(d => !d.startsWith('.') && d !== 'synthesis').slice(0, 3);
+            : artifactNames(config.projectRoot).slice(0, 3);
 
           for (const courseDir of courseDirs) {
-            const lecturesDir = resolve(coursesDir, courseDir, 'lectures');
+            const lecturesDir = artifactItemsDir(config.projectRoot, courseDir);
             if (!existsSync(lecturesDir)) continue;
 
             for (const lecDir of readdirSync(lecturesDir).filter(d => !d.startsWith('.')).sort()) {
@@ -231,15 +229,14 @@ export function serveCommand(program: Command): void {
         // ── API: Export Anki ──
         app.post('/api/export-anki', (req, res) => {
           const { course: courseName } = req.body as { course?: string };
-          const coursesDir = resolve(config.projectRoot, 'courses');
           const cards: string[] = [];
 
           const courseDirs = courseName
             ? [courseName]
-            : readdirSync(coursesDir).filter(d => !d.startsWith('.') && d !== 'synthesis');
+            : artifactNames(config.projectRoot);
 
           for (const courseDir of courseDirs) {
-            const lecturesDir = resolve(coursesDir, courseDir, 'lectures');
+            const lecturesDir = artifactItemsDir(config.projectRoot, courseDir);
             if (!existsSync(lecturesDir)) continue;
 
             for (const lecDir of readdirSync(lecturesDir).filter(d => !d.startsWith('.')).sort()) {
@@ -261,12 +258,11 @@ export function serveCommand(program: Command): void {
 
         // ── API: Course list ──
         app.get('/api/courses', (_req, res) => {
-          const coursesDir = resolve(config.projectRoot, 'courses');
           const courses: Array<{ name: string; title: string }> = [];
 
-          if (existsSync(coursesDir)) {
-            for (const d of readdirSync(coursesDir).filter(d => !d.startsWith('.') && d !== 'synthesis')) {
-              const cfg = readYaml<CourseConfig>(resolve(coursesDir, d, 'course.yaml'));
+          if (artifactNames(config.projectRoot).length > 0) {
+            for (const d of artifactNames(config.projectRoot)) {
+              const cfg = readArtifactConfigAt(artifactConfigPath(config.projectRoot, d));
               if (cfg) courses.push({ name: cfg.name, title: cfg.title });
             }
           }

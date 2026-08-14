@@ -29,12 +29,23 @@ export async function fallbackTranscribe(videoId: string): Promise<TranscribeRes
   const url = `https://www.youtube.com/watch?v=${videoId}`;
 
   try {
-    // Download auto-generated captions
+    // Download auto-generated captions.
+    // Batch ingests (a whole conference playlist) hammer YouTube hard enough to
+    // draw HTTP 429s, so back off and retry rather than failing the talk outright.
     progress('Downloading auto-generated captions...');
-    execSync(
-      `yt-dlp --write-auto-sub --sub-lang en --skip-download --sub-format vtt -o "${outputPath}" "${url}"`,
-      { stdio: 'pipe', timeout: 60000 }
-    );
+    try {
+      execSync(
+        `yt-dlp --write-auto-sub --sub-lang en --skip-download --sub-format vtt ` +
+        `--retries 5 --extractor-retries 3 --sleep-requests 2 ` +
+        `-o "${outputPath}" "${url}"`,
+        { stdio: 'pipe', timeout: 180000 }
+      );
+    } catch (e) {
+      // A 429 here is common mid-batch. If a previous run already left the
+      // captions in the temp dir, prefer those over failing the whole talk.
+      if (!existsSync(vttPath)) throw e;
+      warn('Caption download failed — reusing cached captions from a previous run');
+    }
 
     if (!existsSync(vttPath)) {
       throw new Error('No English captions available for this video');

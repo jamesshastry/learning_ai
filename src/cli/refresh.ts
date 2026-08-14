@@ -5,6 +5,7 @@ import { readYaml, writeYaml } from '../utils/files.js';
 import { resolvePlaylist } from '../pipeline/playlist.js';
 import { success, error, info, warn } from '../utils/logger.js';
 import type { CourseConfig } from '../types.js';
+import { artifactConfigPath, readArtifactConfigAt, writeArtifactConfigAt } from '../utils/artifacts.js';
 
 /**
  * Register the `learn refresh` command.
@@ -19,8 +20,8 @@ export function refreshCommand(program: Command): void {
     .action(async (courseName: string) => {
       try {
         const config = loadConfig();
-        const courseYamlPath = resolve(config.projectRoot, 'courses', courseName, 'course.yaml');
-        const courseConfig = readYaml<CourseConfig>(courseYamlPath);
+        const courseYamlPath = artifactConfigPath(config.projectRoot, courseName);
+        const courseConfig = readArtifactConfigAt(courseYamlPath);
 
         if (!courseConfig) {
           error(`Course "${courseName}" not found.`);
@@ -58,7 +59,7 @@ export function refreshCommand(program: Command): void {
           nextId++;
         }
 
-        writeYaml(courseYamlPath, courseConfig);
+        writeArtifactConfigAt(courseYamlPath, courseConfig);
         success(`Added ${newVideos.length} new lecture(s):`);
         for (const video of newVideos) {
           info(`  + ${video.title}`);

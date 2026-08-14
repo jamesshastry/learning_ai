@@ -13,6 +13,7 @@ import { slugify } from '../pipeline/playlist.js';
 import type { CourseConfig, LectureEntry, TranscribeResult, TranscriptSegment, AnalysisResult } from '../types.js';
 import { existsSync, readdirSync, renameSync } from 'fs';
 import chalk from 'chalk';
+import { artifactConfigPath, artifactItemsDir, readArtifactConfigAt, writeArtifactConfigAt } from '../utils/artifacts.js';
 
 /**
  * Register the `learn ingest` command.
@@ -59,8 +60,8 @@ export function ingestCommand(program: Command): void {
           process.exit(1);
         }
 
-        const courseYamlPath = resolve(config.projectRoot, 'courses', courseName, 'course.yaml');
-        const courseConfig = readYaml<CourseConfig>(courseYamlPath);
+        const courseYamlPath = artifactConfigPath(config.projectRoot, courseName);
+        const courseConfig = readArtifactConfigAt(courseYamlPath);
 
         if (!courseConfig) {
           error(`Course "${courseName}" not found. Run \`learn add\` first.`);
@@ -115,7 +116,7 @@ export function ingestCommand(program: Command): void {
         // Clean shutdown on Ctrl+C — save state before exiting
         const sigintHandler = () => {
           warn('\nInterrupted — saving current state...');
-          writeYaml(courseYamlPath, courseConfig);
+          writeArtifactConfigAt(courseYamlPath, courseConfig);
           interrupted = true;
         };
         process.on('SIGINT', sigintHandler);
@@ -137,7 +138,7 @@ export function ingestCommand(program: Command): void {
             if (opts.review && provider !== 'none' && lecture.status === 'completed') {
               const titleSlug = slugify(lecture.title);
               const notesPath = resolve(
-                config.projectRoot, 'courses', courseName, 'lectures',
+                artifactItemsDir(config.projectRoot, courseName),
                 `${lecture.id}-${titleSlug}`, 'notes.md'
               );
               info(`Opening notes in ${config.editor} for review...`);
@@ -159,7 +160,7 @@ export function ingestCommand(program: Command): void {
             error(`Failed: ${(e as Error).message}`);
             lecture.status = 'error';
             lecture.error = (e as Error).message;
-            writeYaml(courseYamlPath, courseConfig);
+            writeArtifactConfigAt(courseYamlPath, courseConfig);
             errors++;
           }
         }
@@ -206,7 +207,7 @@ async function processLecture(
   config: ReturnType<typeof loadConfig>,
   provider: LLMProvider
 ): Promise<void> {
-  const lecturesBase = resolve(config.projectRoot, 'courses', courseConfig.name, 'lectures');
+  const lecturesBase = artifactItemsDir(config.projectRoot, courseConfig.name);
 
   // Check what already exists from previous partial runs
   const existingTranscript = findExistingTranscript(config.projectRoot, courseConfig.name, lecture.id);
@@ -240,7 +241,7 @@ async function processLecture(
       result = await fallbackTranscribe(lecture.video_id);
     } else {
       lecture.status = 'transcribing';
-      writeYaml(courseYamlPath, courseConfig);
+      writeArtifactConfigAt(courseYamlPath, courseConfig);
 
       result = await transcribeVideo(lecture.video_id);
       if (!result) {
@@ -306,7 +307,7 @@ async function processLecture(
     const providerLabel = provider === 'claude' ? 'Claude' : 'Gemini';
     step(++currentStep, totalSteps, `Analyzing with ${providerLabel}...`);
     lecture.status = 'analyzing';
-    writeYaml(courseYamlPath, courseConfig);
+    writeArtifactConfigAt(courseYamlPath, courseConfig);
 
     if (provider === 'gemini') {
       analysis = await analyzeLectureGemini(
@@ -345,7 +346,7 @@ async function processLecture(
     lecture.status = 'partial';
   }
   delete lecture.error;
-  writeYaml(courseYamlPath, courseConfig);
+  writeArtifactConfigAt(courseYamlPath, courseConfig);
 
   success(`Completed: ${lecture.title}`);
 }
@@ -368,7 +369,7 @@ function findExistingTranscript(
 function findExistingFile(
   projectRoot: string, courseName: string, lectureId: string, filename: string
 ): string | null {
-  const lecturesDir = resolve(projectRoot, 'courses', courseName, 'lectures');
+  const lecturesDir = artifactItemsDir(projectRoot, courseName);
   if (!existsSync(lecturesDir)) return null;
 
   const paddedId = lectureId.padStart(2, '0');

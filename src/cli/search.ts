@@ -5,6 +5,7 @@ import { loadConfig } from '../utils/config.js';
 import { readLines } from '../utils/files.js';
 import { error, info } from '../utils/logger.js';
 import chalk from 'chalk';
+import { artifactItemsDir, artifactNames } from '../utils/artifacts.js';
 
 /**
  * Register the `learn search` command.
@@ -30,20 +31,19 @@ export function searchCommand(program: Command): void {
         }
 
         // Full-text search across files
-        const coursesDir = resolve(config.projectRoot, 'courses');
-        if (!existsSync(coursesDir)) {
+        if (artifactNames(config.projectRoot).length === 0) {
           info('No courses found.');
           return;
         }
 
         const courseDirs = opts.course
           ? [opts.course]
-          : readdirSync(coursesDir).filter(d => !d.startsWith('.'));
+          : artifactNames(config.projectRoot);
 
         let totalMatches = 0;
 
         for (const courseDir of courseDirs) {
-          const lecturesDir = resolve(coursesDir, courseDir, 'lectures');
+          const lecturesDir = artifactItemsDir(config.projectRoot, courseDir);
           if (!existsSync(lecturesDir)) continue;
 
           const lectureDirs = readdirSync(lecturesDir)

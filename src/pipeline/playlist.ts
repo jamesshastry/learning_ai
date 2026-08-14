@@ -60,14 +60,12 @@ export async function resolvePlaylist(playlistUrl: string): Promise<PlaylistVide
 
 /**
  * Navigate the ytInitialData structure to extract video entries.
+ * Handles both legacy playlistVideoRenderer and new lockupViewModel layouts.
  */
 function extractVideosFromData(data: unknown): PlaylistVideo[] {
   const videos: PlaylistVideo[] = [];
 
   try {
-    // Navigate: contents.twoColumnBrowseResultsRenderer.tabs[0].tabRenderer
-    //           .content.sectionListRenderer.contents[0].itemSectionRenderer
-    //           .contents[0].playlistVideoListRenderer.contents
     const root = data as Record<string, unknown>;
     const contents = getNestedValue(root, [
       'contents',
@@ -83,46 +81,108 @@ function extractVideosFromData(data: unknown): PlaylistVideo[] {
       'contents',
     ]) as unknown[] | undefined;
 
-    if (!contents) {
-      debug('Could not navigate to playlistVideoListRenderer.contents');
-      // Try alternative: fall back to regex extraction
-      return extractVideosFromDataFallback(data);
-    }
+    if (contents) {
+      for (const item of contents) {
+        const renderer = (item as Record<string, unknown>)?.playlistVideoRenderer as
+          Record<string, unknown> | undefined;
+        if (!renderer) continue;
 
-    for (const item of contents) {
-      const renderer = (item as Record<string, unknown>)?.playlistVideoRenderer as
-        Record<string, unknown> | undefined;
-      if (!renderer) continue;
+        const videoId = renderer.videoId as string;
+        const titleRuns = getNestedValue(renderer, ['title', 'runs']) as
+          Array<{ text: string }> | undefined;
+        const title = titleRuns?.map(r => r.text).join('') ?? 'Untitled';
+        const index = parseInt(
+          (getNestedValue(renderer, ['index', 'simpleText']) as string) ?? '0',
+          10
+        );
 
-      const videoId = renderer.videoId as string;
-      const titleRuns = getNestedValue(renderer, ['title', 'runs']) as
-        Array<{ text: string }> | undefined;
-      const title = titleRuns?.map(r => r.text).join('') ?? 'Untitled';
-      const index = parseInt(
-        (getNestedValue(renderer, ['index', 'simpleText']) as string) ?? '0',
-        10
-      );
-
-      if (videoId) {
-        videos.push({ videoId, title, index: index || videos.length + 1 });
+        if (videoId) {
+          videos.push({ videoId, title, index: index || videos.length + 1 });
+        }
       }
+      if (videos.length > 0) return videos;
     }
+
+    // New YouTube layout: items are lockupViewModel with contentId + metadata
+    const lockupContents = getNestedValue(root, [
+      'contents',
+      'twoColumnBrowseResultsRenderer',
+      'tabs', '0',
+      'tabRenderer',
+      'content',
+      'sectionListRenderer',
+      'contents', '0',
+      'itemSectionRenderer',
+      'contents',
+    ]) as unknown[] | undefined;
+
+    if (lockupContents) {
+      for (const item of lockupContents) {
+        const lockup = (item as Record<string, unknown>)?.lockupViewModel as
+          Record<string, unknown> | undefined;
+        if (!lockup) continue;
+        const videoId = lockup.contentId as string;
+        if (!videoId || !/^[a-zA-Z0-9_-]{11}$/.test(videoId)) continue;
+
+        // Title is in metadata.lockupMetadataViewModel.title.content
+        const meta = getNestedValue(lockup, ['metadata', 'lockupMetadataViewModel']) as
+          Record<string, unknown> | undefined;
+        const titleObj = meta?.title as Record<string, unknown> | undefined;
+        let title = 'Untitled';
+        if (titleObj) {
+          if (typeof titleObj.content === 'string') {
+            title = titleObj.content as string;
+          } else if (Array.isArray((titleObj as { runs?: unknown }).runs)) {
+            const runs = (titleObj as { runs: Array<{ text: string }> }).runs;
+            title = runs.map(r => r.text).join('') || title;
+          } else if (typeof (titleObj as { simpleText?: unknown }).simpleText === 'string') {
+            title = (titleObj as { simpleText: string }).simpleText;
+          }
+        }
+
+        if (videoId) {
+          videos.push({ videoId, title, index: videos.length + 1 });
+        }
+      }
+      if (videos.length > 0) return videos;
+    }
+
+    debug('Could not navigate to playlistVideoListRenderer.contents or lockupViewModel');
+    return extractVideosFromDataFallback(data);
   } catch (e) {
     debug(`Error parsing ytInitialData: ${(e as Error).message}`);
     return extractVideosFromDataFallback(data);
   }
-
-  return videos;
 }
 
 /**
  * Fallback: use regex to find video entries in the serialized data.
- * Extracts both videoId and title by finding playlistVideoRenderer blocks.
+ * Extracts both videoId and title by finding playlistVideoRenderer or lockupViewModel blocks.
  */
 function extractVideosFromDataFallback(data: unknown): PlaylistVideo[] {
   const json = JSON.stringify(data);
   const videos: PlaylistVideo[] = [];
   const seen = new Set<string>();
+
+  // Try lockupViewModel pattern first (new YouTube layout)
+  const lockupRegex = /"lockupViewModel"[^}]*?"contentId"\s*:\s*"([a-zA-Z0-9_-]{11})"[\s\S]*?"title"\s*:\s*\{\s*"content"\s*:\s*"([^"]+)"/g;
+  let lockupMatch: RegExpExecArray | null;
+  while ((lockupMatch = lockupRegex.exec(json)) !== null) {
+    const videoId = lockupMatch[1];
+    const title = lockupMatch[2];
+    if (!seen.has(videoId)) {
+      seen.add(videoId);
+      videos.push({
+        videoId,
+        title: title || `Video ${videos.length + 1}`,
+        index: videos.length + 1,
+      });
+    }
+  }
+  if (videos.length > 0) {
+    debug(`Fallback lockup extraction found ${videos.length} videos`);
+    return videos;
+  }
 
   // Match playlistVideoRenderer blocks with videoId and title
   const rendererRegex = /"playlistVideoRenderer"\s*:\s*\{[^}]*?"videoId"\s*:\s*"([a-zA-Z0-9_-]{11})"[^}]*?"title"\s*:\s*\{[^}]*?"runs"\s*:\s*\[\s*\{[^}]*?"text"\s*:\s*"([^"]+)"/g;

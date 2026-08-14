@@ -85,6 +85,32 @@ learn remove <course> <lecture-id>                  # Remove a lecture
 learn remove <course> <id> --keep-files             # Remove from YAML only
 ```
 
+### Conference Management
+
+Conferences are the second video-backed artifact kind. They live in `conferences/`
+with talks instead of lectures, but share the whole processing pipeline — every
+command below that takes a `<course>` also takes a conference name.
+
+```bash
+# Add a conference from its playlist
+learn conference add <playlist-url> --name <name> \
+  --title "Agentic AI Summit 2026" --organization "UC Berkeley RDI" \
+  --location "Berkeley, CA" --year 2026 --website <url> --tags a,b,c
+
+learn conference list                               # All conferences + progress
+learn conference show <name>                        # Agenda, grouped by track
+learn conference show <name> --track plenary        # Filter by stage
+learn conference show <name> --type panel           # keynote | talk | panel | workshop | …
+learn conference show <name> --speaker "Dawn Song"  # Filter by speaker
+```
+
+Conference playlists usually publish **two overlapping layers**: full-length
+stage recordings (a whole morning in one video) and the individual talks cut
+out of them. `conference add` detects the stage recordings, records them under
+`sessions:` for provenance, and ingests only the individual talks — otherwise
+the same audio is transcribed twice and every concept lands in the knowledge
+graph twice. Pass `--include-sessions` to process them anyway.
+
 ### Content Processing
 
 ```bash
@@ -315,6 +341,16 @@ courses/
       ...
   synthesis/
     transformers.md              # Cross-course synthesis documents
+
+conferences/                     # Summits, symposia — same pipeline, talks not lectures
+  agentic-ai-summit-2026/
+    conference.yaml              # Metadata, tracks, session recordings, talk list
+    talks/
+      03-constraint-driven-innovation/
+        transcript.txt           # Same per-item layout as a course lecture
+        notes.md
+        concepts.yaml
+        annotations.md
 
 papers/                          # Seminal AI papers in OKF-inspired format
   index.md                       # Hub page — chronological paper listing

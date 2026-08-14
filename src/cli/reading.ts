@@ -6,6 +6,7 @@ import { readYaml, writeYaml, ensureDir } from '../utils/files.js';
 import { success, error, info } from '../utils/logger.js';
 import type { CourseConfig } from '../types.js';
 import chalk from 'chalk';
+import { artifactConfigPath, artifactNames, readArtifactConfigAt, writeArtifactConfigAt } from '../utils/artifacts.js';
 
 interface Reading {
   title: string;
@@ -39,8 +40,8 @@ export function addReadingCommand(program: Command): void {
     }) => {
       try {
         const config = loadConfig();
-        const courseYamlPath = resolve(config.projectRoot, 'courses', courseName, 'course.yaml');
-        const courseConfig = readYaml<CourseWithReadings>(courseYamlPath);
+        const courseYamlPath = artifactConfigPath(config.projectRoot, courseName);
+        const courseConfig = readArtifactConfigAt<CourseWithReadings>(courseYamlPath);
 
         if (!courseConfig) {
           error(`Course "${courseName}" not found.`);
@@ -61,7 +62,7 @@ export function addReadingCommand(program: Command): void {
         if (opts.lecture) reading.lecture_id = opts.lecture.padStart(2, '0');
 
         courseConfig.readings.push(reading);
-        writeYaml(courseYamlPath, courseConfig);
+        writeArtifactConfigAt(courseYamlPath, courseConfig);
 
         const lectureNote = opts.lecture ? ` (linked to lecture ${opts.lecture})` : '';
         success(`Added reading: ${opts.title}${lectureNote}`);
@@ -78,20 +79,19 @@ export function addReadingCommand(program: Command): void {
     .action(async (courseName?: string) => {
       try {
         const config = loadConfig();
-        const coursesDir = resolve(config.projectRoot, 'courses');
 
-        if (!existsSync(coursesDir)) {
+        if (artifactNames(config.projectRoot).length === 0) {
           info('No courses found.');
           return;
         }
 
         const courseDirs = courseName
           ? [courseName]
-          : readdirSync(coursesDir).filter(d => d !== 'synthesis' && !d.startsWith('.'));
+          : artifactNames(config.projectRoot);
 
         for (const courseDir of courseDirs) {
-          const courseConfig = readYaml<CourseWithReadings>(
-            resolve(coursesDir, courseDir, 'course.yaml')
+          const courseConfig = readArtifactConfigAt<CourseWithReadings>(
+            artifactConfigPath(config.projectRoot, courseDir)
           );
           if (!courseConfig?.readings?.length) continue;
 

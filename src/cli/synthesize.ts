@@ -7,6 +7,7 @@ import { loadConfig, defaultModel } from '../utils/config.js';
 import { readText, readLines, writeText, ensureDir } from '../utils/files.js';
 import { success, error, info, warn, progress } from '../utils/logger.js';
 import chalk from 'chalk';
+import { artifactItemsDir, artifactNames } from '../utils/artifacts.js';
 
 /**
  * Register the `learn synthesize` command.
@@ -176,14 +177,13 @@ export interface SourceExcerpt {
  */
 export function collectSources(projectRoot: string, topic: string): SourceExcerpt[] {
   const sources: SourceExcerpt[] = [];
-  const coursesDir = resolve(projectRoot, 'courses');
   const topicLower = topic.toLowerCase();
 
-  if (!existsSync(coursesDir)) return sources;
+  if (artifactNames(projectRoot).length === 0) return sources;
 
-  for (const courseDir of readdirSync(coursesDir)) {
+  for (const courseDir of artifactNames(projectRoot)) {
     if (courseDir === 'synthesis') continue;
-    const lecturesDir = resolve(coursesDir, courseDir, 'lectures');
+    const lecturesDir = artifactItemsDir(projectRoot, courseDir);
     if (!existsSync(lecturesDir)) continue;
 
     for (const lectureDir of readdirSync(lecturesDir)) {

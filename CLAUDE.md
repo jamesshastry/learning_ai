@@ -7,9 +7,39 @@ material (slides, transcripts, PDFs, and web books) and committed as markdown.
 - `courses/<name>/course.yaml` — course metadata (schema_version 1)
 - `courses/<name>/lectures/<id>/notes.md` — lecture notes (YAML frontmatter + TL;DR → Key Takeaways → Detailed Notes)
 - `courses/<name>/lectures/<id>/concepts.yaml` — concept graph (aliases, tags, relations)
+- `conferences/<name>/conference.yaml` — conference metadata (tracks, sessions, talks)
+- `conferences/<name>/talks/<id>/` — same per-item layout as a course lecture
 - `books/*.pdf` — source PDFs (gitignored, never committed)
 - `books/summaries/<kebab-title>.md` — committed chapter-by-chapter summaries
 - `papers/`, `knowledge-graph/`, `templates/`, `scripts/`, `src/` — supporting material and tooling
+
+## Artifact kinds
+
+There are two video-backed artifact kinds: **courses** (`courses/`, items are
+`lectures`) and **conferences** (`conferences/`, items are `talks`). They share
+one pipeline. Do not hardcode `'courses'` paths or `readYaml<CourseConfig>` —
+go through `src/utils/artifacts.ts`:
+
+- `loadArtifact(root, name)` / `saveArtifact(a)` — preferred; gives you a `ref`
+  with `configPath`, `itemsDir`, and user-facing `label` / `itemLabel`
+- `loadAllArtifacts(root, kind?)` / `artifactNames(root)` — replaces
+  `readdirSync(coursesDir)` loops
+- `artifactConfigPath` / `artifactItemsDir` / `readArtifactConfigAt` /
+  `writeArtifactConfigAt` — path-keyed drop-ins for existing call sites
+
+Loaded configs are **normalized**: items are always on `.lectures`, whatever the
+kind, and `TalkEntry extends LectureEntry` so conference-only fields (speaker,
+org, track, session_type) ride along untouched. `saveArtifact` renames back to
+`talks` on write and throws if handed a non-normalized config.
+
+### Adding a conference
+1. `learn conference add <playlist-url> --name … --year …` — splits full-length
+   stage recordings (kept under `sessions:` as provenance, not transcribed)
+   from the individual talks, and infers speaker/session type from titles.
+2. Enrich from the published agenda where one exists. For Berkeley RDI summits:
+   `node scripts/scrape-rdi-agenda.mjs <name>` (add `--dry-run` first; it
+   reports a match count so markup drift is visible).
+3. `learn ingest <name> --auto` to process the talks.
 
 ## Book summaries
 

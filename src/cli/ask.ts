@@ -6,6 +6,7 @@ import { GoogleGenAI } from '@google/genai';
 import { loadConfig, defaultModel } from '../utils/config.js';
 import { readText } from '../utils/files.js';
 import { error, info, progress } from '../utils/logger.js';
+import { artifactItemsDir, artifactNames } from '../utils/artifacts.js';
 
 /**
  * Register the `learn ask` command.
@@ -140,7 +141,7 @@ ${question}`;
  * Gather context for a single lecture.
  */
 function gatherLectureContext(projectRoot: string, courseName: string, lectureId: string): string {
-  const lecturesDir = resolve(projectRoot, 'courses', courseName, 'lectures');
+  const lecturesDir = artifactItemsDir(projectRoot, courseName);
   if (!existsSync(lecturesDir)) return '';
 
   const lectureDirs = readdirSync(lecturesDir).filter(d => !d.startsWith('.')).sort();
@@ -163,7 +164,7 @@ function gatherLectureContext(projectRoot: string, courseName: string, lectureId
  * Uses notes (more concise than transcripts) and caps total context.
  */
 function gatherCourseContext(projectRoot: string, courseName: string, question: string): string {
-  const lecturesDir = resolve(projectRoot, 'courses', courseName, 'lectures');
+  const lecturesDir = artifactItemsDir(projectRoot, courseName);
   if (!existsSync(lecturesDir)) return '';
 
   const parts: string[] = [];
@@ -198,14 +199,13 @@ function gatherCourseContext(projectRoot: string, courseName: string, question: 
  * Gather context from all courses, focused on the question topic.
  */
 function gatherAllContext(projectRoot: string, question: string): string {
-  const coursesDir = resolve(projectRoot, 'courses');
-  if (!existsSync(coursesDir)) return '';
+  if (artifactNames(projectRoot).length === 0) return '';
 
   const parts: string[] = [];
   const questionLower = question.toLowerCase();
 
-  for (const courseDir of readdirSync(coursesDir).filter(d => d !== 'synthesis' && !d.startsWith('.'))) {
-    const lecturesDir = resolve(coursesDir, courseDir, 'lectures');
+  for (const courseDir of artifactNames(projectRoot)) {
+    const lecturesDir = artifactItemsDir(projectRoot, courseDir);
     if (!existsSync(lecturesDir)) continue;
 
     for (const dir of readdirSync(lecturesDir).filter(d => !d.startsWith('.')).sort()) {

@@ -7,6 +7,7 @@ import { buildGraph } from '../graph/builder.js';
 import { error, info, success, warn } from '../utils/logger.js';
 import type { ConceptsYaml } from '../types.js';
 import chalk from 'chalk';
+import { artifactItemsDir, artifactNames } from '../utils/artifacts.js';
 
 /**
  * Register the `learn graph` command group.
@@ -50,11 +51,10 @@ export function graphCommand(program: Command): void {
           : 0;
 
         let newConceptFiles = 0;
-        const coursesDir = resolve(config.projectRoot, 'courses');
 
-        if (existsSync(coursesDir)) {
-          for (const courseDir of readdirSync(coursesDir)) {
-            const lecturesDir = resolve(coursesDir, courseDir, 'lectures');
+        if (artifactNames(config.projectRoot).length > 0) {
+          for (const courseDir of artifactNames(config.projectRoot)) {
+            const lecturesDir = artifactItemsDir(config.projectRoot, courseDir);
             if (!existsSync(lecturesDir)) continue;
 
             for (const lectureDir of readdirSync(lecturesDir)) {

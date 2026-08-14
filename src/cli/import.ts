@@ -9,6 +9,7 @@ import { analyzeLectureGemini } from '../pipeline/analyze-gemini.js';
 import { parseVTT } from '../pipeline/fallback.js';
 import { slugify } from '../pipeline/playlist.js';
 import type { CourseConfig, TranscriptSegment, AnalysisResult } from '../types.js';
+import { artifactConfigPath, readArtifactConfigAt, writeArtifactConfigAt } from '../utils/artifacts.js';
 
 /**
  * Register the `learn import` command.
@@ -61,8 +62,8 @@ export function importCommand(program: Command): void {
 
         // Load or create course config
         const courseName = opts.course.toLowerCase();
-        const courseYamlPath = resolve(config.projectRoot, 'courses', courseName, 'course.yaml');
-        const courseConfig = readYaml<CourseConfig>(courseYamlPath);
+        const courseYamlPath = artifactConfigPath(config.projectRoot, courseName);
+        const courseConfig = readArtifactConfigAt(courseYamlPath);
 
         if (!courseConfig) {
           error(`Course "${courseName}" not found. Run \`learn add\` first.`);
@@ -156,7 +157,7 @@ export function importCommand(program: Command): void {
           status: analysis ? 'completed' : 'partial',
           transcript_source: 'manual',
         });
-        writeYaml(courseYamlPath, courseConfig);
+        writeArtifactConfigAt(courseYamlPath, courseConfig);
 
         success(`Imported: ${opts.title}`);
         info(`Transcript: ${resolve(lectureDir, 'transcript.txt')}`);

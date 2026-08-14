@@ -8,6 +8,7 @@ import { readYaml, readText } from '../utils/files.js';
 import { error, info, warn, success } from '../utils/logger.js';
 import type { CourseConfig, ConceptsYaml } from '../types.js';
 import chalk from 'chalk';
+import { artifactItemsDir, artifactNames } from '../utils/artifacts.js';
 
 /**
  * Register the `learn quiz` command.
@@ -158,18 +159,17 @@ function gatherQuizContext(
   topic?: string
 ): string | null {
   const parts: string[] = [];
-  const coursesDir = resolve(projectRoot, 'courses');
 
-  if (!existsSync(coursesDir)) return null;
+  if (artifactNames(projectRoot).length === 0) return null;
 
   const courseDirs = courseName
     ? [courseName]
-    : readdirSync(coursesDir).filter(d => d !== 'synthesis' && !d.startsWith('.'));
+    : artifactNames(projectRoot);
 
   const topicLower = topic?.toLowerCase();
 
   for (const courseDir of courseDirs) {
-    const lecturesDir = resolve(coursesDir, courseDir, 'lectures');
+    const lecturesDir = artifactItemsDir(projectRoot, courseDir);
     if (!existsSync(lecturesDir)) continue;
 
     for (const dir of readdirSync(lecturesDir).filter(d => !d.startsWith('.')).sort()) {

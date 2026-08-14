@@ -7,6 +7,7 @@ import { error, info, success } from '../utils/logger.js';
 import { formatDuration } from '../utils/logger.js';
 import type { CourseConfig } from '../types.js';
 import chalk from 'chalk';
+import { artifactConfigPath, artifactNames, readArtifactConfigAt } from '../utils/artifacts.js';
 
 interface PlanItem {
   type: 'watch' | 'review' | 'quiz';
@@ -40,22 +41,21 @@ export function planCommand(program: Command): void {
           process.exit(1);
         }
 
-        const coursesDir = resolve(config.projectRoot, 'courses');
-        if (!existsSync(coursesDir)) {
+        if (artifactNames(config.projectRoot).length === 0) {
           error('No courses found.');
           process.exit(1);
         }
 
         const courseDirs = opts.course
           ? [opts.course]
-          : readdirSync(coursesDir).filter(d => d !== 'synthesis' && !d.startsWith('.'));
+          : artifactNames(config.projectRoot);
 
         const items: PlanItem[] = [];
         const focusLower = opts.focus?.toLowerCase();
 
         for (const courseDir of courseDirs) {
-          const courseConfig = readYaml<CourseConfig>(
-            resolve(coursesDir, courseDir, 'course.yaml')
+          const courseConfig = readArtifactConfigAt(
+            artifactConfigPath(config.projectRoot, courseDir)
           );
           if (!courseConfig) continue;
 

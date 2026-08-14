@@ -1,0 +1,81 @@
+---
+type: Talk Notes
+title: "Agentic AI Infrastructure & Platform"
+conference: agentic-ai-summit-2026 Agentic AI Summit 2026
+organization: UC Berkeley RDI
+talk_id: "07"
+track: plenary
+session_type: panel
+video: https://youtube.com/watch?v=gVbLedPOnE0
+tags: [agentic-infrastructure, inference-serving, model-customization, agent-protocols, observability, neocloud, hyperscalers, agent-memory]
+timestamp: 2026-08-13T00:00:00Z
+---
+
+# Agentic AI Infrastructure & Platform
+
+**Conference:** Agentic AI Summit 2026 (UC Berkeley RDI)
+**Video:** [YouTube](https://youtube.com/watch?v=gVbLedPOnE0)
+
+## TL;DR
+A four-way panel — Peter DeSantis, Saurabh Tiwary (Google, Gemini Enterprise agent platform), Jonathan Cohen (the GPU vendor seat), and Chuan Li (a neocloud) — on what breaks when you put machine-speed agent traffic on infrastructure designed for human-speed chat. The consensus diagnosis is that there is no single bottleneck: agentic workloads are simultaneously more context-heavy, more heterogeneous (CPU + GPU + physics sim + voice + text), more expensive, and more constrained by security, identity, and data sovereignty than anything the industry has served before, so the failure surface runs from chip to guardrail. On customization, the panel's advice is to start with context engineering, escalate to LoRA fine-tuning, and only then consider full post-training, since perturbing all weights gives you a new model copy and wrecks inference economics. On where value accrues, the answers converge on vertical integration and deep, high-quality solutions to single problems rather than thin layers, and on protocols the panel argues MCP covers agent-to-data but not agent-to-agent, scoped shared memory, or commerce — while warning against premature low-level standardization that would foreclose innovation.
+
+## Key Takeaways
+- The framing metaphor for agentic infrastructure failure: deploying machine-speed traffic onto "a road that was designed by human driver" — road capacity, traffic lights, and speed limits break first, and the opportunity is converting those choke points into checkpoints.
+- LLMs are probabilistic and occasionally unpredictable, so the leverage is in surrounding them with deterministic scaffolding: rule-based policy enforcement, deterministic memory systems, and guardrails that give confidence about what the agent actually did.
+- Agentic workloads are "significantly more complicated, heterogeneous and expensive computationally than anything we've ever seen before" — an agent is an LLM surrounded by computer stuff, much of which runs on multi-core CPUs or on GPUs configured for non-neural work like physics simulation.
+- Context volume and, crucially, the cacheable-vs-non-cacheable split of that context is what changes hardware economics for agents relative to prior LLM serving.
+- Sovereignty requirements are breaking the common-cloud-compute philosophy and adding real engineering complexity, alongside routing (smoothing worldwide request spikes for efficient, low-latency compute use) and heterogeneous modality profiles like voice vs raw text.
+- Recommended customization ladder on Gemini Enterprise: context engineering first (base model reasoning over long context is now strong enough), then LoRA fine-tuning (cheap, efficient at inference), then full fine-tuning/post-training (perturbs all weights, produces a brand-new model copy, much more expensive), with fully custom work reserved for special partners.
+- Observability belongs inside infrastructure, framed as two brains: the training environment compresses learning into model weights (capacity-bounded, the "first brain"), while the experiment tracker / system of record stores learning as artifacts (unbounded, the "second brain") — and you can close the loop by turning the system of record into a fine-tuning dataset.
+- Protocol gap: MCP gives an agent an interface to a data source, but the industry still lacks widely adopted standards for agent-to-agent communication, scoped shared memory across agent teams (one team's workspace invisible to another agent), and agentic payments/commerce (A2A and Google's agent commerce protocol exist but need adoption).
+- Counterweight on standards: AI is elastic, so resist low-level standardization except where security or wire protocols demand it, to preserve room for innovation.
+- Margin durability comes from vertical integration — land, power, data center buildout, HPC architecture, orchestration, software, finance — with sandbox/harness/system-of-record as a new layer to integrate into that stack; whoever integrates it well keeps the margin.
+
+## Detailed Notes
+
+### 00:02 — Framing: from the GPT moment to machine-speed workloads
+The moderator opens by contrasting the "GPT moment," where chat was the primary interface (a request, a response, short context, short-burst interactions), with agents that run at machine speed, sometimes for hours, with a dozen instances writing code overnight, generating massive tool volume and token prefill. The audience gag about waking up to an auto-refilled token balance lands with near-universal hands raised — the cost profile of long-running agents is the shared lived experience in the room.
+
+### 01:10 — Rapid fire: the single biggest infrastructure failure point
+Chuan Li answers with the road metaphor: machine-speed traffic on roads designed for human drivers breaks road capacity, traffic lights, and speed limits first; the opportunity is turning choke points into checkpoints. Jonathan Cohen points at the LLM itself — surprisingly reliable but capable of surprising, unpredictable action — and argues the fix is surrounding it with rule-based policy enforcement and deterministic memory systems. Saurabh Tiwary refuses to pick one layer: at the compute level you remove bubbles for maximum efficiency; at the infrastructure layer you route worldwide requests to smooth spikes; voice is emerging as an engagement medium with a different profile from raw text; and sovereignty requirements break the common cloud compute philosophy while identity and security become large problems fast. Peter DeSantis agrees it is "all of it" — a systems problem from the top of the stack through guardrails, infrastructure, power, and chips — because inefficiency directly caps how much of the agentic opportunity you can actually capture.
+
+### 04:26 — Where to point a builder
+Pressed to name the biggest rock to move, DeSantis reframes as an optimist who looks for opportunity at every level, and gives the panel's most-repeated piece of advice: you have heard about sixteen problems and there are a hundred constraints — pick one, go deep, find a solution, have fun. (The moderator jokes that building a memory manufacturing plant tomorrow afternoon may take a while.)
+
+### 04:56 — Hardware specialization for agentic vs LLM workloads
+Cohen enumerates what changes at the silicon and data center level. First, agents carry far more context, and the pattern of how much of that context is cacheable versus not shifts. Second, heterogeneity: an agent is an LLM surrounded by computer stuff, and that surrounding work runs on multi-core CPUs and on GPUs that may be configured for non-inference workloads such as physics simulation. The resulting data center is heterogeneous and complicated, with many processing elements, many storage layers, and complicated network topologies — and he is candid that the world does not yet know the best way to build it because agentic AI is still evolving. Security, privacy, and sovereignty layer on top. His summary is that this repeats a historical pattern in AI: just as the field thinks it understands the workload, a new thing arrives and the workloads become more complicated.
+
+### 07:04 — Enterprise customization: context engineering, LoRA, or full post-training
+Tiwary lays out the customization ladder for enterprises that believe their unique data should perturb the model. Start with context engineering, because base LLMs now have enough reasoning power to reason over very large amounts of data supplied in a long context window, and the quality of in-context reasoning has improved. If you genuinely need to move the model, start with LoRA-based fine-tuning — cheap, easy, and efficient at inference. Above that sits full fine-tuning or post-training, which perturbs all the weights, changes inference dynamics because you effectively hold a brand-new copy of the model, and is therefore much more expensive; fully custom work is reserved for a few special partners. His verdict: the first two options are the primary ones.
+
+### 09:00 — Observability and the two-brain model
+Asked whether experiment tracking lives inside infrastructure or in a separate observability layer, Li says it is definitely part of infrastructure but differs from the classical training environment. The environment is where the agent acts and learns and trains "your first brain," with learning compressed and internalized into model weights and therefore capacity bounded. The experiment tracker is a "second brain" where learning goes into artifacts and is unbounded, with a path back to the first brain by turning the system of record into a dataset for fine-tuning or off-policy learning. Where to host it is a data containment question: highly sensitive workloads run on your own infrastructure, otherwise a managed service is fine — but if the traces feed fine-tuning, keep them close to training.
+
+### 10:22 — Margin durability in the agentic harness
+Pivoting to business, the moderator notes the harness sits between model and outcome and contains orchestration, sandboxing, runtime, memory, identity, and eval, then asks where the durable margin is. Tiwary argues AI got adopted because of quality of results and quality of developer/builder experience, so value accrues wherever you deliver on the customer promise at high enough quality — not from occupying a box like "memory" but from a compelling end-to-end experience built on it — and that opportunity exists at hardware, model, agentic, and application layers, amplified by nearly every CXO now thinking about AI. Li adds vertical integration: people assume cloud computing is a commodity, which is broadly true, but the full vertical stack from land and power through data center buildout, HPC architecture, orchestration, software, and finance is genuinely hard, and agents add a new layer — sandbox, harness, system of record — to integrate into that vertical. Whoever integrates it well keeps the margin.
+
+### 13:32 — Neoclouds vs hyperscalers
+Li positions the neocloud as a friendly peer to the GPU vendor and to Google and AWS alike, on the view that the market is big enough for multiple players and that a neocloud need not invent everything from scratch — its play is focus. He grounds this historically: training and inference workloads did not fit general-purpose cloud computing, which is why neoclouds exist; the innovations (GPUs, fast chip-to-chip interconnect, specialized storage, Kubernetes-style orchestration) came from that space, and the neocloud contribution was making those options the default and offering them to the general public. He expects the same move for the agent cloud. DeSantis pushes back on the label rather than the substance: "neocloud" may not be a durable label; demand for compute is huge, hyperscalers have delivered a lot of it, there is real space for insurgents who have been impressive, but we will not end up with eighty neoclouds — some will grow into businesses that look a lot like hyperscalers. His incumbent-side advice is to avoid being locked into one way of doing things and to keep listening and responding to customer needs.
+
+### 16:10 — Protocols: what MCP does not cover
+Cohen identifies the unsolved area as agent hierarchies — an agent spawning sub-agents, or spawning a team that works together — and the emerging communication best practices those imply, particularly scoping of shared memory: a team of agents may share a workspace that another agent must not access. New standards are needed to describe scoped shared storage, access, and message passing, and the problem is genuinely new because past systems were either services or human-scale, whereas an agent can ad hoc spawn 100,000 sub-agents that all need to communicate in complicated patterns — standards must be describable, enforceable, and efficiently implementable. Tiwary agrees: MCP is an interface from an agent to a data source; what is missing is multi-agent communication, which is where agent-to-agent protocol work sits (existing but needing adoption), plus commerce — agents supporting payments would open a large new opportunity, and Google's agent commerce protocol is a step there. DeSantis adds the dissenting note on standards: de facto standards will emerge and the industry will trend there, but we should resist standardizing where we do not need to, reserving it for security and low-level wire protocols, because AI is elastic and agents will find efficient ways to collaborate that premature standards would foreclose.
+
+### 19:26 — Lightning round: what to build and what to reconsider
+Li offers the teach-a-person-to-fish framing: model weights and the specific solution in your hand are the fish, and their value depreciates; investing in how you get there — the means, tools, environment, and system of record — is what compounds. Cohen admits he cannot name a thing nobody is doing, since every idea he can think of already has a company (or seven) behind it, but sees tremendous room to innovate from security to storage to vertically integrated domains; the moderator's meta-take is that if you are building something, assume you are not the only one with the idea, and understand who you are competing with and how you will differentiate. DeSantis warns about the mirror-image trap: in frenetic times you can look at recent progress and conclude a problem is solved, or look at how the large labs are moving and conclude there is no space at all — resist both, because what looks solved today will be unsolved again, and this is very early days. Tiwary closes on solution design: existing business processes evolved over years as multi-stage pipelines, and sprinkling AI into each stage yields diminished benefit because you remain thresholded by each stage's limitations. Instead, look at AI's core capabilities, stay on the cutting edge as those capabilities change, and revisit the entire business process from the ground up, asking what you would build AI-natively.
+
+## Notable Quotes
+- "What happen if we deploy a an agent speed machine speed traffic onto a road that was designed by human driver. The thing that break first are like road capacity, traffic light and speed limit."
+- "Agentic workloads are significantly more complicated heterogeneous and expensive computationally than anything we've ever seen before."
+- "An agent can in an ad hoc way spawn 100,000 sub agents, all of which need to communicate in some complicated pattern."
+- "What seems like a solved problem today will again be unsolved."
+
+## Concepts Introduced
+- [[Agentic Harness]] — the layer between model and outcome: orchestration, sandboxing, runtime, memory, identity, and eval.
+- [[Heterogeneous Agentic Datacenter]] — infrastructure serving agents across CPUs, inference GPUs, simulation GPUs, layered storage, and complex network topologies.
+- [[Context Caching Profile]] — the split between cacheable and non-cacheable context that drives agentic serving economics.
+- [[Customization Ladder]] — context engineering, then LoRA, then full post-training, in increasing cost order.
+- [[LoRA Fine-Tuning]] — low-rank adapter customization; the cheap middle rung between context engineering and full post-training.
+- [[Second Brain (System of Record)]] — unbounded artifact-based agent memory from experiment tracking, feedable back into weights.
+- [[Scoped Shared Memory]] — access-controlled shared workspace for a team of agents, invisible to agents outside the scope.
+- [[Agent-to-Agent Protocol]] — the missing standard layer for inter-agent communication that MCP does not cover.
+- [[Neocloud]] — a focused GPU/AI cloud that makes specialized training and inference options the default.

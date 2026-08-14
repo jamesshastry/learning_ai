@@ -5,6 +5,7 @@ import { loadConfig } from '../utils/config.js';
 import { readYaml, readText, writeText, ensureDir, readLines } from '../utils/files.js';
 import { success, error, info, warn } from '../utils/logger.js';
 import type { CourseConfig, ConceptsYaml } from '../types.js';
+import { artifactConfigPath, artifactItemsDir, artifactNames, readArtifactConfigAt } from '../utils/artifacts.js';
 
 /**
  * Register the `learn export` command.
@@ -139,10 +140,9 @@ async function exportMarkdown(
     parts.push(`# Complete Study Guide\n`);
     parts.push(`*Generated from learning-ai on ${new Date().toISOString().split('T')[0]}*\n`);
 
-    const coursesDir = resolve(projectRoot, 'courses');
-    if (existsSync(coursesDir)) {
-      for (const dir of readdirSync(coursesDir).filter(d => d !== 'synthesis').sort()) {
-        const courseConfig = readYaml<CourseConfig>(resolve(coursesDir, dir, 'course.yaml'));
+    if (artifactNames(projectRoot).length > 0) {
+      for (const dir of artifactNames(projectRoot).sort()) {
+        const courseConfig = readArtifactConfigAt(artifactConfigPath(projectRoot, dir));
         if (courseConfig) {
           parts.push(`---\n`);
           parts.push(exportCourse(projectRoot, dir));
@@ -167,8 +167,8 @@ async function exportMarkdown(
  * Export a single course as markdown.
  */
 function exportCourse(projectRoot: string, courseName: string): string {
-  const courseConfig = readYaml<CourseConfig>(
-    resolve(projectRoot, 'courses', courseName, 'course.yaml')
+  const courseConfig = readArtifactConfigAt(
+    artifactConfigPath(projectRoot, courseName)
   );
   if (!courseConfig) return `# ${courseName}\n\nCourse not found.\n`;
 
@@ -181,7 +181,7 @@ function exportCourse(projectRoot: string, courseName: string): string {
     parts.push(`Website: ${courseConfig.website}\n`);
   }
 
-  const lecturesDir = resolve(projectRoot, 'courses', courseName, 'lectures');
+  const lecturesDir = artifactItemsDir(projectRoot, courseName);
   if (!existsSync(lecturesDir)) return parts.join('\n');
 
   const lectureDirs = readdirSync(lecturesDir).filter(d => !d.startsWith('.')).sort();
@@ -202,7 +202,7 @@ function exportCourse(projectRoot: string, courseName: string): string {
  * Export a single lecture as markdown.
  */
 function exportLecture(projectRoot: string, courseName: string, lectureId: string): string {
-  const lecturesDir = resolve(projectRoot, 'courses', courseName, 'lectures');
+  const lecturesDir = artifactItemsDir(projectRoot, courseName);
   if (!existsSync(lecturesDir)) return 'Lecture not found.\n';
 
   const lectureDirs = readdirSync(lecturesDir).filter(d => !d.startsWith('.')).sort();
@@ -226,12 +226,11 @@ function exportLecture(projectRoot: string, courseName: string, lectureId: strin
 function exportTopicGuide(projectRoot: string, topic: string): string {
   const topicLower = topic.toLowerCase();
   const parts: string[] = [];
-  const coursesDir = resolve(projectRoot, 'courses');
 
-  if (!existsSync(coursesDir)) return 'No courses found.\n';
+  if (artifactNames(projectRoot).length === 0) return 'No courses found.\n';
 
-  for (const courseDir of readdirSync(coursesDir).filter(d => d !== 'synthesis')) {
-    const lecturesDir = resolve(coursesDir, courseDir, 'lectures');
+  for (const courseDir of artifactNames(projectRoot)) {
+    const lecturesDir = artifactItemsDir(projectRoot, courseDir);
     if (!existsSync(lecturesDir)) continue;
 
     for (const lectureDir of readdirSync(lecturesDir).sort()) {
@@ -276,17 +275,16 @@ function collectConcepts(
   topic?: string
 ): ExportConcept[] {
   const concepts: ExportConcept[] = [];
-  const coursesDir = resolve(projectRoot, 'courses');
   const topicLower = topic?.toLowerCase();
 
-  if (!existsSync(coursesDir)) return concepts;
+  if (artifactNames(projectRoot).length === 0) return concepts;
 
   const courseDirs = courseName
     ? [courseName]
-    : readdirSync(coursesDir).filter(d => d !== 'synthesis');
+    : artifactNames(projectRoot);
 
   for (const courseDir of courseDirs) {
-    const lecturesDir = resolve(coursesDir, courseDir, 'lectures');
+    const lecturesDir = artifactItemsDir(projectRoot, courseDir);
     if (!existsSync(lecturesDir)) continue;
 
     for (const dir of readdirSync(lecturesDir).sort()) {

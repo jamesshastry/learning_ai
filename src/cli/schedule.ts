@@ -5,6 +5,7 @@ import { readYaml, writeYaml } from '../utils/files.js';
 import { success, error, info, warn } from '../utils/logger.js';
 import type { CourseConfig } from '../types.js';
 import chalk from 'chalk';
+import { artifactConfigPath, artifactNames, readArtifactConfigAt, writeArtifactConfigAt } from '../utils/artifacts.js';
 
 interface CourseWithSchedule extends CourseConfig {
   schedule?: {
@@ -36,8 +37,8 @@ export function scheduleCommand(program: Command): void {
     }) => {
       try {
         const config = loadConfig();
-        const courseYamlPath = resolve(config.projectRoot, 'courses', courseName, 'course.yaml');
-        const courseConfig = readYaml<CourseWithSchedule>(courseYamlPath);
+        const courseYamlPath = artifactConfigPath(config.projectRoot, courseName);
+        const courseConfig = readArtifactConfigAt<CourseWithSchedule>(courseYamlPath);
 
         if (!courseConfig) {
           error(`Course "${courseName}" not found.`);
@@ -47,7 +48,7 @@ export function scheduleCommand(program: Command): void {
 
         if (opts.clear) {
           delete courseConfig.schedule;
-          writeYaml(courseYamlPath, courseConfig);
+          writeArtifactConfigAt(courseYamlPath, courseConfig);
           success(`Schedule cleared for ${courseName}`);
           return;
         }
@@ -59,7 +60,7 @@ export function scheduleCommand(program: Command): void {
             ...(opts.time && { time: opts.time }),
             frequency: opts.frequency,
           };
-          writeYaml(courseYamlPath, courseConfig);
+          writeArtifactConfigAt(courseYamlPath, courseConfig);
           success(`Schedule set: ${opts.day ?? courseConfig.schedule?.day ?? '?'} ${opts.time ?? courseConfig.schedule?.time ?? ''} (${opts.frequency})`);
           return;
         }
@@ -92,10 +93,9 @@ export function scheduleCommand(program: Command): void {
     .action(async () => {
       try {
         const config = loadConfig();
-        const coursesDir = resolve(config.projectRoot, 'courses');
         const { existsSync, readdirSync } = await import('fs');
 
-        if (!existsSync(coursesDir)) {
+        if (artifactNames(config.projectRoot).length === 0) {
           info('No courses found.');
           return;
         }
@@ -106,9 +106,9 @@ export function scheduleCommand(program: Command): void {
 
         console.log(chalk.bold(`\n📅 Schedule Check (${dayName})\n`));
 
-        for (const courseDir of readdirSync(coursesDir).filter(d => !d.startsWith('.'))) {
-          const courseConfig = readYaml<CourseWithSchedule>(
-            resolve(coursesDir, courseDir, 'course.yaml')
+        for (const courseDir of artifactNames(config.projectRoot)) {
+          const courseConfig = readArtifactConfigAt<CourseWithSchedule>(
+            artifactConfigPath(config.projectRoot, courseDir)
           );
           if (!courseConfig?.schedule?.day) continue;
 

@@ -5,6 +5,7 @@ import { loadConfig } from '../utils/config.js';
 import { readYaml, readText, writeText, writeJson, ensureDir, readLines } from '../utils/files.js';
 import { success, error, info, progress } from '../utils/logger.js';
 import type { CourseConfig } from '../types.js';
+import { artifactConfigPath, artifactItemsDir, artifactNames, readArtifactConfigAt } from '../utils/artifacts.js';
 
 /**
  * Register the `learn obsidian` command.
@@ -95,12 +96,11 @@ function generateDashboard(projectRoot: string): string {
     '',
   ];
 
-  const coursesDir = resolve(projectRoot, 'courses');
-  if (!existsSync(coursesDir)) return lines.join('\n');
+  if (artifactNames(projectRoot).length === 0) return lines.join('\n');
 
-  for (const courseDir of readdirSync(coursesDir).filter(d => d !== 'synthesis' && !d.startsWith('.'))) {
-    const courseConfig = readYaml<CourseConfig>(
-      resolve(coursesDir, courseDir, 'course.yaml')
+  for (const courseDir of artifactNames(projectRoot)) {
+    const courseConfig = readArtifactConfigAt(
+      artifactConfigPath(projectRoot, courseDir)
     );
     if (!courseConfig) continue;
 
@@ -115,7 +115,7 @@ function generateDashboard(projectRoot: string): string {
     lines.push('');
 
     // List lectures with links to notes
-    const lecturesDir = resolve(coursesDir, courseDir, 'lectures');
+    const lecturesDir = artifactItemsDir(projectRoot, courseDir);
     if (existsSync(lecturesDir)) {
       for (const lecture of courseConfig.lectures) {
         const matchingDir = readdirSync(lecturesDir).find(d => d.split('-')[0] === lecture.id);

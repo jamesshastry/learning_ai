@@ -7,6 +7,7 @@ import { resolvePlaylist } from '../pipeline/playlist.js';
 import { success, error, info, warn, progress } from '../utils/logger.js';
 import type { CourseConfig } from '../types.js';
 import chalk from 'chalk';
+import { artifactConfigPath, artifactItemsDir, artifactNames, readArtifactConfigAt } from '../utils/artifacts.js';
 
 interface AuditFinding {
   level: 'error' | 'warning' | 'info';
@@ -28,18 +29,17 @@ export function auditCommand(program: Command): void {
     .action(async (courseName: string | undefined, opts: { live: boolean; fix: boolean }) => {
       try {
         const config = loadConfig();
-        const coursesDir = resolve(config.projectRoot, 'courses');
 
-        if (!existsSync(coursesDir)) {
+        if (artifactNames(config.projectRoot).length === 0) {
           error('No courses found.');
           process.exit(1);
         }
 
         const courseDirs = courseName
           ? [courseName]
-          : readdirSync(coursesDir)
+          : artifactNames(config.projectRoot)
               .filter(d => !d.startsWith('.') && d !== 'synthesis')
-              .filter(d => existsSync(resolve(coursesDir, d, 'course.yaml')))
+              .filter(d => existsSync(artifactConfigPath(config.projectRoot, d)))
               .sort();
 
         if (courseDirs.length === 0) {
@@ -52,7 +52,7 @@ export function auditCommand(program: Command): void {
 
         // First pass: collect all video IDs for cross-course dedup check
         for (const dir of courseDirs) {
-          const courseConfig = readYaml<CourseConfig>(resolve(coursesDir, dir, 'course.yaml'));
+          const courseConfig = readArtifactConfigAt(artifactConfigPath(config.projectRoot, dir));
           if (!courseConfig) continue;
           for (const lecture of courseConfig.lectures) {
             const existing = allVideoIds.get(lecture.video_id) ?? [];
@@ -62,8 +62,8 @@ export function auditCommand(program: Command): void {
         }
 
         for (const dir of courseDirs) {
-          const courseYamlPath = resolve(coursesDir, dir, 'course.yaml');
-          const courseConfig = readYaml<CourseConfig>(courseYamlPath);
+          const courseYamlPath = artifactConfigPath(config.projectRoot, dir);
+          const courseConfig = readArtifactConfigAt(courseYamlPath);
           if (!courseConfig) continue;
 
           console.log(chalk.bold(`\n─── ${courseConfig.name.toUpperCase()} ${courseConfig.title} ───`));
@@ -80,7 +80,7 @@ export function auditCommand(program: Command): void {
           auditCrossCourseDuplicates(courseConfig, allVideoIds, findings);
 
           // 4. File system checks — do transcript/notes files exist for completed lectures?
-          auditFiles(courseConfig, coursesDir, findings);
+          auditFiles(courseConfig, artifactItemsDir(config.projectRoot, dir), findings);
 
           // 5. Live YouTube checks (optional)
           if (opts.live) {
@@ -106,7 +106,7 @@ export function auditCommand(program: Command): void {
         console.log(chalk.bold(`\n─── Summary ───`));
         console.log(`  Courses audited: ${courseDirs.length}`);
         const totalLectures = courseDirs.reduce((sum, dir) => {
-          const c = readYaml<CourseConfig>(resolve(coursesDir, dir, 'course.yaml'));
+          const c = readArtifactConfigAt(artifactConfigPath(config.projectRoot, dir));
           return sum + (c?.lectures.length ?? 0);
         }, 0);
         console.log(`  Total lectures: ${totalLectures}`);
@@ -121,6 +121,19 @@ export function auditCommand(program: Command): void {
         process.exit(1);
       }
     });
+}
+
+/**
+ * True when the artifact's items ran on more than one parallel track, as a
+ * multi-stage conference does. Sequential courses never set `track`.
+ */
+function hasParallelTracks(course: CourseConfig): boolean {
+  const tracks = new Set(
+    course.lectures
+      .map(l => (l as { track?: string }).track)
+      .filter((t): t is string => Boolean(t))
+  );
+  return tracks.size > 1;
 }
 
 /**
@@ -218,7 +231,11 @@ function auditLectures(course: CourseConfig, findings: AuditFinding[]): void {
     }
   }
 
-  // Check date ordering
+  // Check date ordering. Skipped for artifacts with parallel tracks: a
+  // conference playlist is grouped by stage, so day 2 of one stage legitimately
+  // precedes day 1 of the next and the warning would be pure noise.
+  if (hasParallelTracks(course)) return;
+
   const datedLectures = course.lectures.filter(l => l.date);
   for (let i = 1; i < datedLectures.length; i++) {
     if (datedLectures[i].date! < datedLectures[i - 1].date!) {
@@ -253,9 +270,7 @@ function auditCrossCourseDuplicates(
 /**
  * Check that completed lectures have the expected files on disk.
  */
-function auditFiles(course: CourseConfig, coursesDir: string, findings: AuditFinding[]): void {
-  const lecturesDir = resolve(coursesDir, course.name, 'lectures');
-
+function auditFiles(course: CourseConfig, lecturesDir: string, findings: AuditFinding[]): void {
   for (const lecture of course.lectures) {
     if (lecture.status === 'completed' || lecture.status === 'partial') {
       // Find matching directory
@@ -390,7 +405,7 @@ async function auditLive(
 
   // Fill missing durations if --fix
   if (fixPath) {
-    const courseConfig = readYaml<CourseConfig>(fixPath);
+    const courseConfig = readArtifactConfigAt(fixPath);
     if (!courseConfig) return;
 
     let fixed = 0;

@@ -1,0 +1,110 @@
+concepts:
+  - name: Agent Substrate
+    aliases: [Google Agent Substrate]
+    definition: >-
+      An open-source project started by Google in 2026 that layers on top of Kubernetes
+      to run agentic workloads efficiently, multiplexing many suspended agents onto a
+      smaller pool of pre-warmed workers. Comprises an API server and storage layer, a
+      controller that syncs with Kubernetes, worker pools, per-node aglets, and the
+      agnet proxy. Pre-production grade at the time of the talk.
+    tags: [agent-infrastructure, kubernetes, open-source, cloud-infrastructure]
+    timestamps: ["06:19", "08:06"]
+    relations:
+      - target: Suspend and Resume Multiplexing
+        type: enabled_by
+        note: the whole design hinges on pausing agents between turns to free workers
+      - target: Golden Snapshot
+        type: component_of
+        note: templates are pre-booted and snapshotted so actors can resume in milliseconds
+      - target: Idle Timeout Hold
+        type: contrasts_with
+        note: built explicitly to replace multi-minute idle holds with sub-second wake-ups
+
+  - name: Golden Snapshot
+    aliases: [golden image snapshot]
+    definition: >-
+      A snapshot the Agent Substrate controller takes after spinning up an actor
+      template, stored for later reuse. New actors wake from the golden snapshot rather
+      than cold-booting, which is how Agent Substrate targets a couple hundred
+      milliseconds to first response.
+    tags: [snapshotting, cold-start, agent-infrastructure]
+    timestamps: ["08:38", "09:42"]
+    relations:
+      - target: Actor Template
+        type: component_of
+        note: the snapshot is produced from a booted actor template
+
+  - name: Actor Template
+    aliases: [actor, template]
+    definition: >-
+      The specification an actor instance is stamped out from — Hockin's analogy is the
+      cookie cutter to the actor's cookie. It carries details such as which sandbox
+      technology to use (gVisor or micro-VM), and a single substrate can host many
+      different templates side by side.
+    tags: [agent-infrastructure, sandboxing, abstraction]
+    timestamps: ["07:22"]
+    relations:
+      - target: Agent Substrate
+        type: component_of
+        note: templates are the unit substrate admins create and the controller pre-warms
+      - target: Runtime Class
+        type: extends
+        note: templates select sandbox tech the way Kubernetes runtime classes do
+
+  - name: Suspend and Resume Multiplexing
+    aliases: [pause and resume, agent multiplexing]
+    definition: >-
+      The core Agent Substrate technique: as soon as an agent turn completes, the actor
+      is paused, snapshotted, and its data shuffled off, marking the worker unassigned
+      and available for a different actor. This drives the idle-hold window from tens of
+      seconds to tens of minutes down to a second or less, with cold state eventually
+      pushed to cloud storage.
+    tags: [suspend-resume, resource-efficiency, multi-tenancy, snapshotting]
+    timestamps: ["06:36", "09:50"]
+    relations:
+      - target: Idle Timeout Hold
+        type: contrasts_with
+        note: replaces waiting-with-resources-held by giving the worker back immediately
+
+  - name: Runtime Class
+    aliases: [Kubernetes RuntimeClass]
+    definition: >-
+      A Kubernetes extension point that lets an operator define what kind of sandbox a
+      pod runs in. The default is a Docker-style OCI container, but gVisor and micro-VM
+      runtime classes exist, and the extensibility invites research into new sandbox
+      technologies for untrusted agent code.
+    tags: [kubernetes, sandboxing, isolation]
+    timestamps: ["02:39"]
+    relations:
+      - target: Single-Tenant Sandboxing
+        type: enables
+        note: runtime classes are how a per-agent isolation boundary is chosen in Kubernetes
+
+  - name: Single-Tenant Sandboxing
+    aliases: [per-agent sandbox, single tenancy]
+    definition: >-
+      Because agent workloads are generally untrusted, each agent instance must run in
+      its own sandbox, and sandboxes cannot be shared without defeating their purpose.
+      The consequence is that agent platforms lose most opportunities to amortize
+      per-instance overhead across tenants.
+    tags: [security, sandboxing, multi-tenancy, agent-infrastructure]
+    timestamps: ["01:39"]
+    relations:
+      - target: Idle Timeout Hold
+        type: enables
+        note: single tenancy plus startup cost is what forces operators to hold pods idle
+
+  - name: Idle Timeout Hold
+    aliases: [idle wait, keep-warm timeout]
+    definition: >-
+      The prevailing workaround for slow pod startup: after an agent finishes a turn,
+      keep its pod alive waiting for the next event rather than paying restart cost
+      again. The wait ranges from tens of seconds to tens of minutes depending on the
+      agent's startup profile, and during it the pod strands resources no one else can
+      use — per agent, per user.
+    tags: [resource-efficiency, kubernetes, anti-pattern, cold-start]
+    timestamps: ["03:51", "04:28"]
+    relations:
+      - target: Agent Substrate
+        type: contrasts_with
+        note: the specific cost Agent Substrate was built to eliminate

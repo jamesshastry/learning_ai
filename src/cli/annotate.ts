@@ -5,6 +5,7 @@ import { execSync } from 'child_process';
 import { loadConfig } from '../utils/config.js';
 import { readText, writeText, ensureDir } from '../utils/files.js';
 import { success, error, info, warn } from '../utils/logger.js';
+import { artifactItemsDir } from '../utils/artifacts.js';
 
 /**
  * Register the `learn annotate` command.
@@ -19,7 +20,7 @@ export function annotateCommand(program: Command): void {
     .action(async (courseName: string, lectureId: string) => {
       try {
         const config = loadConfig();
-        const lecturesDir = resolve(config.projectRoot, 'courses', courseName, 'lectures');
+        const lecturesDir = artifactItemsDir(config.projectRoot, courseName);
 
         if (!existsSync(lecturesDir)) {
           error(`Course "${courseName}" not found.`);
