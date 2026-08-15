@@ -70,6 +70,9 @@ export function ingestCommand(program: Command): void {
         }
 
         let toProcess = courseConfig.lectures.filter(l => {
+          // Permanently gone at the source — retrying can only fail, and doing
+          // so would overwrite the recorded reason with a transcription error.
+          if (l.status === 'unavailable') return false;
           if (opts.force) return true;
           if (l.status === 'pending' || l.status === 'error') return true;
           // Retry partial lectures (transcript exists, but notes/concepts missing)

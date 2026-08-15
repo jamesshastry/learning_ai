@@ -74,6 +74,7 @@ export function formatStatus(status: string): string {
     case 'completed': return chalk.green('✓');
     case 'partial': return chalk.yellow('◐');
     case 'error': return chalk.red('✗');
+    case 'unavailable': return chalk.dim('⊘');
     case 'pending': return chalk.dim('⏳');
     case 'transcribing': return chalk.cyan('⟳');
     case 'analyzing': return chalk.magenta('⟳');

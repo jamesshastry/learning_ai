@@ -124,6 +124,13 @@ export type LectureStatus =
   | 'analyzing'
   | 'completed'
   | 'partial'
+  /**
+   * Permanently gone at the source — e.g. the video was removed by the
+   * uploader. Distinct from 'error', which is retryable: ingest skips these
+   * even under --force, so a known-dead item stops masquerading as a failure
+   * to retry on every run.
+   */
+  | 'unavailable'
   | 'error';
 
 export type ConfidenceLevel = 'none' | 'low' | 'medium' | 'high';

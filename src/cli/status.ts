@@ -62,6 +62,7 @@ function printCourseStatus(course: CourseConfig, itemLabel = 'lecture'): void {
     completed: 0,
     partial: 0,
     error: 0,
+    unavailable: 0,
     pending: 0,
     processing: 0,
   };
@@ -71,6 +72,7 @@ function printCourseStatus(course: CourseConfig, itemLabel = 'lecture'): void {
       case 'completed': counts.completed++; break;
       case 'partial': counts.partial++; break;
       case 'error': counts.error++; break;
+      case 'unavailable': counts.unavailable++; break;
       case 'pending': counts.pending++; break;
       case 'transcribing':
       case 'analyzing': counts.processing++; break;
@@ -84,6 +86,7 @@ function printCourseStatus(course: CourseConfig, itemLabel = 'lecture'): void {
     counts.partial > 0 ? chalk.yellow(`${counts.partial} partial`) : null,
     counts.processing > 0 ? chalk.cyan(`${counts.processing} processing`) : null,
     counts.error > 0 ? chalk.red(`${counts.error} error`) : null,
+    counts.unavailable > 0 ? chalk.dim(`${counts.unavailable} unavailable`) : null,
     counts.pending > 0 ? chalk.dim(`${counts.pending} pending`) : null,
   ].filter(Boolean);
 
