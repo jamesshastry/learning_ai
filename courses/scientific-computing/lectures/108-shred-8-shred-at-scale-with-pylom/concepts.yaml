@@ -1,0 +1,112 @@
+concepts:
+  - name: pyLOM
+    aliases: [pyLOM library, Python Low Order Modeling]
+    definition: >-
+      The high-performance-computing reduced-order-modeling code developed at the
+      Barcelona Supercomputing Center with the Universitat Politecnica de Catalunya.
+      It supplies the parallel POD, parallel sensor extraction, HDF5 I/O and
+      reconstruction/plotting used to run SHRED on data too large for one core.
+    tags: [hpc, reduced-order-modeling, software, parallel-computing]
+    timestamps: ['00:35', '02:17', '03:02']
+    relations:
+      - target: Parallel Proper Orthogonal Decomposition
+        type: enables
+        note: provides the distributed POD implementation used in step one
+      - target: pyLOM Dataset
+        type: composes
+        note: the Dataset class is pyLOM's container for snapshots and metadata
+
+  - name: SHRED at Scale Workflow
+    aliases: [four-step SHRED workflow, SHRED at scale]
+    definition: >-
+      The four-step pipeline for fitting SHRED to very large data: parallel POD
+      plus sensor extraction, serial SHRED fit on POD coefficients, serial
+      inference, then parallel reconstruction of the full field. Only the first
+      and last steps require MPI.
+    tags: [shred, workflow, parallel-computing, reduced-order-modeling]
+    timestamps: ['01:19', '02:36', '03:53']
+    relations:
+      - target: pyLOM
+        type: enabled_by
+        note: steps one and four are implemented with pyLOM
+      - target: Partition-Independent HDF5 Handoff
+        type: enabled_by
+        note: HDF5 files let the parallel and serial stages exchange data
+
+  - name: Parallel Proper Orthogonal Decomposition
+    aliases: [parallel POD, randomized POD]
+    definition: >-
+      A distributed POD of the training snapshots, computed here in randomized
+      form and truncated to eight modes. Spatial modes, singular values and
+      temporal coefficients are all saved so the full field can be rebuilt later.
+    tags: [pod, svd, parallel-computing, model-reduction]
+    timestamps: ['01:40', '06:44', '07:08']
+    relations:
+      - target: POD Projection of Validation and Test Data
+        type: enables
+        note: the training spatial modes are the basis onto which held-out data is projected
+      - target: Singular Value Loss Scaling
+        type: enables
+        note: the singular values it produces define the per-mode loss weights
+
+  - name: Parallel Random Sensor Placement
+    aliases: [sensor generation, sensor interpolation]
+    definition: >-
+      Choosing sensor locations by specifying a variable, a sensor count and
+      spatial bounds, and letting pyLOM pick random mesh points inside them. Each
+      MPI rank tests whether the bounded region overlaps its partition and whether
+      it therefore owns a sensor; results are gathered into sensors.h5.
+    tags: [sensors, parallel-computing, shred, mesh]
+    timestamps: ['05:12', '05:49', '06:01']
+    relations:
+      - target: Partition-Independent HDF5 Handoff
+        type: instance_of
+        note: sensors.h5 is the canonical example of a partition-agnostic output
+
+  - name: Partition-Independent HDF5 Handoff
+    aliases: [sensors.h5, HDF5 I/O, partition-agnostic loading]
+    definition: >-
+      pyLOM writes parallel results to HDF5 files that can be reloaded under any
+      partition, without matching the MPI rank count used to write them. This is
+      what allows the serial SHRED fit to consume parallel-generated sensors and
+      POD coefficients.
+    tags: [hdf5, io, parallel-computing, data-management]
+    timestamps: ['06:20', '08:34', '13:15']
+
+  - name: POD Projection of Validation and Test Data
+    aliases: [projection onto training modes]
+    definition: >-
+      Rather than recomputing a POD for held-out data, the validation and test
+      snapshots are projected onto the spatial POD modes obtained from the
+      training snapshots, which requires the train/validation/test split to occur
+      before the decomposition.
+    tags: [pod, train-test-split, projection, model-reduction]
+    timestamps: ['04:53', '07:25', '07:41']
+
+  - name: Singular Value Loss Scaling
+    aliases: [s_scale, mode-weighted loss]
+    definition: >-
+      A per-mode weight equal to the percentage of the total singular value that
+      each POD mode carries, applied to the SHRED loss so that the leading,
+      energetically dominant modes are fitted more accurately than the low-rank
+      tail.
+    tags: [loss-function, pod, shred, training]
+    timestamps: ['09:54', '10:10', '10:24']
+    relations:
+      - target: SHRED at Scale Workflow
+        type: component_of
+        note: applied during the serial SHRED fit stage
+
+  - name: Parallel Field Reconstruction
+    aliases: [pod.reconstruct, flow field reconstruction]
+    definition: >-
+      Recombining SHRED-predicted POD temporal coefficients with the stored
+      spatial POD modes via matrix products, in parallel, then adding the mean
+      back to the fluctuations and checking the result with an RMSE against the
+      original snapshots.
+    tags: [reconstruction, pod, parallel-computing, error-analysis]
+    timestamps: ['13:15', '13:32', '13:47']
+    relations:
+      - target: Parallel Proper Orthogonal Decomposition
+        type: enabled_by
+        note: consumes the spatial modes saved by the parallel POD step

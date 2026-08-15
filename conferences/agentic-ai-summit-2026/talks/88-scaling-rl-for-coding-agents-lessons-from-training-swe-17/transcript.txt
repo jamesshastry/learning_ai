@@ -1,0 +1,428 @@
+[00:03] Well, welcome to the I have the honor of
+[00:05] doing the first session here and I'm
+[00:07] very excited to talk to you guys about
+[00:08] scaling RL for coding agents.
+[00:11] And the lessons from building out the
+[00:14] research program over the last year at
+[00:15] Cognition.
+[00:16] So I'm Silas. I'm part of the founding
+[00:19] team and also I lead research at
+[00:20] Cognition. We're known for building
+[00:22] Devin, the world's first AI software
+[00:24] engineer, and also Windsurf, which we
+[00:27] acquired about a year ago.
+[00:30] What will we talk about today? So I
+[00:31] wanted to tell you a little bit about
+[00:33] our scaling journey of like four
+[00:34] increasingly ambitious training runs.
+[00:37] And in particular also how did we pick
+[00:39] our problems and what were the bets that
+[00:41] we took with the scale of compute and
+[00:43] team that we had at the time.
+[00:45] And also some challenges we saw along
+[00:47] the way like multi-turn training,
+[00:49] parallel tool calls, asynchronous RL,
+[00:51] and entropy collapse.
+[00:53] So these are like the four projects that
+[00:55] I picked and I'm going to just kind of
+[00:57] like run through the journey.
+[01:00] Kevin 32B was
+[01:03] were the humble beginnings of our of our
+[01:05] of our research team. We were basically
+[01:08] getting started. It was just like a few
+[01:10] interns and
+[01:12] I think 32 H200 GPUs and we're trying
+[01:15] to think, okay, what can we do with this
+[01:17] amount of compute that is genuinely
+[01:18] interesting.
+[01:20] And the first idea that we had is just
+[01:21] like, okay, let's pick a very targeted
+[01:23] problem and see if we can move something
+[01:26] with RL on the targeted problem.
+[01:28] So what we picked was KernelBench.
+[01:31] It had just come out and was like a
+[01:33] benchmark for writing CUDA GPU kernels
+[01:36] with coding models.
+[01:38] And the idea is basically you have a
+[01:39] Python PyTorch function and you have to
+[01:42] write a CUDA kernel that will
+[01:45] speed up that function.
+[01:47] And it turned out that actually worked.
+[01:49] So like we kind of like implemented GRPO
+[01:52] and kind of got it to work. I think one
+[01:53] of the kind of very interesting things
+[01:55] we wanted to explore at the time is what
+[01:57] does it look like to do
+[01:58] multi-turn agentic training, which I
+[02:00] think was
+[02:03] crazy enough like a year ago was still
+[02:04] pretty novel and it's kind of cool to
+[02:06] see also on this graph that the
+[02:09] multi-turn training outperformed the
+[02:11] single-turn training.
+[02:12] And
+[02:13] yeah, I think it was kind of awesome we
+[02:15] were able to basically train like a
+[02:16] state-of-the-art model on that benchmark
+[02:18] compared to like 03, which was
+[02:20] state-of-the-art at the time
+[02:21] with just this like Quinn 32B like
+[02:24] base model.
+[02:26] One funny anecdote
+[02:28] about like training stability that I
+[02:30] want to share as like the one highlight
+[02:32] from this project is
+[02:33] we had a lot of like instability
+[02:35] problems we had to deal with and we
+[02:36] found this like very interesting
+[02:38] instability indicator that we call the
+[02:40] not okay ratio.
+[02:42] Basically, the
+[02:44] model in its chain of thoughts
+[02:46] would always start with the word okay.
+[02:49] This was just like a weird quirk of this
+[02:50] model.
+[02:52] And
+[02:53] it
+[02:54] over time as the training progressed
+[02:56] became
+[02:58] a little bit like crazier and more
+[02:59] desperate in its thinking. So, here you
+[03:01] see some examples where it's like okay
+[03:02] okay I mean you just need to optimize
+[03:03] this 3D tensor matrix multiplication.
+[03:05] And like later through our training
+[03:06] we're like okay, holy crap I need to get
+[03:08] this code optimized.
+[03:10] And
+[03:11] the
+[03:13] proxy for
+[03:15] like
+[03:16] instability was we were basically
+[03:18] measuring this like not okay ratio
+[03:20] and it was an early indicator of an
+[03:23] eventual divergence of the training run.
+[03:25] And it was kind of like a very funny
+[03:27] way of like how like
+[03:29] models sometimes go wild in training.
+[03:34] So, after this we
+[03:36] built Sweigart and we wanted to become a
+[03:38] little bit more ambitious and
+[03:41] wanted to build like a real useful agent
+[03:43] that we can use in our products. Like a
+[03:45] big thing in coding agents is finding
+[03:47] the right files. We thought okay, maybe
+[03:49] we can like solve that subproblem and
+[03:51] make it cheaper and faster.
+[03:53] So, the rough idea is like you maybe
+[03:55] have like a question about a code base,
+[03:56] like how does VS Code efficiently
+[03:58] implement file watching?
+[04:00] And then the
+[04:02] objective is to find the list of files
+[04:04] that are relevant to this question. It's
+[04:06] pretty simple and the nice thing about
+[04:07] it is it's like a clean verifiable
+[04:10] reward because you can just do F1 score
+[04:12] against like the list of files.
+[04:15] And so, we went and like again trained
+[04:17] like an agent using RL on this task and
+[04:19] built our own eval that we call the code
+[04:20] search eval.
+[04:22] And
+[04:23] it was a very nice to see that we
+[04:24] could again train a state-of-the-art
+[04:26] model
+[04:27] on this particular eval. At the time,
+[04:29] it was like a Sonnet 4.5 era.
+[04:32] And the cool thing also was that like
+[04:34] these models were able to run them like
+[04:36] super fast. So, we were using like
+[04:38] Cerebras chips.
+[04:40] And also a Cerebra mini in particular,
+[04:42] you could run it like 3,000 tokens per
+[04:44] second,
+[04:45] which which is pretty sick. It's also
+[04:46] pretty magic to see the model. And so,
+[04:48] we
+[04:49] shipped that to Wind Surf.
+[04:52] And the the most interesting thing here
+[04:55] is in terms of like science and what did
+[04:56] we figure out? I mean, a lot of
+[04:58] details obviously, but the
+[05:00] parallel tool calling.
+[05:03] So, the the base model
+[05:05] and most models of the time would call
+[05:07] like sequentially like one tool call at
+[05:09] a time.
+[05:10] And I think it was around the time where
+[05:11] like Sonnet and Anthropic had just
+[05:13] started to do parallel tool calling. So,
+[05:15] for example, you'd see like Sonnet maybe
+[05:17] do like one, two, or three tool calls at
+[05:18] a time.
+[05:20] And we really wanted to optimize the
+[05:21] end-to-end latency of the task, which
+[05:23] means doing as much in parallel as
+[05:24] possible. So, Swee Grab
+[05:27] would sometimes run like eight tool
+[05:28] calls at a time. And that would really
+[05:30] boost the end-to-end latency. And so,
+[05:32] here we see throughout the training run
+[05:35] the reward goes up, but also the
+[05:37] number of parallel tool calls per turn
+[05:39] go up a lot.
+[05:43] So, after Swee Grab, we
+[05:46] said, "Okay, like now let's start
+[05:48] building out
+[05:49] real like
+[05:51] frontier coding models that you can use
+[05:52] for end-to-end tasks."
+[05:54] And I'm going to highlight two of these.
+[05:56] There's obviously more. There's Sweet
+[05:57] v1.5, Sweet v1,
+[05:58] but Sweet v1.6 and v1.7 are the two
+[06:00] latest ones that we shipped earlier this
+[06:02] year.
+[06:04] And
+[06:06] at this point we're like, "Yeah, like
+[06:08] measuring like real coding eval like
+[06:09] Sweet bench pro and trying to see, okay,
+[06:11] how can we
+[06:13] just help climb
+[06:15] the end-to-end performance on
+[06:17] realistic coding problems. And so,
+[06:19] Sweet v1.6 we were very proud to at the
+[06:21] time like match Opus v1.5 on on this
+[06:24] benchmark.
+[06:26] And it's it's kind of magical to see,
+[06:28] you know, like the same like fundamental
+[06:30] principles still apply. You just have to
+[06:31] obviously
+[06:32] use
+[06:33] more and harder data, but throughout
+[06:35] the training run you can
+[06:37] massively scale the the the solve
+[06:40] rate. So, here you can see on like okay,
+[06:43] our internal eval of like verifiable
+[06:45] software engineering tasks throughout
+[06:46] like one of these RL training runs, we
+[06:48] improve from 52% to 68%.
+[06:51] And
+[06:53] the other cool thing is like the model
+[06:53] actually learns to think for longer. So,
+[06:56] in the beginning it maybe was
+[06:58] thinking for on average like 4,000
+[06:59] thinking tokens, but this roughly
+[07:01] doubled throughout the training run.
+[07:04] And it really also
+[07:06] taught us like what does it actually
+[07:08] mean
+[07:09] to
+[07:10] have
+[07:11] stable training like a good algorithm.
+[07:14] Cuz it wasn't obviously as easy as just
+[07:16] like taking data and like running the
+[07:17] model. There were all kinds of
+[07:20] collapses and stability issues. And so,
+[07:22] here you can see
+[07:24] two of these.
+[07:25] And basically what would happen is like
+[07:27] as we were like trying to like tune
+[07:29] the algorithm, maybe after like 200
+[07:31] steps
+[07:32] the model would collapse.
+[07:34] And then we would like diagnose the
+[07:35] problem,
+[07:36] figure out like okay, what is the root
+[07:37] cause, and then
+[07:39] after we restart, it's kind of
+[07:41] interesting to see how this almost like
+[07:42] follows the exact same trajectory, but
+[07:44] then at the point of collapse, now it's
+[07:46] like more stable and kind of keep going.
+[07:48] So, with each algorithmic improvement,
+[07:50] we can improve the training horizon from
+[07:51] like 200 steps to 300 steps and like
+[07:53] push it further.
+[07:56] Another thing that I think was kind of
+[07:58] like novel for us in this project was
+[08:01] asynchronous RL.
+[08:02] And how do we maximize the throughput of
+[08:04] these like longer and longer rollouts?
+[08:06] And basically the fundamental idea is
+[08:08] that you separate your trainer and
+[08:11] your rollouts.
+[08:13] And
+[08:15] the rollouts kind of like just send
+[08:19] additional batches of groups to the
+[08:22] data buffer.
+[08:23] And the trainer
+[08:24] just kind of like slurps up the data
+[08:26] buffer as it gets full.
+[08:28] And then when it has done a training
+[08:29] step, it will send weight updates to the
+[08:32] rollouts. And I'm going to come back to
+[08:34] this a little bit later when we talk
+[08:35] about swim one seven as well.
+[08:39] and so one kind of like downside of
+[08:41] asynchronous RL is that your
+[08:44] like training policy and your inference
+[08:47] policy can diverge, right? So, you might
+[08:50] receive a batch of data that's from
+[08:53] like an inference policy that's like a
+[08:54] couple steps old.
+[08:56] And this is what we call staleness. So,
+[08:58] the number of steps that your inference
+[09:01] policy is behind the training policy.
+[09:04] And
+[09:05] interestingly
+[09:07] it all comes full circle cuz the better
+[09:09] you can improve the training stability
+[09:11] of your algorithm, the more staleness
+[09:13] you can tolerate.
+[09:14] So,
+[09:16] especially as we were getting started,
+[09:17] we were basically almost
+[09:20] incapable of having high staleness, but
+[09:23] over time we were able to push this. So,
+[09:24] here you see like two training runs
+[09:28] that we compare. And the black training
+[09:30] run can tolerate a much higher average
+[09:32] staleness.
+[09:33] And what this gives us is
+[09:36] the ability to just fully utilize our
+[09:37] inference engines. So, a better
+[09:39] algorithm allows us to
+[09:41] achieve full computer utilization.
+[09:46] And this leads us to
+[09:48] Sweep 1.7, our latest model. And
+[09:51] here you can see the eval these days,
+[09:53] you know, you no longer do a 1D bar
+[09:55] chart, you do these like 2D cost versus
+[09:58] performance charts.
+[10:00] And what I think it's worth calling out
+[10:01] here is
+[10:03] the model does particularly well for its
+[10:05] size class. So,
+[10:07] the
+[10:08] base model that we trained on in this
+[10:10] case was Chimera 2.7, which you see
+[10:13] down there.
+[10:14] And obviously there's Composer 2.5,
+[10:16] which is also based on Chimera,
+[10:17] and GLM 5.2, which is roughly the
+[10:19] similar size. And for its size class, it
+[10:22] is
+[10:23] quite impressively high and
+[10:26] competing at the level of many much
+[10:28] bigger models while being much cheaper.
+[10:33] And
+[10:34] what were the things that it took? So, I
+[10:36] think especially as you try to squeeze
+[10:39] the most out of these smaller model, I
+[10:41] mean, obviously 1 trillion parameters is
+[10:43] still big, but it's maybe not a
+[10:45] multi-trillion parameter model as some
+[10:47] of the frontier models.
+[10:50] we were hearing a lot of chat about like
+[10:51] like RL is like hitting a plateau, and
+[10:54] now it's like all about pre-training.
+[10:56] But we
+[10:58] wanted to see, okay, can we push this a
+[10:59] little bit further?
+[11:01] At this point, we're bottlenecked by
+[11:03] entropy collapse. So, obviously the
+[11:05] juice of your RL improvements is
+[11:08] do you have diversity in your group?
+[11:11] And do you have like discovery of new
+[11:13] behaviors?
+[11:15] And this is all measurable by what we
+[11:18] call entropy.
+[11:19] And so, what you usually see throughout
+[11:21] a training run is that entropy goes down
+[11:22] over time, and eventually
+[11:24] entropy is kind of like collapse, and
+[11:26] then you've hit the ceiling of your RL
+[11:28] training run.
+[11:30] And
+[11:31] we were
+[11:33] really battling with this because you
+[11:34] know we because it couldn't improve them
+[11:36] all anymore.
+[11:38] But the good news is like you know if
+[11:39] you keep tuning your RL recipe and you
+[11:41] should read our technical report for a
+[11:43] lot of the details, we were able to get
+[11:46] a recipe that had
+[11:48] what's almost like an imperceptible
+[11:50] decline in entropy. I think it would
+[11:52] still decline over time, but it's like a
+[11:53] much
+[11:54] flatter slope. And so
+[11:57] the nice thing is that we were able to
+[11:58] just push performance much more.
+[12:04] Another cool thing is how we were
+[12:06] training across three continents. So
+[12:08] obviously we want to
+[12:09] scale up the compute more and more.
+[12:12] And it's just like genuinely hard these
+[12:15] days to like find big contiguous
+[12:17] training clusters.
+[12:19] And especially on like the timelines
+[12:20] that you need like maybe you can like
+[12:21] order them like a year in advance, but
+[12:24] So so like what we found much easier
+[12:26] is like find smaller slices of compute
+[12:28] here and there like maybe like
+[12:30] like like a small cluster here, another
+[12:32] cluster there, and
+[12:34] the
+[12:35] end result of this was like a training
+[12:37] run that was operating across four
+[12:39] countries and three continents including
+[12:41] Australia,
+[12:42] Malaysia, Canada, and the US.
+[12:46] And the reason why this why I was
+[12:48] saying earlier we're going to come back
+[12:49] to async RL is the only reason why this
+[12:51] is possible is because of async RL.
+[12:54] And the rough like layout of this
+[12:57] training run is that we basically have a
+[12:58] training cluster, which in this case
+[13:02] was in the US.
+[13:04] And then we have a lot of rollout
+[13:06] clusters that are like scattered across
+[13:08] the world.
+[13:09] And the
+[13:10] way these
+[13:12] this whole like system speaks to each
+[13:13] other is that the inference clusters
+[13:16] send the training batches to the
+[13:18] training cluster. And then the training
+[13:20] cluster sends weight updates to the
+[13:23] inference clusters.
+[13:24] And the whole reason why we can do this
+[13:26] over the
+[13:27] whole globe is because actually these
+[13:30] the information that needs to be
+[13:31] transmitted is pretty sparse.
+[13:33] And our all like rate advice are pretty
+[13:34] sparse and then also the training
+[13:36] batches are just like tokens.
+[13:40] And with that
+[13:42] I'll wrap up with
+[13:43] maybe like
+[13:44] recapping what our philosophy with a lot
+[13:46] of this has been which is like we are
+[13:48] actually
+[13:49] not really
+[13:50] like our belief is it doesn't really
+[13:52] take complex things and like fancy
+[13:55] ideas.
+[13:56] A lot of
+[13:57] progress and research is just executing
+[14:00] the simple things with care and that
+[14:02] I'll say
+[14:03] Thank you so much for having me and
+[14:06] I'll hand it back to Kamal.

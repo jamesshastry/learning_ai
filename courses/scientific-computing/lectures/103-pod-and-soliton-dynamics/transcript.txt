@@ -1,0 +1,559 @@
+[00:05] we're going to continue on with reduced
+[00:08] order modeling in particular thinking
+[00:11] about proper orthogonal decomposition
+[00:12] how to build low dimensional models of
+[00:15] partial differential equations so this
+[00:18] is from chapter 11 of the book data
+[00:20] driven science and engineering cuts in
+[00:22] Brunton data book u-dub comm has all the
+[00:25] code I'll talk about today as well as
+[00:27] notes and extensive other resources for
+[00:31] you to play around with in the context
+[00:34] of this kind of kind of work on we just
+[00:36] sort of modeling so just as a reminder
+[00:40] where we're thinking about reduced sort
+[00:42] of models roms and we're thinking about
+[00:44] taking a system that is very high
+[00:47] dimensional is so simulating that system
+[00:51] can be very costly so for instance when
+[00:53] you discretize a PDE you may have
+[00:55] billions of different discrete points
+[00:57] that you have to simulate now as a
+[00:59] billion the greatest system of Oddi ease
+[01:01] so this is very costly and the idea is
+[01:04] to try to trade that out to some new
+[01:07] representation of the data in which you
+[01:09] can now simulate that at a fraction of
+[01:12] the cost of the full state space system
+[01:14] okay so that's the idea of roms is to
+[01:17] find that coordinate system in which
+[01:19] this can happen and to project your data
+[01:22] or project your model into that subspace
+[01:25] which is advantageous for simulation
+[01:28] purposes to give you that leverage in
+[01:31] terms of shrinking the computation dying
+[01:34] down significantly this lecture in
+[01:39] particular the two previous lectures are
+[01:42] laying down some for the foundations
+[01:43] about how to find that particularly the
+[01:45] way we find out subspaces through this
+[01:46] things of value decomposition where we
+[01:48] take snapshots of the data of some high
+[01:52] resolution PDE so we're gonna have to do
+[01:53] some expensive computation first but the
+[01:57] idea is we do a short burst of an
+[01:58] expensive computation find the subspace
+[02:01] which is optimal to embed that data then
+[02:04] bail daegil our computing model in that
+[02:07] subspace so they talked about that in
+[02:09] the last lecture and what I want to do
+[02:10] in this lecture is to actually
+[02:12] contextualize this in terms of an
+[02:14] example system which is this one here
+[02:16] which is the nonlinear Schrodinger
+[02:17] equation and I'm going to do
+[02:19] od decomposition and looking at soliton
+[02:22] dynamics so here's the model
+[02:24] it's a Schrodinger equation is the
+[02:26] linear part and now you have this
+[02:28] non-linearity here so this is the
+[02:30] nonlinear Schrodinger so a linear part
+[02:32] not only a part this has some very
+[02:34] interesting dynamics and we're gonna
+[02:36] look mostly it just what are some of the
+[02:38] canonical soliton dynamics that are
+[02:40] quite interesting and well studied
+[02:43] historically okay so that's the model
+[02:47] and again part of the goal here we say
+[02:51] if I simulate this system then what I
+[02:55] want to do is to try to figure out how
+[02:57] to project it into a basis set and
+[02:59] approximate it in a new basis set sy is
+[03:02] going to come from the SVD and then all
+[03:05] I need to do then is watch the evolution
+[03:07] of how the COPE look aft is the
+[03:10] coefficients telling me how much of that
+[03:11] of those basis modes are what's
+[03:15] happening to them in time and so the
+[03:16] idea is this here will give me an
+[03:18] ability to compute that so the
+[03:21] lower-right dynamics is to put this into
+[03:23] the governing equations which is
+[03:24] generically done here so this is a
+[03:26] representation of now the dynamics on
+[03:30] the a of T space which the hope is that
+[03:33] if you did the simulation in a high
+[03:34] dimensional space that you find some
+[03:36] rank or approximation and so now this is
+[03:39] a R dimensional set of differential
+[03:43] equations to be computing right here
+[03:46] okay so that's going to be our reduced
+[03:48] sort of model and then I'm going to also
+[03:50] show that at least in this specific
+[03:52] example we can actually make some pretty
+[03:54] nice progress in developing this model
+[03:57] out and showing how it works in in in
+[03:59] practice in fact you can do a analytics
+[04:02] on this one which is very nice so I want
+[04:05] to show how that all works out and how
+[04:07] you produce such a model here which is
+[04:09] this low rank model for the system ok so
+[04:13] what we're gonna do is we're gonna move
+[04:15] the to a code and the code is going to
+[04:16] solve that nonlinear Schrodinger
+[04:17] equation I'm gonna walk through the code
+[04:19] and then I'm going to show you what the
+[04:20] results are here and then talk about how
+[04:23] we might actually then interpret the
+[04:27] results we get from that and also
+[04:28] interpret the results from the model
+[04:30] reduction
+[04:32] all right so here we are this is the
+[04:37] code here we're gonna start off up the
+[04:41] top lines here I'm defining a domain
+[04:43] Eliquis 40 so this thing's gonna go from
+[04:45] a domain size being negative 20 to 20
+[04:47] and you'll see the simulation results in
+[04:49] a minute so I'm just picked that out
+[04:50] there's 512 points so I'm gonna first
+[04:53] solve this using a Fourier spectral
+[04:56] method to solve this nonlinear showing
+[04:59] your equation and then we're gonna look
+[05:01] for how do we go about then taking that
+[05:03] data and doing a reduction so size of
+[05:07] domains 4512 points i define a domain x2
+[05:10] which is goes from negative 20 to 20 and
+[05:12] n plus 1 points I throw away the last
+[05:15] point because it's periodic boundary
+[05:17] conditions I'm using Fourier modes after
+[05:18] all then X is the first one two end
+[05:21] points so that's my discretization of
+[05:24] the spatial domain I'm going to work in
+[05:25] now in that spatial domain the Fourier
+[05:28] modes have these wave numbers here K
+[05:30] remember the Fourier transform believes
+[05:33] you're working on a two pi periodic
+[05:34] domain so here the two PI over L is a
+[05:37] rescaling because I'm working on domain
+[05:40] size L now this rescale it to a size 2
+[05:43] pi 4 which prepares it to go to the
+[05:45] Fourier transform here the wave numbers
+[05:47] the wave numbers are like cosine 1 X
+[05:49] cosine 2 X cosine 3x okay
+[05:53] I'm gonna solve it from time 0 it's time
+[05:56] 21 and here sorry from 0 to 2 pi with 21
+[06:03] slices of time okay so I'm gonna go over
+[06:06] to PI period take 21 slices that's going
+[06:08] to be my data matrix and what I want to
+[06:10] do with that data matrix is construct a
+[06:12] low-rank representation which I can
+[06:15] leverage to build low-rank models now
+[06:19] I'm going to do two simulations in
+[06:20] particular first one is I'm going to
+[06:22] take here simulation of the one that
+[06:25] what's called the one salt on which is
+[06:27] you simulate a hyperbolic secant with
+[06:30] the amplitude being one so such X is
+[06:33] what's going to come into here we're
+[06:34] going to take a Fourier transform of
+[06:36] that that's an initial condition for
+[06:37] this OD solver which is going to now
+[06:40] march it forward solving in the Fourier
+[06:42] domain when I get
+[06:43] out an inverse Fourier transform build
+[06:46] the snapshots up in the original state
+[06:48] space I also do this again with N equals
+[06:51] two so now just has a amplitude 2 in
+[06:54] front of the such hyperbolic secant and
+[06:57] so this is going to be the simulation
+[06:59] let's look at the right-hand side of
+[07:03] what nonlinear Schrodinger looks like
+[07:04] this is about as simple as it gets here
+[07:07] it is you call the right-hand side
+[07:08] function you bring in your initial
+[07:11] conditions the time you're gonna solve
+[07:13] it for bring in your wave numbers K
+[07:15] here's the second derivative there's the
+[07:18] nonlinear term okay so fairly simple
+[07:23] code to run and this is a pretty
+[07:26] standard like PD solve that you would do
+[07:28] a spectral methods okay so all that code
+[07:32] is available on the website so you can
+[07:33] download it play around with it and
+[07:36] generate this kind of data now you can
+[07:40] run this and in fact I'm just gonna come
+[07:42] back to the slides because I think we
+[07:44] can see these runs a little bit better
+[07:46] just from the slides so if you run that
+[07:51] code here are some of the results that
+[07:54] you get what I'm showing you now is the
+[07:58] one salt on and that to soliton and what
+[08:02] you're looking at is the top panels here
+[08:04] is the evolution it's the absolute value
+[08:07] of the of the field mod u squared
+[08:10] function of X and time so the N equals 1
+[08:14] salat on this thing is a nonlinear wave
+[08:16] that holds itself together and it takes
+[08:18] this hyperbolic secant form and just
+[08:20] keeps flying along now by the way it's
+[08:22] not stationary the phase itself is
+[08:25] rotating so I've plotted the absolute
+[08:27] value but if you were look at the real
+[08:28] event imaginary parts are switching
+[08:30] energy this complex field evolution here
+[08:34] is what the spectrum of this thing looks
+[08:36] like so in other words the Fourier
+[08:37] transform of this is right here so this
+[08:39] localized search produces something
+[08:42] looks like a little ice such in the
+[08:44] frequency domain and this is what its
+[08:46] evolution looks like so this is kind of
+[08:48] a very generic and boring case however I
+[08:51] solved it with 512 modes and this is the
+[08:54] entire point of the reduced order
+[08:56] modelling frame
+[08:57] which is when you look at this data and
+[08:59] you say that looks like a very simple
+[09:01] evolution it's this wave that's just
+[09:04] traveling maybe I could trade out to a
+[09:06] coordinate system where instead of using
+[09:08] 512 Fourier modes I use the appropriate
+[09:11] mode for doing the numerical solution
+[09:13] with this right so it's instead of
+[09:16] standing I'm gonna trade out Basie's
+[09:17] trade out those Fourier modes for a
+[09:20] better basis and so I'm gonna take this
+[09:22] do snapshots here find the s do the SVD
+[09:26] look for the low ranks pub/sub space in
+[09:28] which to project this data here's the N
+[09:32] equals 2 case what you're looking at
+[09:34] here is the evolution and the evolution
+[09:37] is such that it's it's a it's called a
+[09:39] breather
+[09:40] so it's this it's a it's called a two
+[09:42] solid tine it's a it's a breathing
+[09:44] structure you can see it has a very nice
+[09:46] complex nonlinear dynamics here's what
+[09:50] its frequency domain counterpart looks
+[09:52] like so this is an interesting evolution
+[09:54] however it still looks like a fairly
+[09:56] simple dynamics right just kind of us
+[09:58] breathing structure that's happening
+[10:00] there and so again you can ask the
+[10:02] question I could solve this obviously
+[10:05] with using my Fourier decomposition like
+[10:07] I just did with 512 modes or can I trade
+[10:09] out to a more appropriate basis in which
+[10:14] I can use significantly less number of
+[10:17] modes okay so because these you know
+[10:20] these functions don't look like Fourier
+[10:22] modes at all right I mean Fourier modes
+[10:24] are these global structures sines and
+[10:25] cosines these are highly localized and
+[10:29] of course what Fourier Theory tells you
+[10:31] is that you can represent any function
+[10:32] on a 2 pi periodic domain with an
+[10:35] infinite sum assigned to cosines but the
+[10:37] whole point is I'm trying to stay away
+[10:38] from the infinite sum and make it as
+[10:41] small sum as possible and Fourier modes
+[10:43] are not the best set of modes to use for
+[10:46] such dynamics so what we can do is we
+[10:53] can take that data put them in a
+[10:56] snapshot matrix SVD this is exactly what
+[11:00] we did in the last lecture I talked
+[11:01] about this you just take this you look
+[11:03] for the low dimensional embedding and
+[11:04] what I'm showing you here is the results
+[11:07] from these two
+[11:10] simulations so top left top right this
+[11:14] is the N equal one salat on n equal to
+[11:16] Sultana what you're looking at here is
+[11:18] the energy the variance percentage or
+[11:22] the energy contained in each of the
+[11:24] modes if I look at the singular value
+[11:26] decay so I'm looking at the Sigma matrix
+[11:28] for those two simulations on a log plot
+[11:31] and you can see right here the yellow
+[11:34] there's one mode that dominates in the N
+[11:36] equals all the time n equal one soliton
+[11:38] case and all the other modes are down
+[11:40] here I've color-coded them so the first
+[11:42] mode is yellow second is magenta third
+[11:45] is cyan but you could see everybody else
+[11:47] is down here and by the way why is it
+[11:49] not zero well because I have numerical
+[11:51] roundoff OD 4/5 is taking time steps
+[11:54] that around ten minus five ten minus six
+[11:56] and that's kind of what you're seeing
+[11:57] here is this is sort of from your
+[11:59] numerical scheme over here interestingly
+[12:03] enough when you do this look what
+[12:07] happens instead of having a single mode
+[12:09] off of the singular value decay spectrum
+[12:12] here you have five modes up here in fact
+[12:15] in fact two of the modes really dominate
+[12:18] and then there's the third mode that has
+[12:19] about a couple percentage of the energy
+[12:22] and the other two which have even less
+[12:23] so two modes have about you know in the
+[12:28] high 90s percentages of the total
+[12:31] variance so it's telling you a lot about
+[12:33] the structure that's there and about the
+[12:35] dimensionality of what's actually in
+[12:37] there what I've also done is plotted the
+[12:39] modes in other words the columns of the
+[12:42] U matrix coming from the SVD from taking
+[12:47] those 21 snapshots and I look at the
+[12:50] first three modes first three columns of
+[12:54] U so the first one are the first two
+[12:57] columns for this N equals one case so
+[12:59] first of all you see this nice yellow
+[13:01] here that's the first mode and in fact
+[13:04] it looks exactly like the solution that
+[13:06] we saw right here it's a bump so it's
+[13:12] actually you saying that's the dominant
+[13:14] correlated structure everything else is
+[13:16] very small that's what this
+[13:18] interpretation of that mode being way up
+[13:20] here everything being down here and that
+[13:23] its shape in Stingley enough if you look
+[13:25] at these two modes and you look if you
+[13:27] look at those two modes that have very
+[13:29] little correlation in the system or very
+[13:32] little energy in the system here they
+[13:34] are that's the magenta and blue it's
+[13:36] absolute garbage this is all from
+[13:38] numerical roundoff these are not real
+[13:42] the numerical artifacts so it's really
+[13:46] important when you think about doing
+[13:47] rank truncation that you look carefully
+[13:49] at what you're getting out of these
+[13:50] things because in this case if you were
+[13:53] just try to now build a model off these
+[13:55] three modes using the extra the second
+[13:58] and third mode actually there's worse
+[14:00] for you than just using one mode alone
+[14:02] okay but this tells you you should just
+[14:04] use one mode you should truncate right
+[14:06] there use that one mode forget the rest
+[14:10] okay this is what this is suggesting to
+[14:13] you now this bottom picture says that
+[14:16] these are these modes now they are not
+[14:18] negligible they are actually getting
+[14:21] some significant portion of the variance
+[14:24] and here's what they look like the first
+[14:26] mode is yellow which you might expect
+[14:28] there's a bone structure in there but
+[14:30] notice the magenta and cyan or these two
+[14:33] extra modes that are actually capturing
+[14:36] a better the energy the about 97 98
+[14:40] percent of the total variances in mode 1
+[14:42] & 2 so in fact we could build a model
+[14:44] just off of two modes and get most of it
+[14:47] right in fact I'm going to show you this
+[14:48] in a moment so this is the
+[14:51] interpretation we have from getting data
+[14:54] like this and this is exactly what you
+[14:56] know this is a very simple model let me
+[14:58] just say that out front right this is a
+[15:00] toy example but what you do in reduced
+[15:04] our modeling is you do simulations of a
+[15:07] high fidelity system so this is what
+[15:09] these are equivalent to 512 modes well
+[15:12] resolved I do the simulation for us
+[15:15] fixed amount of time from these these
+[15:17] are my snapshots I find a low
+[15:19] dimensional embedding space and I find
+[15:22] that by doing this kind of analysis here
+[15:25] where I look at the singular value
+[15:27] spectrum I look at what kind of mode
+[15:29] structures I have and then I find for
+[15:31] myself a way to say well I can now
+[15:33] project
+[15:35] that PDE into this subspace and how I'm
+[15:37] going to do it of course is through that
+[15:41] formula right here so I'm going to go
+[15:44] ahead and project take inner products
+[15:46] get an equation of motion so let's do it
+[15:50] for this system here so let's start off
+[15:52] with this simple case then equals one
+[15:55] case and in this case what you're going
+[15:59] to do is there's only one mode so I'm
+[16:01] just say aft fee of X there's one fee of
+[16:03] X which was that yellow bump and I'm
+[16:04] just gonna throw this directly into the
+[16:07] PD and then take the inner products with
+[16:10] respect to fee of X again because
+[16:11] remember the fee of X it's an its you
+[16:14] know it has its you don't have any only
+[16:18] in one direction which is fee of X if
+[16:19] you do a one-vote expansion but it has
+[16:22] length unity so we're gonna go and take
+[16:24] the inner product and we're going to
+[16:25] find the governing equations so in fact
+[16:28] here they are if you do this you plug
+[16:31] that formula in take the inner product
+[16:33] this is the governing equation for the
+[16:37] amplitude of that mode IFT alpha over to
+[16:41] a beta mod a squared a so notice it's a
+[16:45] differential equation not a partial
+[16:47] differential equation for one variable a
+[16:48] and that coefficients alpha and beta
+[16:51] determined from the inner product that
+[16:54] you have to one that you do once you've
+[16:56] actually expanded your solution and so
+[16:58] here they are so now notice that I'm
+[17:02] taking inner product with respect to the
+[17:03] second derivative a fee I'm taking inner
+[17:06] product with respect to the nonlinear
+[17:08] contribution the mod squares Wi-Fi
+[17:10] okay so these are these two coefficients
+[17:12] that you have here now the nice thing
+[17:14] about having a model like this I just
+[17:16] turned my PDE now into a one-dimensional
+[17:19] OTE and at least in this specific case I
+[17:23] can write down a closed form solution
+[17:25] and here it is aft you can solve that
+[17:27] nonlinear ode ee and here's its solution
+[17:30] it's given explicitly by here where a 0
+[17:33] is the initial condition of a and you
+[17:36] can find that just by projecting your
+[17:39] data on to the initial condition at time
+[17:43] 0 so in total given that a of T and
+[17:48] knowing that the solution was a of T
+[17:51] times V of X my overall solution U of XT
+[17:54] then is just glue those together
+[17:56] here's your a of T times V of X that is
+[17:58] in fact so in this case I've done one
+[18:01] I've done one step further which is I
+[18:03] was able to show you by the way you can
+[18:06] actually work this out completely
+[18:07] analytically here's my reduced order
+[18:09] model I solved us a single not only a
+[18:14] differential equation to tell you
+[18:15] exactly the evolution dynamics over time
+[18:19] of the non-linear system in that
+[18:21] subspace V of X ok so this is this is
+[18:26] exactly the whole idea of the sort of
+[18:30] modelling which is I went from a system
+[18:32] that had five hundred twelve forty modes
+[18:34] down to a system with a single OD e
+[18:37] describing so right shade a five by 512
+[18:40] degree 512 differential equations to one
+[18:43] and that one by the way I could solve so
+[18:45] I can write down the solution okay so
+[18:47] that is two orders of magnitude
+[18:49] reduction in in terms of the size of
+[18:53] what I'm doing
+[18:56] let's now go and turn our attention to
+[18:59] the N equals to the N equals two of
+[19:02] course let's go back and look at it for
+[19:05] the N equals two there is some question
+[19:08] about whether you would want to do a two
+[19:10] mode expansion a three mode expansion
+[19:11] maybe four or five and in fact they're
+[19:14] all very queasy to do in some sense so I
+[19:16] either would trade it out to you know
+[19:19] solving two Odie's up to five hoodies
+[19:23] not a big deal what I'm going to show
+[19:25] you is if I do a two mode expansion
+[19:27] because I want to show you exactly what
+[19:28] the analytics look like so it's
+[19:31] basically going to expand in a subspace
+[19:33] subspace spanned by this yellow and
+[19:36] magenta mode so imagine those two modes
+[19:40] interacting with different frequencies
+[19:42] and if you look at the combination of
+[19:44] them and imagine a sinusoidal type
+[19:48] behavior in time if they oscillate
+[19:49] against each other you'll see this
+[19:51] breathing behavior and that's exactly
+[19:53] what we can to get in this reduce order
+[19:55] model
+[19:58] okay so let's go back here sorry and
+[20:01] here it is so now if you're gonna do a
+[20:02] two mode expansion here it is the two
+[20:06] modes are Phi 1 and Phi 2 they each have
+[20:08] their own amplitude ay-one and ay-two so
+[20:13] since you now find Phi 1 and Phi 2 from
+[20:17] this data driven approach that's your
+[20:19] subspace now you just have to find a 1
+[20:21] and a 2 and you do that by putting this
+[20:23] back into the governing equations first
+[20:27] taking inner product with respect to Phi
+[20:29] 1 and using orthogonality Phi 1 and Phi
+[20:32] 2 are orthogonal to each other and then
+[20:36] you also take the inner product respect
+[20:37] to Phi 2 make use of orthogonality and
+[20:40] you get two coupled not only two
+[20:42] different rotational equations 1 for a 1
+[20:44] 1 for a 2 and here they are so this is
+[20:49] obviously more complicated but it's you
+[20:51] know this is a pretty simple od to run
+[20:53] you have to compute all these
+[20:57] coefficients and they're all computed
+[20:59] from taking inner products so you do it
+[21:01] all up front once you have it it's
+[21:04] trivial to simulate it's 2 pi to the
+[21:06] system you can do phase plane analysis
+[21:08] there's a lot of stuff you can do with
+[21:10] this because now you have this this is
+[21:12] your review sort of model so I trade it
+[21:13] out again a 512 degree of freedom system
+[21:16] down to a 2 by 2 system nonlinear ODB's
+[21:22] simulate this for the dynamics of a 1 &
+[21:24] 2 then glue it back into here and you
+[21:30] have your solution that's your reduced
+[21:31] order model so hopefully what this
+[21:35] example has shown you is sort of this
+[21:38] very simple architecture to get you from
+[21:40] a simulation space of a high dimensional
+[21:44] simulation which you're still forced to
+[21:47] do right the point is you still have to
+[21:49] do some high fidelity high dimensional
+[21:54] simulation but you do it for a while to
+[21:59] find snapshots that you can use to build
+[22:03] yourself your low dimensional embedding
+[22:05] space you move into that low dimensional
+[22:08] embedding space and now you can simulate
+[22:09] at a fresh
+[22:10] of the cost right because this is an
+[22:12] hour rank subsystem of this n
+[22:14] dimensional system this is much easier
+[22:16] to simulate so you would simulate that
+[22:19] out and then at some point you lose your
+[22:24] model starts to become poor you have to
+[22:26] go back up to the high dimensional
+[22:27] simulation collect data again find a
+[22:31] subspace project down so that's
+[22:33] typically how it's done the other thing
+[22:34] that's interesting about this is
+[22:36] oftentimes these roms
+[22:38] aren't used for to make qualitative or
+[22:42] quantitative agreement with the actual
+[22:45] high dimensional model so for instance a
+[22:47] lot of times these wrongs are used for
+[22:49] Monte Carlo purposes to get statistics
+[22:52] so for instance if you want to calculate
+[22:54] lift on a turbulent flow you really want
+[22:57] the statistics of the turbulent flow to
+[22:59] compute that lift so the idea is with
+[23:02] the route order modeling even even if
+[23:04] it's not quantitatively accurate to your
+[23:07] full high fidelity model as long as it
+[23:10] you can run this cheaply and it produces
+[23:12] the correct statistics you can do it at
+[23:14] a fraction of the cost
+[23:15] moreover some of these high dimensional
+[23:17] models you have no shot of doing Monte
+[23:20] Carlo they're just too expensive too big
+[23:23] so you need the proxy model which is low
+[23:26] dimensional to do lots of simulations to
+[23:28] generate some of these statistical
+[23:30] properties that you want to use in doing
+[23:32] modeling more can be found here data
+[23:35] book you calm all the code I used
+[23:39] lecture notes and lots more on reduced
+[23:42] order modeling and and these p OD
+[23:45] methods
