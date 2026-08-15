@@ -1,0 +1,105 @@
+---
+type: Talk Notes
+title: "Workshop: Fetcherr"
+conference: agentic-ai-summit-2026 Agentic AI Summit 2026
+organization: UC Berkeley RDI
+talk_id: "92"
+speaker: Uri Shalmy, Hadar Sharvit
+speaker_org: Fetcherr
+session_type: workshop
+video: https://youtube.com/watch?v=sM9xIIJ6yZw
+tags: [market-models, quantitative-decision-agents, dynamic-pricing, demand-forecasting, constrained-optimization, multi-agent-systems, tool-grounding, airline-revenue-management]
+timestamp: 2026-08-13T00:00:00Z
+---
+
+# Workshop: Fetcherr
+
+**Conference:** Agentic AI Summit 2026 (UC Berkeley RDI)
+**Speaker:** Uri Shalmy, Hadar Sharvit (Fetcherr)
+**Video:** [YouTube](https://youtube.com/watch?v=sM9xIIJ6yZw)
+
+## TL;DR
+Fetcherr's two-part workshop argues that language-centric agentic workflows are structurally mismatched to quantitative business decisions: the brain evolved regions that mirror the first-class objects of the natural world, but price, supply, and demand are not first-class citizens inside an LLM. Uri Shalmy (Chief AI Officer, co-founder) motivates the company's **market model** — a deep multivariate forecaster analogous to a large world model, but trained on market dynamics rather than text or physical simulation, emitting probabilistic "voxels" over dimensions like transaction time, delivery time, product, and customer class. Hadar Sharvit (VP of the Large Market Model) then builds the architecture in live code: quantile demand forecasting, constrained revenue optimization via SciPy, wrapping both as MCP tools inside a Claude Agent SDK harness with a revenue-manager orchestrator over three specialist sub-agents plus post-tool-use grounding hooks. A head-to-head experiment on anonymized airline data has an unaided Claude agent recommend a +$200 price increase while the capability-equipped agent recommends a ~$250 decrease — the unaided agent confused correlation for causation and produced an estimated ~8% negative revenue impact, versus ~6% uplift for the grounded agent. The thesis: let the LLM orchestrate, but delegate anything with a number attached to tools that carry guarantees.
+
+## Key Takeaways
+- Architecture should mirror its environment: brains evolved specialized regions for the first-class objects of the natural world (vision, sound, planning), but agentic business workflows put language at the center while the actual first-class concepts are price, supply, and demand.
+- Fetcherr's **market model** is a deep learning model in the same family as LLMs and large world models, but trained on market dynamics; its output is a high-dimensional cube whose cells are *probabilistic* voxels (probability of a transaction, cancellation, or competitor repricing), not visual pixels.
+- Because the market model has attention layers, you can inspect what it attends to — in one customer case where a new competitor entered mid-year, the model redistributed attention across competitors according to their attributes and importance.
+- Slicing the demand surface (own price on x, competitor price on y) recovers economically sensible structure automatically: low expected demand where own price exceeds competitors', an equilibrium line where buyers are indifferent, and market-specific contrast showing how competitive a market is. One case tracked the demand surface shifting with fuel prices rising in April.
+- Simulated reward landscapes over policy parameters contain multiple "hills," each a **decision-making regime**; as reality shifts, the system must detect that regime B now dominates regime A and move its policy there.
+- A/B deployments against correlated control markets have repeatedly shown statistically significant revenue uplift, averaging about 7%.
+- The quantitative stack is two capabilities: a probabilistic forecaster (quantile or parameterized-distribution head over a horizon, consuming past demand, past/future covariates, and static features) and a constrained optimizer maximizing expected reward subject to price bounds, step-size limits, and cabin-ordering constraints.
+- The harness is built on the Claude Agent SDK: capabilities wrapped as Pydantic-validated tools behind an MCP server (data tools, large-market-model tools, evaluation tools), a revenue-manager orchestrator, three sub-agents (market dynamics, pricing policy, QA), and PostToolUse hooks that log *grounding* — whether the agent actually invoked the guaranteed tools while reasoning.
+- In the experiment, the QA analyst flagged high forecast uncertainty for one product, the revenue manager re-dispatched the price analyst, and the Fetcherr agent shipped only 5 of 6 price recommendations; the unaided agent shipped everything because it had no mechanism to evaluate uncertainty.
+
+## Detailed Notes
+
+### 00:02 — Speaker background and framing
+Uri Shalmy introduces himself as Chief AI Officer and co-founder at Fetcherr, with three decades building quantitative decision-making systems, a stint as head of the AI division at an algorithmic/high-frequency trading firm, and a PhD in computational neuroscience. He notes that capital markets — roughly 90% of Nasdaq volume by his account is algorithmic — drifted toward competing on speed, while his own interest was in deciding *smart* rather than fast, which pushed the team toward non-capital markets.
+
+### 03:03 — Biology as an architectural argument
+Human brains evolved over hundreds of millions of years into regions specialized for the data types of the natural world: visual cortex for vision, prefrontal cortex for planning, other regions for sound, taste, and touch. The precise anatomy is not the point; the point is that a decision-making system's architecture reflects the structure of the environment in which decisions are made. Agentic business workflows, by contrast, put a language model at the center with harnessing layers around it — trained primarily to generate and process text.
+
+### 05:33 — Why language-centric systems fall short for business decisions
+In the natural world, images, sound, and movement are first-class citizens projected into the brain's structure. In the business world the main concepts are price, supply, and demand — and none of them are first-class citizens in a language-centric agent. Shalmy states Fetcherr's position: language models are not enough for quantitative decisions. Such a system must sense the market, forecast future market dynamics, simulate scenarios, optimize and act on the best one, and quantitatively evaluate the reward of each decision. LLMs and harnessing layers remain essential, but optimal decisions depend on tools trained directly on business-environment dynamics.
+
+### 07:40 — Market models vs. language and world models
+While the field focused on language models, Fetcherr spent recent years building **market models** — same deep learning primitives and layer types, different training signal. They are closest in spirit to large world models, except a world model trains on real or simulated data of the physical environment and a market model trains on data of the market environment. Where LLMs operate on tokens and vision models on (height × width × color-depth) tensors of light intensity, the market model works over a much higher-dimensional structure: transaction time, delivery time, product attributes, customer class, and more, with each cell a probabilistic voxel giving the probability of an event such as a transaction, a cancellation, or a competitor repricing.
+
+### 10:24 — The end-to-end decision pipeline
+The market model is only one tool in the agentic workflow. The pipeline is: consolidate data (proprietary enterprise history such as past transactions, enriched with external predictive signals like events, capital-markets data, and weather) → train and run the market model to predict future dynamics → simulate scenarios forward → choose one and inject the decision into enterprise systems. Because the market model is a deep network with attention, you can peek into its "brain." In one customer case with a known mid-year competitor entrance (rendered in yellow), the model sensibly redistributed attention across competitors based on their attributes.
+
+### 13:04 — Reading the demand surface
+The output is multi-dimensional, so engineers slice the cube — fixing product, customer type, transaction time, and delivery time — and plot own price against competitor price to visualize expected demand, which the model quantifies automatically from historical data. Blue regions (low expected demand) sit where own price is well above competitors'; red regions are the opposite; an equilibrium line marks where buyers are indifferent to the difference. Sliding the slice across markets exposes structural differences: one market where competition has little impact, another where the equilibrium line has shifted right by 50 price units (higher perceived value of the product), and another with higher contrast where every cent matters. Tracking the surface over time showed demand responding as fuel prices rose around April.
+
+### 17:34 — Reward landscapes, regimes, and A/B evidence
+Predictions feed a digital twin of the business arena that simulates expected reward for each pricing policy. In a simplified two-parameter policy, every decision combination maps to an expected revenue, and the whole landscape is recomputed continuously as new data flows in — because reality changes and the business wants to stay on the peak. Each local hill is a **decision-making regime**; when reality shifts, the system must recognize that regime B's hill now dominates and migrate the policy. Deployments run on a subset of markets against a correlated control group, and repeatedly show a statistically significant rightward shift in the revenue distribution — about 7% on average. Shalmy frames these tools as the bridge from general harness engineering to enterprise-grade, reliable agent operations, and hands off to Hadar Sharvit.
+
+### 21:35 — Hadar Sharvit: the mathematics of forecasting
+Sharvit, VP of the market model, frames the workshop as justifying why LLMs struggle with high-stakes quantitative decisions and how delegating to guaranteed tools combines the strengths of both. Business questions ("how should I price a business-class seat now, in a week, in 12 months?", "how big a discount for this client?") require pairing a forecaster with an optimization process. He walks through the point forecast: predict a signal from time t out to a horizon using known past demand, covariates/exogenous variables known to the past (product representation, associated price), static time-invariant features (IDs, product properties), and covariates known to the future (holidays, near-term weather, day of week). Swapping the network's output head turns the point forecast into a distribution — either a parameterized multivariate normal or a set of quantiles.
+
+### 26:55 — Constrained optimization over the forecast
+The optimizer takes the pre-trained probabilistic forecaster and maximizes an objective U over a feasible action set A given context S (past information, price signals, static features). With demand as the signal and price as the action, the objective is expected revenue = demand × price, evaluated by feeding counterfactual prices plus full context through the forecaster over the horizon. Real deployments always carry hard and soft constraints: price bounds, limits on variance between consecutive pricing decisions, and ordering constraints (an economy ticket must never be priced above business class).
+
+### 29:14 — Why naive agents fail
+Real business questions are open-ended — e.g., prices for certain products aren't keeping up with observed demand, is that sensible, should the pricing policy change? Sharvit argues vanilla agents fail for exactly the reasons these tools exist: they lack a forecaster that generalizes out-of-distribution (or any meaningful forecaster at all — asking Claude Code to predict price movements will not go well), and they lack an optimization process that applies constraints dynamically and consistently while maximizing a business objective.
+
+### 31:41 — Code: pre-training the market model
+Live Python shows the configuration for pre-training a multivariate time-series forecasting module: Ray hyperparameter tuning config (input size, hidden sizes, learning rate), and a feature set split into known-past, known-future, and static features — the airline client's static features include cabin and flight direction. Training uses a distribution-based loss as the criterion for a custom deep network that consumes a lookback window and predicts a distribution into the horizon. He notes this is fully compatible with Andrej Karpathy's auto-research style setup ("hyperparameter tuning on steroids"), but Fetcherr wants consistency and guarantees for the pre-trained model and isn't comfortable going there yet. The code follows the terminology of Nixtla's open-source time-series framework, which he recommends without any commercial relationship.
+
+### 34:20 — Code: market model outputs and derived quantities
+Demand is properly understood not as a single value but as a curve across price points (econometrics 101). The inference path loads a pre-trained checkpoint, does feature selection and numerical/categorical encoding, runs a forward pass on a sample, and returns a quantile forecast — the 10th, 50th (median), and 90th quantiles of demand rather than a point value. A data class holds aggregations: mean demand over the horizon, revenue (price × demand), and an uncertainty measure derived from the quantiles. Higher-order derivatives of demand give elasticity and locate the revenue maximum — simple but non-trivial understandings of market dynamics.
+
+### 36:26 — Code: constrained optimization and the constraint intuition
+A data class encodes price constraints, lower/upper demand bounds, and max step size so consecutive price policy values along the horizon can't jump beyond a threshold, plus a private function that applies constraints during optimization. The optimizer invokes the market model's forward pass to get the demand distribution across the horizon, uses `scipy.optimize.minimize_scalar`, applies constraints, and calls a helper that simulates revenue forward. A diagram shows a revenue landscape with a hard price floor at point C: the global maximum at A is unreachable, so the constrained optimum settles at local maximum B. He notes real revenue landscapes are rarely this smooth or differentiable.
+
+### 38:41 — Code: the agent harness
+Each capability is wrapped as a tool. Fetcherr does not run on Claude in production, but the demo uses the Claude Agent SDK because it is Claude-Code-like and familiar. The `predict_market_dynamics` tool takes a Pydantic-style config so inputs are validated before the underlying `capabilities.py` call, and returns structured output exposing quantiles, elasticity, and other market dynamics. Tools are grouped behind MCP servers: data tools that fetch real historical market data from GCP buckets, a Fetcherr-capabilities MCP that thinly wraps the large-market-model prediction and optimization tools, and evaluation tools.
+
+### 41:40 — Sub-agents, orchestration, and grounding hooks
+An analyst factory and initializer define three specialist sub-agents — market dynamics, pricing policy, and a QA analyst that checks whether predictions and policies are sensible — under a revenue-manager orchestrator with its own system prompt. A PostToolUse hook matcher fires after each tool call to log custom information; Fetcherr uses it to record **grounding**, i.e. whether the agent's reasoning actually invoked the designated capability tools. Claude agent options then consume the revenue-manager system prompt, the allowed tools, the MCP servers, the sub-agents, and the hooks, and a simple query loop runs and logs the result. Sharvit stresses this is fully runnable code.
+
+### 44:22 — The experiment: is the price right?
+Two agents get the same question on real anonymized client data where, year over year, demand for a product in a market fell 22% while its price rose more than 60%. One is a plain Claude harness with reasoning, web access, and the ability to write and run its own code; the other adds the market-model capabilities. Both produce rationale markdowns and a recommendation CSV. The vanilla agent bashed away in Python and Pandas, computing statistics and correlations over historical data. The capability-equipped agent used the tools extensively, aggregating and parsing tool outputs into product lists and optimization results, and made far more tool calls. Its QA analyst flagged high forecast uncertainty for one product (plausibly thin history), escalated to the revenue manager, who re-dispatched the price analyst on a subset of the market — visible as a spike in the per-analyst tool-call clustering. Of six products it shipped five recommendations and flagged the sixth; the unaided agent shipped all of them, having no uncertainty mechanism.
+
+### 49:12 — Divergent recommendations and the causal error
+For a product priced at $1,100, the vanilla agent recommended raising the price by $200 while the Fetcherr agent recommended cutting it by about $250 — same data, opposite direction and different magnitude. The Fetcherr agent invoked the market model, found absolute elasticity greater than one at the current price, and in an unconstrained setup would drop to $828 where elasticity peaks; its rationale states demand on the route is elastic, with each 1% price reduction yielding about 1.4% more bookings. The revenue manager then ran the constrained price-optimization tool across the full set of departure dates, could not reach the true maximum, and settled at $863, noting a holiday at that departure that would otherwise inflate an averaged demand estimate; it rounded and shipped $850, an estimated 6%+ revenue uplift on that product. The unaided agent confused correlation for causation — correlating products that shouldn't be correlated instead of fixing a product and varying its price counterfactually — concluded elasticity was negligible and that "raising the floor carries near zero demand destruction risk," and in unbiased revenue estimation produced roughly an 8% *negative* revenue impact.
+
+### 53:52 — Closing synthesis
+The end-to-end pattern: one manager agent that runs a loop, reviews, and aggregates; specialist sub-agents that split the work, each with its own tools and no shared context so they can't confuse similar tools; an unbiased QA mechanism able to audit its counterparts' assets; and, crucially, all of them backed by quantitative capabilities where the mathematics and formulas actually live. The revenue manager knows what it is not an expert in and delegates. The takeaway: there is great power in combining LLM orchestration and agentic harness engineering with knowing when and how to delegate to capabilities whose outcomes you can trust — the LLM orchestrates, the capabilities carry the guarantees.
+
+## Notable Quotes
+- "we don't see that correlation in the business world. The brain, the central system in the agentic workflow, is based on language. But the main concepts in the business world are concepts like price, like supply, like demand. And these concepts are not the first-class citizens in this decision-making system."
+- "while large world models are trained on data or simulated data of the physical environment, the market models are based on data of the market environment."
+- "Every 1% price reduction yields about 1.4% more bookings, more than offsetting the fare reduction in revenue terms."
+- "unfortunately for him elasticity is a real thing"
+
+## Concepts Introduced
+- [[Market Model]] — Fetcherr's deep model trained on market dynamics rather than text or physical simulation, outputting probabilistic distributions over market events.
+- [[Probabilistic Voxel]] — a cell of the market model's high-dimensional output cube giving the probability of an event (transaction, cancellation, competitor repricing) for a given time/product/customer combination.
+- [[Demand Surface]] — a 2D slice of the market model's output plotting expected demand against own price and competitor price, revealing an equilibrium line and market competitiveness.
+- [[Decision-Making Regime]] — a local maximum ("hill") in the simulated reward landscape; regime shifts occur when reality changes and another hill becomes higher.
+- [[Quantitative Decision Agent]] — an agent architecture where an LLM orchestrates but delegates forecasting and optimization to guaranteed quantitative tools.
+- [[Constrained Price Optimization]] — maximizing expected revenue over a feasible action set subject to price bounds, step-size limits, and cabin-ordering constraints.
+- [[Grounding Hook]] — a PostToolUse hook that logs whether an agent's reasoning actually invoked the designated capability tools.
+- [[Price Elasticity of Demand]] — the percentage change in demand caused by a percentage change in price, recovered from higher-order derivatives of the market model's demand forecast.

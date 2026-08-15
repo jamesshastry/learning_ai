@@ -1,0 +1,73 @@
+concepts:
+  - name: Disaggregated Memory Pool
+    aliases: [pooled memory, physically disaggregated memory, memory pool box]
+    definition: >-
+      A memory appliance placed in the middle of a rack and attached to several
+      servers at once, so capacity and data live outside any single node. The
+      talk's deployment used one such box shared by four serving servers.
+    tags: [disaggregated-memory, rack-scale, memory-pooling, hardware]
+    timestamps: ["00:12", "01:14"]
+
+  - name: Memory Sharing Mode
+    aliases: [sharing mode]
+    definition: >-
+      The pool operating mode in which multiple nodes map the same memory
+      address space and can therefore read the same data, as opposed to
+      pooling mode where each node's dynamically allocated region is isolated.
+    tags: [shared-memory, address-space, memory-pooling]
+    timestamps: ["00:38", "00:48"]
+    relations:
+      - target: Disaggregated Memory Pool
+        type: component_of
+        note: one of the two modes the pool exposes to attached servers
+      - target: Pooled-Memory KV Cache Transfer
+        type: enables
+        note: shared address space is what lets prefill and decode nodes see the same KV blocks
+
+  - name: Pooled-Memory KV Cache Transfer
+    aliases: [store-load KV transfer, shared memory KV cache]
+    definition: >-
+      Handing the KV cache from a prefill node to a decode node with two memory
+      copies — a store into shared pooled memory and a load out of it — instead
+      of an RDMA or TCP/IP network transfer.
+    tags: [kv-cache, llm-serving, data-movement, rdma]
+    timestamps: ["01:35", "01:47"]
+    relations:
+      - target: Prefill/Decode Disaggregation
+        type: enabled_by
+        note: the transfer only exists because prefill and decode run on different nodes
+      - target: KV Cache Reuse
+        type: enables
+        note: cache left in the pool after transfer is immediately reusable
+
+  - name: Prefill/Decode Disaggregation
+    aliases: [disaggregated LLM serving, prefill-decode split]
+    definition: >-
+      Running the prefill and decoding stages of LLM inference on separate
+      servers, which requires the attention KV cache produced by prefill to be
+      delivered to the decode node before generation can start.
+    tags: [llm-serving, inference-architecture, disaggregation]
+    timestamps: ["01:37", "01:50"]
+
+  - name: KV Cache Reuse
+    aliases: [KV cache reuse, cache hit reuse]
+    definition: >-
+      Serving a later request from KV blocks computed for an earlier one. Since
+      the pooled design leaves the old KV cache resident in shared memory, reuse
+      needs no additional store operation — important for agentic workloads that
+      replay large amounts of context.
+    tags: [kv-cache, agentic-ai, caching, llm-serving]
+    timestamps: ["02:02", "03:36"]
+    relations:
+      - target: PCIe Contention
+        type: contrasts_with
+        note: conventional reuse paths pay GPU- and network-side PCIe contention that the pool avoids
+
+  - name: PCIe Contention
+    aliases: [PCIe bandwidth contention, GPU-side contention]
+    definition: >-
+      Bandwidth conflict on the GPU-side and network-side PCIe paths caused by
+      storing and reloading KV cache through in-server DRAM; cited as a hidden
+      cost that pooled-memory transport removes.
+    tags: [pcie, bandwidth, systems-bottleneck, gpu]
+    timestamps: ["03:18", "03:30"]
