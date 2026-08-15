@@ -1,9 +1,65 @@
+import { execFileSync } from 'child_process';
 import { debug, info, warn } from '../utils/logger.js';
 import type { PlaylistVideo } from '../types.js';
 
+/** YouTube's first playlist page holds exactly this many items. */
+const YT_FIRST_PAGE_SIZE = 100;
+
+/**
+ * Enumerate a playlist with yt-dlp, which follows YouTube's continuation
+ * tokens and so returns the *whole* list. Returns null when yt-dlp isn't
+ * installed or the call fails, so callers can fall back to scraping.
+ */
+function resolveViaYtDlp(playlistUrl: string): PlaylistVideo[] | null {
+  try {
+    execFileSync('yt-dlp', ['--version'], { stdio: 'pipe' });
+  } catch {
+    return null;
+  }
+
+  // Impersonation needs curl_cffi; retry bare if it isn't available.
+  for (const impersonate of [['--impersonate', 'chrome'], []]) {
+    try {
+      const raw = execFileSync(
+        'yt-dlp',
+        [
+          ...impersonate,
+          '--flat-playlist',
+          '--no-warnings',
+          '--print', '%(playlist_index)s\t%(id)s\t%(title)s',
+          playlistUrl,
+        ],
+        { encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024, timeout: 300000 }
+      );
+
+      const videos: PlaylistVideo[] = [];
+      for (const line of raw.split('\n')) {
+        if (!line.trim()) continue;
+        const [indexStr, videoId, ...titleParts] = line.split('\t');
+        if (!videoId || !/^[a-zA-Z0-9_-]{11}$/.test(videoId)) continue;
+        videos.push({
+          videoId,
+          title: titleParts.join('\t').trim() || 'Untitled',
+          index: Number.parseInt(indexStr, 10) || videos.length + 1,
+        });
+      }
+      if (videos.length > 0) return videos;
+    } catch (e) {
+      debug(`yt-dlp playlist resolution failed: ${(e as Error).message}`);
+    }
+  }
+
+  return null;
+}
+
 /**
  * Extract video IDs and titles from a YouTube playlist URL.
- * Scrapes the playlist page HTML and parses ytInitialData.
+ *
+ * Prefers yt-dlp because the HTML page embeds only the first 100 entries in
+ * ytInitialData — everything past that sits behind continuation tokens this
+ * scraper doesn't follow. Two artifacts in this repo were silently truncated
+ * to exactly 100 items before that was caught, so the scraper is now only a
+ * fallback and says so loudly when it lands on the cap.
  */
 export async function resolvePlaylist(playlistUrl: string): Promise<PlaylistVideo[]> {
   info(`Resolving playlist: ${playlistUrl}`);
@@ -14,6 +70,13 @@ export async function resolvePlaylist(playlistUrl: string): Promise<PlaylistVide
   if (!listId) {
     throw new Error(`Invalid playlist URL: no 'list' parameter found in ${playlistUrl}`);
   }
+
+  const viaYtDlp = resolveViaYtDlp(playlistUrl);
+  if (viaYtDlp) {
+    info(`Found ${viaYtDlp.length} videos in playlist (yt-dlp)`);
+    return viaYtDlp;
+  }
+  warn('yt-dlp unavailable — falling back to HTML scraping (capped at 100 videos)');
 
   // Fetch the playlist page
   const response = await fetch(
