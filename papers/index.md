@@ -37,6 +37,8 @@ A curated collection of foundational and influential papers in AI, organized chr
 - [Training Language Models to Follow Instructions with Human Feedback](language-models/instruct-gpt.md) (2022)
 - [Constitutional AI: Harmlessness from AI Feedback](language-models/constitutional-ai.md) (2022)
 - [Direct Preference Optimization](language-models/dpo.md) (2023)
+- [Efficient Memory Management for Large Language Model Serving with PagedAttention](language-models/vllm.md) (2023)
+- [Language Models Can Control Their Own Attention](language-models/declarative-attention.md) (2026)
 
 ## Agents & Reasoning
 
