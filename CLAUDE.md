@@ -1,7 +1,8 @@
 # learning_ai — Project Guide for Claude
 
-Self-study tracker for AI/ML courses and books. Notes are generated from source
-material (slides, transcripts, PDFs, and web books) and committed as markdown.
+Self-study tracker for AI/ML courses, books, conferences, papers, and technical
+platforms. Notes are generated from source material (slides, transcripts, PDFs,
+and web books) and committed as markdown.
 
 ## Repository layout
 - `courses/<name>/course.yaml` — course metadata (schema_version 1)
@@ -11,6 +12,9 @@ material (slides, transcripts, PDFs, and web books) and committed as markdown.
 - `conferences/<name>/talks/<id>/` — same per-item layout as a course lecture
 - `books/*.pdf` — source PDFs (gitignored, never committed)
 - `books/summaries/<kebab-title>.md` — committed chapter-by-chapter summaries
+- `platforms/<name>/*.pdf` — platform source PDFs (gitignored, never committed)
+- `platforms/<name>/*.md` — curated platform overviews, summaries, and learning plans
+- `platforms/<name>/extracted-text/*.txt` — searchable text extracted from the source PDFs
 - `papers/`, `knowledge-graph/`, `templates/`, `scripts/`, `src/` — supporting material and tooling
 
 ## Artifact kinds
@@ -31,6 +35,9 @@ Loaded configs are **normalized**: items are always on `.lectures`, whatever the
 kind, and `TalkEntry extends LectureEntry` so conference-only fields (speaker,
 org, track, session_type) ride along untouched. `saveArtifact` renames back to
 `talks` on write and throws if handed a non-normalized config.
+
+`platforms/` is a reference collection, not a video-backed artifact kind. Do
+not add it to `ArtifactKind` or route it through the lecture/talk pipeline.
 
 ### Adding a conference
 1. `learn conference add <playlist-url> --name … --year …` — splits full-length
@@ -69,6 +76,7 @@ YAML frontmatter, then per-chapter sections. Each section: `### TL;DR`,
 `### Key Concepts`, `### Notable Techniques/Frameworks`, `### Key Takeaway`.
 
 ## Conventions
-- Commit only generated notes/summaries, never copyrighted source PDFs.
+- Commit only generated notes/summaries and searchable text extracts, never
+  copyrighted source PDFs.
 - Match existing schema when adding a course or summary.
 - The LLM note-generation key in `.env` may be invalid — prefer transcribe-only + self-generated notes when scripts fail.

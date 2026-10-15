@@ -1,6 +1,6 @@
 # Learning AI 🧠
 
-Personal learning acceleration system for AI courses. Transcribe YouTube lectures, generate structured notes, extract concepts, build a knowledge graph, and track your learning progress — all from the command line.
+Personal learning acceleration system for AI courses and technical reference material. Transcribe YouTube lectures, generate structured notes, curate study guides, extract concepts, build a knowledge graph, and track your learning progress — all from one repository.
 
 **🌐 [Browse the live site →](https://jamesshastry.github.io/learning_ai/)** — search notes, take quizzes, and explore the knowledge graph right in your browser. Auto-deployed from `main` via GitHub Pages.
 
@@ -351,6 +351,15 @@ conferences/                     # Summits, symposia — same pipeline, talks no
         notes.md
         concepts.yaml
         annotations.md
+
+platforms/                       # Product/platform reference collections
+  Databricks/
+    README.md                    # Entry point and recommended reading order
+    00-OVERVIEW.md               # Concept-first platform map
+    DOCUMENT-SUMMARIES.md        # Source-by-source summaries
+    LEARNING-PLAN.md             # Structured study plan and exercises
+    extracted-text/              # Searchable PDF text (tracked)
+    *.pdf                        # Local source documents (gitignored)
 
 papers/                          # Seminal AI papers in OKF-inspired format
   index.md                       # Hub page — chronological paper listing
