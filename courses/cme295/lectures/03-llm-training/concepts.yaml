@@ -1,0 +1,303 @@
+concepts:
+  - name: Pre-training
+    aliases: [pretraining, LLM pretraining]
+    definition: >-
+      The first, most expensive training stage, in which a decoder-only model learns
+      about language, code and world knowledge via next-token prediction on corpora of
+      trillions of tokens (GLM-5 used ~30T). It is a form of transfer learning: one big
+      run whose result is later specialized. Its output autocompletes rather than answers.
+    tags: [training, pretraining, transfer-learning]
+    timestamps: ["03:35", "06:02", "21:18"]
+    relations:
+      - target: Transfer Learning
+        type: example_of
+        note: One-time pretraining reused across downstream use cases
+      - target: Teacher Forcing
+        type: uses
+        note: Parallel next-token prediction over ground-truth prefixes
+      - target: Mid-training
+        type: prerequisite_for
+        note: Midtraining continues from the pretrained checkpoint
+
+  - name: Teacher Forcing
+    aliases: [teacher-forcing]
+    definition: >-
+      Training regime where, regardless of what the model predicts, the ground-truth
+      previous token is fed as input for the next step. Combined with masked
+      self-attention this makes next-token prediction fully parallel across a sequence,
+      but it creates a train/inference mismatch since at inference the model consumes
+      its own outputs.
+    tags: [training, objective]
+    timestamps: ["07:56", "08:33"]
+    relations:
+      - target: On-Policy vs Off-Policy
+        type: related_to
+        note: Teacher-forced training is off-policy; the mismatch motivates on-policy methods
+      - target: Pre-training
+        type: component_of
+        note: Standard way pretraining loss is computed
+
+  - name: Bits Per Byte
+    aliases: [BPB]
+    definition: >-
+      A tokenizer-independent rescaling of the cross-entropy loss, obtained by
+      multiplying the per-token loss by (number of tokens / number of bytes) and by
+      1/ln 2 so it reads in bits. It allows comparing losses between models that use
+      different tokenizers.
+    tags: [evaluation, loss]
+    timestamps: ["14:48", "15:41"]
+    relations:
+      - target: Pre-training
+        type: related_to
+        note: Used to report and compare pretraining loss
+
+  - name: Mid-training
+    aliases: [midtraining]
+    definition: >-
+      A stage after pretraining that still uses next-token prediction on a raw corpus,
+      but with higher-quality data more aligned with target use cases (e.g. more code and
+      math for reasoning). It differs from SFT in that there are no prompt/response pairs.
+      In GLM-5 midtraining was devoted to context extension with long-form data.
+    tags: [training, data]
+    timestamps: ["22:18", "34:08", "01:36:00"]
+    relations:
+      - target: Long-Context Training
+        type: composes
+        note: Long-context extension is typically done during midtraining
+      - target: Supervised Fine-Tuning
+        type: contrasts_with
+        note: Corpus-level next-token prediction vs input/output behavior pairs
+
+  - name: Long-Context Training
+    aliases: [context extension, long context training]
+    definition: >-
+      Training on much longer sequences than pretraining (e.g. ~4K to 128K-200K tokens
+      for GLM-5) so the model can use far-away information. It is hard because attention
+      is O(n^2) and because data where predictions truly depend on distant context is
+      scarce. It relies on rescaled RoPE frequencies and curriculum learning.
+    tags: [training, long-context, positional-encoding]
+    timestamps: ["23:01", "26:26", "28:00"]
+    relations:
+      - target: RoPE Extension
+        type: uses
+        note: Frequencies are interpolated so long distances look familiar
+      - target: Mid-training
+        type: part_of
+        note: Performed as a midtraining stage
+
+  - name: RoPE Extension
+    aliases: [YaRN, RoPE frequency interpolation]
+    definition: >-
+      Methods such as YaRN that tweak RoPE's rotation frequencies so long position
+      differences fall within the range of frequencies seen during short-context training.
+      The target length is planned up front; the model is then trained with, and served
+      using, the rescaled frequencies.
+    tags: [positional-encoding, long-context]
+    timestamps: ["24:55", "25:00", "27:21"]
+    relations:
+      - target: RoPE
+        type: uses
+        note: Keeps the RoPE mechanism but changes its frequencies
+      - target: Long-Context Training
+        type: enables
+        note: Makes unseen long rotations learnable
+
+  - name: Model Collapse
+    aliases: []
+    definition: >-
+      Degradation of the learned distribution when training on model-generated data.
+      Finite sampling misses long-tail parts of the true distribution, the model is only
+      an approximator, and post-training preferences over-weight certain phrasings
+      (e.g. "load-bearing"), so web data polluted by AI text narrows future models.
+      It makes pretraining data curation critical.
+    tags: [data, pretraining, synthetic-data]
+    timestamps: ["01:33:47", "01:34:41", "01:35:12"]
+    relations:
+      - target: Pre-training
+        type: related_to
+        note: Motivates aggressive filtering of Common Crawl (~1% kept)
+
+  - name: Supervised Fine-Tuning
+    aliases: [SFT, instruction tuning]
+    definition: >-
+      Training on curated input/output pairs (e.g. instruction/response) to change the
+      model's behavior, such as into an assistant. The objective is still next-token
+      cross-entropy, but only on the response tokens conditioned on the prompt; the prompt
+      itself is not penalized. Requires very high-quality data, from hundreds to millions
+      of examples.
+    tags: [post-training, sft]
+    timestamps: ["32:04", "35:03", "36:49"]
+    relations:
+      - target: LoRA Fine-Tuning
+        type: related_to
+        note: LoRA is a parameter-efficient way to perform SFT
+      - target: Reinforcement Learning from Human Feedback
+        type: prerequisite_for
+        note: The SFT model initializes and serves as reference for preference tuning
+
+  - name: LoRA Fine-Tuning
+    aliases: [LoRA, Low-Rank Adaptation]
+    definition: >-
+      Parameter-efficient fine-tuning that writes each weight as W = W0 + BA, where W0 is
+      frozen and B, A are small low-rank trainable matrices. It slashes trainable
+      parameters with roughly similar performance and lets you store one shared W0 plus a
+      small task-specific (B, A) per use case. Current guidance applies it to FFN matrices
+      as well as attention.
+    tags: [fine-tuning, efficiency, peft]
+    timestamps: ["40:20", "40:24", "42:41"]
+    relations:
+      - target: Supervised Fine-Tuning
+        type: component_of
+        note: Reduces the compute cost of SFT
+      - target: Low-Rank Decomposition
+        type: uses
+        note: Update lives in a low-rank subspace
+
+  - name: Reinforcement Learning from Human Feedback
+    aliases: [RLHF]
+    definition: >-
+      A two-stage preference-tuning method: first train a reward model on human pairwise
+      preference data, then freeze it and use RL to update the LLM to maximize reward while
+      penalizing deviation from the reference (SFT) model. It is on-policy because it
+      learns from the model's own generations.
+    tags: [post-training, alignment, rl]
+    timestamps: ["52:31", "52:40", "01:01:49"]
+    relations:
+      - target: Reward Model
+        type: uses
+        note: Frozen reward model scores policy outputs
+      - target: DPO
+        type: contrasts_with
+        note: DPO removes the reward model and RL loop but becomes off-policy
+      - target: Reward Hacking
+        type: related_to
+        note: Reference-model penalty mitigates exploitation of the reward model
+
+  - name: Bradley-Terry / Elo Rating
+    aliases: [Bradley-Terry model, Bradley-Terry formulation]
+    definition: >-
+      A model of pairwise preference stating that the probability of y_i being preferred
+      over y_j is sigma(r_i - r_j). Maximizing the log-likelihood of observed preferences
+      yields the reward model loss -log sigma(r(x, y_w) - r(x, y_l)), which also underlies
+      DPO.
+    tags: [preference, probability]
+    timestamps: ["54:54", "55:07", "58:25"]
+    relations:
+      - target: Reward Model
+        type: prerequisite_for
+        note: Defines the pairwise training loss
+      - target: DPO
+        type: prerequisite_for
+        note: DPO plugs a log-ratio reward into the same formulation
+
+  - name: Reward Model
+    aliases: [RM, preference model]
+    definition: >-
+      A model that scores how good a response is for a prompt, trained on pairwise
+      preference data with the Bradley-Terry loss. Architecturally it is either an LLM
+      backbone with a projection head on the last token's embedding, or an encoder-only
+      model. It is frozen during the RL stage.
+    tags: [alignment, reward]
+    timestamps: ["51:48", "56:56", "01:00:07"]
+    relations:
+      - target: Reinforcement Learning from Human Feedback
+        type: component_of
+        note: Stage 1 of RLHF
+      - target: Reward Hacking
+        type: related_to
+        note: Its imperfections are what the policy exploits
+
+  - name: Reward Hacking
+    aliases: []
+    definition: >-
+      The phenomenon of the policy pleasing the reward model by moving in directions it
+      favors without the outputs actually being better, because the reward model is
+      imperfect. A penalty for deviating from the reference model is the standard
+      guardrail.
+    tags: [alignment, rl, failure-mode]
+    timestamps: ["01:04:35", "01:04:39"]
+    relations:
+      - target: Reward Model
+        type: related_to
+        note: Arises from reward-model errors
+
+  - name: DPO
+    aliases: [Direct Preference Optimization]
+    definition: >-
+      A supervised reformulation of preference tuning obtained by substituting
+      r = beta * log(pi_theta / pi_ref) into the Bradley-Terry loss. It increases the
+      probability of winning answers and decreases that of losing answers relative to the
+      reference (SFT) model, needing no reward model or RL, but is off-policy since it
+      trains on fixed outputs.
+    tags: [post-training, alignment, preference]
+    timestamps: ["01:06:14", "01:08:02", "01:10:49"]
+    relations:
+      - target: Reinforcement Learning from Human Feedback
+        type: contrasts_with
+        note: Simpler and supervised, but off-policy
+      - target: Bradley-Terry / Elo Rating
+        type: uses
+        note: Same pairwise sigmoid loss structure
+
+  - name: On-Policy vs Off-Policy
+    aliases: [on-policy, off-policy]
+    definition: >-
+      On-policy methods (RLHF, GRPO) train on outputs the current model itself generates;
+      off-policy methods (SFT, DPO) train on fixed outputs not necessarily produced by the
+      model. The lecture frames a trade-off: off-policy methods give dense token-level
+      signal, while on-policy RL methods give sparse sequence-level rewards.
+    tags: [training, rl]
+    timestamps: ["01:11:09", "01:24:16", "01:24:35"]
+    relations:
+      - target: On-Policy Distillation
+        type: enables
+        note: Motivates combining on-policy samples with dense supervision
+
+  - name: Reinforcement Learning with Verifiable Rewards
+    aliases: [RLVR, verifiable rewards]
+    definition: >-
+      RL for reasoning where the reward is computed by checking the final answer (math
+      answer vs ground truth, code vs test cases), often combined with a term requiring
+      a reasoning chain to be present. No learned reward model is needed. Training this
+      way raises accuracy and lengthens reasoning chains over RL steps.
+    tags: [reasoning, rl, post-training]
+    timestamps: ["01:19:18", "01:20:06", "01:22:52"]
+    relations:
+      - target: Group Relative Policy Optimization
+        type: uses
+        note: GRPO is the popular optimizer for RLVR
+      - target: Chain of Thought
+        type: related_to
+        note: Trains the model to produce reasoning chains unprompted
+
+  - name: Group Relative Policy Optimization
+    aliases: [GRPO]
+    definition: >-
+      An RL algorithm that, for each prompt, samples several responses from the policy,
+      scores them, and computes each response's advantage relative to the group; the
+      model is pushed toward better-than-group answers and away from worse ones, with a
+      penalty for deviating from a reference model. Detailed in Lecture 4.
+    tags: [rl, reasoning]
+    timestamps: ["01:21:07", "01:21:32"]
+    relations:
+      - target: Reinforcement Learning with Verifiable Rewards
+        type: component_of
+        note: Optimizer used with verifiable rewards
+
+  - name: On-Policy Distillation
+    aliases: [OPD, on-policy self-distillation, on-policy cross-stage distillation]
+    definition: >-
+      The student generates a response and a teacher model provides its prediction at
+      every token; deviations between student and teacher are penalized, giving a signal
+      that is both on-policy and dense. Variants include self-distillation (the same model,
+      told the answer, acts as teacher), multiple specialized teachers, and GLM-5's
+      cross-stage distillation against earlier checkpoints to avoid losing capabilities.
+    tags: [distillation, post-training]
+    timestamps: ["01:25:16", "01:26:49", "01:42:09"]
+    relations:
+      - target: On-Policy vs Off-Policy
+        type: related_to
+        note: Combines on-policy samples with dense token-level supervision
+      - target: Distillation
+        type: example_of
+        note: Distillation performed on student-generated sequences

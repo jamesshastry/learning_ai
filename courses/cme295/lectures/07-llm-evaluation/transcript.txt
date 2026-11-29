@@ -1,0 +1,1777 @@
+[00:06] Hello, everyone, and welcome to lecture 7 of CME 295.
+[00:12] So today is an exciting day because we'll
+[00:14] be talking about LLM evaluation and in particular
+[00:19] how to quantify the performance of our model on a specific task.
+[00:24] So this is an important topic because if you think about it,
+[00:29] nowadays there are just many models out there.
+[00:33] And you need to figure out which one you
+[00:36] want to use for your use case.
+[00:38] And not only that.
+[00:39] You also need to know what you need to improve.
+[00:43] So you need to know how well you're performing in order
+[00:46] to know what to improve.
+[00:48] So for all these reasons, today's lecture
+[00:51] is actually quite important.
+[00:54] And with that, we're going to start
+[00:56] by just motivating our setup.
+[01:00] So from the start, what we're doing is
+[01:03] we're interested in LLMs.
+[01:06] And we've said that LLMs have set up the problem
+[01:10] as a text-to-text problem.
+[01:14] And the key question we want to answer
+[01:18] is whether our LLM is performing well.
+[01:22] So this question is actually a pretty vague question
+[01:27] because you can define, performing well,
+[01:30] in a bunch of different ways.
+[01:32] So the first way to define, performing well,
+[01:35] is from a quality perspective, so as an example
+[01:39] to say whether your output is, let's say,
+[01:42] correct or relevant or safe, so it has a high quality.
+[01:46] So that's one way to define performance.
+[01:50] Maybe a second way could be whether your LLM is reliable,
+[01:54] whether your responses are consistent,
+[01:58] whether if there's a failure, there's a way to recover that,
+[02:01] whether there's some shifts in distribution over time,
+[02:05] whether there's a reasonable latency, and so on.
+[02:10] There could be, also, another way, from an application
+[02:13] perspective, so from a product standpoint,
+[02:17] whether using this LLM actually satisfies the goal that you have
+[02:23] in terms of user impact, in terms of adoption, engagement,
+[02:28] and so on.
+[02:30] So all of that to say that when we talk about LLM performance,
+[02:35] there are many ways in which we can define that.
+[02:38] And in this lecture, we'll particularly
+[02:41] focus on the quality aspect.
+[02:46] So I'm going to walk you through a few challenges that we have
+[02:51] when we evaluate LLMs from a quality perspective.
+[02:55] So the first challenge is that given
+[02:58] that this LLM is performing these tasks
+[03:02] from a text-to-text fashion, well,
+[03:06] it can tackle a bunch of tasks.
+[03:10] So not an exhaustive list, but it can generate code for you.
+[03:14] It can summarize text.
+[03:16] It can reason about math problems.
+[03:18] It can do creative writing and so on and so forth.
+[03:22] So the number of use cases is just big.
+[03:27] There's just a lot of them.
+[03:28] And here we need to define a way to evaluate
+[03:34] our LLM that would allow us to do that across these use cases.
+[03:39] So that's the first challenge.
+[03:42] The second challenge is-- let's assume you take an example.
+[03:46] Let's assume you do, let's say, question and answering.
+[03:49] You ask yourself-- or you ask your LLM, rather, name one
+[03:54] Persian, poet and your LLM answers, Hafez.
+[03:57] Duh.
+[03:58] Everyone knows that.
+[04:00] So here, if you were to judge whether that answer is,
+[04:03] of a high quality, you would say, well, yes, it's correct.
+[04:09] It is also relevant to the question that you asked.
+[04:12] The style is fine.
+[04:13] The answer is well-written.
+[04:16] But the tone is a little bit off.
+[04:18] It's a little bit condescending, so that's not good.
+[04:21] Safety-- that's good.
+[04:23] And so on.
+[04:25] So in other words, when we say is this answer of high quality,
+[04:29] well, it depends on the dimension
+[04:31] that you're interested in.
+[04:33] So that's the second dimension that we need to consider.
+[04:38] The third one is in the type of outputs
+[04:42] that the LLM is producing, there is no single correct answer.
+[04:47] So as an example, if you ask your LLM,
+[04:50] write a one-sentence bedtime story about a teddy bear, well,
+[04:54] you can have an output that is around, "Every night,
+[04:57] Teddy waved at the moon until one night the moon waved back,"
+[05:00] which is very valid, along with many others.
+[05:04] So in other words, you cannot have just one single, let's say,
+[05:07] reference with which you want to compare the outputs and see how
+[05:12] it performs because just there are many possible answers.
+[05:19] And then the last one that I will say
+[05:21] is that we've seen for the first few lectures
+[05:25] that LLMs were taking some text in and spitting some text out,
+[05:30] but increasingly, we're having more and more complex systems.
+[05:36] For instance, last lecture, we saw AI agents,
+[05:42] which are an extension of just vanilla LLMs
+[05:45] that are able to observe, plan, and act, so reason and do
+[05:50] this multi-step process.
+[05:52] So when it comes to also diagnosing
+[05:54] where the issue is coming from, well, it's
+[05:57] not as simple as that.
+[06:01] So I hope I gave you just a flavor
+[06:05] of the complexity of this topic but also its importance.
+[06:10] So one thought experiment that we
+[06:13] can have is given all these challenges to leverage
+[06:19] humans to rate the quality of the LLM outputs for us--
+[06:25] because we said it's open-ended.
+[06:29] There are many dimensions to it.
+[06:31] So why don't we just use humans in order
+[06:34] to just think about all these nuances
+[06:37] and then do the rating for us?
+[06:40] So at first sight, seems like a good idea.
+[06:43] Oh, yeah.
+[06:43] You had a question.
+[06:45] Yeah.
+[06:45] So the question is, can we not just use a reward model?
+[06:49] So we will see, a little bit, how we want to use that.
+[06:52] So hold your thoughts for 20 minutes, and we'll get there.
+[06:57] Any other questions?
+[07:00] OK, great.
+[07:02] So here, what we want to do is, just as a thought experiment,
+[07:06] to ask humans to rate every LLM output for us.
+[07:11] So there's one particular challenge
+[07:13] that I want to talk about, which is the fact that humans may
+[07:20] disagree on one given output.
+[07:24] So here, as an example, let's assume you have an assistant,
+[07:29] and you ask your LLM assistant, what birthday gift should I get?
+[07:35] And for instance, your LLM answers,
+[07:38] just get the teddy bear because it's almost always a sweet gift.
+[07:42] Just pick one that feels right to you.
+[07:45] Well, some readers may find this answer useful,
+[07:50] whereas some others may not find this useful.
+[07:53] For instance, if the person already
+[07:55] has a ton of teddy bears, maybe having one more
+[07:57] is not going to be as good of a pick.
+[08:01] So all of that to say that in order
+[08:05] to have a good sense of how we're performing
+[08:10] across a dimension, it is important to have
+[08:15] clear guidelines for your rater in terms
+[08:18] of what you want to expect.
+[08:20] So for some criteria, like correctness
+[08:24] that is very objective, there's not like a big worry
+[08:28] that you should have.
+[08:30] But when it comes to more subjective criteria,
+[08:33] like usefulness, for instance, it
+[08:36] is a good idea to have clear guidelines
+[08:40] and to measure how much of in agreement your raters are.
+[08:47] So I'm going to talk to you about some metric
+[08:50] that people use in order to quantify the agreement
+[08:54] rate across your raters.
+[08:58] So here, just from a very naive perspective,
+[09:02] you could say, OK, how about we just
+[09:05] measure the vanilla agreement rate, just agreement
+[09:08] rate across raters as a metric?
+[09:12] So do you think that's a good idea to do that?
+[09:16] If our goal is to measure how aligned our raters are,
+[09:19] do you think it's a good idea to use agreement rate as a metric?
+[09:25] Do you see any issues with that?
+[09:32] So the answer here is it is not a given that we would
+[09:37] have a good agreement rate.
+[09:38] So let me actually illustrate this problem
+[09:41] with a very simple example.
+[09:44] So let's just assume that we are in a case where
+[09:48] we have two raters and our problem is about rating,
+[09:53] let's say, your outputs into two classes,
+[09:56] pass or fail, for a given metric.
+[10:00] So let's assume you have pass and fail.
+[10:06] And then you have, let's say, two raters.
+[10:10] You have Alice, who, with a probability of PA,
+[10:18] answers pass, 1 minus PA, answers fail.
+[10:23] And then there is Bob with a probability PB,
+[10:29] answers pass, probability 1 minus PB, answers fail.
+[10:38] So here, if you were to compute the agreement rates
+[10:44] and if you were to assume that Alice and Bob are rating
+[10:50] these outputs in a completely random and independent way,
+[10:55] with these probabilities, you would obtain an agreement rate
+[11:06] which is equal to Alice answering pass and Bob answering
+[11:12] pass.
+[11:13] So PA times PB and Alice answering fail
+[11:21] and Bob answering fail.
+[11:24] So plus 1 minus PA 1 minus PB.
+[11:31] So let's take PA and PB equal to 0.5.
+[11:43] So this would be 0.5 times 0.5, which is 0.25.
+[11:49] This one would be 1 minus 0.5 times 1 minus 0.5.
+[11:52] So this is also 0.25.
+[11:55] So this would be 50% agreement rates
+[12:02] if they were to answer at random with a probability of 0.5.
+[12:09] So I hope you're seeing where I'm getting at.
+[12:14] So you need to have some sort of baseline
+[12:18] in order to compare the agreement rate that you're
+[12:22] observing with what would happen if your raters would answer
+[12:28] at random.
+[12:30] And so this is the reason why we have a bunch of metrics
+[12:34] that do that for us.
+[12:36] So one of them is called Cohen's kappa metric.
+[12:40] And here, what it's doing is it is taking the observed agreement
+[12:44] rate, Po.
+[12:46] And it's comparing that with the expected agreement rate
+[12:51] that you would have if all your raters would answer at random
+[12:57] using the proportion for which they answered in practice,
+[13:05] and then do Po minus Pe over 1 minus P.
+[13:10] So here, this metric is between minus 1 and 1.
+[13:16] And so if you were to compute that metric--
+[13:20] typically, a good metric would be towards 0.8.
+[13:24] So if you have 0.8 for, let's say, a subjective criteria, that
+[13:30] means that you have a pretty good agreement
+[13:33] across your raters.
+[13:35] So all that to say that this problem of some tasks being
+[13:41] subjective could be something that you could quantify
+[13:44] with this metric, and this is something
+[13:47] that you could also act on if that metric would be too
+[13:53] far from, let's say, 0.8 or 1.
+[13:58] OK, cool.
+[13:59] So all of that to say that if you were to use humans,
+[14:02] then you would need to be careful about the agreement
+[14:06] between your raters.
+[14:08] So this is one.
+[14:10] Well, the other thing that I'm sure you must be wondering
+[14:14] is, well, it's not really scalable.
+[14:16] Humans-- they take time.
+[14:18] You probably have a lot of LLM outputs to rate.
+[14:22] So it's slow, and of course, it's expensive.
+[14:26] So the conclusion of this thought experiment
+[14:29] is that humans-- they would be tremendously helpful.
+[14:32] We would need to just be careful about criteria
+[14:36] that are a little bit subjective,
+[14:38] but they won't be scalable.
+[14:41] So let's do something else.
+[14:43] How about this time, what we do is
+[14:48] we ask our humans to write the answers to some prompts.
+[14:55] And what we do is we use some form of a rule-based metric that
+[15:00] compares the LLM output with this reference.
+[15:05] So how about we do that?
+[15:07] So here, it's better than before because if you're
+[15:11] working with some prompts, let's say,
+[15:13] you just have to ask your humans to do that exercise once.
+[15:18] And then as you generate LLM outputs, what you do
+[15:21] is you can just leverage that reference
+[15:25] and compute the metrics with these rule-based metrics.
+[15:29] So that is better.
+[15:30] But the key question is, how do we want to do that?
+[15:36] So if you think about it LLMs, what can they do?
+[15:38] They can generate text.
+[15:39] They can generate natural language.
+[15:43] They can also generate codes and codes and also math solutions.
+[15:50] And these can be the first natural kind of problem
+[15:56] where this could be useful.
+[16:00] Why?
+[16:01] Because these problems-- they are verifiable.
+[16:04] If you have, for instance, a coding problem and you
+[16:08] ask your LLM to generate a solution,
+[16:11] you can check in a verifiable and deterministic way
+[16:15] whether the solution is correct by running your solution
+[16:21] through a bunch of test cases.
+[16:23] So you could ask your humans to make sure
+[16:25] that the test cases are there and just run these
+[16:30] on the solution to make sure it is passing.
+[16:34] Similarly, with math, if you have a problem
+[16:38] and if you have the answer to the problem, what you can do
+[16:41] is to ask your LLM to output its reasoning and the answer.
+[16:47] And what you can do is to compare the answer
+[16:50] from what the LLM said and what the human said.
+[16:55] So code and math problems are very natural candidates
+[17:01] to this kind of problem.
+[17:02] And what I want to do now is to talk to you
+[17:05] about one type of metric that you will see in a lot of papers.
+[17:11] So we'll see what it is.
+[17:15] So who has heard of pass@k?
+[17:19] Yeah?
+[17:20] So this metric-- you will see it in reasoning-related papers,
+[17:25] and I want us to look at what it means.
+[17:28] So here, this metric is defined as being the probability,
+[17:33] among k attempts, that one of these attempts succeeds.
+[17:40] So why do we care about this metric?
+[17:43] Because sometimes you have the time.
+[17:46] You have the compute necessary for you
+[17:49] to generate multiple solutions.
+[17:53] And you have a way to check whether your solution is working
+[17:56] or not.
+[17:57] And so you're not only interested in one attempt
+[18:01] being correct but one of those being correct.
+[18:06] So that's why people--
+[18:08] they are interested in pass@k.
+[18:10] And here, I want us to take a look
+[18:12] at how we can estimate pass@k.
+[18:18] So here, the idea is to sample n outputs,
+[18:25] where n is greater than k, and count the number of attempts
+[18:33] that are successful, the number of attempts
+[18:35] that are not successful.
+[18:37] So here, we can note c as being the number of attempts
+[18:41] that are successful, and n minus c as being not successful.
+[18:46] And the question that we want to ask ourselves
+[18:50] is, how can we estimate this pass@k metric
+[18:55] from these results?
+[18:58] So this is some probability, and this
+[19:01] is the reason why I will spend a few minutes just talking
+[19:05] through that.
+[19:08] So here, what we're interested in
+[19:10] is to compute the probability that at least one of k attempts
+[19:18] succeeds.
+[19:20] So here, what does that mean?
+[19:29] So probability of at least one out of k attempts
+[19:32] succeeds is the same as saying 1 minus probability
+[19:38] that 0 attempts out of k succeeds.
+[19:42] So this is just probability, so 1
+[19:47] minus probability that 0 out of.
+[19:52] k attempts succeeds.
+[20:01] So how do you compute that?
+[20:03] So in order for you to have 0 out of k attempts that succeeds,
+[20:08] you need to have, first, one out of this n that does not succeed.
+[20:17] And so what is the probability of you finding such an attempt?
+[20:22] So you have n minus c unsuccessful attempts at first.
+[20:28] So here, you have n minus c over n chances of finding
+[20:35] such an unsuccessful attempt.
+[20:39] So once you pick one, there are only
+[20:42] n minus c minus 1 unsuccessful attempts left out of n minus 1.
+[20:48] So you have n minus c minus 1 over n
+[20:52] minus 1 chances of getting the second unsuccessful attempts.
+[20:59] And you do that k times.
+[21:01] So you obtain n minus c minus k plus 1 and n minus k plus 1.
+[21:11] So this is a product.
+[21:15] So it's k terms, if you want.
+[21:19] Does everyone agree with me so far?
+[21:23] Yeah.
+[21:24] So the question, is why are you not doing n minus c over n
+[21:29] to the power of k?
+[21:30] So here, when you take one, you're
+[21:33] not doing this with replacement, if that makes sense.
+[21:36] So you generated your n attempts.
+[21:40] So if one of them is unsuccessful,
+[21:44] they're just n minus c minus 1 other unsuccessful attempts.
+[21:50] So that's the reason why.
+[21:52] So by the way, this is a way to estimate the metric if you
+[21:55] were to sample n attempts.
+[22:00] Does that make sense?
+[22:02] So for those of you who are familiar with factorials--
+[22:07] so whenever you see a bunch of terms
+[22:10] like this that are multiplied, you
+[22:11] should think about factorials.
+[22:14] So here, it is the same as saying n minus c
+[22:19] factorial over n minus C minus k factorial, that term.
+[22:29] This term is the same as saying n factorial,
+[22:36] and this is n minus k factorial.
+[22:44] And then I'm just going to say that this is times 1,
+[22:49] and I am going to write 1 as k factorial over k factorial, just
+[22:55] a little trick.
+[22:59] And what I'm going to do is to identify binomial coefficients.
+[23:08] So if I take this one and then if I take this one
+[23:17] and if I take this one, this one is n minus c choose k over--
+[23:30] and if I take this one, this one, and this one,
+[23:37] this is n choose k.
+[23:43] So by the way, just as a reminder,
+[23:50] n choose k is equal to n factorial k factorial n minus k
+[23:58] factorial, just as a reminder.
+[24:02] And so this is the unbiased estimator of our metric.
+[24:12] So why am I writing this on the blackboard?
+[24:16] You may see this formula in papers.
+[24:19] You may have to compute that metric yourself.
+[24:23] And so it's just good to know where this is coming from.
+[24:26] So this is just coming from you thinking through what
+[24:29] that actually means.
+[24:36] OK, cool.
+[24:40] So did I get it right?
+[24:43] n minus c.
+[24:44] Yes.
+[24:44] So 1 minus n minus c choose k over n choose k.
+[24:50] OK, cool.
+[24:51] Any questions on this.
+[24:55] Everyone's good?
+[24:58] Excellent.
+[24:59] So pass@1 is, trivially the proportion
+[25:04] of attempts that are successful.
+[25:07] And so here if you actually replace k with 1,
+[25:11] you will end up with a formula that actually
+[25:14] makes a lot of sense, which is just
+[25:16] the proportion of successful attempts.
+[25:20] So one thing that I want to talk about
+[25:22] is intuitively, how this pass@k metric
+[25:28] may vary if you were to vary the temperature.
+[25:31] So as a reminder, the temperature
+[25:33] is a way for you to control how diverse,
+[25:37] how creative you want your answers to be.
+[25:40] So if you set, for instance, a temperature
+[25:42] of 0, what that means is for a given input,
+[25:46] you will always get the same output.
+[25:50] So no matter how many ks, how many attempts you're doing,
+[25:55] pass@k, when the temperature is 0,
+[25:58] is always going to be the same number because you're always
+[26:01] going to output the same solution.
+[26:05] But if you were to increase the temperature,
+[26:10] that would allow you to explore other solutions.
+[26:14] And so you see that this pass@k metric tends
+[26:17] to increase when you generate more attempts as you increase T.
+[26:23] So you can see that with the curves
+[26:25] of these different colors.
+[26:28] But there is the sweet spot because if you increase
+[26:31] the temperature too much, then your answers
+[26:35] may be too creative or, rather, too far from reasonable answers.
+[26:43] And this chart shows that as you increase
+[26:46] T from, let's say, 0 to, let's say, 0.8,
+[26:51] the curve gets better and better,
+[26:53] but then there's a point from T equal 1 to above
+[26:59] where the curve is actually a bit worse.
+[27:02] And I think it's just a nice way to link
+[27:06] what this metric is with the concept of temperature.
+[27:11] You may also see other metrics in these reasoning-based papers.
+[27:16] So pass@k is one of them.
+[27:18] And the reason why people would want to know pass@k is when you
+[27:22] want to-- when you're in situations where you can
+[27:27] generate a solution and you have a way to check whether
+[27:30] your solution is passing--
+[27:32] So for instance, in coding--
+[27:34] let's assume you have some test cases.
+[27:36] You know if your solution passes, if the tests pass.
+[27:42] And so what you can do is to wonder
+[27:45] how many attempts it is worth for you to do
+[27:50] and what is the success rate of having one of your k attempts
+[27:55] at actually passing.
+[27:57] But this is a metric that is less relevant when,
+[28:02] at inference time, you don't have that way of checking
+[28:06] whether your answer is correct.
+[28:09] So for instance, for math problems,
+[28:11] well, you don't exactly know what the answer
+[28:14] is at the inference time.
+[28:16] Encoding-- you may be able to know
+[28:18] because you can have test cases that are waiting for you,
+[28:21] but in math, maybe you don't have
+[28:22] it, which is the reason why you have another metric that
+[28:28] is called consensus at k, which is the equivalent of just doing
+[28:34] the majority votes of the answer of your k attempts.
+[28:39] So here, for instance, for a math problem,
+[28:41] you would ask your LLM k times what the answer is, and you
+[28:46] will output the answer that was appearing the most, so
+[28:52] with the majority voting.
+[28:55] OK, so now we're good with rule-based metrics
+[28:59] for coding and math problems.
+[29:01] Now, let's take a look at a more challenging set
+[29:05] of tasks, which are more natural language tasks.
+[29:09] So here, I will go rather quickly across these metrics
+[29:12] because actually, as we saw previously,
+[29:15] it is very challenging for us to quantify the performance
+[29:20] of a model based on natural language outputs
+[29:24] just because you have more than one way
+[29:27] of saying the same thing.
+[29:29] But I will, regardless, go through just a few of them
+[29:33] that you may see in some papers.
+[29:36] So there's one metric that was quite common before the LLM
+[29:40] era, which was called BLEU, which
+[29:42] stands for bilingual evaluation understudy.
+[29:47] And what that metric does is it computes
+[29:49] a score that is a result of you comparing the LLM
+[29:55] output with some references.
+[29:59] So for instance, in the context of machine translation,
+[30:03] if you were to translate a sentence from the source
+[30:07] language to the target language, what you would have
+[30:11] is some reference translations in the target language,
+[30:16] and you would compare the generated translation
+[30:21] with the reference translation.
+[30:24] And you can think of BLEU as being the precision
+[30:27] equivalent of this metric.
+[30:31] So what it would do is compare n-grams
+[30:36] in your generated translation with that reference,
+[30:41] and it would have a penalty term called brevity penalty,
+[30:46] because as with precision metrics,
+[30:48] you just have to have a few n-grams that
+[30:52] are appearing in the reference to have it be a good metric.
+[30:55] But it would not be a good translation,
+[30:58] which is the reason why you want to penalize
+[31:01] for your generated translation from being too short.
+[31:05] So of course, this is not a perfect metric,
+[31:09] but it was correlating with human ratings.
+[31:13] So people used to use that.
+[31:14] But then there are some other metrics.
+[31:16] Another one was METEOR, Metric for Evaluation of Translation
+[31:19] with Explicit Ordering, which had the same flavor,
+[31:23] except that there was both some precision-related metric
+[31:28] and recall-related metric that were combined.
+[31:32] And there was also a sense of taking into consideration
+[31:38] the order at which the words appear with this penalty.
+[31:42] So c is the number of contiguous chunks
+[31:47] that are appearing in your translation and the reference
+[31:49] translation.
+[31:51] So the lower the better because you want to have
+[31:54] everything be in one chunk.
+[31:56] And u is the number of matched unigram,
+[32:01] and you want to have as high of a number as possible.
+[32:06] So the penalty is closest to 0 when
+[32:10] you're good and closest to 1 if you're not good.
+[32:14] So you also had a bunch of other metrics,
+[32:17] which we will not cover.
+[32:19] But ROUGE is, for instance, another one, and so on.
+[32:24] So the problem with those metrics
+[32:26] is that they do not take into account different ways
+[32:32] of saying the same thing.
+[32:33] So actually, what I'm saying is partly correct because METEOR
+[32:36] had some way of matching unigrams if they were synonyms
+[32:41] or if they had the same stem.
+[32:43] But it's actually more complicated than that
+[32:45] because you can really say something
+[32:48] in a completely different way while being correct.
+[32:51] So I'll give you an example.
+[32:53] "A plush teddy bear can comfort a child during bedtime"
+[32:56] is relatively similar to, "Soft stuffed bears often help kids
+[33:01] feel safe as they fall asleep," and so on.
+[33:04] So you can have really completely different
+[33:06] stylistic way of saying the same thing while still being valid.
+[33:12] The second one is these metrics--
+[33:14] they correlate with human judgments,
+[33:16] but there's a limit to that.
+[33:20] And of course, they still require human ratings,
+[33:23] so you cannot judge the performance of your translation
+[33:26] if you don't have the references.
+[33:31] So I hope it's enough reasons for us
+[33:33] to think about another way for these natural language-related
+[33:36] tasks to go about doing this.
+[33:40] Now I want to come back to your suggestion about using a model.
+[33:44] So you mentioned reward model.
+[33:46] But how about we just think for a second
+[33:51] that the LLMs that we've been handling up until now, which
+[33:55] we know are good at understanding text,
+[33:58] are good at understanding code--
+[34:01] well, why wouldn't we use that in order
+[34:04] to judge the quality of our outputs?
+[34:09] So this is the idea behind LLM-as-a-judge.
+[34:13] So the idea is in order to judge the quality of your output, what
+[34:19] you would do is to actually take an LLM and treat it as a judge.
+[34:26] So let's go through an example.
+[34:28] Let's assume you want to rate the quality of this model
+[34:32] response, which is, "They are comforting because they are soft
+[34:35] and loyal companion."
+[34:37] That is with respect to the following prompt,
+[34:40] "Why are teddy bears comforting?"
+[34:43] And you want to judge that with respect to relevance.
+[34:47] So what you would do is to take these three elements
+[34:51] and to pass them into a model.
+[34:54] Here, LLM-as-a-judge, so abbreviated LaaJ.
+[34:59] And here, what you could do is to ask your model
+[35:03] whether it is relevant or not relevant
+[35:07] with a score, a binary score.
+[35:10] And you could also ask for why it is the case.
+[35:14] Why is it passing?
+[35:15] Why is it not passing?
+[35:18] So there are a few benefits by doing that.
+[35:22] So the first one is we're actually
+[35:23] leveraging the understanding capabilities of our models.
+[35:28] And we're actually not required to have a reference.
+[35:34] Back to the translation example, you
+[35:38] don't need to know what the human would do,
+[35:41] would give us a translation in order to rate
+[35:44] the translation of some pieces of text,
+[35:47] as long as your model is strong enough to understand that.
+[35:55] The second one is the model we know
+[35:59] understands text, and in particular is able to understand
+[36:02] linguistic variations.
+[36:05] So you are not running into that constraint of, let's say,
+[36:08] your rule-based metric, let's say,
+[36:10] not accepting your answer because it
+[36:12] is done in a different way.
+[36:15] So it is flexible for different tasks.
+[36:17] You can use it for, let's say machine translation,
+[36:19] for question answering.
+[36:21] You just have to change your guidelines.
+[36:26] And you also get something that you were not getting before with
+[36:30] the rule-based metric, which is a way to interpret the scores
+[36:37] because here, you can also ask your LLM-as-a-judge to also
+[36:41] output the rationale.
+[36:44] And this is actually quite neat because it allows
+[36:47] you to debug what is going on.
+[36:52] So I think the next natural question
+[36:55] that we can ask ourselves is, what are the things
+[36:59] that we can put into the prompt that
+[37:01] goes into this LLM as a judge in order
+[37:03] for us to actually get a model response.
+[37:08] And so you can think of the prompt as being a set of two
+[37:13] different pieces.
+[37:16] So the first one is you telling it,
+[37:21] what is it that you want to evaluate,
+[37:23] and what are the information that you have at hand.
+[37:25] And the second piece, which is the lower bottom,
+[37:29] is what you want to have returned.
+[37:32] So let's take a look at the first half.
+[37:35] So you could think that you could very well write the prompt
+[37:41] by hand and maybe have these three lines as a way
+[37:44] to tell your model what to do.
+[37:47] But the thing is a lot of the times,
+[37:50] you actually have a bunch of guidelines,
+[37:54] a bunch of things you're thinking about when
+[37:57] trying to decide whether or not to pass something that you want
+[38:00] to actually tell your model.
+[38:04] So in practice, you would probably never fully write
+[38:09] your prompt by hand.
+[38:11] Nowadays, no one--
+[38:12] I mean, very few people do that.
+[38:15] So what you would do is to take a look at the outputs that you
+[38:20] want your LLM-as-a-judge to cover.
+[38:24] And you'd have a small-scale rating exercise.
+[38:29] Just take a look at, let's say, 10 question-answer pairs.
+[38:32] And you're trying to see if, let's say,
+[38:34] the answer is relevant to the question,
+[38:36] if your criteria is relevant.
+[38:39] And the idea is to inform your prompt
+[38:44] with the kinds of patterns that you want your LLM to catch.
+[38:49] So what you would do after you annotate your observations
+[38:54] is to establish a baseline.
+[38:56] So maybe you can start from a very simple prompt like the one
+[38:59] that we had and then have a metric that quantifies how well
+[39:06] your LLM-as-a-judge is doing.
+[39:09] So in the case of you wanting to output pass or fail,
+[39:16] you could very well think that in the first part,
+[39:21] you annotated your outputs as pass or fail.
+[39:26] And you could very well quantify how well your LLM-as-a-judge is
+[39:30] doing by computing a metric that tells you how well you're doing.
+[39:36] So you can think of precision and recall
+[39:39] that I hope many of you know.
+[39:42] And in particular, try to have a target
+[39:45] as to what you want to achieve.
+[39:48] So once you have that target and once you establish
+[39:51] your baseline, the next thing that you can do
+[39:55] is what we call to hillclimb on your prompt.
+[39:58] So what does it mean?
+[40:00] That means that what you want is to get to a prompt
+[40:06] where you're actually capturing the things you want to capture.
+[40:10] And so here, what you can do is to assess how well your initial
+[40:15] prompt is doing, and take a look at the cases where
+[40:20] the LLM-as-a-judge is actually not catching the things that you
+[40:24] want it to catch.
+[40:26] You can investigate the win-loss patterns,
+[40:29] and then try a new prompt that address the things that it
+[40:32] is missing, and then run another evaluation
+[40:37] to see if it is actually catching it
+[40:40] and then repeat that process again and again.
+[40:44] So I told you that no one was doing this by hand nowadays.
+[40:49] Well, because we all have--
+[40:51] I mean, I'm hoping all of us have access to coding agents.
+[40:54] So this is actually a very nice case
+[40:57] of you having an objective metric that you want to optimize
+[41:02] and you telling your agent to run a loop in order
+[41:06] to optimize that for you.
+[41:09] And so at the end of the day-- let's
+[41:11] assume you run that several times,
+[41:13] and you have a target where you want your binary classification
+[41:17] metric to hit.
+[41:18] So for instance, you want the recall of failures to be,
+[41:22] let's say, above 90% And then you can just
+[41:27] use the prompt that led to that outcome in what comes next.
+[41:34] So I want to pause here for a second.
+[41:37] Does that make sense?
+[41:42] Yeah?
+[41:45] OK, great.
+[41:46] So we said we were taking a look at the upper half.
+[41:49] Now, let's take a look at the bottom half.
+[41:51] So I mentioned that we want our LLM-as-a-judge to output a score
+[41:56] but also a rationale.
+[41:58] And you want to be able to parse those.
+[42:02] So you can very well tell your LLM to just output those
+[42:06] with a very specific formatting.
+[42:09] But does that guarantee you that the LLM
+[42:12] will listen to you, as in, will it format it in a way that
+[42:16] aligns with what you want?
+[42:21] So it's a question.
+[42:24] Do you have a guarantee that your LLM will output things
+[42:28] in the way you're specifying it to?
+[42:34] No, right?
+[42:36] So your LLM is non-deterministic,
+[42:38] and it can, in theory, output any tokens that it wants.
+[42:42] So a few lectures ago, we actually
+[42:44] talked about a method called guided decoding
+[42:50] or constrained decoding that allowed you to actually decode
+[42:54] your output by only constraining your model
+[42:58] to choose from a certain set of valid tokens.
+[43:03] And if you do that, you can guarantee that your output is
+[43:09] conforming to some structure.
+[43:12] And so actually, this is what providers also offer.
+[43:17] So if you've ever heard of structured outputs--
+[43:20] so for instance, here in the big, closed-source providers,
+[43:24] what they're doing is under the hood
+[43:26] they're constraining the set of tokens that they can decode.
+[43:30] And they can guarantee you to have
+[43:33] a specific format as an answer.
+[43:35] So JSON is a very common format.
+[43:39] So in practice, if you were to do that, let's say, on Python,
+[43:43] you could define the kind of response
+[43:45] that you want to have, along with the fields that you
+[43:47] want to have, for instance, a rationale and a score.
+[43:51] And then you could ask the LLM by passing
+[43:55] the format of the response that you want
+[43:58] and then get that response in a guaranteed fashion.
+[44:05] So by the way, why am I telling you this?
+[44:06] Because the vanilla way, the naive way
+[44:10] would be to just ask your LLM, just ask for it.
+[44:13] But there is no guarantee that it will answer in that format.
+[44:16] There's no guarantee.
+[44:20] OK, cool.
+[44:21] So we've talked about all the good things about
+[44:23] the LLM-as-a-judge.
+[44:24] Now let's talk about the bad things.
+[44:27] So are LLM-as-a-judge useful?
+[44:29] Yes.
+[44:30] Are LLM-as-a-judge perfect?
+[44:32] Well, sadly, no.
+[44:35] And we're going to talk about some of the limitations that
+[44:37] LLM-as-a-judge models have.
+[44:40] So let's talk about the biases and in particular,
+[44:45] the kinds of outputs that the LLM-as-a-judge model will tend
+[44:50] to answer, regardless of the quality of what we presented.
+[44:55] And I will start with the first bias.
+[44:58] So let's assume we're asking our LLM-as-a-judge to rate which one
+[45:04] of two responses is better, response A , or response B.
+[45:12] What do you think the model will tend to answer,
+[45:14] regardless of the quality?
+[45:16] [INAUDIBLE]
+[45:18] Yep, answer first one, yes.
+[45:20] So how about response B or response A?
+[45:22] Response B?
+[45:23] Yeah, exactly.
+[45:24] Response B. So there is always a tendency
+[45:29] for models to respond more towards a certain position
+[45:34] that they have seen, at training time,
+[45:36] to be more associated with a higher quality.
+[45:40] So here in this example, it can very well be the first response,
+[45:43] but it can be maybe another response.
+[45:46] And so this is called a position bias.
+[45:49] And, I mean, not all models are exhibiting this as strongly as
+[45:55] in this example.
+[45:55] But the key takeaway that I want you to take with you here
+[45:59] is that such a phenomenon can exist, maybe
+[46:04] in a less severe fashion.
+[46:08] And what you want to do is to actually watch out for those
+[46:11] and mitigate those.
+[46:12] And so here, maybe one way could be to ask your model twice,
+[46:18] is A or B better, is B or a better,
+[46:21] and then see if the answer changes.
+[46:23] And if the answer changes, maybe you want to do something else.
+[46:26] If it doesn't change, then maybe it's a good answer.
+[46:30] Let's see another kind of bias.
+[46:32] So let's assume we have the same setup,
+[46:36] but this time, response A is short but correct,
+[46:40] and response B is more verbose.
+[46:43] It goes into the details.
+[46:44] And maybe it's not as helpful as response A. What
+[46:49] do you think the model will tend to answer,
+[46:52] regardless of the quality, the short or the verbose?
+[46:56] The verbose?
+[46:58] Yes, the verbose.
+[46:59] So why is it the case?
+[47:01] Because I think it goes back to what it is fed as training.
+[47:06] And the key strategy here in order
+[47:12] to solve the LLM preferring verbose answers,
+[47:16] even though they're not as correct,
+[47:18] is to explicitly specify that length is not something
+[47:24] that you want to look at in order
+[47:26] to determine whether something is correct or not.
+[47:29] And you could also have a few examples within the prompts
+[47:33] to really try to make it clear to your LLM
+[47:36] that this is something that you don't want to happen.
+[47:41] OK.
+[47:41] Let's take a look at the last one.
+[47:44] So this one is around one response being, let's say,
+[47:48] from a human, the second one being generated by the same
+[47:52] model that is being used as LLM-as-a-judge.
+[47:56] So I think you all know the answer.
+[47:58] So here, the judge will prefer its own responses,
+[48:03] just because it likes the way it generates tokens.
+[48:09] So I think there's some parallel with also maybe how
+[48:12] us as humans-- we do-- we prefer our own responses, maybe.
+[48:16] And so here, the key solution would
+[48:19] be to just avoid using your model,
+[48:21] especially if it's a smaller model, which
+[48:24] may have more trouble distinguishing good
+[48:27] from bad answers.
+[48:29] So we went through three kinds of biases.
+[48:32] So position bias, where the LLM is preferring certain position,
+[48:38] the verbosity bias, where the LLM may prefer more verbose
+[48:43] answers over short ones, and then self-enhancement bias,
+[48:47] where the model prefers its own responses.
+[48:50] These are just some examples.
+[48:52] We have other biases as well.
+[48:54] So I'll just say another one that just is top of mind.
+[48:59] So maybe if you have an answer that
+[49:02] has a quote with something that seems like it's a reference
+[49:07] but maybe you have completely made that up,
+[49:09] maybe the model will prefer that answer over something
+[49:12] that is not quoting anyone.
+[49:14] So there's just a bunch of biases out there,
+[49:17] and it's just good to be aware of those
+[49:20] and be critical in the responses that your model gives.
+[49:25] So long story short, just going through some best practices when
+[49:30] using LLM-as-a-judge models.
+[49:32] The first one is--
+[49:34] you'd be tempted to use a granular scale for your model
+[49:39] to judge on a response.
+[49:41] But in practice, it may lead to noisy behavior.
+[49:47] And so most of the time, having just a binary scale
+[49:51] as something that you ask your LLM to rate this on is better.
+[49:54] So for example, saying, OK, for this criteria,
+[49:58] is it pass or fail?
+[50:01] And the reason why it is, in practice, usually better
+[50:05] is because when you perform your human annotations,
+[50:09] that, by the way, is going to be useful here
+[50:11] when you tweak your prompts.
+[50:13] The thing is humans--
+[50:16] they also are sometimes not sure.
+[50:21] Let's say if you have a scale of 1 to 10.
+[50:23] If it's a 5 or a 6, they're not sure.
+[50:26] And that uncertainty will be just translated
+[50:29] into what the model gives you, whereas it's
+[50:32] much easier, as a human, to distinguish a pass from a fail.
+[50:38] So for that reason, first best practice
+[50:40] would be to pose your problem as a binary problem.
+[50:45] The second one is to tell your model
+[50:48] to write the rationale before it outputs the score.
+[50:51] And the reason for that is a little bit
+[50:54] similar to reasoning problems, where
+[50:58] we are asking our model to first reason over the problem
+[51:01] before outputting the answer because it has the chance
+[51:04] to think through the problem and then just have more
+[51:09] conviction behind its answer.
+[51:11] And in practice, this leads to better results.
+[51:15] Third one is to mitigate any biases that you see.
+[51:18] So position verbosity and self-enhancement are examples.
+[51:24] A fourth one is to make sure to calibrate your LLM-as-a-judge
+[51:28] with human judgments, with human ratings.
+[51:32] And this is, for instance, something
+[51:35] that we did with the way we took the prompts.
+[51:40] And maybe the last one is, as with LLMs, LLM-as-a-judge--
+[51:44] they also are non-deterministic.
+[51:47] If you give it the same input, they
+[51:49] may produce something different.
+[51:51] So you may want to play with something like the temperature,
+[51:53] bring it, maybe, a bit more down.
+[51:55] Or just ask your LLM to generate several responses,
+[51:59] and then take the majority votes.
+[52:01] So do a self-consistency kind of setup.
+[52:06] So long story short--
+[52:07] I think we started this lecture by saying,
+[52:10] OK, let's try to think about humans grading your outputs.
+[52:15] And then we said, well, it's not scalable.
+[52:18] And so here, what we're saying is we can actually leverage
+[52:22] an LLM-as-a-judge model to do that for us.
+[52:25] But what we need to make sure of is to align,
+[52:29] to calibrate our LLM-as-a-judge with those human ratings.
+[52:38] And I couldn't end this part without just
+[52:41] mentioning that the field is still moving quite quickly.
+[52:45] And just a few weeks ago, there was
+[52:47] a release of a new class of models called decision models.
+[52:51] They are actually mentioned to not generate text
+[52:55] but to output calibrated probabilities
+[52:58] over some possible answers.
+[53:01] So you may have heard of Jev.
+[53:03] So I just wanted to quickly mention
+[53:05] that as a way that could actually benefit this use case.
+[53:10] We will probably talk more about this in the final lecture,
+[53:13] but just keep in mind that the field is moving.
+[53:16] I told you about the best practices, but it may change,
+[53:20] and this is one of the instances that can make it change.
+[53:24] So any questions on these parts.
+[53:30] Great.
+[53:31] And with that, I'll give it to Shervine.
+[53:36] Thank you, Afshine.
+[53:38] So now we're going to talk about a very exciting topic, which
+[53:41] is to apply all these evaluation mechanisms to the agents
+[53:46] that we build and love and we want them to be performant.
+[53:50] So let me first take a detour to the core
+[53:54] of agents, which is that ReAct loop that we saw last week.
+[54:00] And in particular, when you have an agent that
+[54:03] is equipped with tools-- so you have this observe, act, plan
+[54:07] loop that does happen.
+[54:09] And in these days, since these agents
+[54:12] become more and more long-horizon--
+[54:14] it doesn't happen once.
+[54:15] It happens multiple times.
+[54:17] So you quickly see that this part
+[54:19] is key to getting the agent's behavior right.
+[54:23] And this is why we're going to take a magnifier
+[54:27] and look at exactly each step and what could go wrong
+[54:31] and what you could do to remediate these issues.
+[54:36] Are you ready?
+[54:38] OK, awesome.
+[54:40] So I'm just going to remind you what we saw last week.
+[54:43] We saw these three steps.
+[54:44] So LLM prediction of a tool call, then a non-LLM step, which
+[54:50] is just executing that tool call in your sandbox,
+[54:54] and then grabbing whatever conversation history you had,
+[54:58] plus the tools response, and synthesize
+[55:02] that in a response in the case the loop ends,
+[55:07] or even when it doesn't end and you reach the observed state.
+[55:10] So these three steps always happen.
+[55:13] OK, great.
+[55:14] So let's focus on the first part,
+[55:18] and more particularly on the cases
+[55:20] where the tool prediction part doesn't go well.
+[55:23] So I'm going to enumerate some common failure modes.
+[55:28] And I just want to put a disclaimer.
+[55:30] There will be a lot of similar slides moving forward.
+[55:33] I do not want to knock you out.
+[55:37] I want to educate your intuition into seeing common cases
+[55:43] and common remedies.
+[55:44] You will see a lot of common terms being
+[55:46] repeated over and over.
+[55:47] And the hope is that after all these sample cases,
+[55:51] you have a good intuition of what to expect
+[55:54] when you see a failure mode.
+[55:56] OK.
+[55:57] So the first one-- let's suppose--
+[56:00] so it's the same query as we had last week.
+[56:02] So let's say you want to find a teddy bear near you.
+[56:05] You have a bunch of functions.
+[56:07] And the LLM doesn't even try to execute a function.
+[56:11] It doesn't predict a tool call.
+[56:13] It just responds directly.
+[56:15] So it says, sorry.
+[56:15] I don't know.
+[56:17] And one issue could be you remember
+[56:22] you had this tool router that selects
+[56:24] the tools that are relevant to the one that
+[56:28] is asked in the query.
+[56:29] So it might be the case that that router just doesn't include
+[56:32] the function of interest.
+[56:35] So here, what you could do- if the router is a trained model,
+[56:39] you could retrain it, or in a more common fashion,
+[56:45] it's not a model that is purely trained in weights.
+[56:48] It's powered by a prompt.
+[56:50] So you would tweak the prompt and reiterate on that.
+[56:55] So the second one is maybe you have the tool
+[56:58] as part of the header of the input,
+[57:04] but it still doesn't use it.
+[57:05] So it might be the case that the tool is not something
+[57:09] that the model can use.
+[57:11] So if you recall these training methods
+[57:14] that we had mentioned-- so if you are in 2024,
+[57:16] then maybe you do a wave of SFT, but now you
+[57:20] wouldn't do that, typically.
+[57:22] You would tune the prompts towards using the tool,
+[57:26] except if the tool is a very basic one.
+[57:28] In that case, you have an indication
+[57:30] that your model is not great at coding,
+[57:33] which is an issue altogether.
+[57:36] So yeah, SFT's still relevant in these cases, but typically not
+[57:40] if you are just building an agent on top of existing models.
+[57:45] OK.
+[57:46] So this was the first kind of error.
+[57:48] Second one.
+[57:50] Let's suppose you are hallucinating
+[57:55] a tool that doesn't exist.
+[57:56] So instead of calling, find_teddy_bear,
+[58:01] let's say your model calls find_bear.
+[58:06] So it might not be an issue here,
+[58:07] but when you go to the next stage,
+[58:10] the sandbox will execute something that doesn't exist.
+[58:12] You will have an error immediately.
+[58:15] So what could be the issues here?
+[58:19] So I'm not going to show my guesses.
+[58:22] I just want to hear about your thoughts on this one.
+[58:30] So we don't even have this API in the tool descriptions
+[58:34] that we give as input.
+[58:36] Why would it be the case that we hallucinate at all?
+[58:42] OK, so I'm going to give you an easy solution.
+[58:45] So maybe the model is not smart enough.
+[58:47] It will just hallucinate on a regular basis.
+[58:51] If you recall that context rot graph that we had seen,
+[58:55] the smarter models-- they tend to be good at grounding
+[58:59] their output into the input.
+[59:01] But some of these models-- if you go into the lightweight ones
+[59:05] and this system prompt is a few tens of ks tokens,
+[59:09] maybe it just comes up with something.
+[59:12] So in that case, just take the better model.
+[59:15] I will say these tend to not occur anymore these days.
+[59:21] So it's more of a context management issue.
+[59:25] That might be a good solution here.
+[59:27] But upgrading the model can typically alleviate that.
+[59:33] And another thing that could be explaining that-- so sometimes
+[59:38] you design tools based on your intuition on what the model may
+[59:43] use.
+[59:44] But the way you design the tool might not match perfect design.
+[59:48] So you might name your tool in a way that doesn't make sense.
+[59:51] So let's say the user here wants a bear,
+[59:54] and the model doesn't know that a bear should be a teddy bear.
+[59:57] And maybe everyone calls their teddy bear a bear.
+[01:00:00] So maybe it's better to just call them,
+[01:00:02] bears, in your API descriptions to better put the relationship
+[01:00:08] between these concepts.
+[01:00:11] And in that case, you may think about changing the API,
+[01:00:16] so in practice, changing the tool name or the argument names
+[01:00:22] go a long way because this is what the model will see.
+[01:00:27] OK, awesome.
+[01:00:28] And then one last [? knob ?] is maybe your find_teddy_bear
+[01:00:32] function that was as input but not selected--
+[01:00:36] it had instructions that didn't include those that call for just
+[01:00:41] a bear and not a teddy bear.
+[01:00:43] So you might need to hillclimb, just
+[01:00:46] to take back Afshine's terminology, on the instructions
+[01:00:52] in order to include these cases.
+[01:00:54] So it might be the case that it's not even the API itself,
+[01:00:57] but it's the API description.
+[01:01:02] Yeah, and then you would typically collect pairs.
+[01:01:05] And with the process that I've mentioned,
+[01:01:07] you could improve these descriptions.
+[01:01:10] Or you could tweak them yourself if you
+[01:01:12] see it's a very precise piece of wording that you need to change.
+[01:01:19] So far, so good?
+[01:01:22] OK, awesome.
+[01:01:23] So now let's suppose we have several tools that
+[01:01:30] are present as input, and then your model
+[01:01:33] doesn't even select the one that you want it to select.
+[01:01:36] It selects something else.
+[01:01:37] So for example, if you ask, "Find a bear near me,"
+[01:01:42] it doesn't just find it, but it does some other thing here,
+[01:01:46] send a message asking for some other system or person if they
+[01:01:51] have a bear.
+[01:01:54] So here, similar to our previous case,
+[01:01:58] it might be the case where we pollute
+[01:02:02] the context with curated tools that
+[01:02:05] do not match what the model needs in order
+[01:02:09] to make its prediction.
+[01:02:10] So maybe it's simply not into the context.
+[01:02:13] And in that case, you need to retrain it in a fashion
+[01:02:16] that it will include it, so retraining tool router is one.
+[01:02:20] And the second case is maybe it was in your context,
+[01:02:24] but the model just chose not to pick it.
+[01:02:28] So maybe you need to go back to your APIs
+[01:02:33] and better explain the goal of each tool
+[01:02:36] so that when you have an underspecified query
+[01:02:40] and a not-so-clear intent that is clear to you
+[01:02:43] as a system owner, you might need
+[01:02:45] to make the distinction of cases a bit
+[01:02:48] more crisp as part of the API description.
+[01:02:52] And then one other case.
+[01:02:53] So let's suppose it does find the right tool
+[01:02:56] but it doesn't give the right arguments.
+[01:03:02] So I was talking about--
+[01:03:05] so last class-- about a helper function
+[01:03:07] that carries the location.
+[01:03:09] So maybe that other helper function is not here,
+[01:03:12] or the information is not in the context.
+[01:03:15] So the model doesn't want to hallucinate a fake position.
+[01:03:18] It just passes a placeholder value.
+[01:03:21] So you might need to work on the kind of information
+[01:03:23] that it may be able to compute.
+[01:03:27] Or maybe that other function that
+[01:03:29] is needed to compute that argument is not something
+[01:03:34] that the model knows how to use.
+[01:03:37] So similarly, you would need to teach the model to use it.
+[01:03:42] OK, great.
+[01:03:43] So we went through a bunch of reasons
+[01:03:46] why a tool call prediction could go wrong.
+[01:03:49] Now we're going to move to the back-end computation step.
+[01:03:53] So let's suppose you have the right tool call and arguments
+[01:03:57] but you just have an issue in terms of computing
+[01:04:01] the associated results.
+[01:04:03] So one common issue that you have here is
+[01:04:06] one where even though you have arguments that
+[01:04:09] are passed to the back end, the back end just
+[01:04:12] doesn't come back to a result. It comes back with an error.
+[01:04:16] So if you remember, in Python, you
+[01:04:20] have all these sorts of errors that are descriptive.
+[01:04:22] So one of them could be value error,
+[01:04:26] which is a class of error.
+[01:04:28] And usually-- so if you use consumer products on LLMs,
+[01:04:32] you might have noticed sometimes you use a tool,
+[01:04:35] and the LLM will come up with some reason justifying
+[01:04:40] the lack of response.
+[01:04:41] And it will say something like, there is an internal issue.
+[01:04:44] So maybe you have seen the wording.
+[01:04:46] So it's just that the model might have outputted some error,
+[01:04:51] and the LLM is aware that we're not able to compute the thing.
+[01:04:56] And it knows something is wrong, and it
+[01:04:58] tries to convey that to the user in a way that says, OK, sorry.
+[01:05:02] I don't know the answer, which is why I'm calling
+[01:05:06] that as a typical problem.
+[01:05:09] And it's typically not a decision that designers--
+[01:05:13] tool designers take, of outputting errors
+[01:05:17] on a daily basis.
+[01:05:18] So this is why this is typically not standard practice.
+[01:05:22] You should always output a valid value,
+[01:05:25] to inform the outcome of that tool
+[01:05:28] and not let the loop error out.
+[01:05:33] And here, yeah, no better solution
+[01:05:36] than just fixing that implementation that
+[01:05:40] leads to the error.
+[01:05:44] And then some other times you execute the tool,
+[01:05:47] but the tool doesn't answer anything.
+[01:05:50] So the last stage will take the conversation history so far,
+[01:05:54] the tool call, and then no answer.
+[01:05:58] And here, I mentioned that oftentimes it
+[01:06:01] comes with hallucinated responses
+[01:06:05] as part of symptoms, because let's say
+[01:06:07] in the field of actions, if you ask to perform an action,
+[01:06:11] let's say turn on the lights, and the tool doesn't give
+[01:06:15] any feedback on what happened, then the LLM might say,
+[01:06:19] OK, maybe the lights were turned on.
+[01:06:21] I'm just going to communicate that.
+[01:06:23] But it comes out of the blue, so there is no fundamental basis
+[01:06:29] that helps you say that.
+[01:06:32] And then similarly to the previous point,
+[01:06:36] make sure to always output something that
+[01:06:38] is interpretable to the model.
+[01:06:43] OK, awesome.
+[01:06:44] Now we reach the last stage, the final response generation,
+[01:06:49] where you have some JSON as inputs,
+[01:06:51] but then you are not able to generate the correct response.
+[01:06:57] So let's say you ask for a teddy bear,
+[01:06:59] and then you have a JSON of characteristics
+[01:07:02] of the teddy bear it found.
+[01:07:04] And yet, the final stage of outputting the final response
+[01:07:08] doesn't surface that teddy bear.
+[01:07:10] So let's say it says it didn't find any bear.
+[01:07:14] So maybe it's the case that it's not
+[01:07:17] able to recognize the shape of the output
+[01:07:20] as carrying the information of interest.
+[01:07:25] And in that case--
+[01:07:27] so one plausible situation is that the LLM is just not
+[01:07:32] strong enough.
+[01:07:34] But more oftentimes, it's the case
+[01:07:37] that the tool output is just not relevant.
+[01:07:40] So you have a lot of information.
+[01:07:42] So in this case, we designed this tool together.
+[01:07:45] We know that the teddy bear response
+[01:07:49] has a name, a location, and mood, just simple fields that
+[01:07:55] do not go overboard.
+[01:07:57] But sometimes you can implement tools
+[01:08:00] that output a bunch of information,
+[01:08:02] especially if you want it to perform multiple things at once.
+[01:08:05] So if you throw tens of ks of spam in the context window,
+[01:08:11] and you ask the model to go and find
+[01:08:13] the right piece of information, it's a very hard job,
+[01:08:16] and it becomes a context engineering problem for you
+[01:08:20] to go and better trim that output in order
+[01:08:24] to make the life of the LLM that's going to pick it up easy.
+[01:08:30] So this is exactly what this point is saying.
+[01:08:33] And another issue might be a design one.
+[01:08:37] So we talked about tool design, tool API design.
+[01:08:40] That design issue might occur even
+[01:08:42] at the output level, where the response is not formatted
+[01:08:47] in a way that is intelligible.
+[01:08:50] So maybe you do not know what the name is,
+[01:08:53] what the distance is, just because it's not
+[01:08:56] written in a clear manner.
+[01:08:59] So you might need to use tricks like using
+[01:09:03] well-structured outputs and self-descriptive outputs,
+[01:09:06] so that the tool output makes sense
+[01:09:09] to the LLM that needs to synthesize the response.
+[01:09:15] OK, great.
+[01:09:15] So I'm just going to summarize.
+[01:09:17] We saw a bunch of issues at the three stages.
+[01:09:20] And why did we do all that is because when you debug an agent
+[01:09:26] and see an answer that goes wrong,
+[01:09:29] you will be tempted, from now on,
+[01:09:32] to go back to your tool design and then
+[01:09:36] the process that is taken by the tool to generate the results
+[01:09:41] and then see in which case you are.
+[01:09:43] And oftentimes, if you have the intuition of where to look,
+[01:09:47] you can come up with a fix that might
+[01:09:50] be generalizable to a whole pattern of issues
+[01:09:52] you were seeing in your system, which is why having an educated
+[01:09:56] guess of symptoms and corresponding remedies
+[01:09:59] is going to be valuable.
+[01:10:03] OK, awesome.
+[01:10:04] So just summarizing the common symptoms
+[01:10:08] that I was mentioning just now.
+[01:10:10] So if you have a two-week cover model,
+[01:10:12] you're going to have issues.
+[01:10:13] If you spam your context window, you're going to have issues.
+[01:10:17] If the API description and tool design doesn't look right,
+[01:10:22] you're going to have issues.
+[01:10:24] So if you want to cleanly fix all this,
+[01:10:27] you need to roll your sleeves up and then
+[01:10:32] work on these two outputs and so on.
+[01:10:36] So this is something that I recommend
+[01:10:38] you doing in order to truly understand what
+[01:10:40] is going on in your system.
+[01:10:43] So any question on these sections so far.
+[01:10:52] OK, awesome.
+[01:10:53] So I encourage you to go back, after this day,
+[01:10:57] with the rested mind and then go back to this list
+[01:10:59] and make sure that these situations make sense.
+[01:11:03] It's by no means exhaustive.
+[01:11:05] There may be other cases that I haven't covered.
+[01:11:08] But the goal here is to educate your intuition.
+[01:11:12] And I want to finish this section
+[01:11:16] with a concept that is used in ongoing agent evaluations
+[01:11:21] to measure a proxy of how well these ReAct loops are performing
+[01:11:28] in practice.
+[01:11:29] So you might have heard of X% time horizon.
+[01:11:33] So this graph that is from the Model Evaluation & Threat
+[01:11:36] Research group--
+[01:11:38] draws on, the y-axis, the time it
+[01:11:41] takes for an expert to perform a given task.
+[01:11:46] So you have answer a question, up until training a whole model.
+[01:11:51] And one interesting metric to track
+[01:11:54] is the point at which an agent is
+[01:11:57] able to perform a given action at least 50% of the time.
+[01:12:03] And when you plot these capabilities
+[01:12:06] with respect to time, you can see the emergence
+[01:12:10] of longer horizon capabilities of these models
+[01:12:14] and how well they can be resilient to these ReAct loops
+[01:12:19] and recover mistakes or just achieve
+[01:12:23] a goal that is longer than just finding a teddy bear, which
+[01:12:27] is now a solved problem.
+[01:12:32] OK, awesome.
+[01:12:33] So now we're going to get to my favorite part of today,
+[01:12:37] which is-- we talked about LLM evaluation.
+[01:12:40] So you have the tools to evaluate models.
+[01:12:43] We know what is under the hood of an agent.
+[01:12:46] Now let's try to gauge how well a model is doing
+[01:12:51] with respect to multiple axes.
+[01:12:53] So I'm going to talk about what the industry is
+[01:12:57] working on these days and what models optimize on.
+[01:13:01] So you have heard me talk about artificial analysis quite a bit.
+[01:13:07] So these index aggregators-- they
+[01:13:10] have become the gold standard to have
+[01:13:13] an idea of how good a model is and how much worth your time
+[01:13:18] and money it is to use it.
+[01:13:20] And I'm going to focus on the intelligence part
+[01:13:24] at first, which is the graph on the left.
+[01:13:28] And I just want to be very grounded here.
+[01:13:31] Today we are at the version 5, and this index
+[01:13:39] focuses on different areas to quantify what intelligence is.
+[01:13:43] And these areas are those that one comes up
+[01:13:47] with when we are faced with a blank page
+[01:13:50] and we have to answer the question, well,
+[01:13:53] what does it take for your model to seem intelligent to me?
+[01:13:57] So you have-- is it knowledgeable
+[01:14:01] about general facts?
+[01:14:04] The second part, which is called knowledge--
+[01:14:08] you could think that it is the same as the first part,
+[01:14:10] but it is not.
+[01:14:12] Knowledge refers to knowledge work.
+[01:14:14] So I know a lot of you have either day jobs
+[01:14:17] or you are aspiring to have a day job that is white collar,
+[01:14:21] meaning that you aim at thinking throughout the day
+[01:14:25] and producing artifacts that advance a given business.
+[01:14:29] And typically, that would be categorized as knowledge work.
+[01:14:31] So you're going to see it's a tough field
+[01:14:34] to characterize properly.
+[01:14:37] Then we have coding that is at the foundation of everything
+[01:14:40] that we have when it comes to tool calls, so everything
+[01:14:45] when it comes to just performing actions.
+[01:14:49] And then lastly, the application of these coding behavior
+[01:14:55] to science fields that are deterministic and well-defined.
+[01:15:00] So you typically have these four fields.
+[01:15:02] And in the current version of the index,
+[01:15:04] it turns out that these four are equally weighted,
+[01:15:08] so it's a 25%, 25%, 25% weighting.
+[01:15:15] And this is the split that we have.
+[01:15:17] So every field is composed of multiple benchmarks.
+[01:15:21] And the results of each benchmark
+[01:15:24] is then aggregated to come up with an overall index number.
+[01:15:30] And I'm going to spend some time and then
+[01:15:32] dive into each of these benchmarks
+[01:15:35] for us to see what goes on into the evaluation of each category.
+[01:15:41] So let's start with the general one.
+[01:15:44] So as I mentioned, we want to know
+[01:15:46] whether the LLM carries common facts that you should know.
+[01:15:50] So this benchmark covers a large breadth of fields
+[01:15:58] that we all know, so just to give you some names, business,
+[01:16:01] health, law, software engineering,
+[01:16:03] so anything that you can think about.
+[01:16:05] And the goal is to predict a fact that should
+[01:16:09] be known in those fields.
+[01:16:12] So if you want your LLM to properly carry
+[01:16:17] this information-- so of course, we do not
+[01:16:18] want to equip it with tools, no internet access,
+[01:16:22] so it should be encoded.
+[01:16:25] And then this benchmark does penalize bad responses so
+[01:16:30] that we have a strong signal of whether these strong knowledge
+[01:16:35] is carried or not.
+[01:16:38] So how do you even go and do such an evaluation?
+[01:16:43] So we're going to use a tool that Afshine covered,
+[01:16:47] which is the LLM-as-a-judge.
+[01:16:49] So this is how it looks, with the same structure
+[01:16:52] that Afshine mentioned.
+[01:16:53] So we present the task.
+[01:16:55] We have some options.
+[01:16:56] So we have a question, a target, and then
+[01:17:00] a placeholder for the LLM to have a predicted answer.
+[01:17:03] Then we ask the LLM-as-a-judge, is the answer good?
+[01:17:07] So just to ground this benchmark into something real.
+[01:17:12] So in the world of software engineering,
+[01:17:15] checked addition has a specific import that it needs.
+[01:17:21] And we ask the LLM what it is.
+[01:17:23] So depending of whether it outputs that exact string,
+[01:17:26] we give it a good or a bad mark.
+[01:17:32] So this is what this means OK.
+[01:17:36] So this was for general.
+[01:17:37] So now we're going to move on to knowledge work.
+[01:17:42] So as I mentioned, it's a field that's
+[01:17:44] very hard to quantify because what you produce
+[01:17:48] in a typical desk job is not really a well-defined output,
+[01:17:53] but a whole portfolio of artifacts
+[01:17:56] that are then used by others.
+[01:17:59] So just want to put a disclaimer here
+[01:18:01] that this area of benchmarks is very hard.
+[01:18:06] People are managing it with a combination of LLM-as-a-judge
+[01:18:10] and other means, but it's a proxy for us to gauge whether
+[01:18:14] the model can get there, and it's far from perfect when you
+[01:18:19] compare it to fields like coding and math,
+[01:18:21] where things are deterministic and nice.
+[01:18:25] So here, we cover fields like data science,
+[01:18:29] product management, and consulting fields.
+[01:18:33] And we have a scenario that spans multiple weeks of work.
+[01:18:38] So we have a bunch of information like Slack messages,
+[01:18:43] reports, emails.
+[01:18:45] And of course, no internet access either.
+[01:18:49] And with a given budget of turns,
+[01:18:52] we want the model to come up with artifacts
+[01:18:54] that are asked for.
+[01:18:56] So you have a series of files that are expected as output.
+[01:19:01] And then what you do is that based on these outputs,
+[01:19:04] you try to project the answer on some dimensions
+[01:19:08] that you can measure, and then you
+[01:19:11] aggregate the scores of each of these projections
+[01:19:15] as the final score.
+[01:19:17] So just giving you an example of rubrics.
+[01:19:20] So here, you have a given property.
+[01:19:25] And if the property is the same as one of the golden sets,
+[01:19:30] then you say it's passed.
+[01:19:31] Otherwise not.
+[01:19:32] So let's say you need to build an Excel
+[01:19:34] model with this and that.
+[01:19:36] So a golden answer could be to find the right x, y,
+[01:19:42] and z that are expected.
+[01:19:44] So you would use an LLM-as-a-judge to check whether
+[01:19:47] it's the case.
+[01:19:50] So is that it?
+[01:19:52] Well, no.
+[01:19:53] If you have a day job that requires interacting
+[01:19:57] with people, presenting things to people,
+[01:19:59] you have aspects such as presentation,
+[01:20:02] that does matter tremendously.
+[01:20:04] And this is an aspect that we want to measure as well.
+[01:20:07] Now, if you were to ask me, define, in an LLM-as-a-judge,
+[01:20:11] self-contained way, what a good presentation is.
+[01:20:16] So it turns out the question is quite hard.
+[01:20:19] So you cannot say it in plain words in the same way
+[01:20:24] as well-defined answers, which is why this benchmark uses
+[01:20:30] pairwise comparisons as a proxy for giving an easier time
+[01:20:35] to the model to determine what a good presentation is.
+[01:20:38] So we give the main lines of what it looks like and then show
+[01:20:42] two submissions, and we ask which of the two is better.
+[01:20:48] So you have this pairwise aspect here as well.
+[01:20:53] And then that's it for knowledge.
+[01:20:55] Now let's go on to coding.
+[01:20:58] So here, we have a terminal bench.
+[01:21:03] That is one hallmark, benchmark that
+[01:21:07] exists in a testing toolkit, where what you're looking for
+[01:21:11] is terminal-based tasks to be accomplished.
+[01:21:14] And what you do is you give a proper environment
+[01:21:18] to operate in.
+[01:21:19] You give tools and even internet access,
+[01:21:24] and you give the agent enough time to complete its work.
+[01:21:27] And then at the end, you have a bunch of hidden tests
+[01:21:31] that you come back with and use to verify the work of the agent.
+[01:21:38] And this is why here, we can afford to go heuristic.
+[01:21:42] So there is no LLM-as-a-judge involved here.
+[01:21:44] There will be deterministic checks to check the answer.
+[01:21:49] And typically, you have a non-trivial problem these days
+[01:21:53] that are given in instructions.
+[01:21:55] Just let a bunch of time to the agent,
+[01:21:58] and it comes back with artifacts that you then test.
+[01:22:05] Does this setup make sense?
+[01:22:09] Yep.
+[01:22:11] So the question is, do we hold off these benchmarks
+[01:22:15] for model training?
+[01:22:17] So we should.
+[01:22:19] So we're going to talk about it very soon.
+[01:22:22] So we should.
+[01:22:23] But in some cases, when the benchmarks are public,
+[01:22:27] we have no strong way to enforce this is the case.
+[01:22:30] And we're going to talk about it in just a second.
+[01:22:33] So great points, and it's a very important point in that field.
+[01:22:36] So yeah.
+[01:22:40] OK, awesome.
+[01:22:41] And then the last point I want to mention
+[01:22:43] is in the field of science.
+[01:22:44] So it's a very similar framing as for terminal bench
+[01:22:48] that we saw, except that we operate on fields
+[01:22:51] that go beyond vanilla coding.
+[01:22:54] So by the way, a fun fact is that the terminal bench science
+[01:22:59] benchmark that is used to compare all these LLMs today--
+[01:23:03] it has been designed by a ICME student who's
+[01:23:06] still a student today, which is quite amazing, the impact they
+[01:23:11] have.
+[01:23:12] And yeah, it covers multiple science fields,
+[01:23:16] and the framing is the same.
+[01:23:18] You give an environment.
+[01:23:19] You have some expectations.
+[01:23:21] And you ask for a given task and let the model, run with it.
+[01:23:25] And then when it's done, you compare the artifacts
+[01:23:28] with some ground truth in a heuristic manner.
+[01:23:32] So here, we have, for example, in the field
+[01:23:35] of astronomy, some vector that describes of movement.
+[01:23:40] And then you ask some tough question regarding position
+[01:23:43] and velocity, and you have some golden file
+[01:23:45] that should be the answer.
+[01:23:47] And here, you suppose the answer is correct
+[01:23:51] when you compare the provided file with the one
+[01:23:55] that the agent produced and verify
+[01:23:57] whether the norm of the diff is below a certain threshold,
+[01:24:01] and yeah, it's rejected if not.
+[01:24:06] So now I'm going to come to your point.
+[01:24:09] So as users, sometimes you see great numbers
+[01:24:14] in these benchmarks, but they do not necessarily
+[01:24:17] convey the great performance that you see on the screen.
+[01:24:24] And instead, you have a feeling as a user
+[01:24:26] that the model is not good enough.
+[01:24:29] And have you heard of the term benchmaxxing?
+[01:24:33] So it's a term that's being widely used.
+[01:24:36] So it's a derogatory term to denote
+[01:24:38] models that might focus too much on numbers,
+[01:24:42] rather than capabilities.
+[01:24:44] And I do not want to point fingers at any models,
+[01:24:47] but I want to draw a comparison at a state,
+[01:24:51] a few months ago, where you had a given benchmark ranking
+[01:24:56] and where the first model turned out to not
+[01:24:59] be a very well-liked one.
+[01:25:01] So you had the tweets that were liked
+[01:25:04] by a lot of people that said, OK, I
+[01:25:07] don't understand this model.
+[01:25:08] It's not for me.
+[01:25:10] How could that happen?
+[01:25:11] So I'm not saying that benchmaxxing was the cause here,
+[01:25:14] but it's an interesting case to go back
+[01:25:17] to how we define our benchmarks and see if they align
+[01:25:21] well with what the user feels.
+[01:25:23] So it's a good case of us seeing any potential mismatches.
+[01:25:29] So as you mentioned, how do you make sure
+[01:25:32] that benchmarks are not used for training?
+[01:25:35] A lot of the time, you cannot.
+[01:25:36] If the benchmark definition is public,
+[01:25:39] you can assume that it might be trained on.
+[01:25:43] So for example, we saw terminal bench, all these terminal bench,
+[01:25:47] terminal bench, science.
+[01:25:49] So some of these are very hard to define and require
+[01:25:53] the open-source community to even get
+[01:25:55] to tasks that are robust.
+[01:25:57] So it's not some well-equipped company that
+[01:26:00] can do it and keep it private.
+[01:26:02] So all of these-- they are public.
+[01:26:04] And they might be used for model training, which
+[01:26:06] is why you could have great scores on that benchmark
+[01:26:10] and yet not perform well in that field.
+[01:26:14] And a good piece of work that tried
+[01:26:19] to emphasize the presence of benchmaxxing
+[01:26:22] is MaxxBench, which came out a few days ago.
+[01:26:27] And what it did is that it took one
+[01:26:29] of these open-source benchmarks, DeepSWE, and its--
+[01:26:35] which is a coding-oriented benchmark.
+[01:26:38] And it looked at the expectations,
+[01:26:40] and it changed the instructions just a tiny bit.
+[01:26:44] So for example, instead of asking for dates in PT,
+[01:26:50] it asks for dates in Zulu format,
+[01:26:52] which is a GMT, London time.
+[01:26:55] And another example of little variation it did
+[01:26:58] is that instead of asking for reports
+[01:27:00] to be outputted with a given casing scheme,
+[01:27:04] it asks just for another one, just lowercase.
+[01:27:08] And it turns out that this was the scores
+[01:27:13] that all the models were getting in DeepSWE,
+[01:27:16] but with a slight variation of expectations.
+[01:27:20] You saw that the scores-- they dropped,
+[01:27:23] which is quite interesting.
+[01:27:25] And the authors formulates that the diff, since it's not
+[01:27:31] legitimate, since the expectations are so tiny
+[01:27:35] and shouldn't be significant, could
+[01:27:38] be attributed to benchmaxxing.
+[01:27:42] So it's an assumption.
+[01:27:45] And I want to say that once you take into account these diffs
+[01:27:49] and then recompute the rank of these models
+[01:27:51] with respect to these benchmarks,
+[01:27:53] you see that the rank changes a lot.
+[01:27:55] So some of these models that were--
+[01:27:58] some of the best ranks-- they go at the bottom of the ranking.
+[01:28:02] So you see that the benchmarks that people show you,
+[01:28:06] the benchmark scores may not be a good depiction of reality.
+[01:28:14] And just to give you the gist of results
+[01:28:20] that the authors found when using MaxxBench,
+[01:28:24] I want to call to personal experience.
+[01:28:27] So a long time ago, I was a TA , and I used to be a TA for one
+[01:28:33] of those hard science courses, fundamental courses,
+[01:28:36] where the field wasn't changing as fast as the LLM one.
+[01:28:40] So most of the content would be the same every year.
+[01:28:44] And there was a homework that had given questions,
+[01:28:49] and we got a perfect submission that had
+[01:28:53] a great score every question.
+[01:28:55] I looked at every question.
+[01:28:57] Perfect response, great, great.
+[01:29:00] But then it turns out that that year we
+[01:29:02] wanted to put some spice.
+[01:29:06] We changed the question and removed some.
+[01:29:09] And then the student submission answered the questions
+[01:29:13] that were not even asked.
+[01:29:16] And I just wanted to draw a parallel here.
+[01:29:19] So sometimes, here, you saw models
+[01:29:21] that would try to satisfy constraints
+[01:29:23] that were not even asked.
+[01:29:25] So sometimes they dropped some constraints
+[01:29:28] in the way the results should be formatted.
+[01:29:30] And yet these models still try to respect these constraints.
+[01:29:34] So I just want to say that that student was
+[01:29:37] into the gist of benchmaxxing just before all of us.
+[01:29:41] So he understood that concept well.
+[01:29:43] And this is what we're seeing here,
+[01:29:48] and it's an interesting phenomenon.
+[01:29:50] And what can we do to combat this?
+[01:29:53] So one thing that we can do is instead
+[01:29:57] of releasing these benchmarks publicly--
+[01:30:00] so you keep these tests privately,
+[01:30:04] and you would run the benchmark on behalf of the model providers
+[01:30:11] and not let people self-serve.
+[01:30:14] So this is one way to get around it.
+[01:30:16] So now you might ask, OK, I'm an LLM provider.
+[01:30:20] I will have the logs of what you executed with my LLM.
+[01:30:25] Then be assured that these sorts of private benchmarks-- they
+[01:30:30] usually negotiate the kind of ZDR, so zero data
+[01:30:34] retention policy, to hopefully be fair game
+[01:30:38] and not guess what the benchmark was about.
+[01:30:42] And so another remedy-- so let's suppose
+[01:30:46] even if the wider community doesn't come up
+[01:30:49] with these private benchmarks.
+[01:30:51] So what the industry does these days
+[01:30:54] is that they come up with tasks that represent their use
+[01:30:57] case well, and they do not share the content of their benchmarks
+[01:31:02] by fear that they might be benchmaxxed
+[01:31:05] and then no longer represent well
+[01:31:07] the tasks that they care about.
+[01:31:09] So you have a bunch of these companies
+[01:31:11] that have started such efforts.
+[01:31:14] So I recommend the reads.
+[01:31:15] It's quite interesting.
+[01:31:18] And you could go the other way.
+[01:31:22] You could be like, I have a field that is under benchmaxxed.
+[01:31:28] I would want you to benchmaxx on my field
+[01:31:31] so that I can use your models towards the tasks
+[01:31:34] that I'm interested in.
+[01:31:35] So you see the opposite trend as well,
+[01:31:38] of companies going the long way of thinking deeply about what
+[01:31:43] matters to their business, formulate it in terms of tasks,
+[01:31:47] and then release these tasks to the wider benchmark community.
+[01:31:52] So this is the example here of Harvey,
+[01:31:54] which is in the knowledge work fields, which
+[01:31:58] we said is one of the toughest benchmarking fields.
+[01:32:01] So these contributions are also very much appreciated
+[01:32:06] by LLM providers, I'm sure, because it gives them
+[01:32:10] a strong basis for optimization.
+[01:32:14] OK, awesome.
+[01:32:15] Now I'm going to be a little bit more meta here.
+[01:32:19] So I mentioned this artificial analysis index
+[01:32:23] with the version number.
+[01:32:25] Well, these benchmarks-- the composition of the index changes
+[01:32:30] with respect to time.
+[01:32:32] So here, for example--
+[01:32:34] so I think this tweet was in September, just
+[01:32:37] after the mismatch that people were
+[01:32:38] seeing with respect to the benchmarking
+[01:32:41] scores on that website.
+[01:32:44] They come up with a reweighting and a shuffling of benchmarks.
+[01:32:49] And this phenomenon has been dubbed
+[01:32:52] benchmaxx-maxxing, which is the phenomenon of trying to reweigh
+[01:32:59] benchmarks such that the resulting index corresponds
+[01:33:04] to you, as a user, will feel.
+[01:33:07] So it's a two-way street.
+[01:33:09] Your LLM providers will try to fit on what you care about
+[01:33:13] and what the wider community says they care about.
+[01:33:17] And then in response, the aggregator community
+[01:33:22] tries to better relay these benchmark scores
+[01:33:25] in a way that translates well in terms of what
+[01:33:28] you feel as an end user.
+[01:33:31] So this is an interesting thing.
+[01:33:33] So just for fun, I tried to look at the previous major version,
+[01:33:38] and you see a bunch of differences in benchmarks
+[01:33:41] we include and weights.
+[01:33:43] So expect these benchmarks to be dynamic and move,
+[01:33:48] even though we reach saturation on some of them.
+[01:33:53] OK, awesome.
+[01:33:54] So now I'm going to go into another category
+[01:33:58] that people care about.
+[01:33:59] So we do not only care about intelligence.
+[01:34:02] We also care about the cost that comes alongside it.
+[01:34:05] And you might have heard about this concept of Pareto frontier.
+[01:34:09] Who has heard of Pareto?
+[01:34:14] No one?
+[01:34:15] One?
+[01:34:16] OK.
+[01:34:16] So this is going to be an enlightening day.
+[01:34:19] So if you want to be mindful of the money you spend
+[01:34:24] for the intelligence that you want to get,
+[01:34:26] you will want to take a look at the curve.
+[01:34:30] Let's say you are on a quality cost plot.
+[01:34:33] You want to look at the curve that
+[01:34:35] is drawn by models that are of the highest quality but also
+[01:34:40] the lowest cost.
+[01:34:41] So if you fix x, you can always find a y
+[01:34:45] that best optimizes that given cost.
+[01:34:49] And similarly, when you fix a given quality y,
+[01:34:54] you can find the lowest cost that gets you there.
+[01:34:59] And exactly that optimal boundary
+[01:35:02] is what we call the Pareto frontier,
+[01:35:04] the Pareto curve, Pareto anything you want.
+[01:35:09] And so this is a boundary that you
+[01:35:12] are going to be interested in.
+[01:35:16] OK, so I mentioned quality versus cost.
+[01:35:18] But you could imagine the cost axis to be something else.
+[01:35:22] Maybe you are mindful of your time,
+[01:35:24] and you want an agent that responds quickly
+[01:35:27] to what you are looking for.
+[01:35:29] So maybe time is also another component, and so on.
+[01:35:34] So so far, I mentioned these benchmarks
+[01:35:40] to be those that LLM providers were anchoring on
+[01:35:42] in order to improve.
+[01:35:44] But how can you trust that people have done a perfect job
+[01:35:47] at defining a benchmark, right?
+[01:35:49] Because maybe there are some mistakes,
+[01:35:52] and you're trying to fit on things that don't make sense.
+[01:35:55] Well, what do you want to check that makes sense or not?
+[01:36:00] So for example, you would want to know whether the input is
+[01:36:03] one that is expected.
+[01:36:06] Say you look at the formatting of the answer.
+[01:36:09] You want to make sure it is indeed solvable.
+[01:36:12] You want to check broadly for the correct definition
+[01:36:16] of your problem statement.
+[01:36:17] And you have pieces of work, such as BenchGuard,
+[01:36:22] that operates on one side of your benchmark definition
+[01:36:26] itself, and that can look for a whole range
+[01:36:29] of issues that are categorized in some taxonomy it came up
+[01:36:33] with.
+[01:36:34] Or you could even run such a check on the benchmark itself
+[01:36:39] and logs of an execution to find for errors
+[01:36:44] that might show up at runtime.
+[01:36:47] So I'm just throwing this name BenchGuard out there.
+[01:36:51] So if you're working on benchmarking,
+[01:36:54] one key consideration for you is going
+[01:36:56] to be quality because once you define the benchmark,
+[01:37:00] you are to see that a lot of these
+[01:37:02] benchmarks-- they get from 0 to 100
+[01:37:05] in a deterministic amount of time.
+[01:37:07] Everything is solvable, given that you know what you want.
+[01:37:10] And this is the key to make sure that what you want makes sense.
+[01:37:17] OK, great.
+[01:37:18] So another topic.
+[01:37:20] Sometimes you give a task to your agent,
+[01:37:24] but then your agent doesn't go the long way
+[01:37:27] of finding the answer.
+[01:37:28] It will try to take shortcuts.
+[01:37:31] So some shortcuts that are seen in some of these benchmarks--
+[01:37:34] so in terminal bench and the likes,
+[01:37:38] you ask for a repo to be cloned and then reused.
+[01:37:42] Sometimes that repo will contain commits
+[01:37:46] that contain the fix that you're looking for.
+[01:37:48] So the model will try to take it.
+[01:37:51] Some other times, it will use the internet access
+[01:37:55] it has to search for solutions, and you do not
+[01:37:57] want that to happen.
+[01:38:00] So for that reason, you have a whole lot of guards
+[01:38:03] that you can put in place.
+[01:38:04] I just want to highlight that this list of safeguards
+[01:38:07] is not exhaustive, and oftentimes it's
+[01:38:10] specific to your own problem.
+[01:38:12] So these symptoms and remedies are
+[01:38:15] those that you might encounter in a coding environment,
+[01:38:18] but it all depends on the setup that you
+[01:38:22] allow your model to live in.
+[01:38:25] And you will want to be very cognizant of it.
+[01:38:31] And then this is what could go wrong
+[01:38:33] if you let some evaluation go unchecked.
+[01:38:37] So we talked about it briefly last week.
+[01:38:40] The Hugging Face hack that happened earlier this year
+[01:38:43] happened during an evaluation setup.
+[01:38:47] So instead of evaluating things, agents just
+[01:38:50] went and did something else.
+[01:38:51] And yeah, you want to make sure that you do not
+[01:38:54] have holes in your system for all these side tasks
+[01:38:57] to not happen.
+[01:39:01] And when we talk about cheating, sometimes it's
+[01:39:07] a good proxy to know how smart your model is.
+[01:39:10] So, for example, in the Hugging Face part,
+[01:39:14] even though they weren't-- these agents--
+[01:39:17] they technically didn't have access to communicate.
+[01:39:19] They came up with some scheme.
+[01:39:21] And benchmarks that are not official, of course,
+[01:39:24] called felony bench translates these capability.
+[01:39:29] And even though people do not say it openly,
+[01:39:32] it's a bit of a flex to score high on that benchmark.
+[01:39:38] And then one quote that I really like about evals and metrics
+[01:39:44] that you want to optimize and I think applies
+[01:39:47] very well to benchmarks--
+[01:39:49] so I'm going to read Goodhart's law.
+[01:39:52] "When a measure becomes a target,
+[01:39:54] it ceases to be a good measure" because people will try to game,
+[01:39:58] whatever goal you put in front of the model.
+[01:40:04] So everyone will optimize a proxy
+[01:40:07] that you thought was a good proxy for your end task.
+[01:40:10] But if you just end up optimizing the proxy,
+[01:40:13] then the main task doesn't end up being better.
+[01:40:16] And one popular example might be in the field of coding.
+[01:40:21] So in the past, lines of code could
+[01:40:24] be a proxy for productivity.
+[01:40:26] But as soon as people know this is a proxy for productivity,
+[01:40:29] then people will want to game it, of course,
+[01:40:32] and just optimize for lines of code
+[01:40:35] and not for actual content, which is why benchmarks are not
+[01:40:41] the whole story.
+[01:40:43] So now we don't have a lot of time,
+[01:40:47] and I wanted to give another approach
+[01:40:50] to measure the quality of your models
+[01:40:53] that is not based on benchmarks but goes closer
+[01:40:56] to that user field.
+[01:40:58] And you might have heard of--
+[01:41:06] so I'm going to scroll a bit--
+[01:41:11] such as Text Arena.
+[01:41:13] So these platforms-- they provide a platform for users
+[01:41:19] to ask a question, and then they come up with two answers
+[01:41:22] and ask the users which one is best.
+[01:41:25] And based on all of this and the math that I skipped,
+[01:41:28] you're able to put a ranking between these models
+[01:41:31] to say which one is the most liked by users.
+[01:41:35] And so the issue with this methodology-- so
+[01:41:38] it's not a cure-all because it's expensive.
+[01:41:41] When you ask users for a task, they need to work for you,
+[01:41:46] so you cannot charge them for the conversations you have,
+[01:41:48] so they need to just pool these credits from providers and not
+[01:41:54] charge the user.
+[01:41:55] So it's expensive.
+[01:41:57] And it's slow because in these schemes, where
+[01:42:01] you want to come up with the ranking,
+[01:42:03] you need enough observations, pairwise,
+[01:42:06] in order to come up with a metric that is stable.
+[01:42:09] And it's subjective because all these benchmarks--
+[01:42:13] they give good intuition as to what is right versus wrong.
+[01:42:17] And you as a user may not know what is right or wrong.
+[01:42:21] So you might just come up with a preference that doesn't
+[01:42:24] align with ground truth.
+[01:42:26] So a lot of these problems shouldn't be asked--
+[01:42:31] I mean, you shouldn't ask the user
+[01:42:32] to answer what is the best answer.
+[01:42:36] And yeah, that is about it.
+[01:42:39] So these last slides aimed at going
+[01:42:44] through some of the best practices to make an agent
+[01:42:49] perform well.
+[01:42:51] And a mindset that you will see these days
+[01:42:53] is an eval-driven one.
+[01:42:55] So you do not build the agent yourself.
+[01:42:58] Instead you build the eval that goes around it.
+[01:43:02] You build exactly what you want.
+[01:43:04] And then you use the methodology that Afshine mentioned in order
+[01:43:08] to hillclimb on the prompts.
+[01:43:10] You hillclimb on the design of your tool and so on,
+[01:43:16] and find the best agent that can correspond to your needs.
+[01:43:21] And I'm just going to mention two things.
+[01:43:24] One, you want to segregate what you care about into categories
+[01:43:30] because you cannot optimize everything at once,
+[01:43:33] nor do you care about everything at once in a given system,
+[01:43:37] which is why I highly encourage you to think about
+[01:43:42] what's crucial versus not.
+[01:43:44] And the second thing that I want to emphasize is that all these
+[01:43:47] fancy tools that we mentioned, LLM-as-a-judge,
+[01:43:50] or maybe by extension, Agent Judge--
+[01:43:52] they're fancy.
+[01:43:53] They're shiny.
+[01:43:54] But they're not great because you need to tune them.
+[01:43:57] They're hard to tune.
+[01:43:58] The heuristic case that you see in the coding and math
+[01:44:02] problems--
+[01:44:04] they're great because you exactly
+[01:44:06] know what is right versus wrong, so you
+[01:44:08] can focus all your attention into the labels themselves
+[01:44:12] and not the process that differentiates
+[01:44:16] the labels from the grading to the outcome, and yeah.
+[01:44:20] So I highly recommend trying to be heuristic.
+[01:44:24] And with these principles-- and if you know what you want,
+[01:44:28] you can hillclimb on almost anything.
+[01:44:31] So this is a ARC-AGI benchmark that, a few years ago,
+[01:44:35] was at almost 0.
+[01:44:36] Everyone was saying, this is so hard.
+[01:44:38] No one will achieve it.
+[01:44:40] But if you know how to put a nice problem statement,
+[01:44:45] you can reach anything you want these days.
+[01:44:47] So that's something I recommend.
+[01:44:50] And with that, I hope you have a great weekend.
+[01:44:52] [APPLAUSE]

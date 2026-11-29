@@ -1,0 +1,308 @@
+concepts:
+  - name: Policy Gradients
+    aliases: [policy gradient, vanilla policy gradient, REINFORCE-style gradient]
+    definition: >-
+      Gradient of the expected-reward objective J(theta) = E_{tau ~ pi_theta}[R(tau)], equal to
+      E[R(tau) * grad log pi_theta(tau)]. It increases the probability of actions with positive
+      reward and decreases those with negative reward. For LLMs it is applied via gradient
+      ascent (theta <- theta + alpha * grad J) on freshly sampled completions.
+    tags: [reinforcement-learning, optimization]
+    timestamps: ["14:57", "20:03", "24:31"]
+    relations:
+      - target: Log-Derivative Trick
+        type: uses
+        note: The trick turns the gradient of an integral into an expectation under the policy
+      - target: Reward Baseline
+        type: related_to
+        note: Without a baseline the vanilla estimator has high variance
+
+  - name: Log-Derivative Trick
+    aliases: [score function trick, likelihood ratio trick]
+    definition: >-
+      The identity grad log f = grad f / f, rearranged as grad pi_theta = pi_theta * grad log pi_theta.
+      Substituting it into the gradient of the expected reward lets the gradient be written as
+      an expectation over samples from the policy, which can be estimated from rollouts.
+    tags: [math, reinforcement-learning]
+    timestamps: ["18:44", "20:41"]
+    relations:
+      - target: Policy Gradients
+        type: prerequisite_for
+        note: Core step in deriving the policy gradient
+
+  - name: Importance Sampling Ratio
+    aliases: [rho, probability ratio, IS ratio]
+    definition: >-
+      The ratio rho = pi_theta(tau) / pi_old(tau) used to rewrite an expectation under the current
+      policy as an expectation under a fixed sampling policy. Because generation is sequential
+      and expensive while scoring a known completion is a cheap parallel pass, completions can be
+      generated once and reused across several updates. Papers often call it r; the course writes rho
+      to avoid confusion with reward.
+    tags: [reinforcement-learning, efficiency]
+    timestamps: ["25:53", "29:46", "52:06"]
+    relations:
+      - target: PPO
+        type: component_of
+        note: PPO optimizes E[rho * A] over a batch from pi_old
+      - target: Clipped Surrogate Objective
+        type: related_to
+        note: Clipping bounds rho to [1-eps, 1+eps]
+
+  - name: Reward Hacking
+    aliases: [reward gaming, specification gaming]
+    definition: >-
+      When a policy exploits flaws in an imperfect reward signal or model instead of pursuing the
+      real objective. The lecture's analogy is a lecturer optimizing applause intensity by telling
+      unrelated jokes for two hours. It is one reason to keep the RL-tuned policy close to the
+      reference policy.
+    tags: [reinforcement-learning, alignment]
+    timestamps: ["38:02", "38:48"]
+    relations:
+      - target: KL Divergence
+        type: related_to
+        note: A KL penalty to pi_ref limits drift that enables hacking
+      - target: On-Policy Distillation
+        type: contrasts_with
+        note: OPD has no reward model, so there is nothing to hack
+
+  - name: Token-Level Credit Assignment
+    aliases: [credit assignment, per-token credit]
+    definition: >-
+      Attributing a completion-level reward to the individual tokens or reasoning steps that
+      caused it. With outcome-only rewards, every token gets the same signal, so a correct answer
+      reached through wrong steps (Teddy "climbing out" of a sealed box) reinforces the wrong steps
+      too. PPO's value function provides it, GRPO lacks it, and on-policy distillation restores it
+      via a teacher.
+    tags: [reinforcement-learning, reasoning]
+    timestamps: ["36:16", "37:24", "01:25:20"]
+    relations:
+      - target: Value Function
+        type: related_to
+        note: Value differences give token-level advantages in PPO
+      - target: Process Reward Model
+        type: related_to
+        note: Process supervision needs costly step-level labels
+
+  - name: PPO
+    aliases: [Proximal Policy Optimization]
+    definition: >-
+      RL algorithm that maximizes the importance-weighted advantage while staying proximal to the
+      previous policy. It uses a jointly trained value function to compute token-level advantages
+      (via GAE), clips the ratio pi_theta/pi_old, and typically adds a KL penalty to the reference
+      policy (often folded into the reward). The main drawback is the hassle of training and
+      hosting the value model.
+    tags: [reinforcement-learning, rlhf, preference-tuning]
+    timestamps: ["40:40", "51:04", "01:11:44"]
+    relations:
+      - target: Value Function
+        type: uses
+        note: Value model trained jointly with the policy
+      - target: Clipped Surrogate Objective
+        type: uses
+        note: Limits per-iteration policy change
+      - target: Reinforcement Learning from Human Feedback
+        type: enables
+        note: Classic optimizer for RLHF preference tuning
+      - target: Group Relative Policy Optimization
+        type: contrasts_with
+        note: GRPO removes the value function
+
+  - name: Value Function
+    aliases: [value model, critic]
+    definition: >-
+      A token-level function V(x, y_<t) that estimates the expected final reward if decoding
+      continues from a prompt and partial completion by sampling from the current policy. It is
+      trained to predict the end-of-completion reward, and must be trained jointly with the policy
+      because its target depends on that policy. In PPO it often shares a backbone with the policy.
+    tags: [reinforcement-learning]
+    timestamps: ["44:54", "45:38", "50:00"]
+    relations:
+      - target: Advantage Function
+        type: enables
+        note: Naive advantage = V_t - V_{t-1}
+      - target: Q-Value Function
+        type: related_to
+        note: State-value counterpart of the action-value function
+
+  - name: Advantage Function
+    aliases: [advantage, A_t]
+    definition: >-
+      Measures how much better a response or token is than what would be expected for that
+      prompt, i.e. reward relative to a baseline. In PPO it is computed per token from value
+      estimates (worked example "box": 0.95 - 0.7 = +0.25, refined by GAE). In GRPO it is the
+      group-standardized reward (r_i - mean) / std.
+    tags: [reinforcement-learning, variance-reduction]
+    timestamps: ["41:43", "44:23", "01:10:37"]
+    relations:
+      - target: Reward Baseline
+        type: uses
+        note: Subtracting a baseline reduces gradient variance
+      - target: PPO
+        type: component_of
+        note: PPO maximizes advantages instead of raw rewards
+
+  - name: Clipped Surrogate Objective
+    aliases: [PPO clipping, ratio clipping, clip objective]
+    definition: >-
+      The objective min(rho*A, clip(rho, 1-eps, 1+eps)*A). For positive advantage it removes the
+      incentive to push rho above 1+eps, and for negative advantage below 1-eps, creating a
+      zero-gradient region so the policy cannot move too far from pi_old in one iteration. Using
+      different lower and upper eps encourages exploration of low-probability tokens.
+    tags: [reinforcement-learning, stability]
+    timestamps: ["53:04", "56:06", "01:23:42"]
+    relations:
+      - target: Importance Sampling Ratio
+        type: uses
+        note: Bounds the ratio pi_theta/pi_old
+      - target: KL Divergence
+        type: related_to
+        note: Complementary constraint; clipping is relative to pi_old, KL to pi_ref
+
+  - name: KL Divergence
+    aliases: [Kullback-Leibler divergence, KL penalty]
+    definition: >-
+      KL(p||q) = sum_x p(x) log(p(x)/q(x)), an asymmetric measure of how bad it is to approximate
+      p with q in a world governed by p. In RL fine-tuning, beta * KL(pi_theta || pi_ref) penalizes
+      drift from the fixed SFT reference. This beta is the same beta that appears in DPO. Full KL
+      over the vocabulary is expensive, so estimators are used.
+    tags: [math, reinforcement-learning, regularization]
+    timestamps: ["57:55", "58:45", "01:30:53"]
+    relations:
+      - target: Reverse KL Divergence
+        type: related_to
+        note: Swapping arguments gives the mode-seeking reverse KL
+      - target: DPO
+        type: related_to
+        note: DPO's beta equals the KL-penalty coefficient
+
+  - name: Group Relative Policy Optimization
+    aliases: [GRPO]
+    definition: >-
+      Policy optimization that samples G completions per prompt and uses the group-standardized
+      reward A_i = (r_i - mean(r)) / std(r) as a completion-level advantage, removing the value
+      function. It keeps PPO-style ratio clipping and puts the KL penalty to pi_ref directly in the
+      objective. With verifiable rewards it needs no reward model either. Its 1/|o_i| normalization
+      causes length inflation, and it lacks token-level credit assignment.
+    tags: [reinforcement-learning, reasoning, rlvr]
+    timestamps: ["01:07:37", "01:10:01", "01:19:48"]
+    relations:
+      - target: PPO
+        type: contrasts_with
+        note: No value model; completion-level instead of token-level advantage
+      - target: Reinforcement Learning with Verifiable Rewards
+        type: enables
+        note: Standard optimizer for reasoning with verifiable rewards
+      - target: DAPO
+        type: related_to
+        note: DAPO fixes GRPO's normalization and clipping
+
+  - name: DAPO
+    aliases: []
+    definition: >-
+      A GRPO follow-up that gives every token equal contribution by normalizing by the total number
+      of tokens across the group's outputs instead of per-response length, removing the bias toward
+      long wrong answers. It is also associated with decoupled (asymmetric) clipping bounds that
+      leave room for low-probability tokens to grow.
+    tags: [reinforcement-learning, reasoning]
+    timestamps: ["01:22:49", "01:23:42"]
+    relations:
+      - target: Group Relative Policy Optimization
+        type: related_to
+        note: Modifies GRPO's length normalization
+      - target: DrGRPO
+        type: related_to
+        note: Alternative fix to the same length bias
+
+  - name: DrGRPO
+    aliases: [Dr. GRPO, GRPO Done Right]
+    definition: >-
+      "GRPO done right": a variant that drops GRPO's per-response 1/|o_i| length normalization, so
+      negative-advantage long responses are no longer under-penalized. The lecture also notes that
+      removing the per-prompt std division avoids a difficulty-dependent bias.
+    tags: [reinforcement-learning, reasoning]
+    timestamps: ["01:23:02", "01:23:22"]
+    relations:
+      - target: Group Relative Policy Optimization
+        type: related_to
+        note: Removes GRPO's normalization terms
+
+  - name: On-Policy Distillation
+    aliases: [OPD]
+    definition: >-
+      The student generates a completion, then a teacher, teacher-forced on the prompt plus student
+      tokens, scores each student token, typically with reverse KL(S||T). This gives dense
+      token-level and on-policy supervision, high compute efficiency (it closes most of the low-LoRA-rank
+      gap after SFT in Thinking Machines' ablations) and nothing to reward-hack. Its limits are that
+      it needs a strong teacher and that the teacher's distribution may be imperfect or incomplete.
+    tags: [distillation, post-training, on-policy]
+    timestamps: ["01:30:23", "01:34:24", "01:36:31"]
+    relations:
+      - target: Reverse KL Divergence
+        type: uses
+        note: Per-token loss between student and teacher distributions
+      - target: Token-Level Credit Assignment
+        type: enables
+        note: Teacher provides per-token signal without a reward model
+      - target: Group Relative Policy Optimization
+        type: contrasts_with
+        note: Teacher distribution instead of true verifiable labels
+
+  - name: Reverse KL Divergence
+    aliases: [reverse KL, KL(S||T)]
+    definition: >-
+      KL with the student as the governing distribution, sum_i s_i log(s_i/t_i). It is forgiving
+      when the student puts little mass where the teacher has mass, but heavily penalizes student
+      mass where the teacher has almost none. Combined with a lower-capacity student, this makes it
+      mode-seeking. The original OPD paper mixed forward and reverse KL.
+    tags: [math, distillation]
+    timestamps: ["01:32:24", "01:33:06", "01:33:43"]
+    relations:
+      - target: KL Divergence
+        type: contrasts_with
+        note: Forward KL(T||S) is the classic distillation direction
+      - target: On-Policy Distillation
+        type: component_of
+        note: Standard OPD loss
+
+  - name: Self-Distillation
+    aliases: [on-policy self-distillation]
+    definition: >-
+      On-policy distillation in which the teacher is the same model, given privileged context such as
+      the complete answer and its derivation in the prompt. Because teacher inputs are
+      teacher-forced, this context can be injected freely, giving an informed token distribution
+      without a separate teacher.
+    tags: [distillation, on-policy]
+    timestamps: ["01:39:31", "01:40:21"]
+    relations:
+      - target: On-Policy Distillation
+        type: example_of
+        note: Removes the need for an external teacher
+
+  - name: Multi-Teacher On-Policy Distillation
+    aliases: [multi-teacher OPD]
+    definition: >-
+      Train per-domain expert models with verifiable-reward RL, then on-policy distill the student
+      against the expert for each domain. This avoids the forgetting and parameter interference seen
+      when post-training RL targets many objectives in a single model, and it was shown to be more
+      efficient.
+    tags: [distillation, post-training]
+    timestamps: ["01:42:12", "01:42:41"]
+    relations:
+      - target: On-Policy Distillation
+        type: example_of
+        note: Uses multiple domain-expert teachers
+      - target: Reinforcement Learning with Verifiable Rewards
+        type: uses
+        note: Experts are trained with RLVR per domain
+
+  - name: Reinforcement Learning with Verifiable Rewards
+    aliases: [RLVR]
+    definition: >-
+      RL where the completion-level reward comes from a deterministic check, such as a known math
+      solution or code passing test cases, rather than a learned reward model. It is mainly used to
+      train reasoning, and pairs naturally with GRPO, where the reward model becomes optional.
+    tags: [reinforcement-learning, reasoning]
+    timestamps: ["11:10", "11:57"]
+    relations:
+      - target: Reinforcement Learning from Human Feedback
+        type: contrasts_with
+        note: RLHF uses a learned Bradley-Terry reward model for subjective quality

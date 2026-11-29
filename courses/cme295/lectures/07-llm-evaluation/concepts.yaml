@@ -1,0 +1,298 @@
+concepts:
+  - name: Cohen's Kappa
+    aliases: [Cohen's kappa metric, kappa statistic, chance-corrected agreement]
+    definition: >-
+      A chance-corrected measure of inter-rater agreement, kappa = (Po - Pe) / (1 - Pe),
+      where Po is the observed agreement rate and Pe is the agreement expected if raters
+      answered at random with their empirical label proportions. It ranges from -1 to 1;
+      around 0.8 indicates good agreement on subjective criteria. Needed because two
+      random raters at p=0.5 already agree 50% of the time.
+    tags: [evaluation, human-evaluation, statistics]
+    timestamps: ["08:47", "12:36", "13:10"]
+    relations:
+      - target: LLM-as-a-Judge
+        type: prerequisite_for
+        note: Reliable human labels are needed to calibrate a judge
+
+  - name: Pass@k
+    aliases: [pass at k, pass@1]
+    definition: >-
+      The probability that at least one of k attempts succeeds, relevant when you can
+      afford multiple attempts and have a verifier (e.g., test cases). Estimated without
+      bias by sampling n >= k outputs with c correct: pass@k = 1 - C(n-c, k) / C(n, k),
+      derived from drawing k failures without replacement. pass@1 reduces to c/n; pass@k
+      rises with temperature up to a sweet spot (~0.8) and degrades past T~1.
+    tags: [evaluation, metrics, code, math, reasoning]
+    timestamps: ["17:15", "18:18", "24:02", "25:20"]
+    relations:
+      - target: Self-Consistency
+        type: contrasts_with
+        note: consensus@k is used when no inference-time verifier exists
+      - target: Sampling Temperature
+        type: related_to
+        note: At T=0 pass@k is flat in k; higher T adds diversity until outputs degrade
+
+  - name: Self-Consistency
+    aliases: [consensus@k, majority voting, cons@k]
+    definition: >-
+      Sampling k answers and returning the most frequent one. Presented as the consensus@k
+      metric for math problems where the answer cannot be verified at inference time, and
+      as a best practice to stabilize non-deterministic LLM judges.
+    tags: [evaluation, metrics, decoding]
+    timestamps: ["28:28", "51:55"]
+    relations:
+      - target: Pass@k
+        type: contrasts_with
+        note: Majority vote needs no verifier, unlike pass@k
+      - target: LLM-as-a-Judge
+        type: enables
+        note: Majority vote over several judgments reduces judge noise
+
+  - name: BLEU
+    aliases: [Bilingual Evaluation Understudy]
+    definition: >-
+      A pre-LLM machine translation metric that computes precision-like n-gram overlap
+      between a generated translation and reference translations, with a brevity penalty
+      so very short outputs cannot score well. Correlated with human ratings but cannot
+      recognize paraphrases and requires human references.
+    tags: [evaluation, metrics, nlp, machine-translation]
+    timestamps: ["29:40", "30:24", "30:41"]
+    relations:
+      - target: METEOR
+        type: contrasts_with
+        note: METEOR adds recall, ordering penalty, and synonym/stem matching
+      - target: LLM-as-a-Judge
+        type: contrasts_with
+        note: Judges need no reference and handle linguistic variation
+
+  - name: METEOR
+    aliases: [Metric for Evaluation of Translation with Explicit Ordering]
+    definition: >-
+      A translation metric combining precision and recall with a fragmentation penalty based
+      on c/u, where c is the number of contiguous matched chunks (lower is better) and u the
+      number of matched unigrams (higher is better). It also matches synonyms and shared
+      stems, but still struggles with very different valid phrasings.
+    tags: [evaluation, metrics, nlp, machine-translation]
+    timestamps: ["31:16", "31:42"]
+    relations:
+      - target: BLEU
+        type: related_to
+        note: Same reference-based n-gram family; ROUGE is another member
+
+  - name: LLM-as-a-Judge
+    aliases: [LaaJ, LLM judge, LLM-as-Judge]
+    definition: >-
+      Using an LLM to grade an output given the prompt, the response and a criterion,
+      returning a (preferably binary) score plus a rationale. It needs no reference, handles
+      linguistic variation, is flexible across tasks, and gives interpretable rationales. Its
+      prompt is built by labeling a small set by hand, setting a precision/recall target, and
+      hill-climbing the prompt (often via a coding agent), with structured outputs for parsing.
+    tags: [evaluation, llm-as-a-judge]
+    timestamps: ["34:09", "35:18", "39:55", "49:25"]
+    relations:
+      - target: Grammar-Constrained Decoding
+        type: uses
+        note: Structured outputs guarantee a parseable score and rationale
+      - target: Cohen's Kappa
+        type: related_to
+        note: Must be calibrated against human ratings
+      - target: Position Bias
+        type: related_to
+        note: One of several systematic judge biases
+
+  - name: Grammar-Constrained Decoding
+    aliases: [guided decoding, constrained decoding, structured outputs]
+    definition: >-
+      Decoding that restricts the model at each step to a set of valid tokens so the output
+      is guaranteed to conform to a structure (commonly JSON). Closed providers expose it as
+      "structured outputs"; simply asking the model for a format gives no such guarantee
+      because LLMs can emit any token.
+    tags: [decoding, inference, llm-as-a-judge]
+    timestamps: ["42:44", "43:17", "44:05"]
+    relations:
+      - target: LLM-as-a-Judge
+        type: enables
+        note: Reliable parsing of judge rationale and score
+
+  - name: Position Bias
+    aliases: [order bias]
+    definition: >-
+      The tendency of an LLM judge comparing response A and response B to favor a
+      particular position, the one associated with higher quality in its training,
+      regardless of content. Mitigated by asking twice with the order swapped and checking
+      whether the verdict changes.
+    tags: [llm-as-a-judge, bias, evaluation]
+    timestamps: ["45:04", "45:46", "46:12"]
+    relations:
+      - target: LLM-as-a-Judge
+        type: part_of
+        note: Known judge failure mode
+      - target: Verbosity Bias
+        type: related_to
+        note: Another content-independent judge bias
+
+  - name: Verbosity Bias
+    aliases: [length bias]
+    definition: >-
+      The tendency of an LLM judge to prefer a longer, more detailed response over a short,
+      correct, and more helpful one. Mitigated by explicitly stating that length is not a
+      criterion and adding few-shot examples to the judge prompt.
+    tags: [llm-as-a-judge, bias, evaluation]
+    timestamps: ["46:32", "47:16"]
+    relations:
+      - target: LLM-as-a-Judge
+        type: part_of
+        note: Known judge failure mode
+
+  - name: Self-Enhancement Bias
+    aliases: [self-preference bias]
+    definition: >-
+      The tendency of an LLM judge to prefer responses generated by itself over others (e.g.,
+      human-written), because "it likes the way it generates tokens." Mitigated by not using
+      the same model as judge, especially small models that distinguish good from bad
+      answers less well.
+    tags: [llm-as-a-judge, bias, evaluation]
+    timestamps: ["47:44", "48:16"]
+    relations:
+      - target: LLM-as-a-Judge
+        type: part_of
+        note: Known judge failure mode
+
+  - name: Agent Evaluation
+    aliases: [agent failure analysis, ReAct loop debugging]
+    definition: >-
+      Diagnosing agent quality by inspecting each ReAct step: tool-call prediction (no call,
+      hallucinated tool, wrong tool, wrong arguments), tool execution (errors, empty returns),
+      and final response synthesis (bloated or unintelligible tool output). The common causes
+      are a weak model, a polluted context window, and poor tool/API design. Each has a
+      matching remedy such as retraining or re-prompting the tool router, renaming tools, or
+      trimming outputs.
+    tags: [agents, evaluation, tool-calling, context-engineering]
+    timestamps: ["53:50", "56:00", "01:03:53", "01:06:44", "01:10:04"]
+    relations:
+      - target: ReAct
+        type: uses
+        note: Failures are localized to the observe/plan/act steps
+      - target: Context Engineering
+        type: related_to
+        note: Trimming tool output and managing context fixes many failures
+      - target: AI Task Time Horizon
+        type: related_to
+        note: Aggregate proxy for how well ReAct loops perform over long tasks
+
+  - name: AI Task Time Horizon
+    aliases: [X% time horizon, 50% time horizon, METR time horizon]
+    definition: >-
+      A METR (Model Evaluation & Threat Research) metric that ranks tasks by how long an
+      expert takes (from answering a question to training a whole model) and finds the task
+      length an agent completes at least 50% of the time. Plotted over model release dates,
+      it shows the emergence of longer-horizon agent capabilities.
+    tags: [agents, benchmarks, evaluation]
+    timestamps: ["01:11:29", "01:11:51"]
+    relations:
+      - target: Agent Evaluation
+        type: part_of
+        note: Outcome-level proxy for agent resilience
+
+  - name: Artificial Analysis Intelligence Index
+    aliases: [Artificial Analysis index, intelligence index v5]
+    definition: >-
+      An index aggregator, treated as an industry gold standard, that combines many benchmarks
+      into one intelligence score. Version 5 weights four areas equally at 25% each: general
+      factual knowledge (LLM-judged, no tools), knowledge work (multi-week scenarios graded
+      by rubrics and pairwise comparison), coding (Terminal-Bench, hidden tests), and science
+      (Terminal-Bench Science, golden-file comparison). Its composition is reweighted over
+      time.
+    tags: [benchmarks, evaluation, leaderboards]
+    timestamps: ["01:13:01", "01:15:02", "01:21:03", "01:22:41", "01:32:25"]
+    relations:
+      - target: Rubric-Based Evaluation
+        type: uses
+        note: Knowledge-work tasks scored against golden-property rubrics
+      - target: LLM-as-a-Judge
+        type: uses
+        note: General and knowledge-work components use LLM judges
+      - target: Benchmark Overfitting
+        type: related_to
+        note: Reweighting ("benchmaxx-maxxing") responds to score/user mismatches
+
+  - name: Rubric-Based Evaluation
+    aliases: [rubric grading]
+    definition: >-
+      Projecting an open-ended artifact (e.g., an Excel model or report) onto measurable
+      properties and checking each against a golden set, typically with an LLM judge, then
+      aggregating the per-property scores. Used for knowledge-work benchmarks. Hard-to-define
+      aspects like presentation quality fall back to pairwise comparison.
+    tags: [evaluation, benchmarks, knowledge-work]
+    timestamps: ["01:19:17", "01:20:30"]
+    relations:
+      - target: LLM-as-a-Judge
+        type: uses
+        note: The judge checks each rubric property
+
+  - name: Benchmark Overfitting
+    aliases: [benchmaxxing, benchmark gaming]
+    definition: >-
+      Derogatory "benchmaxxing": models optimized for benchmark numbers rather than real
+      capability, often because public benchmarks leak into training. MaxxBench showed that
+      small specification changes to a coding benchmark (e.g., Zulu instead of PT dates,
+      lowercase casing) drop scores and heavily reorder leaderboards, with models still
+      satisfying constraints that were removed.
+    tags: [benchmarks, evaluation, contamination]
+    timestamps: ["01:24:33", "01:26:14", "01:27:55"]
+    relations:
+      - target: Goodhart's Law
+        type: example_of
+        note: The benchmark score becomes the target
+      - target: Private Benchmarks
+        type: contrasts_with
+        note: Keeping tests private is the main remedy
+      - target: Benchmark Contamination
+        type: related_to
+        note: Training on public benchmark content inflates scores
+
+  - name: Private Benchmarks
+    aliases: [held-out benchmarks, in-house evals]
+    definition: >-
+      Benchmarks whose tests are kept private and run on behalf of model providers rather than
+      self-served, usually under zero data retention (ZDR) agreements so providers cannot log
+      the tasks. Companies also keep internal task suites secret to avoid having them
+      benchmaxxed. The reverse strategy also exists: publishing tasks in under-benchmarked
+      fields (e.g., Harvey for legal work).
+    tags: [benchmarks, evaluation]
+    timestamps: ["01:29:53", "01:30:30", "01:31:52"]
+    relations:
+      - target: Benchmark Overfitting
+        type: contrasts_with
+        note: Mitigation for benchmaxxing
+
+  - name: Goodhart's Law
+    aliases: []
+    definition: >-
+      "When a measure becomes a target, it ceases to be a good measure." People (and models)
+      optimize the proxy instead of the end task, e.g., lines of code as a productivity
+      metric. It explains why benchmarks are not the whole story.
+    tags: [evaluation, benchmarks, principles]
+    timestamps: ["01:39:52", "01:40:16"]
+    relations:
+      - target: Benchmark Overfitting
+        type: related_to
+        note: Benchmaxxing is Goodhart's law applied to leaderboards
+
+  - name: Chatbot Arena
+    aliases: [Text Arena, arena-style evaluation, pairwise human preference ranking]
+    definition: >-
+      Platforms where users ask a question, see two model answers, and pick the better one.
+      Pairwise votes are aggregated into a model ranking that reflects user preference. Such
+      rankings are expensive (providers' credits pay for free usage), slow (many pairwise
+      observations needed for stability), and subjective (users may prefer answers that are
+      wrong).
+    tags: [evaluation, human-evaluation, leaderboards]
+    timestamps: ["01:41:11", "01:41:35", "01:42:09"]
+    relations:
+      - target: Bradley-Terry / Elo Rating
+        type: uses
+        note: Pairwise votes are converted to a ranking (math skipped in lecture)
+      - target: Artificial Analysis Intelligence Index
+        type: contrasts_with
+        note: User-preference ranking vs benchmark aggregation

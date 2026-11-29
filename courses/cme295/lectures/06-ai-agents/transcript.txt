@@ -1,0 +1,1784 @@
+[00:05] Hello, everyone, and welcome to lecture 6 of CME 295.
+[00:12] So today is an exciting day, because we'll
+[00:14] be talking about AI agents and in particular how they work
+[00:20] and how they relate to the LLMs that we've been seeing so far.
+[00:25] And one of the reasons why it is an exciting topic
+[00:28] is because this is becoming an even more important concept
+[00:35] for all of us.
+[00:35] And I'm going to introduce that by taking coding as an example.
+[00:41] So for those of you who do some amount
+[00:44] of coding in your day-to-day work, so I'm one of them.
+[00:48] Up to a few years ago, you probably
+[00:52] were used to writing code by hand.
+[00:55] And when those LLMs came out and in particular ChatGPT
+[00:59] when it was released end of 2022,
+[01:03] we used ChatGPT to maybe just help us with some coding tasks
+[01:09] but it was mainly us inputting some prompts into the tool
+[01:14] and then getting some code back.
+[01:17] And then as time went, these helper
+[01:23] got a little bit more sophisticated.
+[01:26] And in 2024, some of the IDEs we were using
+[01:31] were offering this autocomplete functionality
+[01:35] that got better and better, that leveraged
+[01:37] these next token prediction that the LLMs are really good at.
+[01:42] And then slowly but surely, these tools got better.
+[01:47] So instead of actually autocompleting
+[01:49] the function that you were writing,
+[01:51] it was actually offering you to do less and take more
+[01:56] from your plates and for you to formulate another task
+[02:00] and for the tool to actually just do that for you.
+[02:06] Up until today-- and I'm assuming most, if not,
+[02:10] all of you are now interacting with a coding agent on a very
+[02:14] regular basis--
+[02:16] now, it is able to take a full task, almost
+[02:20] in an end-to-end fashion from writing
+[02:23] the code to writing the test to testing it,
+[02:27] probably deploying it, and launching things online.
+[02:31] And so in between ChatGPT coming out and the coding agent
+[02:38] being as good as it is today, a lot of things have happened.
+[02:43] And this lecture will focus on that Delta.
+[02:49] And in particular, I want to call out
+[02:53] a few limitations in the LLMs that we've been seeing so far.
+[02:58] So the first one is that the LLM that we've been using so far
+[03:04] has been constrained to only knowing
+[03:07] about facts that were contained in its training data.
+[03:12] So as we saw, I believe in lecture 3,
+[03:15] that during the pre-training phase,
+[03:18] the LLM was learning about language, about codes
+[03:23] but also about knowledge.
+[03:26] And in particular, back to the previous example,
+[03:29] if you were to ask just an off-the-shelf LLM
+[03:32] about your private code base, it just
+[03:36] wouldn't know what you're talking about because it
+[03:38] hasn't seen your code.
+[03:41] And this is the reason why, if you
+[03:43] were to take a look at some of these LLMs
+[03:47] that are offered by providers, you would see a field called
+[03:54] knowledge cutoff date.
+[03:56] And so in this example, So GPT-6 Astra
+[03:59] is mentioned to have an April 30, 2026 cutoff date, which
+[04:04] means that if you were to ask that model to only rely
+[04:10] on its knowledge to answer your question,
+[04:12] it would only be able to give you its answer based on data
+[04:17] that it has seen up to that date.
+[04:20] Now, as you may know, we had a midterm election
+[04:24] earlier this week.
+[04:26] So if you were to take that LLM and ask it about the results,
+[04:29] well, it wouldn't know.
+[04:31] So this is one core limitation.
+[04:34] The second core limitation is that these LLMs,
+[04:39] they can only answer you but they cannot perform actions.
+[04:45] So as an example, if you were to ask it to order a 17-inch teddy
+[04:50] bear for you, well, the LLM wouldn't know what to do
+[04:54] because it's just a prompt and it's used to just responding
+[04:57] to that prompt.
+[05:00] And what we're going to see today
+[05:02] is going to address these limitations
+[05:06] and motivate how the coding agents are
+[05:11] able to do their work.
+[05:13] So we're going to start with the first limitation
+[05:16] that we talked about, which is the LLM being constrained
+[05:21] to the knowledge that it has acquired during training.
+[05:26] So one thought could be to input all the things that
+[05:31] have happened between the end of the training and the time
+[05:37] where you're actually prompting it and using
+[05:41] that information as part of the prompt
+[05:44] in order to get the LLM to know what you're talking about.
+[05:48] So if you were to do that where you
+[05:51] would hit a first constraint, which is that LLMs,
+[05:56] they have a limited context size.
+[05:59] So back to GPT-6 Astra.
+[06:02] So here, the context window is mentioned
+[06:03] to be about a million tokens, which is a lot of text,
+[06:10] but it's nowhere near enough to gather all the data, everything
+[06:14] that has happened since the end of the training.
+[06:19] So that's the first limitation.
+[06:20] But let's assume for a second that the context window was not
+[06:23] an issue, you would be hit by a second limitation, which
+[06:30] is that LLMs tend to perform worse if they're given a larger
+[06:37] input.
+[06:39] And there is a set of tests that people
+[06:41] do in order to quantify how worse it can get.
+[06:46] So one of those tests is called the "needle in a haystack" test.
+[06:51] And so here.
+[06:52] I'm going to walk you through what is in the chart.
+[06:56] So here, the thought experiment is to take your LLM
+[07:02] and to input prompts of varying size,
+[07:08] and that is in your x-axis.
+[07:11] So what's on the left is smaller input size.
+[07:15] And then what's on the right is bigger input size.
+[07:20] And the idea is to ask your LLM about a particular fact
+[07:26] that you placed in your input.
+[07:29] And what you do is you vary the location where you put the thing
+[07:36] that you wanted to retrieve.
+[07:38] So that is the needle.
+[07:41] And so here, what we see and this is what is colored
+[07:44] is that the LLM tends to be pretty
+[07:48] good at retrieving the fact that you place for shorter input
+[07:52] sizes.
+[07:54] But as you get to longer input sizes,
+[07:59] we see that the LLM here in this chart
+[08:01] has trouble actually retrieving pieces
+[08:04] of fact that are placed towards the top of the document.
+[08:09] So I think the long story short of this graph
+[08:11] is even though your model can afford a large context window,
+[08:18] it tends to have a degraded performance for larger input
+[08:22] sizes, and this is one limitation that we would have.
+[08:27] So let's assume context window is not a problem.
+[08:31] Let's assume performance is not a problem.
+[08:33] Well, one problem could be that you only
+[08:37] have a finite amount of money.
+[08:40] So here, as you know, the pricing
+[08:43] is such that you pay per token and in particular
+[08:46] per input token.
+[08:49] And that is also what you can see on model cards.
+[08:53] And so I hope that these limitations were good enough
+[09:00] for us to motivate the need to not put everything
+[09:05] as part of the input, but for us to try
+[09:08] to put the thing that is relevant to the task at hand.
+[09:13] And so this is the idea behind RAG,
+[09:17] which stands for Retrieval Augmented Generation.
+[09:22] So the idea is to augment your prompt
+[09:26] with information that is relevant for you
+[09:29] to answer the query.
+[09:32] So for example, if you were to try
+[09:36] to respond to a query that is about the midterm results,
+[09:40] well, what you would want to do is to have as part
+[09:42] of your prompt, information relevant to the election
+[09:47] results and then ask your model about the results.
+[09:51] So you give the answers in the input,
+[09:55] and you ask your question so that the model can answer.
+[10:00] So here, the question is as an input,
+[10:03] and what you would want is to find a way
+[10:06] to retrieve relevant pieces of information,
+[10:10] which you would put in the prompt
+[10:12] so that the model can answer.
+[10:15] So let's go one other time to just motivate
+[10:18] the acronym which is RAG, retrieve, augment, and generate.
+[10:23] So first, you retrieve relevant documents
+[10:27] by comparing the query with documents in your knowledge
+[10:31] base.
+[10:33] And then the second one is you would
+[10:35] retrieve those relevant documents
+[10:37] and augment your prompt and generate
+[10:42] the response with the augmented prompts and have your response.
+[10:47] Yes.
+[10:49] So the question is, is the retrieved information something
+[10:53] that we also consider as part of the cost calculation?
+[10:57] The answer is yes.
+[10:58] So speaking of costs, so this is one hidden cost.
+[11:02] The second hidden cost that we've
+[11:04] seen I believe a few lectures ago
+[11:06] is whenever your model reasons, so those reasoning tokens
+[11:10] are not always shown to you.
+[11:12] These are also built. So yeah, this
+[11:13] is also part of the build, which is the reason why
+[11:18] you would want that retrieval to be as optimized as possible.
+[11:23] And we will see what we mean by optimize.
+[11:27] Yep.
+[11:28] Yep.
+[11:29] So the question is, how do we tell the model that these
+[11:31] are retrieved tokens?
+[11:32] So there are multiple ways to do that.
+[11:34] But you would typically have some special tags
+[11:39] in order to say that.
+[11:40] We're going to see some examples.
+[11:42] So hopefully, that's going to become a bit more clear.
+[11:47] Cool.
+[11:47] So this is the idea.
+[11:49] And as you saw, the piece that is the most critical
+[11:53] for this to work is the first step,
+[11:55] which is the retrieval step, and that is the reason
+[11:58] why we're going to focus on it.
+[12:01] So one complexity that I will call out
+[12:05] is that for natural language tasks,
+[12:09] you can say something in different ways
+[12:14] without using the specific words that, let's say, the question
+[12:17] has used.
+[12:19] So there is this dimension of complexity
+[12:21] that you would want to handle.
+[12:24] And so here, if you want to simply retrieve
+[12:28] documents that have some exact match based
+[12:31] on words that are in the query, well, it
+[12:33] would not be sufficient.
+[12:36] So we're going to see how we can do that.
+[12:40] So the idea is for us to have an easy time retrieving
+[12:45] relevant documents.
+[12:47] And so the natural first step is for us to actually create
+[12:51] that knowledge base.
+[12:53] And so how we would want to do that?
+[12:56] Well, we would first collect documents
+[13:00] that we believe are going to be important for the task.
+[13:04] And here, what we're going to do is to process them.
+[13:08] And how do we process them?
+[13:09] So we would divide them into chunks--
+[13:12] so these little parts are called chunks--
+[13:16] and we would represent each of those chunks
+[13:21] with some embedding vector.
+[13:24] And so the process of doing that is a function of some
+[13:28] hyperparameters that you can choose.
+[13:30] So for instance, the size of your embedding,
+[13:35] how big you want each little piece to be so the chunk size,
+[13:39] and how much overlap you want to have between your chunks.
+[13:43] So I'll give a little bit of motivation
+[13:45] behind what can influence your decision for each
+[13:49] of these hyperparameters.
+[13:51] So the first one regarding embedding size.
+[13:55] So you can think of it as if you feel like your documents are
+[14:01] challenging to understand or nuanced,
+[14:04] you'd probably want to have an embedding size that's
+[14:08] bigger than not.
+[14:09] So typically embedding size here is on the order of thousands.
+[14:15] The second one, the chunk size, it is a function of--
+[14:19] well, you don't want the chunk size to be too big.
+[14:21] Because as we said, we don't want the input to be too big.
+[14:25] So typically we choose it to be on the order of hundreds
+[14:28] of tokens.
+[14:30] And then the overlap, it's also a hyperparameter typically 10%
+[14:34] overlap between different chunks,
+[14:36] so that you are not lost in the context behind what
+[14:40] is in the document.
+[14:42] Yeah.
+[14:44] So the question is why would we have overlap between chunks?
+[14:46] So it's a great question.
+[14:47] So there is information that sometimes
+[14:52] could be unintentionally cut if you were to just divide
+[14:56] your chunks in a naive fashion.
+[14:59] And so what you want is to preserve
+[15:02] some of these information to have more chances
+[15:04] to have them into one chunk.
+[15:06] So that's one reason.
+[15:08] The second reason is let's assume
+[15:10] you're dividing your chunks in a very naive way, like same size
+[15:13] without overlap.
+[15:15] It's very much possible that you were actually
+[15:18] in the middle of a sentence, and it's not clear
+[15:21] what the sentence is about without having the thing that
+[15:23] is right before, which is the reason why you want to have
+[15:26] some overlap between them.
+[15:32] Cool.
+[15:34] OK, so at the end of this step, you luckily
+[15:38] have obtained a knowledge base that you can then
+[15:41] use in order to retrieve the documents
+[15:44] relevant for your query.
+[15:46] And so here, I'm going to just walk you
+[15:48] through the high-level steps in order
+[15:51] for you to obtain those relevant documents.
+[15:54] So it is typically a two-step process.
+[15:58] The first step is about you trying
+[16:02] to maximize the chances of getting relevant documents
+[16:06] as part of your retrieval.
+[16:08] So it is the candidate retrieval phase.
+[16:11] And your goal is to maximize recall.
+[16:15] And so here, what you would use is a method
+[16:18] that is not too expensive, because it would compare
+[16:23] your query with a bunch of documents
+[16:26] which can be in the thousands or even in the millions.
+[16:30] And then the second step is to take a look at the candidates
+[16:35] that you have retrieved in your first step
+[16:38] and to do a more thorough pass, a second pass that is around
+[16:44] ranking those documents.
+[16:47] And so here, typically you would use
+[16:50] a model that is maybe a little bit more
+[16:51] involved in order to capture the nuances
+[16:54] and the subtleties of these different documents.
+[16:57] And at the end of this, you can choose, let's say,
+[17:00] top-k chunks that you can then input as part of your prompt.
+[17:08] So we're going to see exactly what those steps are about.
+[17:13] So let's start with the step number one, which
+[17:16] is candidate retrieval.
+[17:18] So here, the idea is to scan your whole knowledge base
+[17:23] and to retrieve, let's say, 100 candidates
+[17:28] that are likely to be the ones that you want.
+[17:32] So what you could do is take your query
+[17:37] and take each chunk, which, as we saw, has a representation.
+[17:45] And what you could do is to have a similarity-based operation
+[17:51] that would compute how similar your query is
+[17:55] to each of these chunks.
+[17:58] And then at the end of it, you can have a score
+[18:01] and then just take into consideration
+[18:04] the chunks that have the highest scores.
+[18:08] So here, in order for you to get-- so to your question--
+[18:13] these embeddings, you would use some model.
+[18:17] And here, we can think of an encoder-only model
+[18:19] that we saw in lecture 2 that would take that piece of text
+[18:26] and represent it with a vector.
+[18:29] And we call this setting a bi-encoder setting,
+[18:34] because we would pass the query and we
+[18:37] would pass the chunk into the encoder
+[18:41] in their respective ways.
+[18:44] And the reason why this is relatively cheap
+[18:47] is because you can pre-compute the embedding
+[18:51] representation of your chunks.
+[18:56] So you do your chunking.
+[18:58] You can compute the representation of your chunks.
+[19:00] The only thing that you need to compute at inference time
+[19:05] is the embedding of your query and then
+[19:09] the similarity operation across all the chunks,
+[19:11] and you can do that with some approximate nearest neighbor
+[19:15] algorithms.
+[19:16] So that is relatively cheap.
+[19:18] And that is called the bi-encoder setup.
+[19:24] Yep.
+[19:25] So the question is, would the chunks change from one request
+[19:31] to the other?
+[19:32] So the chunks here would be fixed.
+[19:34] The only thing that would change is the query.
+[19:37] And so depending on what you're asking,
+[19:39] the chunks that you would retrieve
+[19:41] as part of this similarity-based operation retrieval
+[19:43] would be different.
+[19:45] But of course, the knowledge base is not necessarily fixed.
+[19:48] You can add documents as you have new facts or new document.
+[19:54] Let's suppose you have internal documentations,
+[19:56] you have new documents every day,
+[19:58] the only thing for you is to make sure to use the same model
+[20:02] because this similarity-based operation needs
+[20:05] to be apple to apple.
+[20:11] Cool.
+[20:13] So just to give you an example in terms of
+[20:17] whether or not that would make sense in every situation.
+[20:21] So let's assume your query is, "where is Cuddly?"
+[20:26] Cuddly, let's say, is a teddy bear.
+[20:28] And you have a few documents.
+[20:30] Let's assume the first one says, "Huggy likes to work
+[20:32] downstairs."
+[20:33] The second one is, "where is Paris located?"
+[20:36] The third one is, "he was in a cuddly mood."
+[20:37] And the fourth one is, "Cuddly spends most days surrounded
+[20:40] by books."
+[20:41] If you run this type of retrieval operation,
+[20:47] it may be the case that here the top two chunks would
+[20:52] be the ones that are retrieved.
+[20:54] And it is not necessarily something that you want,
+[20:58] because we're going to see later but the answer
+[21:01] is not in this one.
+[21:02] So why would it retrieve the top two chunks?
+[21:07] So in this situation, what we're doing is
+[21:12] we're trying to match the query with documents that have
+[21:18] a similar semantic similarity.
+[21:22] So what do we mean by semantic similarity?
+[21:25] What we mean is we're trying to fetch
+[21:28] documents that are relevant to the query in their meaning.
+[21:33] And so here, maybe Cuddly is represented roughly the same
+[21:38] as Huggy because "cuddle," "huggy,"
+[21:40] these are the same terms.
+[21:41] Maybe where is Paris located?
+[21:43] It's also a question.
+[21:44] Maybe this is something that is represented the same.
+[21:48] So the reason why I'm saying this is that in some situations,
+[21:55] semantic similarity as a way to fetch documents
+[21:59] may be actually not sufficient, and you would actually
+[22:03] want to have some other measure that allows you to quantify
+[22:09] how close the query and the document are based on keyword
+[22:14] matches.
+[22:17] So this is the case of BM25 that you may have heard of,
+[22:21] which is a metric that quantifies how close a query is
+[22:27] to a document by comparing the exact words that
+[22:32] appeared in the query and in the document.
+[22:36] So in this situation, if we were to only fetch
+[22:41] the top chunks based on BM25, maybe the ones
+[22:45] that we would fetch based on BM25
+[22:47] would be the ones that, let's say, involve
+[22:50] Cuddly, which is in our query.
+[22:52] So here, he was in a cuddly mood.
+[22:54] And the second one, Cuddly spends
+[22:56] most days surrounded by books.
+[22:59] So I can also find you examples where only relying on BM25
+[23:05] is not good enough.
+[23:06] Because as we mentioned, natural language
+[23:10] is sophisticated as in you can say something in different ways.
+[23:17] So if you were to purely rely on keyword matching,
+[23:21] you could very well miss what you're looking for.
+[23:26] So in practice, what people do is
+[23:29] they don't just use semantic similarity.
+[23:32] They don't just use keyword matching.
+[23:36] They use a hybrid combination of both.
+[23:40] So here, typically what they do is they come up
+[23:43] with a way to combine the ranks given by the semantic similarity
+[23:48] search and the ranks given by the keyword search
+[23:52] in order to have a final hybrid rank, which in most cases,
+[23:58] performs better than either the semantic on its own
+[24:03] or BM25 on its own.
+[24:08] And so there is a number of limitations in this approach,
+[24:14] and I'm going to just name a few of them.
+[24:17] So you may have seen that the prompts is
+[24:21] most of the time a question.
+[24:23] The document is most of the time sentences.
+[24:26] And so there may be a discrepancy
+[24:30] between the nature of the embeddings from the prompts
+[24:34] and the nature of the embeddings from the document,
+[24:39] especially if you use the same encoder
+[24:41] to embed the query and the document.
+[24:45] So there is a number of methods that
+[24:47] try to also bridge that gap by-- here, there's one method called
+[24:54] hypothetical document embedding, which
+[24:57] creates a fake document from the prompt
+[25:02] and does the similarity operation based
+[25:04] on the generated fake document and the chunks
+[25:09] just because they're more similar
+[25:12] and maybe they give an easier time to the encoder to see which
+[25:17] one is more relevant.
+[25:20] So it's not the only one.
+[25:21] You also have a bunch of other methods.
+[25:24] So one other method I will say is sometimes
+[25:26] your query may contain multiple questions, which
+[25:31] may be too hard to only capture in one embedding.
+[25:36] So you can also think about methods that actually rewrite
+[25:42] your prompt maybe into different questions
+[25:47] and then you can have each of these questions actually
+[25:49] be the ones that are used in order to retrieve the documents.
+[25:54] That's also possible.
+[25:57] Cool.
+[25:58] So that's one method.
+[26:00] The second thing is that we talked about us dividing
+[26:07] the documents into chunks.
+[26:09] We talked about having some overlap in between them,
+[26:12] so that we are not cutting abruptly
+[26:14] a sentence in the middle of it.
+[26:17] But even by doing that, you may sometimes run in a situation
+[26:23] where the chunk on its own, even with the overlap,
+[26:28] doesn't make sense.
+[26:29] It doesn't make sense.
+[26:31] So here, what people also do is they
+[26:35] try to add some element of context to each of these chunks,
+[26:41] so that you can read them in a self-contained way.
+[26:46] So in other words, an improvement
+[26:50] here could be to contextualize these chunks.
+[26:53] And so how would we do that?
+[26:56] Well, you could think of a way to prompt
+[26:59] your LLM about the given chunk and ask
+[27:05] it to add some context based on the whole document.
+[27:11] So if you remember last week, we saw
+[27:14] that there is a way for us to save costs
+[27:17] if we are smart about caching our prompts.
+[27:21] So here, maybe one thing we can do in our prompt
+[27:23] is to keep what is fixed at the beginning of it,
+[27:28] so that we can leverage the reduced pricing.
+[27:32] So in this example, we can put the whole document at the top
+[27:35] and then ask it about the specific chunk.
+[27:37] So everything up to right before that chunk
+[27:41] is fixed and then everything after that
+[27:45] is something that would not qualify
+[27:48] as part of the caching pricing.
+[27:51] And so yeah, just to give you an order of magnitude
+[27:54] of this caching pricing.
+[27:57] So here, if we look at the prices for OpenAI models,
+[28:02] the input is $10 I believe per million tokens,
+[28:06] but then the cached input is 10 times smaller than that, which
+[28:11] is pretty meaningful saving.
+[28:16] OK.
+[28:16] So up until now, we've seen the first step,
+[28:21] which is to retrieve candidates that we think could be relevant.
+[28:28] So do you have any remaining questions on that first step?
+[28:34] All good?
+[28:36] OK.
+[28:36] So let's go to the second step, which is now
+[28:39] that you have all the chunks that you have retrieved so
+[28:42] on the order of, let's say, 100, now your goal is
+[28:46] to actually rank them.
+[28:48] So that second step is called ranking
+[28:51] but also sometimes called reranking,
+[28:53] because you can think of the first step
+[28:55] as also being some kind of ranking.
+[28:58] And here, the idea is to try to capture
+[29:02] more nuanced pieces of information
+[29:07] between the query and the document.
+[29:10] And you can afford to do that, because the set
+[29:13] of chunks that you're comparing your query to is much smaller.
+[29:18] It is not a million.
+[29:20] It is 100.
+[29:22] And so here, what you could do is to take your query
+[29:27] and take each of the retrieved chunks.
+[29:31] But instead of passing them through an encoder, each of them
+[29:39] separately, pass them to a single, shared encoder
+[29:46] in order to obtain your score.
+[29:48] So the problem with passing the query and the document
+[29:55] into encoders separately is that you're representing the query
+[30:01] and you're representing the document each with a vector.
+[30:06] And this may remove some of the nuances that
+[30:09] are captured by some of the tension relationships that
+[30:14] are in between your model.
+[30:17] So if you actually pass the query and the document
+[30:22] through one, single model, what you allow your model to do
+[30:26] is to actually model relationships between tokens,
+[30:32] let's say, from the query to the document and vice versa.
+[30:36] And this allows you to just be more expressive
+[30:41] and be a bit more sophisticated about the score
+[30:46] that you want to compute.
+[30:47] So let me give you an example.
+[30:48] So let's assume your query is, please find me
+[30:53] where the teddy bear with the, let's say,
+[30:55] red scarf and blue socks is.
+[31:01] It can very well be that if you say teddy bear with blue scarf
+[31:06] and red socks would also be embedded in a relatively similar
+[31:12] embedding.
+[31:14] So in the bi-encoder case, maybe these two queries
+[31:16] would have a similar representation.
+[31:19] But if you put these queries along with the chunk
+[31:24] into a single encoder, you could allow
+[31:28] the relevant pieces to interact with the tokens in the document.
+[31:34] So by the way, it's just a motivating example
+[31:36] as to why this would make a bit more sense.
+[31:38] So it is to capture more detailed relationships
+[31:42] between tokens and not reduce the problem
+[31:46] to a one embedding versus another embedding
+[31:49] kind of problem.
+[31:52] Yeah.
+[31:53] So the question is, are the query and the chunk
+[31:55] passed as one sequence?
+[31:57] So the answer is yes, and they would
+[31:59] have maybe some special tokens to indicate
+[32:01] that this is the query and this is the chunk.
+[32:04] But yeah, that's the idea.
+[32:06] And to answer your question on how
+[32:08] you would want to model that.
+[32:10] So one way could be to have a BERT-style encoder model
+[32:15] and leverage the projection of the CLS token--
+[32:19] so the class token--
+[32:21] against the relevance dimension.
+[32:24] So you would want to predict whether the query and the chunk
+[32:28] are relevant, yes or no.
+[32:33] Cool.
+[32:34] And so the way you would do that is let's
+[32:35] suppose you have four chunks that you retrieved
+[32:38] as part of step one, let's say, A, B, C, and D. Well,
+[32:43] you would put one chunk at a time along with its query
+[32:48] into this re-ranker, which is typically an encoder,
+[32:53] and you would have a score.
+[32:55] So let's suppose you have a score for chunk d.
+[32:57] You do the same between chunk b.
+[32:58] And let's say the user prompt, you have another score
+[33:02] and so on and so forth.
+[33:04] And at the end of the day, you obtain a final ranking.
+[33:10] So here, you have, let's say, chunk a that's first and so on.
+[33:18] Yeah.
+[33:19] So the question is, what is the type of model architecture
+[33:22] of this re-ranker?
+[33:24] So you would typically take an architecture
+[33:27] that is allowing you to compute relationships between tokens
+[33:32] and model these relationships in order
+[33:35] to have a good chance at predicting whether they're
+[33:40] relevant or not.
+[33:41] And one candidate for this architecture
+[33:45] is the encoder-only transformer.
+[33:49] So here, the idea is, for your transformer,
+[33:52] you would only take the encoder part.
+[33:56] And the reason why you take the encoder part
+[33:58] is because this is the part where
+[34:01] you have this bidirectional attention mechanism.
+[34:04] And so you put your query.
+[34:06] You put your chunk as input.
+[34:08] And you let all these tokens interact with one another
+[34:12] through the self-attention mechanism.
+[34:14] And you would then leverage an embedding
+[34:17] that represents the whole query and chunk, which
+[34:21] could be the encoded embedding of the class token, which
+[34:27] is very, very similar to the BERT model
+[34:29] that we saw in lecture 2.
+[34:31] And you would use that class-encoded embedding
+[34:35] and then project it onto, let's say, a space between 0 and 1.
+[34:42] In order to train such a model, you
+[34:44] would have some data set that has query and chunks that
+[34:47] are relevant, query and chunks that are not relevant,
+[34:50] and you would train this model in order
+[34:51] for you to be able to predict the relevant chunks as needed.
+[35:00] Cool.
+[35:02] All good?
+[35:04] OK.
+[35:04] So we go here.
+[35:05] We do the re-ranking.
+[35:07] We have our final ranking.
+[35:10] So natural question is to ask ourselves
+[35:13] if we're performing well.
+[35:15] And so here, I want to talk a little bit about evaluation.
+[35:21] So who among us is familiar with retrieval methods?
+[35:29] OK.
+[35:29] No one?
+[35:31] So let me go through exactly how we would want to do that.
+[35:35] So in retrieval setting, what we care about
+[35:39] is that the elements that we ranked at the top
+[35:44] are the ones that we actually want.
+[35:47] So among the chunks, for a given user prompt,
+[35:52] some chunks are relevant.
+[35:55] Some chunks are not relevant.
+[35:58] So these are the true relevant documents.
+[36:02] When you run your candidate retrieval
+[36:05] and your re-ranking steps, what you get is, let's say,
+[36:10] k documents that you select that you think are relevant.
+[36:15] So what you want to do is to get some quantified number that
+[36:23] tells you how good you went about predicting what
+[36:26] those top-k relevant documents are compared
+[36:29] to the actual relevant documents.
+[36:33] So put it in a different way.
+[36:37] You have a series of metrics that allow you to do that.
+[36:41] So there is one very popular metric that is called NDCG.
+[36:46] So who has heard of NDCG?
+[36:48] OK, no one.
+[36:49] Expected.
+[36:50] So it stands for Normalized Discounted Cumulative Gain,
+[36:54] and it's typically done at k.
+[36:56] So what does k mean?
+[36:57] It means it only looks at the ones
+[37:01] we predicted among the top k.
+[37:03] So it only looks at the top-k predictions.
+[37:07] And what it does is it compares whether the ones that you
+[37:14] selected for, let's say, a given position
+[37:17] is actually relevant or not.
+[37:21] And so yeah, don't be scared by this formula.
+[37:23] So it just means that we try to incentivize the system
+[37:29] from having a higher metric, which is the ones that are more
+[37:33] relevant to be higher ranked.
+[37:35] So here, the discounted cumulative gain
+[37:39] is higher if the relevant documents
+[37:42] are high in the ranking which is a lower i.
+[37:46] So higher ranking here means, let's say, rank closer to 1.
+[37:52] And so the reason why we normalize that metric is
+[37:56] because the discounted cumulative gain at k--
+[38:00] like this--
+[38:02] is not directly interpretable, because it is not always
+[38:06] between, let's say, 0 and 1.
+[38:09] It is somewhere in there.
+[38:11] So what people do is they compute the discounted
+[38:16] cumulative gain for a perfect ranking,
+[38:20] and then they divide the DCG@k with that perfect ranking
+[38:26] in order to get a metric that is bounded by 1.
+[38:33] Does that make sense?
+[38:35] And this metric, by the way, is positive.
+[38:36] You see a log, but everything that is in between the log
+[38:40] is greater or equal than 2, I believe.
+[38:44] So yeah, i can start from 1.
+[38:48] So anyways, nothing is going into the negative territory
+[38:53] of log.
+[38:54] So this metric is between 0 and 1.
+[38:57] And the closer you get to 1, the better your ranking.
+[39:02] So NDCG is one of the metrics.
+[39:06] The second kind of metric that you can see
+[39:09] is Reciprocal Rank, which takes the ratio between 1
+[39:17] and the rank of the first relevant chunk.
+[39:20] So here, again, the higher the metric the better.
+[39:25] And then I'm sure you're familiar with the precision
+[39:28] and recall metrics in the classic binary classification
+[39:32] problems.
+[39:33] So here, you have the exact same setup where for recall
+[39:38] at k, what you care about is among all the documents
+[39:42] that were relevant, how many of them were you actually
+[39:47] able to fetch among the top-k predicted documents?
+[39:53] And then precision.
+[39:55] So here, you don't care about all the relevant documents.
+[39:58] You care about only the ones that you have predicted as being
+[40:00] relevant, which are the top k.
+[40:03] You look at this top k and you see
+[40:05] what is the proportion of those that are actually relevant.
+[40:11] And so here, recall.
+[40:13] You want to maximize recall.
+[40:14] And precision, of course you want to maximize precision.
+[40:18] So long story short, in order to evaluate how well your setup is
+[40:23] doing, what you typically do is have a data set
+[40:29] that contains labels around which document
+[40:32] is relevant for a specific query versus which one is not.
+[40:36] And you run your system.
+[40:38] You see what are the top-k predicted relevant documents,
+[40:43] and then you compare those predicted relevant documents
+[40:47] with the actual relevant documents using those metrics.
+[40:59] Cool.
+[41:00] OK.
+[41:01] I want to add one thing, which is
+[41:05] that we've been talking about how
+[41:07] to retrieve relevant documents.
+[41:09] But if you remember, our first motivating application
+[41:13] was coding agents.
+[41:16] And when it comes to coding questions,
+[41:19] well, most of the time you're interested
+[41:22] in particular functions and retrieving
+[41:26] semantically similar codes may not make as much sense.
+[41:32] In fact, you're most of the time interested in retrieving
+[41:38] exact matches, which is the reason why
+[41:42] when it comes to coding applications, what
+[41:45] people typically do is to actually retrieve exact matches.
+[41:51] And we do that with a specific operation,
+[41:57] which is called GREP for Global Regular Expression Print.
+[42:01] So I'm sure a lot of you have already
+[42:04] seen that in your coding agent.
+[42:05] So it does some grep operation based
+[42:10] on some term that is trying to search through the code base,
+[42:13] and it finds all the locations where that term occurs
+[42:17] and then leverages that.
+[42:19] So all of that to say that what we've
+[42:21] seen with respect to semantic similarity and keyword search
+[42:25] is mostly applicable for natural language-related problems.
+[42:30] But when it comes to coding, it may make more sense
+[42:34] to have exact matches, and this is how people typically do it.
+[42:42] Any questions on everything we have seen so far?
+[42:46] Yep.
+[42:48] The question is, well, if you retrieve your k,
+[42:50] which one do you put into the prompt?
+[42:52] So it really varies from setup to setup.
+[42:56] You can very well put all the k's in your prompt.
+[43:01] So people typically do that.
+[43:03] But you could also have some other scoring mechanism
+[43:06] and have some thresholds.
+[43:08] Let's suppose below which you are actually
+[43:10] not going to put it.
+[43:12] But people typically put the k chunks as part of the prompt.
+[43:20] So the question is, when you augment the prompt,
+[43:23] do you tell that a specific chunk was closer to the user
+[43:28] prompt versus another one?
+[43:31] Well, the answer is I think it depends from setup to setup.
+[43:34] Typically, you would put it in the order from most
+[43:38] to least relevant.
+[43:40] But I would say it's very much setup dependent, as in
+[43:43] depends on the implementation.
+[43:44] And I've seen multiple ways to do that.
+[43:50] Yeah.
+[43:51] So the question is, where do vector databases come into play?
+[43:55] So here, it would come into play for the first step, candidate
+[43:58] retrieval, where you need to store
+[44:00] the chunks and their embeddings into that database.
+[44:04] But then the second step, which is the re-ranking,
+[44:07] cannot leverage that because always you need to compute
+[44:12] the joint embedding and have the resulting score.
+[44:17] You cannot pre-compute that, if that makes sense.
+[44:20] So you would use that for the first step.
+[44:25] Cool.
+[44:26] I think we're all good.
+[44:28] And with that, I'll give it to Shervine.
+[44:34] Thank you, Afshine.
+[44:35] So now that we have seen how RAG worked,
+[44:39] I'm sure you were looking forward
+[44:41] to the next stage, which is to talk
+[44:43] about how to perform actions.
+[44:45] So here it is.
+[44:46] And to motivate that, let's come back to our favorite examples.
+[44:50] So first, where is Cuddly, which we used.
+[44:54] We said that if you had to input that into an LLM,
+[44:59] then it's well possible that the LLM doesn't know,
+[45:02] because you might not have traces of Cuddly
+[45:07] in the LLM's knowledge.
+[45:09] For a while, we saw that the knowledge cutoff of typical LLMs
+[45:14] are a few months old, so they are not relevant.
+[45:18] And here, if you have a database that is updated,
+[45:22] let's say, every day or so, and let's say
+[45:24] your teddy bear Cuddly doesn't move that much,
+[45:27] then maybe you have some relevant chunks
+[45:30] that can be selected and then put in your prompt.
+[45:32] So here, let's say, Cuddly spends
+[45:35] most days surrounded by books.
+[45:38] So you know where to look for.
+[45:42] Now, let's try a more difficult example.
+[45:47] Let's say you are somewhere, and you want
+[45:50] to find a teddy bear near you.
+[45:52] So you cannot deal with a static database anymore.
+[45:55] You want real-time.
+[45:57] So of course, the vanilla LLM doesn't know much about it.
+[46:01] The same as the first case.
+[46:03] And here, if you use RAG, you will have some relevant chunks
+[46:10] that might be matched, but they will not
+[46:14] be of help because it might be data that is outdated.
+[46:18] Might be data that is static, which is why we
+[46:25] need something more powerful.
+[46:26] And then here, this example has two components
+[46:29] that I want to emphasize on.
+[46:31] So first, this notion of real-time interaction.
+[46:36] So maybe you need a real-time backend to query here.
+[46:40] And then the second one is, let's say,
+[46:43] you have a relationship to you as a user
+[46:46] that needs to be established.
+[46:47] So maybe you need to perform an action on your own device
+[46:51] in order to be more precise about what you're looking for.
+[46:54] So here, when you say find a teddy bear near me,
+[46:58] then you need somehow the LLM to be aware of where you are.
+[47:03] So you need some GPS check that goes on somewhere.
+[47:10] So this is something that we're going to tackle with tools.
+[47:14] So who has heard of tools?
+[47:17] OK, so about half.
+[47:20] Awesome.
+[47:21] So the way tools work is that they can perform actions.
+[47:24] And the actions that you want to perform
+[47:26] can be predicted as part of the LLM lifecycle
+[47:30] when you discuss with it.
+[47:31] So let's say you want to find a teddy bear near you,
+[47:35] then you add the tools of interest
+[47:38] and what the LLM will do is not to give you a response directly.
+[47:43] But instead, it will predict what
+[47:45] to do with the tools you have at hand.
+[47:48] So here, we said that we want something near you.
+[47:51] So you need some function that will establish your GPS
+[47:55] coordinates.
+[47:56] So let's suppose my position is the one doing that.
+[47:59] And then once you have these coordinates,
+[48:02] you need a function that queries a backend and that queries what
+[48:07] is around that set of coordinates.
+[48:11] And the way it works is that once you perform that query,
+[48:15] then the backend will return some answer.
+[48:18] So this is something that is not linked to LLMs.
+[48:22] And then you feed that backend result back into the LLM
+[48:27] in order to obtain a final response.
+[48:30] So this is really a three-stage process.
+[48:34] So first one, LLM based.
+[48:37] You need to find what action to perform.
+[48:40] The second one is the action of actually performing
+[48:44] what was predicted.
+[48:45] And then the last step is the one
+[48:47] that tells you back so tells to the user
+[48:51] what the action has been done or what they were looking for.
+[48:57] Yeah.
+[48:58] Yeah.
+[48:59] So the question is, once you have
+[49:01] predicted the arguments like the tool call, what happens?
+[49:04] Do you have to wait?
+[49:05] The answer is yes.
+[49:07] So you predict what you need to perform,
+[49:10] then you need to wait for that action to take place.
+[49:14] But if I had to tell some orders of magnitude
+[49:16] you see in practice, the latency can vary a lot of the time.
+[49:20] So in this case, computing your location is near instant,
+[49:25] so you have some GPS signal almost instant.
+[49:30] Things that have some internet search or backend search to it
+[49:35] might be something that you feel as a user
+[49:38] but typically less than the latency
+[49:41] that you have to generate an answer.
+[49:43] So I would say a lot of the time,
+[49:45] this is not the dominant latency.
+[49:49] Yeah.
+[49:49] So the question is let's suppose I'm talking to an agent
+[49:52] and asking it to execute some code.
+[49:54] So I think in that case, you would not consider
+[49:57] that as a tool call per se.
+[49:59] It would be wrapped as some command
+[50:01] and then your agent would be back available to you.
+[50:04] So we'll talk about the coding agent part in the last part.
+[50:08] But yeah, great point.
+[50:12] OK.
+[50:13] Awesome.
+[50:13] Any other question?
+[50:14] I want just to put a disclaimer.
+[50:16] Tools are super powerful.
+[50:17] So if you have fully internalized these three steps,
+[50:21] nothing will scare you anymore.
+[50:23] You'll be invincible.
+[50:25] So in case you have any questions here, let me know.
+[50:28] You have plenty of opportunities later on as well to ask.
+[50:32] OK, great.
+[50:34] Yeah.
+[50:36] So the question is, how does the model
+[50:38] know how to use these tools?
+[50:40] So you're ahead of me.
+[50:41] It's just after the following slide.
+[50:43] We'll talk about it.
+[50:44] Yeah.
+[50:47] OK, great.
+[50:48] So just diving in more into what tool implementations are.
+[50:53] So a lot of the common providers,
+[50:55] they use Python as a way to express these tools.
+[50:59] So in practice, I mentioned that you had
+[51:01] a tool called find_teddy_bear.
+[51:03] T So somewhere in the implementation
+[51:06] you have some function that is called exactly
+[51:09] that implements exactly the operations that
+[51:13] need to happen in order for an answer to be generated.
+[51:17] So you would have this "find my teddy bear."
+[51:20] And it would come with some documentation,
+[51:25] because the function API that I showed you
+[51:29] in the previous slides, they typically-- so
+[51:34] the way you would show the LLM, the tools that you
+[51:37] have at hand are exactly that.
+[51:39] You would have the API description,
+[51:42] but you would also have the inputs and the output shown
+[51:45] to the LLM, which is why a good documentation on what
+[51:49] the function is meant to do is important.
+[51:53] And all the code logic that you see in Python
+[51:57] is not shown to the LLM.
+[52:00] So these are things that get executed
+[52:02] once you choose that tool to execute,
+[52:05] but this is not shown to the LLM.
+[52:07] So these are implementation details.
+[52:09] And you might be able to do anything that you want in there.
+[52:13] So here, to find teddy bears you need
+[52:15] to query a backend with the argument that is provided.
+[52:21] And something else that is important with tool calls
+[52:25] is that you want your input and output to be interpretable.
+[52:29] So first, your inputs.
+[52:31] You want your model to be able to use your tool.
+[52:34] So let's say you want it to operate off of coordinates.
+[52:39] So you need a clear argument that says location,
+[52:43] and you put the type that it needs to put in.
+[52:47] And in the same vibe as it, the output
+[52:51] needs to also be interpretable.
+[52:53] Because once you execute the tool call,
+[52:57] then you need to feed whatever the backend has returned back
+[53:00] to the LLM and you want it to interpret this back
+[53:04] into natural language.
+[53:06] So this is why you see structured output
+[53:09] types such as enums and the likes being used in tool calls,
+[53:14] because you want the output to be structured.
+[53:18] So here, for example, when you want to find a teddy bear,
+[53:21] it returns a class with an argument for name, distance,
+[53:26] mood, and so on.
+[53:29] And these are, of course, documented there.
+[53:32] So all of that to say that with these tools,
+[53:37] you're able to return an output that you
+[53:41] can be happy with as a user.
+[53:43] So here, we have a teddy bear named
+[53:46] Teddy that is near the user, which is what the LLM mentions.
+[53:53] And is everything clear so far?
+[53:59] OK, awesome.
+[54:00] So as you might suspect, the world of tools
+[54:05] is not only composed of tools to find teddy bears and the likes,
+[54:09] but it's way more general than that.
+[54:12] So one that you might have interacted with quite a lot
+[54:16] is web search.
+[54:18] And usually, LLM interfaces, they
+[54:21] do a transparent job at showing to you what they're doing.
+[54:25] So if you see something like searching the web,
+[54:28] searching these websites, something in the backend
+[54:31] has predicted a search tool call and is executing that.
+[54:34] And these UI artifacts are here for you to absorb the latency
+[54:41] and have the LLM process the results.
+[54:45] But not only that, you might imagine tool calls
+[54:50] for anything else that you might need a quick answer for.
+[54:54] So let's say even though you have access to the web,
+[54:56] you might not want your LLM to always use the web
+[55:00] to search for anything else.
+[55:01] So you might want shortcuts for other things,
+[55:03] for example, the weather, stocks, and so on.
+[55:07] And if you want to query code bases,
+[55:11] you might have a tool that helps you do that.
+[55:15] And another category of tool might be computation based.
+[55:20] So as you might know, next token prediction
+[55:23] is not great to do computational math.
+[55:27] So let's say if you want to compute
+[55:29] a product of two numbers, you could have
+[55:31] next-token prediction do it.
+[55:34] And it's possible that it could do it fine,
+[55:36] but it doesn't do it great.
+[55:38] So what's great is if you convert all the numbers that you
+[55:42] need to compute into some tool call,
+[55:45] you let the backend do its job because it's
+[55:49] a deterministic operation and then
+[55:52] you let a tool give you back the results that you
+[55:55] read to the user.
+[55:57] So let's say if you want to compute 2 times 3,
+[56:01] you could have it both ways but the calculator way is the most
+[56:07] deterministic and efficient.
+[56:11] Awesome.
+[56:12] And another example is code execution.
+[56:15] So you mentioned, I think, something more advanced.
+[56:19] But if you ask for something such as drawing
+[56:24] a plot in your LLM provider's text box,
+[56:27] it might generate a tool call that
+[56:31] asks for the plot to be generated
+[56:33] and in that code can be executed.
+[56:35] And this is what you see as a user drawn on your conversation.
+[56:39] You might see plots and the likes.
+[56:41] So these are the results of code execution.
+[56:45] And then last, I talked about actions.
+[56:48] So you can also unlock a whole range of things.
+[56:51] So let's say you want to send an email.
+[56:54] You could think about tool calls that take your intent,
+[56:59] write your email.
+[57:01] And also, they're able to generate the action of sending
+[57:05] the email on your behalf.
+[57:06] So you could think all of that in terms of tool calls.
+[57:11] OK.
+[57:13] So now-- yeah.
+[57:16] So the question is the set of tools
+[57:19] that the model can use sets at a given time in training?
+[57:23] So we're going to see just now.
+[57:25] And yeah, that's a great question.
+[57:26] So the answer is it depends on how you proceed.
+[57:31] So if you were to ask me the question a year or two ago,
+[57:35] I would have said yes, because the practice back then was
+[57:39] to decompose exactly what the LLM needed to do in two stages
+[57:44] and then do next-token prediction on it as part of SFT.
+[57:48] So you have two stages there, one
+[57:50] where you need to predict the tool
+[57:52] call itself and the arguments.
+[57:55] So let's say find a bear near me.
+[57:58] You would have an example that has this query and then
+[58:01] all the APIs that we have defined previously.
+[58:05] And you would ask next-token prediction to come up with
+[58:09] the "find my position" first tool call and the second tool
+[58:14] call "find teddy bear with this position."
+[58:17] That's been found.
+[58:18] So this was the case.
+[58:20] And you would have a second set of examples
+[58:25] which are those that convert those interpretable backend
+[58:28] results back into natural language
+[58:31] so that third step where once you have executed that tool
+[58:35] call, you have the back end that has returned something.
+[58:38] And you want that something to be read back to the user.
+[58:42] So the answer was yes.
+[58:45] But these days, no longer the case.
+[58:50] So the training pipeline that we have seen a few lectures ago
+[58:55] typically teaches the model how to perform computations
+[58:59] at large.
+[59:00] So you might have some tool use as part of the training process
+[59:05] that shows how to use Python in general,
+[59:09] but then you would not bake that as part of the model weights.
+[59:15] You would use prompting instead.
+[59:17] So here, when I mentioned that we have a documentation
+[59:24] string that comes alongside the function API,
+[59:27] this could be a place where you could prompt your model
+[59:32] to do actions in a certain way.
+[59:34] So for example, let's say, use this argument for this
+[59:41] so typically as you would have in regular Python docstrings.
+[59:45] But this need is being decreased more and more
+[59:48] as time goes, because these are all becoming native coding
+[59:53] capabilities.
+[59:55] So as long as your tool is well-designed
+[59:57] that the input and output are interpretable, then
+[01:00:01] I would say the need goes down quite a bit.
+[01:00:06] And so now that we have talked about prompting and the need
+[01:00:10] to write such descriptions to train the model,
+[01:00:15] I mean, train in the wider sense, in the sense
+[01:00:18] not to change weights but to coach
+[01:00:21] it to give the right answer.
+[01:00:23] So does anyone have a suggestion on how to write
+[01:00:28] such a detailed explanation?
+[01:00:33] Yeah, so the answer is use a separate model to do that.
+[01:00:35] So how?
+[01:00:37] So the suggestion is to give the API
+[01:00:41] and then prompt the model to just write the descriptions.
+[01:00:45] So I think that would work.
+[01:00:47] That is good.
+[01:00:49] That would work.
+[01:00:51] Does anyone have any concepts more powerful than that, more
+[01:00:54] grounded?
+[01:00:58] Yeah.
+[01:00:59] So the answer here is use MCP.
+[01:01:02] So here, it would be strictly orthogonal.
+[01:01:04] So MCP would have the same problem.
+[01:01:06] So it's a way to write your tool,
+[01:01:10] but you would have the same problem
+[01:01:12] of what to prompt like what prompt to put in your MCP
+[01:01:16] descriptions like in your tool descriptions and so on.
+[01:01:19] So you write that they formalize this concept of putting prompts
+[01:01:23] here and there a bit, but they do not give an answer to you
+[01:01:26] in themselves.
+[01:01:29] Yeah, so I think yeah this was very close,
+[01:01:31] so I'm going to be eye opening here.
+[01:01:35] So you could use what you want.
+[01:01:37] So the training pairs that we have seen in the past,
+[01:01:40] you could use this as you being able to tell what you want
+[01:01:47] to a model and then let a model iterate on descriptions
+[01:01:53] until the resulting LLM can generate the answer that you
+[01:01:57] are looking for.
+[01:01:58] So it's the same as you said with the extension
+[01:02:03] that you specifically know what you're targeting,
+[01:02:06] and you're steering model prompt iteration towards it.
+[01:02:12] So in practice, what you would have is a bunch of queries
+[01:02:16] that are of interest to you and a set
+[01:02:20] of labels, which are the hardest to find in practice,
+[01:02:23] because you need some expert that writes
+[01:02:27] the answers to all of these.
+[01:02:28] You could generate them via LLM.
+[01:02:31] You could have synthetic outputs.
+[01:02:33] But usually, they're not great a lot of the time,
+[01:02:38] because they are not necessarily aligned
+[01:02:39] with what you were looking for.
+[01:02:41] So you need some work into the labels themselves.
+[01:02:45] And the trick here is to generate the answers
+[01:02:49] with the current state of the prompt.
+[01:02:51] So you would have this actual column there.
+[01:02:55] And then use another LLM that sees
+[01:02:59] both outputs and that iterates on the prompts of the LLM
+[01:03:03] that produced the actual column in order to make it
+[01:03:08] closer to the expected column.
+[01:03:12] So does that make sense?
+[01:03:16] OK, awesome.
+[01:03:19] So we talked about having multiple tools.
+[01:03:24] The thing is you might have more than just two or three.
+[01:03:29] You might have a universe of it.
+[01:03:32] Everyone is interested in something.
+[01:03:34] If you are an LLM provider, your incentive at first
+[01:03:37] is to provide as much useful tools as possible
+[01:03:41] for your users.
+[01:03:42] Does anyone see a problem with it.
+[01:03:45] Yeah, the answer is conflict.
+[01:03:46] Yeah, great.
+[01:03:47] Spot on.
+[01:03:48] So let's see what these conflicts could be.
+[01:03:53] So now, I'm going to anchor this concept on an example.
+[01:03:58] So show me my teddy bear's morning routine.
+[01:04:01] You could think that it could be picked up
+[01:04:03] by one of the tools that is mentioned there.
+[01:04:07] So let's say you have a bunch of documents saved
+[01:04:13] and some get_drive tool retrieves
+[01:04:16] the documents that is about your teddy bear's morning routine.
+[01:04:20] OK, great.
+[01:04:21] You're happy with it.
+[01:04:22] But it could be the case that, exactly as you mentioned,
+[01:04:27] there could be a conflict in scope
+[01:04:29] between that tool that picked up this task with another tool.
+[01:04:38] So let's say get_doc could have an overlapping
+[01:04:42] scope with get_drive and lead you to a good response here.
+[01:04:48] So we are happy.
+[01:04:48] It's still a document that we're retrieving.
+[01:04:51] But still, it's an overlapping capabilities that is exposed.
+[01:04:56] And in some cases, this is all right,
+[01:05:00] because the outputs in both cases are the same.
+[01:05:05] So we say that the conflict is benign.
+[01:05:10] But in other cases, it might change
+[01:05:15] the interpretation of the query that you have put as a user.
+[01:05:18] So if you consider the query "Can you find me my teddy bear?"
+[01:05:22] you could have an interpretation that
+[01:05:24] could be one that looks into your computer
+[01:05:27] and then looks for some file that matches this query.
+[01:05:30] So you might have, I don't know, a teddy bear picture somewhere
+[01:05:35] and then your LLMs thinks that it's
+[01:05:37] helpful to show where that picture is.
+[01:05:41] But also, you could have the interpretation that
+[01:05:44] is the one that we discussed just before,
+[01:05:46] where you are somewhere and you are
+[01:05:48] asking where your teddy bear is and the LLM would physically
+[01:05:54] tell you where it is, which is a problem here.
+[01:06:02] So to mitigate this issue you have a concept called tool
+[01:06:07] selection that might-- yeah.
+[01:06:12] So the comment here is, is that really a problem,
+[01:06:16] or is it more of a user problem that they did not
+[01:06:19] specify their query enough?
+[01:06:21] Fair pushback.
+[01:06:23] I think it might not be fair to put that on the user in the case
+[01:06:29] where there might be tools that are active that the user doesn't
+[01:06:32] care about that might pick up the query instead.
+[01:06:35] So I think there is a fine balance between saying
+[01:06:39] the query is underspecified and, OK, it's something
+[01:06:45] that is truly an issue.
+[01:06:48] And typically, you would want to err on the side of caution.
+[01:06:52] If you see answers that do not correspond to the actual user
+[01:06:55] intents, it might be a symptom that you
+[01:06:59] might have gone a bit too far in terms of number of tools.
+[01:07:04] So yeah, so as a summary, it's a good suggestion.
+[01:07:08] But typically, the people who control
+[01:07:10] the space of tools and the ones who serve them
+[01:07:12] are two different entities.
+[01:07:14] And in that sense, it is a problem.
+[01:07:20] Yeah.
+[01:07:22] So let me know if I understood the question right.
+[01:07:24] So do we have the possibility of enforcing determinism
+[01:07:29] for this risk, like conflict risk issues?
+[01:07:33] Is that correct?
+[01:07:35] So yeah, good point.
+[01:07:37] So you could definitely think of putting temperature to zero
+[01:07:40] and maybe working on determinism.
+[01:07:43] But typically, when you do that, the quality goes down.
+[01:07:47] So determinism as an enforced property
+[01:07:51] might not be desirable here, although it could help.
+[01:07:54] So one other pushback one might have is maybe determinism
+[01:08:01] will lead that answer to this underspecified question
+[01:08:04] to always be wrong, so it might not be also
+[01:08:08] something that's desirable.
+[01:08:11] Yeah.
+[01:08:16] OK.
+[01:08:16] Awesome.
+[01:08:18] But we're going to try to mitigate
+[01:08:21] this issue with a concept called tool selection.
+[01:08:24] So instead of operating off of the universe of tools, instead
+[01:08:29] we take a subset.
+[01:08:31] And in order to mitigate the concern,
+[01:08:33] we take some characteristics here and there
+[01:08:36] that can help us gauge what tools would be better fed
+[01:08:41] as a API functions.
+[01:08:44] So I'm going to give a few examples to you.
+[01:08:46] So if, in your conversation history,
+[01:08:48] you're here talking about the physical presence
+[01:08:51] of teddy bears, then it might be an indicator
+[01:08:54] that fine teddy bear is the most appropriate outcome.
+[01:08:58] And then on memory that we're going
+[01:09:00] to talk about also later on, if you have issued
+[01:09:05] such queries in the past and you have been more
+[01:09:08] specific in your queries, then it
+[01:09:10] might mean that the query that was underspecified
+[01:09:14] should follow the same pattern.
+[01:09:16] Similarly, from the user profile,
+[01:09:19] if you're operating in an enterprise setting,
+[01:09:22] you might have different profiles
+[01:09:24] associated to their own set of tools that they use most.
+[01:09:27] Let's say finance people, they would trigger finance tools.
+[01:09:31] Engineers, they would want some other set of tools.
+[01:09:34] So this could help steer the tool kind.
+[01:09:39] And then last, if you have a LLM setup
+[01:09:45] and you have users who can activate or deactivate a given
+[01:09:48] tool, then you might want to take that preference
+[01:09:51] into account.
+[01:09:52] So you could well go into the territory
+[01:09:55] of suggesting to activate every tool to your user.
+[01:09:59] Let's say they have not activated a certain tool
+[01:10:01] but you do predict it, you could have the user experience
+[01:10:04] of asking them to activate it, or you
+[01:10:07] could err on the side of caution and say,
+[01:10:10] maybe this is not what they wanted,
+[01:10:11] and respect these settings.
+[01:10:14] So you might have some more, but I just
+[01:10:16] want to say that tool selection could be informed
+[01:10:20] with all of these parameters.
+[01:10:22] Yeah.
+[01:10:23] Yeah, great question.
+[01:10:24] So the question is how complex is the routing model.
+[01:10:27] So typically, it's a super lightweight LLM,
+[01:10:30] because you're still operating in natural language space.
+[01:10:34] So you need some transformer-like architecture
+[01:10:36] that works great.
+[01:10:37] But exactly as you say, it's not a very hard task.
+[01:10:40] So you might not want to have the most expensive model
+[01:10:45] do that task and instead have a lightweight one so typically
+[01:10:49] a low latency.
+[01:10:53] OK, great.
+[01:10:54] So I want to say that tool selection is a two-step process.
+[01:10:58] So first, based on all of these parameters,
+[01:11:02] you select a subset of tools that are of interest
+[01:11:05] and these are those that you put into the context window
+[01:11:10] and ask the LLM to operate over.
+[01:11:15] OK, great.
+[01:11:16] Any questions on tool selection?
+[01:11:18] Yeah.
+[01:11:19] Yeah, great point.
+[01:11:20] So the question is, let's say two tools have
+[01:11:23] overlapping capabilities.
+[01:11:25] Is it the case that we would have both
+[01:11:27] of them selected in the router?
+[01:11:29] So it all depends on prompting.
+[01:11:32] So one thing that I didn't say is
+[01:11:34] that typically a routing mechanism
+[01:11:36] comes with also its own set of prompting.
+[01:11:40] So you might have some rules that
+[01:11:42] say if one tool is selected, then
+[01:11:44] you do not want the other one.
+[01:11:46] So it's all at the discretion of your use case.
+[01:11:50] Yeah.
+[01:11:51] So moving on, I'm going to touch at one topic
+[01:11:56] that Afshine has mentioned here.
+[01:11:58] So even if we didn't have this risk for conflicts
+[01:12:01] and we had non-overlapping tools everywhere
+[01:12:04] and perfect prediction, another reason why having too many tools
+[01:12:09] is not appropriate is because of this context rot phenomenon,
+[01:12:13] where you would see a decrease in performance in tool calling
+[01:12:17] capabilities as the context grows larger and larger.
+[01:12:21] And you wouldn't want the user to be burdened
+[01:12:25] by so much context being used as early as the first queries,
+[01:12:30] which is why providers are typically very mindful
+[01:12:33] of what goes in the context.
+[01:12:36] And yeah, minimizing bloat is one of them.
+[01:12:42] OK, awesome.
+[01:12:44] And I'm going to touch on the topic that you brought up.
+[01:12:48] So I'm going to motivate it first.
+[01:12:52] So we have implemented a tool, which is great.
+[01:12:56] Now, let's suppose you have several LLMs that you want
+[01:13:00] to be able to use your tool.
+[01:13:03] So if I didn't have any standard,
+[01:13:06] I would need to implement one whole set of implementation
+[01:13:11] for each LLM, because they might each have
+[01:13:14] their way of expressing things.
+[01:13:17] A lot of the things that I mentioned in the past
+[01:13:20] are design questions, how you write your tool API,
+[01:13:24] how you do this and that.
+[01:13:26] And in order to mitigate that, you
+[01:13:30] have standardization protocols out there
+[01:13:34] such as MCP that make your job easy into writing out your tool.
+[01:13:41] So it is a way to connect every tool to every LLM provider that
+[01:13:48] supports it.
+[01:13:50] So yeah, who has heard of MCP?
+[01:13:53] Yeah.
+[01:13:54] OK.
+[01:13:54] Everyone.
+[01:13:55] So I'm going to be quite brief, since everyone knows.
+[01:13:59] So you have two concepts there.
+[01:14:02] You have one that's called the MCP server, which
+[01:14:05] is going to be the one that contains your tool
+[01:14:08] implementation and every business logic
+[01:14:10] that you want to bring to it.
+[01:14:12] And the partner to MCP server is going
+[01:14:15] to be MCP clients, which will be ones that will query your server
+[01:14:22] and they will be interested in using your tools.
+[01:14:25] So you have these two concepts so MCP server and MCP client.
+[01:14:29] You, as a user, you do not see the MCP server directly.
+[01:14:34] You interact with the client, and then the client
+[01:14:36] can call the MCP server for things like tool calls
+[01:14:41] and so on.
+[01:14:42] And the magic behind MCP is that it
+[01:14:45] standardizes how a tool and so on should be defined.
+[01:14:49] So it defines three buckets, one,
+[01:14:52] which is tools, which is exactly what we discussed here.
+[01:14:56] So it gives some standardized templates
+[01:14:58] to indicate tool arguments, outputs, and so on.
+[01:15:04] And there is a concept of prompts,
+[01:15:06] which are handles and shortcuts into specific workflows that
+[01:15:14] involve your tools.
+[01:15:16] And you have resources that might be things
+[01:15:19] that your application layers-- so typically your MCP
+[01:15:22] clients-- might want to feed your tools and so on.
+[01:15:27] So if I were to take the example of a teddy bear
+[01:15:31] that's very interesting in poetry.
+[01:15:33] If you are interested in answering a recommendation
+[01:15:37] question based on an MCP server, you
+[01:15:39] could think of two tools, one that
+[01:15:42] is to find a given poetry book and another one that is
+[01:15:47] to recommend books in general.
+[01:15:49] You could think about prompts that
+[01:15:51] would be one that finds a specific title and another one
+[01:15:55] that is to recommend books based on a teddy bear's taste.
+[01:16:00] And then finally, some resources that you
+[01:16:03] might want to make available to your application layer
+[01:16:07] for the user to provide could be a teddy bear's
+[01:16:11] personal collection of existing books
+[01:16:14] and so on for the tools to get a gist of what the teddy bear is
+[01:16:18] after.
+[01:16:19] Yeah.
+[01:16:20] So it's a way to standardize all this
+[01:16:22] and put it into buckets that are standardized across tools.
+[01:16:27] So that once you implement all of these once,
+[01:16:29] you can connect it anywhere.
+[01:16:33] OK, great.
+[01:16:36] And I'm going to touch on another point.
+[01:16:39] So no one made any pushback to me saying,
+[01:16:43] OK, let's just write prompts.
+[01:16:46] Yeah, so I'm going to push back myself.
+[01:16:48] What about the cost?
+[01:16:49] We're going to prompt all of these instructions
+[01:16:53] to how to use tools into the prompt.
+[01:16:55] But doesn't that result in expensive bill?
+[01:16:59] So I'm asking you.
+[01:17:03] Yeah.
+[01:17:06] Yeah, the answer here is prompt caching.
+[01:17:08] Yes, spot on.
+[01:17:09] Yeah, exactly right.
+[01:17:10] So I'm going to show a similar set of screenshots
+[01:17:14] as what Afshine mentioned.
+[01:17:16] And as you can see across providers,
+[01:17:18] you have a range of cost savings with respect
+[01:17:21] to regular inputs, tokens that range in the order of magnitude
+[01:17:26] of O of 10.
+[01:17:28] And there is another topic that we
+[01:17:30] haven't talked about just yet.
+[01:17:32] So these days, you start seeing more columns
+[01:17:35] about caching that is about how long the cache is
+[01:17:40] being held in the cache.
+[01:17:42] So five minutes writes an hour write, as you see there.
+[01:17:46] So the first time the prompt will be issued,
+[01:17:50] it will be cached.
+[01:17:51] And depending on the solution that you selected,
+[01:17:55] then that duration will be the time to leave of that cache.
+[01:17:59] So you take an upfront bill on caching these.
+[01:18:04] But then if, under the time to leave,
+[01:18:07] you re-request these cached inputs, then you can reuse it.
+[01:18:14] So let's say you have a high-volume workflow
+[01:18:18] and then you have a cached input that is reused all the time,
+[01:18:23] every minute then selecting five minutes time to leave
+[01:18:28] is a great fit because you pay the price to store it once
+[01:18:31] and then it's reused afterwards.
+[01:18:36] Yeah.
+[01:18:37] OK, great.
+[01:18:39] Now, we're going to do an exercise together.
+[01:18:42] So let's get slightly more concrete.
+[01:18:45] So we have in our prompt the user prompt
+[01:18:49] that is the query that you issue,
+[01:18:52] the tool definitions that are the ones that either
+[01:18:56] have been selected by the tool selection process
+[01:18:59] or are those that are contained in the tools
+[01:19:02] that we want to serve you that are already in the context,
+[01:19:05] and you have some other things like the user context.
+[01:19:10] So if you look at open-source implementations,
+[01:19:13] oftentimes you have the same words
+[01:19:15] that ground your query into your environment.
+[01:19:19] So typically, you have the time and date and so on.
+[01:19:23] And I have a question for you.
+[01:19:25] Is this ordering of messages one that you would agree with?
+[01:19:33] Yeah.
+[01:19:34] So the question is, what is user context?
+[01:19:36] User context is not written by the user.
+[01:19:41] These are things that are inferred by the LLM provider,
+[01:19:44] and they will stuff it into your prompt.
+[01:19:48] You will not see it, but it will help the LLM make up
+[01:19:55] for better answers.
+[01:19:56] So let's say if we are in November, you're like,
+[01:19:59] what day is it?
+[01:20:00] You don't need a tool for that.
+[01:20:01] It will just read off the user context.
+[01:20:04] Similarly, your rough location given by your IP address
+[01:20:07] might help steer web searches towards the ones that
+[01:20:10] are relevant to you.
+[01:20:13] Yeah, spot on.
+[01:20:14] So the question is, does user context,
+[01:20:16] is it something that happens at every query?
+[01:20:20] So as you see, there is a time component.
+[01:20:22] So here, it's about 5:55 And the query includes the time.
+[01:20:30] So every time you issue a new query, it will change.
+[01:20:32] So suppose that user context changes, user prompt, of course,
+[01:20:36] changes, because you issue prompt of several kinds.
+[01:20:40] And what about tool definitions?
+[01:20:43] Does it change.
+[01:20:45] Yeah, great point.
+[01:20:45] So yes, because it's selected tools.
+[01:20:47] Suppose these are not selected, you have a fixed set of tools?
+[01:20:53] Yeah.
+[01:20:53] OK.
+[01:20:54] It's the same, yeah.
+[01:20:55] And if it's those that are selected,
+[01:20:57] one could argue they could be considered
+[01:20:59] fixed across a subset of prompts that select the same tools.
+[01:21:03] So yeah, you have a great point.
+[01:21:05] And the same conclusion could roughly apply.
+[01:21:09] So do you think that this ordering of messages
+[01:21:13] is a correct one?
+[01:21:14] Yeah.
+[01:21:15] So the answer here is that the fixed part is not at the top,
+[01:21:19] so you cannot leverage prompt caching.
+[01:21:22] So you have aced my little game.
+[01:21:27] So yes, that's correct.
+[01:21:28] You need to put the fixed part at the top in order
+[01:21:31] to leverage prompt caching.
+[01:21:34] Is that obvious to everyone?
+[01:21:40] Because once you put the fixed part at the top,
+[01:21:43] then the next time you issue a different prompt,
+[01:21:46] you will have variable parts that will change.
+[01:21:49] But this set of fixed instructions that
+[01:21:52] are the same across prompts will be reused
+[01:21:55] and you will hit the cache there.
+[01:21:57] So everything that I mentioned regarding
+[01:22:01] tuning of instructions, they will be just fine.
+[01:22:05] They will not cost you a lot of money.
+[01:22:07] They will cost cached money.
+[01:22:12] OK.
+[01:22:14] Yeah.
+[01:22:16] So the question is, when do you use a caching?
+[01:22:18] Are you caching keys and values?
+[01:22:21] Yes.
+[01:22:22] So the question is, let's say you change your tool.
+[01:22:25] Is it the case that you need to cache it once again?
+[01:22:29] Yes, the caching is gone.
+[01:22:30] You need to reheat the cache, which is no big deal.
+[01:22:34] Because typically, you would change your tool descriptions,
+[01:22:37] let's say, at most once a day and ship it to production.
+[01:22:41] But here, we're talking about requests
+[01:22:42] that you might receive all at once,
+[01:22:45] hundreds of requests every minute.
+[01:22:47] So yeah, it's a small cost to pay.
+[01:22:53] OK, great.
+[01:22:54] So we took some time to cover tool calling,
+[01:22:57] because it's the foundation of agentic systems.
+[01:23:02] And now, we're going to see everything
+[01:23:04] that comes to the top of it.
+[01:23:06] So you might have heard of this concept of harness.
+[01:23:12] Who has heard of harness?
+[01:23:14] OK, everyone.
+[01:23:15] Awesome.
+[01:23:15] So it's the trendy keyword of 2026 so makes sense.
+[01:23:19] So I want to attempt at a definition of harness
+[01:23:24] based on intuition.
+[01:23:25] So you have the model that powers your LLM system.
+[01:23:29] And the harness is the term that we
+[01:23:30] put to denote everything that is surrounding it but the model.
+[01:23:37] So it includes tools that we covered.
+[01:23:40] It covers how actions should be ordered.
+[01:23:45] It's things like compaction strategy, memory, anything
+[01:23:50] about prompting and so on.
+[01:23:54] So we covered tools.
+[01:23:56] And an analogy that I want to give
+[01:23:59] on how you should see model and harness interacting with one
+[01:24:03] another is that they are both complementary pieces.
+[01:24:07] And you cannot have a weak model with a strong harness and hope
+[01:24:11] for the best, nor the opposite.
+[01:24:15] So here, you could think about the model
+[01:24:18] as being an engine and a harness, everything around it.
+[01:24:21] And if you want to have a car that you can drive everywhere,
+[01:24:24] you need both.
+[01:24:27] So now, I want to introduce a paradigm that
+[01:24:32] was formalized in 2023 that helps
+[01:24:35] to put words into practices that a lot of people
+[01:24:39] do in their own way.
+[01:24:41] So ReAct, which is the combination of reason
+[01:24:44] plus act, which defines the succession of actions
+[01:24:49] and thoughts that a model can have in order to reach a goal.
+[01:24:54] So the flow is as follows.
+[01:24:57] You have a given input.
+[01:24:59] And the first intuition of the model
+[01:25:03] will be to observe what's the current state.
+[01:25:06] Then it will plan for any actions
+[01:25:08] it needs to perform and then execute
+[01:25:11] those actions in the step called act
+[01:25:14] and then observe what the actions have let the system
+[01:25:18] to be.
+[01:25:20] And you might do this loop any number of time
+[01:25:23] until the LLM system is satisfied
+[01:25:26] in an observed state, which is when you give
+[01:25:29] an output back to the user.
+[01:25:32] So I'm going to walk you through all these steps based
+[01:25:35] on an example just to make sure if it makes sense.
+[01:25:39] So we're in November.
+[01:25:43] It's still hot outside.
+[01:25:44] Let's say it's in two months.
+[01:25:45] It's getting cold.
+[01:25:47] And your teddy bear is cold.
+[01:25:48] Your teddy bear is complaining and wants you to do something.
+[01:25:52] So you put it as an input to your agent.
+[01:25:56] The observed state could be to notice
+[01:25:58] that the teddy bear is cold.
+[01:26:00] Hence, it has something to do with temperature.
+[01:26:03] And the first reflex of the agent
+[01:26:09] could be to first ground the current temperature.
+[01:26:12] So the plan step could be to try to just learn
+[01:26:17] about the current temperature.
+[01:26:19] And then the act step could then be the execution
+[01:26:23] of a function that evaluates temperature
+[01:26:26] and read it back to the LLM.
+[01:26:29] And now, we know the temperature.
+[01:26:31] We know what temperatures are comfortable for a teddy bear.
+[01:26:35] And we see that we are below that temperature,
+[01:26:38] so we want to plan ahead and plan for an increase
+[01:26:42] in temperature, which tells the model to execute a tool called
+[01:26:48] "increase temperature" and so on.
+[01:26:52] And at the end, once you have increased the temperature
+[01:26:55] and verified that the temperature is now
+[01:27:01] giving the air temperature at a reasonable one,
+[01:27:05] then you're good.
+[01:27:07] So what I described to you is the journey
+[01:27:11] of an agent that's focused on adjusting temperatures so
+[01:27:16] like a thermostat agent.
+[01:27:17] You could think about agents all around you that similarly
+[01:27:21] have an LLM and are powered by tools
+[01:27:24] and can do their own things.
+[01:27:27] And these LLMs powered by tools might
+[01:27:32] be interested in interacting with each other.
+[01:27:34] Did you have a question?
+[01:27:35] Yeah.
+[01:27:35] So the question is, observe, plan and act,
+[01:27:39] are these steps that are learned through SFT?
+[01:27:42] And the answer is yes.
+[01:27:44] Largely as part of training, the model
+[01:27:46] will learn how to use tools.
+[01:27:47] So all of these will become native capabilities of the LLM.
+[01:27:53] So the question is there some reasoning
+[01:27:56] baked into that paradigm?
+[01:28:00] So the answer is yes.
+[01:28:01] So every time you execute a tool,
+[01:28:03] you need to have a dedicated stage that recaps what happened.
+[01:28:08] So in a sense, I would say it's needed reasoning and not
+[01:28:11] necessarily the same as the one that we
+[01:28:14] have seen in reasoning models, which
+[01:28:15] is an extra layer of reasoning.
+[01:28:17] So you might think of these three steps happening
+[01:28:20] in even non-reasoning models.
+[01:28:22] These are needed steps.
+[01:28:27] OK, great.
+[01:28:27] Any other questions?
+[01:28:30] OK.
+[01:28:30] So I'm going to go slightly faster here.
+[01:28:34] So similar to tools, agents have their own protocol
+[01:28:40] to interact with each other.
+[01:28:42] So you might see standardization methods
+[01:28:44] that make them speak the same language.
+[01:28:47] So you might have heard of A2A, which
+[01:28:50] was released last year, that defines the set of skills
+[01:28:55] that a given agent can do and define
+[01:28:58] some functions that other agents can interact with.
+[01:29:03] And this brings me to another aspect of these agents.
+[01:29:08] So we talked about executing actions and so on.
+[01:29:13] There is a point in time where you will reach the context
+[01:29:16] window, and you have no choice but to do something
+[01:29:19] about it because nothing can go after it.
+[01:29:24] So I'm going to discuss compaction strategies.
+[01:29:28] So there is one where when you do all these tool calls,
+[01:29:34] you generate tool outputs that are only
+[01:29:36] needed at the following turn.
+[01:29:39] So you might have an opportunity to save
+[01:29:42] on tokens that were generated then
+[01:29:44] and remove some of that no longer needed piece
+[01:29:49] of information, which is why deleting stuff in your context
+[01:29:53] window to make it shorter could be one approach.
+[01:29:56] You have a second approach, which
+[01:29:58] could be strictly time based that says everything that I've
+[01:30:02] talked so far is as relevant as the time distance to which I
+[01:30:08] discussed with my LLM, which is why a sliding window might
+[01:30:12] be one that makes sense.
+[01:30:15] And you have a last strategy that is one
+[01:30:18] that I would say is the most popular.
+[01:30:21] So first of all, you could use all of these in combination.
+[01:30:23] But there is one that is quite popular
+[01:30:25] is to structure everything that you have done
+[01:30:28] so far into predefined buckets and then have some summarization
+[01:30:33] process go on and continue the conversation
+[01:30:37] with these small summary and whatever
+[01:30:40] you want to input afterwards.
+[01:30:43] So here, I'm giving the example of Pi, the coding
+[01:30:46] agent for those who have heard it
+[01:30:48] that defines these current progress, remaining work and so
+[01:30:53] on, buckets that you can infer with this compaction strategy.
+[01:31:00] So now, we have talked about compaction,
+[01:31:05] which is at the conversation level,
+[01:31:08] maybe you want information to persist for longer than that.
+[01:31:12] So we're going to talk about memory.
+[01:31:14] First of all, I want to introduce
+[01:31:16] this terminology of short-term memory, which
+[01:31:19] you might have heard.
+[01:31:21] So this is just a fancy term to denote the context window.
+[01:31:26] So it's what you have talked about so
+[01:31:29] far and might be retrievable.
+[01:31:32] And you have a longer term concept of memory
+[01:31:38] that is called long-term memory, where
+[01:31:40] you talk about things to your LLM
+[01:31:43] and you might want it to remember.
+[01:31:45] So for example, let's say at some point you brainstormed
+[01:31:51] things you could buy as a gift.
+[01:31:54] And you had some keywords that said to the LLM, OK.
+[01:31:58] Hey, I need to remember this.
+[01:32:01] And this is a piece of information
+[01:32:03] that you want to reuse later on.
+[01:32:06] So connecting it to what Afshine was mentioning at the beginning,
+[01:32:09] you could perform RAG based on past conversations
+[01:32:14] in order to retrieve things of interest that
+[01:32:16] are aligned with what the user is talking at a given point.
+[01:32:20] Or you could do a similarly structured approach
+[01:32:24] as what the summarization for compaction did.
+[01:32:27] You could have some tool waiting for cues
+[01:32:31] that ask for memory to be saved and execute a memory tool
+[01:32:35] and have a piece of information stored somewhere.
+[01:32:39] And that somewhere could be something
+[01:32:42] that exists as part of your context window at all times.
+[01:32:48] So this was memory.
+[01:32:51] Yeah.
+[01:32:53] So is the question, if you have some reasoning traces
+[01:32:56] as part of the LLM response, is that something
+[01:32:59] that you want to be kept after compaction?
+[01:33:02] So it depends on if it contributes to each of the axes
+[01:33:07] that you're interested in.
+[01:33:08] But your gut feeling is right.
+[01:33:10] I do not think that would be the majority of what remains.
+[01:33:14] It's mostly a very high-level view
+[01:33:16] of what the user was interested in so far.
+[01:33:20] So you wouldn't see a reasoning trace
+[01:33:21] as is, but more so of a very high-level description
+[01:33:25] of the gist of what the user wanted to do.
+[01:33:30] Yeah.
+[01:33:33] OK, great.
+[01:33:33] So now, moving on to an application that all of you
+[01:33:38] are big fans of I'm sure.
+[01:33:41] Coding agents, they rely on this concept of reason plus act
+[01:33:46] at its core.
+[01:33:47] So the thing that you see in the middle agent loop
+[01:33:50] is the succession of tool calls and then observing what happens.
+[01:33:56] And some main specificities of coding agents
+[01:34:01] is that they interact with your system.
+[01:34:04] So you have this execution environment
+[01:34:06] that is deeply characteristic of coding agents.
+[01:34:11] And I want to talk about a few concepts there.
+[01:34:14] So first, when you ask for a given query in a coding agent,
+[01:34:20] you have this problem that doesn't necessarily
+[01:34:22] occur in regular LLM interactions, which
+[01:34:25] is one where you want to make sure
+[01:34:27] that the action that the LLM wants to perform is safe.
+[01:34:32] So you might have seen this approval mechanism
+[01:34:36] about a year ago.
+[01:34:38] Everyone had to manually say allow
+[01:34:41] or don't allow at every actions.
+[01:34:44] That is largely no longer the case.
+[01:34:47] These days, you have some lighter model
+[01:34:49] that looks at everything so far and that judges
+[01:34:53] of the safety of the proposed action independently.
+[01:34:57] So you have this concept of auto-approval.
+[01:35:00] And something else that is quite interesting.
+[01:35:03] So Afshine talked about RAG at the beginning
+[01:35:05] of the lecture and grep as a coding-friendly way
+[01:35:09] to retrieve information.
+[01:35:12] You will see that coding agent, they largely
+[01:35:15] ignore RAG, like the traditional RAG,
+[01:35:18] because you will see regexes being incredibly
+[01:35:23] predictive into what the user wants,
+[01:35:26] as opposed to semantic meaning.
+[01:35:28] So let's say if you're asking for something specific,
+[01:35:33] then the agent guessing some variations of what you want
+[01:35:37] and searching for them via grep is so efficient.
+[01:35:41] And you will see grep being used all over the place.
+[01:35:44] It's super fast and great at feeding the reasoning stage.
+[01:35:52] And something else.
+[01:35:54] So you talked about user context as being something that you
+[01:35:58] cannot control.
+[01:35:59] So this is indeed something you cannot control in the case
+[01:36:03] of a regular LLM.
+[01:36:04] But in the case of a coding agent,
+[01:36:06] you might have a set of rules that you
+[01:36:08] want your agent to abide by.
+[01:36:10] So who has heard of AGENTS.md?
+[01:36:14] Yeah, a lot of people.
+[01:36:16] So this is a standardized way to put everything
+[01:36:19] that you would want your agent to know at every session
+[01:36:23] into a set of rules.
+[01:36:24] And it's a way to persist your preferences
+[01:36:28] and have a control over them.
+[01:36:30] So this is one characteristic of coding agents.
+[01:36:34] And something else that is largely used in coding agents.
+[01:36:39] So sometimes you have workflows or tasks that you repeat.
+[01:36:44] And you want a way to execute them
+[01:36:49] in a way that doesn't require you to redescribe
+[01:36:51] what you want all over again.
+[01:36:54] So you have this concept called skills,
+[01:36:56] which you might have heard as well,
+[01:36:58] which is nothing else than a place for you
+[01:37:01] to write this down as a recipe.
+[01:37:04] So you have some prompting that goes there.
+[01:37:07] Maybe the skill will need some tool call or script to execute.
+[01:37:13] So you have a folder with a bunch of folders
+[01:37:15] that are relevant to it.
+[01:37:18] And I said this is something that you want to write.
+[01:37:22] Not really.
+[01:37:23] Usually skills that are heavily inferred from a given workflow,
+[01:37:27] you would do something end to end and then ask
+[01:37:30] your coding agent to reframe that as a skill.
+[01:37:33] That would be an efficient way to do it.
+[01:37:37] And just giving some names of the coding agent
+[01:37:40] ecosystem out there.
+[01:37:42] So you have a bunch of them.
+[01:37:44] And one highlight in the ecosystem that I would refer you
+[01:37:48] to is Pi, which has the benefit of being minimalistic
+[01:37:53] in the harness that it provides.
+[01:37:55] So typically, the prompting that goes
+[01:37:57] around each of these steps of reason and acting and the rest
+[01:38:02] are kept at a minimum, so you are
+[01:38:04] able to see your model performing in its rawest form.
+[01:38:10] And usually, we're going to see it next week.
+[01:38:13] It is also heavily used to compare models based
+[01:38:16] on a single coding harness.
+[01:38:21] OK, great.
+[01:38:22] There is one kind of tool that I didn't mention
+[01:38:24] and that is a growing use case.
+[01:38:26] So computer use.
+[01:38:27] You might want these agents to control your computer.
+[01:38:31] This is currently super inefficient,
+[01:38:34] because computer use takes screenshots
+[01:38:36] of what you see and tries to predict the next action.
+[01:38:39] So if you ever use computer use as part of your agent,
+[01:38:43] you might get frustrated.
+[01:38:45] We're going to see in two lectures
+[01:38:47] that there might be some hope around potential next steps
+[01:38:50] of computer use.
+[01:38:53] And I want to finish by talking about what
+[01:38:58] is bigger than a single agent, multiple ones.
+[01:39:02] So when you work with coding agents,
+[01:39:05] sometimes you see subagents being spun up
+[01:39:08] for tasks that do not require a lot of reasoning
+[01:39:12] but might be delegated.
+[01:39:14] So it's one concept that is quite present.
+[01:39:17] It is a bit costly.
+[01:39:18] Because every time you spin up a subagent,
+[01:39:21] you need to give it its own context and so on.
+[01:39:24] So it has a full loop of agentic response being
+[01:39:29] built to you, which is why some minimalistic harnesses
+[01:39:35] such as Pi boast not supporting them
+[01:39:38] or minimally supporting them.
+[01:39:40] And there is another type that is a growing use case that you
+[01:39:43] might have heard, agent swarms, where
+[01:39:46] you have multiple agents collaborating
+[01:39:48] with each other towards a given goal.
+[01:39:51] So these agents, they have a communication channel
+[01:39:55] where they can share progress or have cluster groups of efforts.
+[01:40:03] And you might see them in recent news
+[01:40:06] sometimes for great progress, for example,
+[01:40:09] some mathematical advances that were released recently.
+[01:40:12] But also, that can show vulnerabilities
+[01:40:16] of giving a lot of power to agents out there.
+[01:40:20] So you might have heard of the Hugging Face hack.
+[01:40:23] And I would refer you to this great reading of the model
+[01:40:29] evaluation and threat research group that is, I think,
+[01:40:32] a great reading.
+[01:40:34] And with that, I hope you have a great weekend.
+[01:40:37] [APPLAUSE]

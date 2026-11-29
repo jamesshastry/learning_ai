@@ -1,0 +1,318 @@
+concepts:
+  - name: Flash Attention
+    aliases: [FlashAttention, flash attention 2, flash attention 3]
+    definition: >-
+      An exact, IO-aware attention algorithm that computes softmax(QK^T)V by streaming
+      small blocks of queries, keys and values into fast on-chip SRAM and fusing the
+      matmul, softmax and value-weighting into one pass, so the n x n attention matrix is
+      never written to slow HBM. In the backward pass it recomputes attention scores
+      rather than storing them, using more FLOPs but substantially less wall-clock time.
+    tags: [systems, attention, gpu, kernels]
+    timestamps: ["09:27", "17:09", "38:41", "44:13", "46:06"]
+    relations:
+      - target: Online Softmax
+        type: uses
+        note: Running numerator/denominator with max-rescaling is the core math
+      - target: Kernel Fusion
+        type: uses
+        note: Matmul, softmax and V-multiply are fused into one SRAM-resident operation
+      - target: Activation Checkpointing
+        type: uses
+        note: Attention matrix is recomputed in the backward pass instead of stored
+      - target: High Bandwidth Memory
+        type: related_to
+        note: Goal is to minimize reads/writes to large-but-slow HBM
+
+  - name: Online Softmax
+    aliases: [iterative softmax, streaming softmax, running-max softmax]
+    definition: >-
+      Rewriting softmax(s)·v as N/D, where N = sum exp(s_i) v_i and D = sum exp(s_i) are
+      accumulated one element (or block) at a time. For numerical stability both are scaled
+      by exp(-m), with m the running maximum; when a new max appears, the accumulated sums
+      are rescaled by exp(m_old - m_new) before adding the new term. The result is exactly
+      equal to the standard softmax-weighted sum.
+    tags: [math, attention, numerical-stability]
+    timestamps: ["21:32", "25:15", "29:01", "32:04", "37:21"]
+    relations:
+      - target: Flash Attention
+        type: component_of
+        note: Enables computing attention without materializing full score rows
+      - target: Softmax
+        type: related_to
+        note: Removes the need to see the whole row before normalizing
+
+  - name: Activation Checkpointing
+    aliases: [recomputation, gradient checkpointing]
+    definition: >-
+      Discarding large intermediate results after the forward pass and recomputing them
+      during the backward pass when gradients need them. The lecture presents it in
+      FlashAttention's backward pass: recomputing attention scores in SRAM beats reading
+      a huge stored matrix from slow HBM, so extra compute yields lower runtime.
+    tags: [systems, training, memory]
+    timestamps: ["42:21", "43:06", "44:13"]
+    relations:
+      - target: Flash Attention
+        type: part_of
+        note: FlashAttention's backward pass recomputes the attention matrix
+      - target: Arithmetic Intensity
+        type: related_to
+        note: Worth it when memory movement, not compute, is the bottleneck
+
+  - name: Data Parallelism
+    aliases: [DP]
+    definition: >-
+      Splitting a training batch across devices so each runs forward and backward passes
+      on its own sub-batch, then synchronizing gradient updates. The naive form replicates
+      parameters, gradients and optimizer states on every device, which is highly redundant.
+    tags: [systems, distributed-training, parallelism]
+    timestamps: ["54:34", "54:41", "56:52"]
+    relations:
+      - target: FSDP/ZeRO
+        type: enables
+        note: ZeRO removes DP's redundancy by sharding states
+      - target: Tensor Parallelism
+        type: composes
+        note: DP and model parallelism are combined, not either/or
+
+  - name: FSDP/ZeRO
+    aliases: [ZeRO, Zero Redundancy Optimizer, ZeRO-3]
+    definition: >-
+      A data-parallel scheme that shards optimizer states, then gradients, then parameters
+      across GPUs instead of duplicating them. Each device stores only the gradients and
+      optimizer states for its parameter shard and fetches missing parameters from peers
+      when needed, trading communication cost for lower per-device memory. It remains data
+      parallelism because all computation for a sub-batch runs on one device.
+    tags: [systems, distributed-training, memory]
+    timestamps: ["55:36", "55:47", "56:14", "58:15", "01:09:10"]
+    relations:
+      - target: Data Parallelism
+        type: example_of
+        note: Sharded variant of data parallelism
+      - target: Tensor Parallelism
+        type: contrasts_with
+        note: ZeRO moves parameters to the compute; model parallelism splits the compute itself
+
+  - name: Tensor Parallelism
+    aliases: [TP]
+    definition: >-
+      A model-parallel technique that splits individual matrix multiplications across
+      devices. Attention heads are independent and can go on separate devices before their
+      outputs are combined. FFN weight matrices are partitioned (one along rows, the next
+      along columns) so the chained matmuls proceed without intermediate gathers.
+    tags: [systems, distributed-training, parallelism]
+    timestamps: ["58:01", "01:00:28", "01:01:15"]
+    relations:
+      - target: 5D Parallelism
+        type: part_of
+        note: One of the five parallelism dimensions
+      - target: Pipeline Parallelism
+        type: contrasts_with
+        note: TP splits within a layer; PP splits across layers
+
+  - name: Pipeline Parallelism
+    aliases: [PP]
+    definition: >-
+      Splitting the model by layers so consecutive stages run on different devices, with
+      activations passed forward and kept locally for the backward pass. Its main
+      inefficiency is the pipeline bubble: devices sit idle while waiting for their turn in
+      the forward or backward pass, and many scheduling strategies aim to reduce it.
+    tags: [systems, distributed-training, parallelism]
+    timestamps: ["01:02:05", "01:02:44", "01:03:15"]
+    relations:
+      - target: Pipeline Bubble
+        type: related_to
+        note: Idle time inherent to stage-by-stage execution
+      - target: 5D Parallelism
+        type: part_of
+        note: One of the five parallelism dimensions
+
+  - name: Context Parallelism
+    aliases: [sequence parallelism, CP]
+    definition: >-
+      Parallelism along the sequence-length dimension. Each device owns a group of query
+      tokens and computes the matching keys and values. Devices attend locally, then pass
+      their K/V blocks to a neighbor and repeat until every query has attended to every
+      key. Useful when long contexts make attention too large for one device.
+    tags: [systems, distributed-training, long-context]
+    timestamps: ["01:04:12", "01:04:57", "01:05:39"]
+    relations:
+      - target: 5D Parallelism
+        type: part_of
+        note: One of the five parallelism dimensions
+      - target: Flash Attention
+        type: related_to
+        note: Both decompose attention into blocks over keys/values
+
+  - name: Expert Parallelism
+    aliases: [EP]
+    definition: >-
+      For mixture-of-experts models, placing different FFN experts on different devices.
+      Tokens run attention on their current device, the router picks an expert at the FFN,
+      the token is sent to the device hosting that expert, and the result is returned.
+    tags: [systems, distributed-training, moe]
+    timestamps: ["01:06:10", "01:07:00", "01:07:39"]
+    relations:
+      - target: Mixture of Experts
+        type: uses
+        note: Exploits MoE's sparse per-token expert activation
+      - target: 5D Parallelism
+        type: part_of
+        note: One of the five parallelism dimensions
+
+  - name: Time to First Token
+    aliases: [TTFT]
+    definition: >-
+      The latency from issuing a request to receiving the first output token, roughly
+      queueing time plus prefill time. Along with time per output token (TPOT) it is the
+      main serving metric infra teams optimize. Time to last token (TTLT) depends heavily on
+      workload (for example long reasoning outputs) and says less about system quality.
+    tags: [inference, serving, metrics]
+    timestamps: ["01:11:20", "01:12:27", "01:13:17"]
+    relations:
+      - target: Prefill vs Decode
+        type: related_to
+        note: TTFT reflects prefill; TPOT reflects autoregressive decode
+      - target: KV Cache
+        type: related_to
+        note: Cached prompts and prior turns reduce effective prefill time
+
+  - name: Arithmetic Intensity
+    aliases: [operational intensity, FLOPs per byte]
+    definition: >-
+      The ratio of computation performed to memory moved (FLOPs / bytes transferred).
+      Combined with a GPU's peak FLOP/s and memory bandwidth, it determines whether a
+      workload is memory-bound or compute-bound. Autoregressive decode has very low
+      intensity because it loads all weights to produce one token.
+    tags: [systems, hardware, performance]
+    timestamps: ["01:17:22", "01:17:30", "01:20:36"]
+    relations:
+      - target: Roofline Analysis
+        type: prerequisite_for
+        note: The x-axis of the roofline plot
+
+  - name: Roofline Analysis
+    aliases: [roofline model, ridge point]
+    definition: >-
+      A plot of achievable throughput (FLOP/s) against arithmetic intensity. It rises
+      linearly in the memory-bound region and is flat at peak compute in the compute-bound
+      region, meeting at the ridge point. Decode sits in the memory-bound region, while
+      well-optimized prefill (for example with FlashAttention) should be compute-bound.
+    tags: [systems, hardware, performance]
+    timestamps: ["01:20:54", "01:21:19", "01:21:56", "01:22:11"]
+    relations:
+      - target: Arithmetic Intensity
+        type: uses
+        note: Plots throughput as a function of intensity
+      - target: Prefill vs Decode
+        type: related_to
+        note: Places decode as memory-bound and prefill as compute-bound
+
+  - name: KV Cache
+    aliases: [key-value cache, prompt caching]
+    definition: >-
+      Storing the keys and values of already-processed tokens so later tokens can attend to
+      them without recomputation. Within a generation it underpins decode and is priced into
+      output tokens. Across turns, providers bill cached input at roughly 1/10 the price of
+      fresh input. Its memory footprint is the main target of PagedAttention, GQA and MLA.
+    tags: [inference, memory, attention]
+    timestamps: ["01:22:51", "01:23:35", "01:24:04", "01:24:52"]
+    relations:
+      - target: PagedAttention
+        type: related_to
+        note: PagedAttention manages KV cache memory allocation
+      - target: Grouped-Query Attention
+        type: related_to
+        note: GQA shrinks the number of cached K/V heads
+
+  - name: PagedAttention
+    aliases: [paged attention]
+    definition: >-
+      A KV-cache memory manager that allocates keys and values in fixed-size blocks of B
+      tokens and tracks them through a logical-to-physical lookup table. Naive contiguous
+      reservation of the maximum output length leaves memory both unused and unusable.
+      Paging limits fragmentation to within one block. Small B inflates metadata and large
+      B reintroduces fragmentation; B = 16 is typical.
+    tags: [inference, memory, serving]
+    timestamps: ["01:25:29", "01:26:21", "01:26:58", "01:27:23"]
+    relations:
+      - target: KV Cache
+        type: uses
+        note: Manages the storage of cached keys and values
+      - target: Speculative Decoding
+        type: composes
+        note: Both are standard levers in modern serving stacks
+
+  - name: Grouped-Query Attention
+    aliases: [GQA, grouped query attention]
+    definition: >-
+      Attention with h query heads but only g key/value projections, each K/V head shared by
+      a group of query heads. g = h recovers MHA and g = 1 is MQA, which is usually too
+      inexpressive. KV memory drops by 1 - g/h (about 91% for h = 24, g = 2), with g chosen
+      by ablation.
+    tags: [attention, inference, architecture]
+    timestamps: ["01:28:16", "01:28:49", "01:29:25", "01:30:07"]
+    relations:
+      - target: KV Cache
+        type: enables
+        note: Fewer K/V heads means a proportionally smaller cache
+      - target: Multi-Latent Attention
+        type: contrasts_with
+        note: MLA compresses K/V into one latent rather than reducing head count
+
+  - name: Multi-Latent Attention
+    aliases: [MLA, Multi-Head Latent Attention, multi-head latent attention]
+    definition: >-
+      An attention variant that caches one small latent vector per token instead of 2g or
+      2h key/value vectors. A LoRA-like low-rank down-projection, shared across all heads
+      and across both keys and values, produces the latent. Learned up-projections
+      reconstruct per-head keys and values when needed.
+    tags: [attention, inference, architecture, compression]
+    timestamps: ["01:30:42", "01:31:00", "01:32:00", "01:32:19"]
+    relations:
+      - target: KV Cache
+        type: enables
+        note: Shrinks per-token cache to a single compact vector
+      - target: LoRA Fine-Tuning
+        type: related_to
+        note: Borrows low-rank matrix decomposition
+      - target: Grouped-Query Attention
+        type: contrasts_with
+        note: Alternative (or complement) to reducing K/V head count
+
+  - name: Speculative Decoding
+    aliases: [speculative sampling, draft-and-verify decoding]
+    definition: >-
+      A draft model proposes k tokens and the target model scores them all in one parallel
+      pass. Each token x is accepted with probability min(1, T(x)/D(x)); on rejection, a
+      replacement is sampled from the residual max(0, T - D), normalized. This rejection
+      scheme provably reproduces the target distribution exactly, and the verification pass
+      also yields one bonus token for free.
+    tags: [inference, decoding, sampling]
+    timestamps: ["01:32:58", "01:33:52", "01:35:00", "01:41:53", "01:44:08"]
+    relations:
+      - target: Rejection Sampling
+        type: uses
+        note: Acceptance/residual rule guarantees the target distribution
+      - target: Distillation
+        type: uses
+        note: Distilling the draft from the target raises acceptance rates
+      - target: Multi-Token Prediction
+        type: related_to
+        note: Self-drafting alternative to a separate draft model
+
+  - name: Multi-Token Prediction
+    aliases: [MTP, multiple prediction heads]
+    definition: >-
+      Training an LLM with k linear+softmax output heads instead of one, each predicting a
+      token further ahead. For speculative decoding, the extra heads act as the draft and the
+      first (standard next-token) head acts as the verifier, so a single model fills both
+      roles.
+    tags: [inference, decoding, architecture]
+    timestamps: ["01:45:26", "01:45:40", "01:45:46"]
+    relations:
+      - target: Speculative Decoding
+        type: enables
+        note: Provides drafts without a separate model
+      - target: Next-Token Prediction
+        type: contrasts_with
+        note: Predicts several future tokens rather than one

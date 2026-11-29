@@ -1,0 +1,326 @@
+concepts:
+  - name: RAG
+    aliases: [Retrieval Augmented Generation, Retrieval-Augmented Generation]
+    definition: >-
+      Retrieve, augment, generate. Compare the query against a chunked, embedded
+      knowledge base to fetch relevant documents, add them to the prompt (usually
+      marked with special tags), and generate the answer from the augmented prompt.
+      It addresses the knowledge cutoff without the size, quality, and cost
+      problems of putting everything in the context.
+    tags: [retrieval, agents, prompting]
+    timestamps: ["09:13", "10:15", "10:23"]
+    relations:
+      - target: Bi-Encoder
+        type: uses
+        note: Stage-1 candidate retrieval over precomputed chunk embeddings
+      - target: Cross-Encoder Reranking
+        type: uses
+        note: Stage-2 reranking of ~100 candidates down to top-k
+      - target: Vector Database
+        type: uses
+        note: Stores chunk embeddings for candidate retrieval
+      - target: Memory Systems (Agentic Systems)
+        type: enables
+        note: RAG over past conversations is one way to implement long-term memory
+
+  - name: Needle in a Haystack Test
+    aliases: [needle-in-a-haystack]
+    definition: >-
+      An evaluation that plants a fact (the needle) at different depths in inputs
+      of different lengths and asks the LLM to retrieve it. Retrieval is near
+      perfect for short inputs. For long inputs, facts near the top of the
+      document are often missed, which shows that a large context window doesn't
+      guarantee good use of it.
+    tags: [evaluation, long-context]
+    timestamps: ["06:46", "07:02", "08:09"]
+    relations:
+      - target: Context Degradation
+        type: example_of
+        note: Measures performance decay as input length grows
+      - target: RAG
+        type: prerequisite_for
+        note: Degraded long-context recall motivates retrieving only relevant chunks
+
+  - name: Bi-Encoder
+    aliases: [bi-encoder retrieval, dual encoder]
+    definition: >-
+      A retrieval setup where an encoder-only model embeds the query and each
+      chunk separately, and relevance is a similarity between the two vectors.
+      It's cheap because chunk embeddings are precomputed, so inference needs
+      only the query embedding and an approximate nearest-neighbor search. The
+      same model must embed every chunk so scores stay comparable.
+    tags: [retrieval, embeddings]
+    timestamps: ["18:13", "18:34", "19:18"]
+    relations:
+      - target: Cross-Encoder Reranking
+        type: contrasts_with
+        note: Separate embeddings lose token-level interactions that a cross-encoder captures
+      - target: Vector Database
+        type: uses
+        note: Precomputed chunk embeddings live in a vector DB
+      - target: BM25
+        type: contrasts_with
+        note: Semantic similarity vs exact keyword overlap
+
+  - name: BM25
+    aliases: [Okapi BM25]
+    definition: >-
+      A keyword-based relevance score that measures how close a query is to a
+      document by the exact words they share. It finds documents that contain a
+      rare query term, such as "Cuddly," that semantic search may miss, but on its
+      own it fails when a document says the same thing in different words.
+    tags: [retrieval]
+    timestamps: ["22:17", "22:21", "22:59"]
+    relations:
+      - target: Hybrid Retrieval
+        type: component_of
+        note: Combined with semantic ranking for a hybrid rank
+
+  - name: Hybrid Retrieval
+    aliases: [hybrid search, hybrid rank]
+    definition: >-
+      Combining the ranking from semantic-similarity search with the ranking
+      from keyword (BM25) search into one hybrid rank. In most cases it beats
+      either method alone, because the two fail on different queries.
+    tags: [retrieval]
+    timestamps: ["23:26", "23:40", "23:58"]
+    relations:
+      - target: Bi-Encoder
+        type: composes
+        note: Supplies the semantic ranking
+      - target: BM25
+        type: composes
+        note: Supplies the keyword ranking
+
+  - name: Hypothetical Document Embeddings
+    aliases: [HyDE, hypothetical document embedding]
+    definition: >-
+      A fix for the mismatch between query embeddings (questions) and document
+      embeddings (statements). An LLM writes a fake document from the prompt, and
+      the similarity search uses that generated document instead of the raw
+      query, since it looks more like the real chunks.
+    tags: [retrieval, query-transformation]
+    timestamps: ["24:45", "24:54", "25:02"]
+    relations:
+      - target: Bi-Encoder
+        type: related_to
+        note: Improves stage-1 retrieval quality without changing the encoder
+
+  - name: Cross-Encoder Reranking
+    aliases: [cross-encoder, reranker, re-ranking]
+    definition: >-
+      The second retrieval stage. Each (query, candidate chunk) pair goes into
+      one encoder-only Transformer as a single sequence, so bidirectional
+      attention lets query and chunk tokens interact. The encoded [CLS] embedding
+      is projected to a relevance score in [0, 1], trained on relevant and
+      irrelevant pairs. It's too expensive for millions of chunks but affordable
+      for about 100 candidates, and it can't be precomputed.
+    tags: [retrieval, encoder-only]
+    timestamps: ["28:48", "29:46", "32:10", "33:49"]
+    relations:
+      - target: BERT
+        type: uses
+        note: BERT-style encoder with a classification head on the CLS token
+      - target: Bi-Encoder
+        type: contrasts_with
+        note: Joint encoding captures nuances like "red scarf, blue socks" vs "blue scarf, red socks"
+
+  - name: Normalized Discounted Cumulative Gain
+    aliases: [NDCG, NDCG@k, nDCG]
+    definition: >-
+      A ranking metric over the top-k results. DCG@k sums the relevance of each
+      retrieved item divided by log2(position + 1), so relevant items ranked
+      higher count for more. Dividing by the DCG of a perfect ranking normalizes
+      it to [0, 1]. The lecture presents it alongside reciprocal rank,
+      precision@k, and recall@k.
+    tags: [evaluation, retrieval]
+    timestamps: ["36:41", "36:50", "38:11"]
+    relations:
+      - target: Cross-Encoder Reranking
+        type: related_to
+        note: Used to evaluate the final ranking produced by retrieval + reranking
+
+  - name: Function Calling
+    aliases: [tool calling, tool use, tools]
+    definition: >-
+      A three-stage loop. The LLM predicts which tool to call and with what
+      arguments, the system runs the call against a backend and waits, and the
+      result goes back to the LLM to turn into a natural-language answer. The LLM
+      sees only the tool's name, docstring, and typed inputs and outputs, never
+      the implementation, so interpretable structured I/O and good descriptions
+      matter.
+    tags: [agents, tools]
+    timestamps: ["47:10", "48:30", "50:48", "52:21"]
+    relations:
+      - target: Tool Selection
+        type: related_to
+        note: Router chooses which tool definitions are exposed
+      - target: Model Context Protocol
+        type: related_to
+        note: MCP standardizes how tools are defined and served
+      - target: Prompt Optimization
+        type: uses
+        note: Tool descriptions can be iteratively optimized against labeled pairs
+      - target: ReAct
+        type: component_of
+        note: The act step executes tool calls
+
+  - name: Prompt Optimization
+    aliases: [automatic prompt optimization]
+    definition: >-
+      Improving tool descriptions or instructions by generating actual outputs
+      with the current prompt over a labeled set of (query, expected output)
+      pairs, then having a second LLM compare actual and expected and rewrite the
+      prompt until they converge. This steers the prompt toward a known target
+      without changing model weights. Good labels are the bottleneck.
+    tags: [prompting, agents]
+    timestamps: ["01:01:35", "01:02:12", "01:02:45"]
+    relations:
+      - target: Function Calling
+        type: enables
+        note: Produces better tool docstrings and descriptions
+
+  - name: Tool Selection
+    aliases: [tool routing, tool router]
+    definition: >-
+      A step that narrows the full set of tools to a subset placed in the
+      context, which reduces conflicts between overlapping tools and context
+      bloat. A lightweight, low-latency LLM router decides based on conversation
+      history, memory of past queries, user profile, and which tools the user has
+      turned on. It can also follow rules such as excluding one tool when
+      another is chosen.
+    tags: [agents, tools, routing]
+    timestamps: ["01:06:02", "01:08:24", "01:10:24", "01:10:54"]
+    relations:
+      - target: Function Calling
+        type: part_of
+        note: Determines which tool definitions the LLM can call
+      - target: Semantic Routing
+        type: related_to
+        note: Both route queries with a lightweight model
+
+  - name: Model Context Protocol
+    aliases: [MCP]
+    definition: >-
+      A standard for connecting any tool to any LLM provider that supports it.
+      An MCP server holds the tool implementations and business logic, and the
+      MCP client (the application the user talks to) calls it. MCP defines three
+      buckets: tools (argument and output templates), prompts (shortcuts into
+      workflows), and resources (data the application supplies). It doesn't
+      decide what the tool descriptions should say.
+    tags: [agents, tools, protocols]
+    timestamps: ["01:13:34", "01:14:02", "01:14:49"]
+    relations:
+      - target: Model Context Protocol Server
+        type: composes
+        note: Server side of the client/server architecture
+      - target: Function Calling
+        type: enables
+        note: Write a tool once and expose it to every compatible LLM
+
+  - name: Prompt Caching
+    aliases: [cached input, prompt cache]
+    definition: >-
+      Reusing the stored keys and values of a fixed prompt prefix across
+      requests, billed at roughly 10x less than regular input. Providers now
+      offer cache lifetimes such as 5 minutes or 1 hour. You pay to write the
+      cache once and reuse it cheaply within the TTL. Fixed content (instructions,
+      tool definitions, whole documents) must come before variable content (user
+      context, user prompt) to get cache hits.
+    tags: [inference, cost, prompting]
+    timestamps: ["27:14", "28:02", "01:17:06", "01:17:46", "01:21:28"]
+    relations:
+      - target: KV Cache
+        type: uses
+        note: Caches the KV of the shared prefix
+      - target: RAG
+        type: related_to
+        note: Makes chunk contextualization cheap by putting the whole document first
+
+  - name: Agentic Harness
+    aliases: [harness]
+    definition: >-
+      Everything in an LLM system except the model: tools, action ordering,
+      compaction strategy, memory, and prompting. Model and harness are
+      complementary, like an engine and a car, so a weak model in a strong
+      harness fails and so does the reverse.
+    tags: [agents, systems]
+    timestamps: ["01:23:06", "01:23:25", "01:24:07"]
+    relations:
+      - target: ReAct
+        type: composes
+        note: The agent loop at the core of the harness
+      - target: Context Compaction
+        type: composes
+        note: Harness decides how to compact context
+      - target: Minimal Agent Harness
+        type: related_to
+        note: Pi is cited as a minimalistic harness used to compare models
+
+  - name: ReAct
+    aliases: [Reason + Act, reason plus act]
+    definition: >-
+      A paradigm formalized in 2023 in which an agent observes the current state,
+      plans actions, acts by running tools, and observes the result, looping
+      until satisfied before answering. The steps are largely learned in
+      training, and the recap after each tool call is required reasoning even in
+      non-reasoning models. Coding agents are built on this loop.
+    tags: [agents, reasoning]
+    timestamps: ["01:24:41", "01:24:57", "01:25:39", "01:33:46"]
+    relations:
+      - target: Function Calling
+        type: uses
+        note: Act step executes tool calls
+      - target: Agentic Harness
+        type: part_of
+        note: Core loop of the harness
+
+  - name: Context Compaction
+    aliases: [compaction, compaction strategy]
+    definition: >-
+      Strategies for when the context window fills up. Delete tool outputs that
+      were needed only for the next turn, keep a sliding window of recent turns,
+      or (most popular) summarize everything so far into predefined buckets such
+      as current progress and remaining work, then continue from the summary.
+      The strategies can be combined. Raw reasoning traces mostly don't survive.
+    tags: [agents, long-context]
+    timestamps: ["01:29:24", "01:29:56", "01:30:15", "01:30:43"]
+    relations:
+      - target: Summarization Middleware
+        type: related_to
+        note: Structured summarization is the most popular compaction strategy
+      - target: Memory Systems (Agentic Systems)
+        type: contrasts_with
+        note: Compaction is conversation-level; memory persists across conversations
+
+  - name: Memory Systems (Agentic Systems)
+    aliases: [long-term memory, short-term memory, agent memory]
+    definition: >-
+      Short-term memory is the context window. Long-term memory keeps
+      information across conversations, either through RAG over past
+      conversations or through a memory tool that watches for "remember this"
+      cues and saves structured entries to a store that's always in the context.
+    tags: [agents, memory]
+    timestamps: ["01:31:14", "01:31:38", "01:32:09", "01:32:35"]
+    relations:
+      - target: RAG
+        type: uses
+        note: Retrieval over past conversations
+      - target: Tool Selection
+        type: enables
+        note: Memory of past queries informs tool routing
+
+  - name: Agent Skill
+    aliases: [skills]
+    definition: >-
+      A folder containing a recipe for a workflow you repeat: a prompt plus any
+      scripts or tool calls it needs, so you don't have to describe the task
+      again each time. The efficient way to create one is to do the workflow end
+      to end once and ask the coding agent to turn it into a skill. It sits
+      alongside AGENTS.md, a standard rules file loaded at every session.
+    tags: [agents, coding-agents]
+    timestamps: ["01:36:54", "01:37:04", "01:37:27"]
+    relations:
+      - target: Agentic Harness
+        type: part_of
+        note: Skills are a harness-level way to package workflows
