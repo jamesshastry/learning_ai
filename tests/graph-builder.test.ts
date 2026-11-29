@@ -234,4 +234,25 @@ describe('buildGraph', () => {
     const result = buildGraph(TMP);
     expect(result.concepts.length).toBe(0);
   });
+
+  it('removes concept pages left over from earlier builds', () => {
+    const courseDir = resolve(TMP, 'courses', 'test');
+    const lecDir = resolve(courseDir, 'lectures', '01-intro');
+    ensureDir(lecDir);
+    writeYaml(resolve(courseDir, 'course.yaml'), {
+      name: 'test', title: 'Test', lectures: [{ id: '01', title: 'Intro', status: 'completed' }],
+    });
+    writeYaml(resolve(lecDir, 'concepts.yaml'), {
+      concepts: [{ name: 'Learning Rate', aliases: [], definition: 'eta', tags: [], relations: [], timestamps: [] }],
+    });
+
+    const conceptsDir = resolve(TMP, 'knowledge-graph', 'concepts');
+    ensureDir(conceptsDir);
+    writeText(resolve(conceptsDir, 'alpha-transparency.md'), 'stale page from an old label');
+    writeText(resolve(conceptsDir, 'README.txt'), 'not a concept page');
+
+    buildGraph(TMP);
+
+    expect(readdirSync(conceptsDir).sort()).toEqual(['README.txt', 'learning-rate.md']);
+  });
 });

@@ -95,19 +95,31 @@ export function mergeAllConcepts(projectRoot: string): MergeResult {
   const allPapers = loadAllPapers(projectRoot);
   info(`Loaded ${allPapers.length} paper entries from papers/`);
 
-  // Pass 1: Exact matching
-  const merged = new Map<string, MergedConcept>();  // normalized name → merged concept
-  const aliasIndex = new Map<string, string>();      // normalized alias → normalized concept name
+  // Pass 1: Exact matching on canonical match keys
+  const merged = new Map<string, MergedConcept>();  // match key of first name → merged concept
+  const keyIndex = new Map<string, string>();        // match key (name or alias) → merged key
+  const nameVotes = new Map<string, Map<string, number>>(); // merged key → source name → count
+
+  const register = (key: string, mergedKey: string) => {
+    // First registration wins, so a later concept can never hijack a key
+    if (key && !keyIndex.has(key)) keyIndex.set(key, mergedKey);
+  };
+  const vote = (mergedKey: string, name: string) => {
+    const votes = nameVotes.get(mergedKey)!;
+    votes.set(name, (votes.get(name) ?? 0) + 1);
+  };
 
   for (const entry of allConcepts) {
-    const normalizedName = normalize(entry.concept.name);
-    const allNames = [normalizedName, ...(entry.concept.aliases ?? []).map(normalize)];
+    const nameKey = matchKey(entry.concept.name);
+    // Too-generic aliases (single letters, Greek symbols, common words) stay as
+    // display aliases but never join two concepts.
+    const aliasKeys = (entry.concept.aliases ?? []).filter(isMergeableAlias).map(matchKey);
 
-    // Check if any name/alias matches an existing concept
+    // Prefer a name match over an alias match
     let matchedKey: string | null = null;
-    for (const name of allNames) {
-      if (aliasIndex.has(name)) {
-        matchedKey = aliasIndex.get(name)!;
+    for (const key of [nameKey, ...aliasKeys]) {
+      if (keyIndex.has(key)) {
+        matchedKey = keyIndex.get(key)!;
         break;
       }
     }
@@ -116,6 +128,10 @@ export function mergeAllConcepts(projectRoot: string): MergeResult {
       // Merge into existing concept
       const existing = merged.get(matchedKey)!;
       mergeConcept(existing, entry.concept, entry.course, entry.lectureId);
+      vote(matchedKey, entry.concept.name);
+      // Index the incoming *name* so later entries with that name land here
+      // too. Its aliases are not indexed, to avoid chaining unrelated concepts.
+      register(nameKey, matchedKey);
     } else {
       // Create new concept
       const newConcept: MergedConcept = {
@@ -133,25 +149,41 @@ export function mergeAllConcepts(projectRoot: string): MergeResult {
         relations: [...(entry.concept.relations ?? [])],
       };
 
-      merged.set(normalizedName, newConcept);
+      merged.set(nameKey, newConcept);
+      nameVotes.set(nameKey, new Map());
+      vote(nameKey, entry.concept.name);
+      for (const key of [nameKey, ...aliasKeys]) register(key, nameKey);
+    }
+  }
 
-      // Register all names in alias index
-      for (const name of allNames) {
-        aliasIndex.set(name, normalizedName);
+  // Label each node with the name most sources agree on. Ties go to the longer
+  // (more descriptive) name, then to the first seen.
+  for (const [key, concept] of merged) {
+    let best = concept.name;
+    let bestCount = -1;
+    for (const [name, count] of nameVotes.get(key)!) {
+      if (count > bestCount || (count === bestCount && name.length > best.length)) {
+        best = name;
+        bestCount = count;
       }
     }
+    concept.name = best;
   }
 
   // Add paper nodes (papers don't merge with concepts — they are distinct node types)
   for (const paper of allPapers) {
-    const normalizedName = normalize(paper.name);
+    const key = matchKey(paper.name);
 
     // Don't merge with existing concepts — papers are separate nodes
-    if (!merged.has(normalizedName)) {
-      merged.set(normalizedName, paper);
-      aliasIndex.set(normalizedName, normalizedName);
+    if (!merged.has(key)) {
+      merged.set(key, paper);
+      register(key, key);
     }
   }
+
+  // Point every relation at its merged node's final label, so edges survive
+  // when a relation names an alias or a non-winning spelling ("RLHF", "LoRA").
+  resolveRelationTargets(merged, keyIndex);
 
   // Post-merge: create edges between papers and concepts that share tags
   linkPapersToConcepts(merged);
@@ -178,10 +210,7 @@ function mergeConcept(
   course: string,
   lectureId: string
 ): void {
-  // Name: keep the longer/more descriptive name
-  if (incoming.name.length > existing.name.length) {
-    existing.name = incoming.name;
-  }
+  // Name: chosen by vote after all entries are merged (see mergeAllConcepts)
 
   // Aliases: union
   const allAliases = new Set([...existing.aliases, ...(incoming.aliases ?? [])]);
@@ -223,22 +252,24 @@ function detectAmbiguities(concepts: MergedConcept[]): MergeAmbiguity[] {
   const ambiguities: MergeAmbiguity[] = [];
 
   // Check for alias conflicts
-  const aliasOwners = new Map<string, string[]>();
+  // A Set per alias: one concept carrying "Cost function" and "cost function"
+  // is not a conflict with itself.
+  const aliasOwners = new Map<string, Set<string>>();
   for (const concept of concepts) {
     for (const alias of concept.aliases) {
       const norm = normalize(alias);
       if (!aliasOwners.has(norm)) {
-        aliasOwners.set(norm, []);
+        aliasOwners.set(norm, new Set());
       }
-      aliasOwners.get(norm)!.push(concept.name);
+      aliasOwners.get(norm)!.add(concept.name);
     }
   }
 
   for (const [alias, owners] of aliasOwners) {
-    if (owners.length > 1) {
+    if (owners.size > 1) {
       ambiguities.push({
         type: 'alias_conflict',
-        concepts: owners,
+        concepts: [...owners],
         detail: `Shared alias: "${alias}"`,
       });
     }
@@ -504,6 +535,95 @@ function normalize(name: string): string {
     .trim()
     .replace(/[-_]+/g, ' ')
     .replace(/\s+/g, ' ');
+}
+
+/** Reduce a lowercase word to a crude singular so plurals compare equal. */
+function singularize(word: string): string {
+  if (word.length <= 3) return word;
+  if (word.endsWith('ices') && word.length > 5) return word.slice(0, -4) + 'ix';  // matrices
+  if (word.endsWith('ies')) return word.slice(0, -3) + 'y';                        // strategies
+  if (word.endsWith('sses')) return word.slice(0, -2);                             // processes
+  if (/(ch|sh|x)es$/.test(word)) return word.slice(0, -2);                         // approaches
+  if (/(ss|us|is)$/.test(word)) return word;                                       // loss, analysis
+  if (word.endsWith('s')) return word.slice(0, -1);
+  return word;
+}
+
+/**
+ * Canonical key used to decide whether two names refer to the same concept.
+ * Stricter than display, looser than exact: ignores case, punctuation and
+ * spacing, a leading "The", possessives and plurals, so "Residual
+ * Connections", "Prefill/Decode" vs "Prefill-Decode", "Trade-off" vs
+ * "Tradeoff" and "The Bitter Lesson" vs "Bitter Lesson" all collide.
+ */
+export function matchKey(name: string): string {
+  const key = String(name)
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .replace(/^the\s+/, '')
+    .replace(/['’]/g, '')
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
+    .map(singularize)
+    .join('');
+  // Names with no Latin letters or digits (e.g. "α") fall back to plain normalization
+  return key || normalize(String(name));
+}
+
+/** Greek letter names: used as math symbols, they mean different things per course. */
+const GREEK_LETTERS = new Set([
+  'alpha', 'beta', 'gamma', 'delta', 'epsilon', 'zeta', 'eta', 'theta', 'iota',
+  'kappa', 'lambda', 'mu', 'nu', 'xi', 'omicron', 'pi', 'rho', 'sigma', 'tau',
+  'upsilon', 'phi', 'chi', 'psi', 'omega',
+]);
+
+/**
+ * Single words too generic to identify one concept across courses. Each of
+ * these joined unrelated concepts in a real build (e.g. "policy" folded Policy
+ * into Robot Control, "return" folded RL Return into a numerics concept).
+ */
+const GENERIC_ALIASES = new Set([
+  'policy', 'reward', 'return', 'iteration', 'accuracy', 'norm', 'image',
+  'mesh', 'generation', 'environment', 'control', 'for loop',
+]);
+
+/**
+ * Whether an alias may be used to merge two concepts. Rejected aliases are
+ * still kept for display; they just cannot join nodes. A concept *name* is
+ * always matchable — only aliases are filtered.
+ */
+export function isMergeableAlias(alias: string): boolean {
+  const key = matchKey(alias);
+  if (key.length <= 2) return false;                     // "s", "k", "q2", "l2"
+  if (GREEK_LETTERS.has(key)) return false;              // "tau", "rho", "lambda"
+  if (/[\u0370-\u03ff]/.test(alias)) return false;       // literal Greek symbols
+  if (GENERIC_ALIASES.has(normalize(String(alias)))) return false;
+  return true;
+}
+
+/**
+ * Rewrite each relation target to the final label of the node it resolves
+ * to, then drop self-loops and duplicates created by the rewrite. Targets
+ * that match nothing are left untouched (they may be forward references).
+ */
+function resolveRelationTargets(
+  merged: Map<string, MergedConcept>,
+  keyIndex: Map<string, string>
+): void {
+  for (const concept of merged.values()) {
+    const seen = new Set<string>();
+    concept.relations = concept.relations.flatMap(rel => {
+      const mergedKey = keyIndex.get(matchKey(rel.target));
+      const target = mergedKey && merged.has(mergedKey) ? merged.get(mergedKey)!.name : rel.target;
+      if (target === concept.name) return [];
+      const dedupeKey = `${target}|${rel.type}`;
+      if (seen.has(dedupeKey)) return [];
+      seen.add(dedupeKey);
+      return [{ ...rel, target }];
+    });
+  }
 }
 
 /**

@@ -1,4 +1,5 @@
 import { resolve } from 'path';
+import { readdirSync, unlinkSync } from 'fs';
 import { writeText, writeJson, writeYaml, ensureDir, readText } from '../utils/files.js';
 import { info, success, warn } from '../utils/logger.js';
 import { mergeAllConcepts, type MergedConcept, type MergeResult } from './merge.js';
@@ -45,12 +46,19 @@ export function buildGraph(projectRoot: string): MergeResult {
   const result = mergeAllConcepts(projectRoot);
 
   // Step 2: Generate Obsidian concept files
+  const written = new Set<string>();
   for (const concept of result.concepts) {
-    const slug = slugifyConcept(concept.name);
-    const filePath = resolve(conceptsDir, `${slug}.md`);
-    writeText(filePath, generateConceptMarkdown(concept));
+    const fileName = `${slugifyConcept(concept.name)}.md`;
+    written.add(fileName);
+    writeText(resolve(conceptsDir, fileName), generateConceptMarkdown(concept));
   }
   success(`Generated ${result.concepts.length} concept files in knowledge-graph/concepts/`);
+
+  // Remove pages for concepts that no longer exist (renamed, re-labeled, or
+  // un-merged). These files are fully generated, so nothing hand-written is lost.
+  const stale = readdirSync(conceptsDir).filter(f => f.endsWith('.md') && !written.has(f));
+  for (const f of stale) unlinkSync(resolve(conceptsDir, f));
+  if (stale.length > 0) info(`Removed ${stale.length} stale concept files`);
 
   // Step 3: Generate graph.json
   const graphData = buildGraphData(result.concepts);

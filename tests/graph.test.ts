@@ -190,15 +190,89 @@ describe('mergeAllConcepts', () => {
     createCourse('c1', [{
       id: '01', slug: 'a',
       concepts: [
-        { name: 'Transformer Architecture', aliases: [], definition: 'A', tags: [], relations: [], timestamps: [] },
-        { name: 'Transformer Architectures', aliases: [], definition: 'B', tags: [], relations: [], timestamps: [] },
+        // Spelled alike but distinct — flagged for review, not merged
+        { name: 'Gradient Descent', aliases: [], definition: 'A', tags: [], relations: [], timestamps: [] },
+        { name: 'Gradient Ascent', aliases: [], definition: 'B', tags: [], relations: [], timestamps: [] },
       ],
     }]);
 
     const result = mergeAllConcepts(TMP);
-    // These should be flagged as near-duplicates
+    expect(result.concepts.filter(c => c.nodeType === 'concept').length).toBe(2);
     const nearDups = result.ambiguities.filter(a => a.type === 'near_duplicate');
     expect(nearDups.length).toBeGreaterThan(0);
+  });
+
+  it('merges plural, punctuation, and leading-"The" variants', () => {
+    const c = (name: string) => ({ name, aliases: [], definition: name, tags: [], relations: [], timestamps: [] });
+    createCourse('c1', [{ id: '01', slug: 'a', concepts: [
+      c('Residual Connection'), c('Prefill-Decode Disaggregation'), c('Bitter Lesson'),
+      c('Correlation Matrix'), c('Time-Frequency Tradeoff'),
+    ] }]);
+    createCourse('c2', [{ id: '01', slug: 'b', concepts: [
+      c('Residual Connections'), c('Prefill/Decode Disaggregation'), c('The Bitter Lesson'),
+      c('Correlation Matrices'), c('Time-Frequency Trade-off'),
+    ] }]);
+
+    const concepts = mergeAllConcepts(TMP).concepts.filter(x => x.nodeType === 'concept');
+    expect(concepts.length).toBe(5);
+    expect(concepts.every(x => x.sources.length === 2)).toBe(true);
+  });
+
+  it('does not merge on single-letter, Greek-symbol, or generic aliases', () => {
+    createCourse('rl', [{ id: '01', slug: 'a', concepts: [
+      { name: 'Reward Function', aliases: ['r', 'reward'], definition: 'RL reward', tags: [], relations: [], timestamps: [] },
+      { name: 'Importance Sampling Ratio', aliases: ['rho'], definition: 'pi/pi_old', tags: [], relations: [], timestamps: [] },
+    ] }]);
+    createCourse('num', [{ id: '01', slug: 'b', concepts: [
+      { name: 'Correlation Operator R', aliases: ['r'], definition: 'An operator', tags: [], relations: [], timestamps: [] },
+      { name: 'Initial State Distribution', aliases: ['rho'], definition: 'Start states', tags: [], relations: [], timestamps: [] },
+      { name: 'Reward Hypothesis', aliases: ['reward'], definition: 'Goals as rewards', tags: [], relations: [], timestamps: [] },
+    ] }]);
+
+    const concepts = mergeAllConcepts(TMP).concepts.filter(x => x.nodeType === 'concept');
+    expect(concepts.length).toBe(5);
+    // Rejected aliases are still kept for display
+    expect(concepts.find(x => x.name === 'Reward Function')!.aliases).toContain('r');
+  });
+
+  it('labels a node by majority name, not the longest name', () => {
+    const lr = { name: 'Learning Rate', aliases: ['step size'], definition: 'eta', tags: [], relations: [], timestamps: [] };
+    createCourse('a', [{ id: '01', slug: 'a', concepts: [lr] }]);
+    createCourse('b', [{ id: '01', slug: 'b', concepts: [lr] }]);
+    createCourse('c', [{ id: '01', slug: 'c', concepts: [
+      { name: 'Adaptive Step Size Selection', aliases: ['step size'], definition: 'x', tags: [], relations: [], timestamps: [] },
+    ] }]);
+
+    const concepts = mergeAllConcepts(TMP).concepts.filter(x => x.nodeType === 'concept');
+    expect(concepts.length).toBe(1);
+    expect(concepts[0].name).toBe('Learning Rate');
+    expect(concepts[0].sources.length).toBe(3);
+  });
+
+  it('resolves relation targets through aliases to the final label', () => {
+    createCourse('c1', [{ id: '01', slug: 'a', concepts: [
+      { name: 'Reinforcement Learning from Human Feedback', aliases: ['RLHF'], definition: 'x', tags: [], relations: [], timestamps: [] },
+      { name: 'Reward Model', aliases: [], definition: 'y', tags: [], relations: [
+        { target: 'RLHF', type: 'part_of' },
+        { target: 'Reinforcement Learning from Human Feedback', type: 'part_of' },  // duplicate after resolving
+        { target: 'Reward Models', type: 'related_to' },                            // self-loop after resolving
+        { target: 'Not Yet Covered', type: 'related_to' },                          // forward reference, kept
+      ], timestamps: [] },
+    ] }]);
+
+    const rm = mergeAllConcepts(TMP).concepts.find(x => x.name === 'Reward Model')!;
+    expect(rm.relations).toEqual([
+      { target: 'Reinforcement Learning from Human Feedback', type: 'part_of' },
+      { target: 'Not Yet Covered', type: 'related_to' },
+    ]);
+  });
+
+  it('does not report one concept as conflicting with itself', () => {
+    createCourse('c1', [{ id: '01', slug: 'a', concepts: [
+      { name: 'Objective Function', aliases: ['Cost function', 'cost function'], definition: 'x', tags: [], relations: [], timestamps: [] },
+    ] }]);
+    const conflicts = mergeAllConcepts(TMP).ambiguities.filter(a => a.type === 'alias_conflict');
+    expect(conflicts).toEqual([]);
   });
 
   it('returns empty result for project with no courses', () => {
