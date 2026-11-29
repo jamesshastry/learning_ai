@@ -6,6 +6,23 @@ import type { PlaylistVideo } from '../types.js';
 const YT_FIRST_PAGE_SIZE = 100;
 
 /**
+ * yt-dlp keeps private/deleted placeholders in flat playlist output. Their
+ * metadata is reported as one of these sentinel titles, so treating them as
+ * lectures creates entries that can never be transcribed. Keep them out until
+ * YouTube publishes the real metadata; a later `learn refresh` will then add
+ * the video normally.
+ */
+export function isPublishedPlaylistVideo(title: string): boolean {
+  const normalized = title.trim().toLowerCase();
+  return normalized !== ''
+    && normalized !== 'na'
+    && normalized !== 'n/a'
+    && normalized !== 'untitled'
+    && normalized !== '[private video]'
+    && normalized !== '[deleted video]';
+}
+
+/**
  * Enumerate a playlist with yt-dlp, which follows YouTube's continuation
  * tokens and so returns the *whole* list. Returns null when yt-dlp isn't
  * installed or the call fails, so callers can fall back to scraping.
@@ -37,9 +54,11 @@ function resolveViaYtDlp(playlistUrl: string): PlaylistVideo[] | null {
         if (!line.trim()) continue;
         const [indexStr, videoId, ...titleParts] = line.split('\t');
         if (!videoId || !/^[a-zA-Z0-9_-]{11}$/.test(videoId)) continue;
+        const title = titleParts.join('\t').trim();
+        if (!isPublishedPlaylistVideo(title)) continue;
         videos.push({
           videoId,
-          title: titleParts.join('\t').trim() || 'Untitled',
+          title,
           index: Number.parseInt(indexStr, 10) || videos.length + 1,
         });
       }

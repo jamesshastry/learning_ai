@@ -4,7 +4,7 @@
  * Tests the pure transformation functions in the pipeline layer. No network calls.
  */
 import { describe, it, expect } from 'vitest';
-import { slugify } from '../src/pipeline/playlist.js';
+import { isPublishedPlaylistVideo, slugify } from '../src/pipeline/playlist.js';
 import { parseVTT } from '../src/pipeline/fallback.js';
 
 // ── slugify ────────────────────────────────────────────────────────
@@ -38,6 +38,19 @@ describe('slugify', () => {
   it('handles lecture titles with numbers', () => {
     expect(slugify('Lecture 01 - Attention Mechanisms')).toBe('lecture-01-attention-mechanisms');
   });
+});
+
+// ── playlist visibility ───────────────────────────────────────────
+
+describe('isPublishedPlaylistVideo', () => {
+  it('accepts videos with real titles', () => {
+    expect(isPublishedPlaylistVideo('Lecture 10: Deep Research Agents')).toBe(true);
+  });
+
+  it.each(['NA', 'N/A', 'Untitled', '[Private video]', '[Deleted video]', ''])
+    ('rejects unpublished playlist placeholder %j', title => {
+      expect(isPublishedPlaylistVideo(title)).toBe(false);
+    });
 });
 
 // ── parseVTT ───────────────────────────────────────────────────────

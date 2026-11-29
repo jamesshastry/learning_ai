@@ -5,6 +5,46 @@ import { debug, info, warn } from '../utils/logger.js';
 import type { Concept, ConceptsYaml, ConceptRelation } from '../types.js';
 import { artifactItemsDir, artifactNames } from '../utils/artifacts.js';
 
+function normalizeStringArray(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .flat(Infinity)
+    .filter((item): item is string | number | boolean =>
+      typeof item === 'string' || typeof item === 'number' || typeof item === 'boolean'
+    )
+    .map(String);
+}
+
+function normalizeRelations(value: unknown): ConceptRelation[] {
+  if (!Array.isArray(value)) return [];
+
+  return value.flatMap(item => {
+    if (typeof item === 'string') {
+      return [{ target: item, type: 'related_to' as const }];
+    }
+    if (!item || typeof item !== 'object') return [];
+
+    const relation = item as Record<string, unknown>;
+    if (typeof relation.type === 'string') {
+      const targets = relation.target !== undefined
+        ? normalizeStringArray([relation.target])
+        : normalizeStringArray(relation.targets);
+      return targets.map(target => ({
+        target,
+        type: relation.type as ConceptRelation['type'],
+        ...(typeof relation.note === 'string' && { note: relation.note }),
+      }));
+    }
+
+    const [legacyType, legacyTarget] = Object.entries(relation)[0] ?? [];
+    if (!legacyType) return [];
+    return normalizeStringArray([legacyTarget]).map(target => ({
+      target,
+      type: legacyType as ConceptRelation['type'],
+    }));
+  });
+}
+
 /**
  * A merged concept in the knowledge graph.
  */
@@ -261,7 +301,19 @@ function loadAllConcepts(projectRoot: string): Array<{
           debug(`Skipping malformed concept in ${conceptsPath}: missing name or definition`);
           continue;
         }
-        entries.push({ concept, course: courseDir, lectureId });
+        // Older hand-authored concept files predate the tags/timestamps fields.
+        // Normalize them here so one legacy entry cannot break a full rebuild.
+        entries.push({
+          concept: {
+            ...concept,
+            aliases: normalizeStringArray(concept.aliases),
+            tags: normalizeStringArray(concept.tags),
+            timestamps: normalizeStringArray(concept.timestamps),
+            relations: normalizeRelations(concept.relations),
+          },
+          course: courseDir,
+          lectureId,
+        });
       }
     }
   }

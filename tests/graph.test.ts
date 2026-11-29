@@ -47,6 +47,34 @@ function createCourse(
 // ── Basic merge ────────────────────────────────────────────────────
 
 describe('mergeAllConcepts', () => {
+  it('normalizes optional arrays omitted by legacy concept files', () => {
+    const courseDir = resolve(TMP, 'courses', 'legacy');
+    const lectureDir = resolve(courseDir, 'lectures', '01-intro');
+    ensureDir(lectureDir);
+    writeYaml(resolve(courseDir, 'course.yaml'), {
+      name: 'legacy', title: 'Legacy', lectures: [{ id: '01', title: 'Intro', status: 'completed' }],
+    });
+    writeYaml(resolve(lectureDir, 'concepts.yaml'), {
+      concepts: [{
+        name: 'Legacy Concept',
+        definition: 'Predates array fields.',
+        aliases: ['legacy', ['nested alias']],
+        relations: [{ broader: 'Parent Concept' }, 'Related Concept'],
+      }],
+    });
+
+    const result = mergeAllConcepts(TMP);
+    const concept = result.concepts.find(c => c.name === 'Legacy Concept');
+
+    expect(concept?.aliases).toEqual(['legacy', 'nested alias']);
+    expect(concept?.tags).toEqual([]);
+    expect(concept?.sources[0].timestamps).toEqual([]);
+    expect(concept?.relations).toEqual([
+      { target: 'Parent Concept', type: 'broader' },
+      { target: 'Related Concept', type: 'related_to' },
+    ]);
+  });
+
   it('loads concepts from a single course', () => {
     createCourse('test', [{
       id: '01', slug: 'intro',
