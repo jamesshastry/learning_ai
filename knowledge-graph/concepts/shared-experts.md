@@ -1,21 +1,25 @@
 ---
-aliases: ["always-on experts"]
-tags: [architecture]
+aliases: ["shared expert", "always-on experts"]
+tags: [moe, architecture]
 type: concept
-first_seen: cs336/04
+first_seen: cme295/02
 sources:
+  - course: cme295
+    lecture: "02"
+    timestamps: ["40:35", "42:20"]
   - course: cs336
     lecture: "04"
     timestamps: ["54:34", "55:38"]
 ---
 # Shared Experts
 
-A subset of MoE experts that bypass the router and process every token, handling common computation. Introduced by DeepSeek MoE, allows routed experts to specialize more. Combined with fine-grained expert segmentation for best results.
+Experts in an MoE layer that are activated for every token, whatever the router selects. They capture computation every token needs, so routed experts do not each relearn the same foundation and can specialize. Some frontier open models use one, but not all do.
 
 ## Key Points from Sources
 
+- **cme295 Lecture 02**
 - **cs336 Lecture 04**
 
 ## Related Concepts
 
-- [[Mixture of Experts]] (part of) — Shared experts are a key component of DeepSeek-style MoE design
+- [[Mixture of Experts]] (part of) — a 2026-era refinement alongside fine-grained experts

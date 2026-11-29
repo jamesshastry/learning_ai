@@ -23,11 +23,44 @@ Learning Transferable Visual Models From Natural Language Supervision (2021, ICM
 - [[Attention Is All You Need]] (related to) — referenced in paper
 - [[GPT-3]] (related to) — referenced in paper
 - [[DDPM]] (related to) — referenced in paper
+- [[Masked Language Modeling]] (related to) — name overlap
+- [[Computer-Use Agent]] (related to) — shared tags: multimodal
+- [[Visual Grounding]] (related to) — shared tags: multimodal
 - [[Nemotron]] (related to) — shared tags: language
 - [[Unified Model Architecture]] (related to) — shared tags: multimodal
 - [[Natural vs Unnatural Representations]] (related to) — shared tags: multimodal
 - [[Self-Flow]] (related to) — shared tags: multimodal
-- [[Vision-Language Model]] (related to) — name overlap
+- [[Vision-Language Model]] (related to) — shared tags: multimodal
+- [[Robot Perception]] (related to) — shared tags: vision
+- [[Reactive World Model]] (related to) — shared tags: multimodal
+- [[Language-Conditioned Reward]] (related to) — shared tags: multimodal, language, clip
+- [[Visual Mesh]] (related to) — name overlap
+- [[Camera Matrix]] (related to) — shared tags: vision
+- [[Hand-Designed Visual Features]] (related to) — name overlap
+- [[Invariance and Equivariance]] (related to) — shared tags: vision
+- [[3D Representations]] (related to) — shared tags: vision
+- [[End-to-End Visuomotor Policy]] (related to) — shared tags: vision
+- [[Multimodal Fusion]] (related to) — shared tags: multimodal
+- [[Proprioception]] (related to) — shared tags: multimodal
+- [[Pre-Trained Visual Encoder]] (related to) — name overlap
+- [[Vision-Language-Action Model]] (related to) — shared tags: multimodal
+- [[Language-Conditioned Policy]] (related to) — name overlap
+- [[Language-Conditioned Behavior Cloning]] (related to) — name overlap
+- [[Language-Conditioned Reinforcement Learning]] (related to) — name overlap
+- [[stochastic_policy]] (related to) — shared tags: multimodal
+- [[multimodal_action_distribution]] (related to) — shared tags: multimodal
+- [[vision_transformer]] (related to) — shared tags: vision
+- [[dosovitskiy2020]] (related to) — shared tags: vision
+- [[task_planning_language_space]] (related to) — name overlap
 - [[Multimodal RAG]] (related to) — shared tags: multimodal
 - [[Self-Rewarding Language Models]] (related to) — name overlap
-- [[Visual Grounding]] (related to) — name overlap
+- [[Semantic Contrastive Learning]] (related to) — shared tags: contrastive-learning
+- [[Verbal Coaching Supervision]] (related to) — name overlap
+- [[Web Query Language]] (related to) — name overlap
+- [[Ludi 1.0]] (related to) — shared tags: multimodal
+- [[Diffusion Language Model]] (related to) — name overlap
+- [[Ontologically Structured Contrastive Training]] (related to) — shared tags: contrastive-learning
+- [[Stateful Visual Encoder]] (related to) — name overlap
+- [[Visual State Change Detection]] (related to) — name overlap
+- [[Working Alliance Inventory]] (related to) — shared tags: multimodal
+- [[Multimodal Injection]] (related to) — shared tags: multimodal

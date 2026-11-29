@@ -1,9 +1,12 @@
 ---
-aliases: ["spec decoding", "speculative execution", "spec decode", "draft-verify decoding"]
-tags: [optimization, infrastructure]
+aliases: ["speculative sampling", "draft-and-verify decoding", "spec decoding", "speculative execution", "spec decode", "draft-verify decoding"]
+tags: [inference, decoding, sampling, optimization, infrastructure]
 type: concept
-first_seen: cs336/01
+first_seen: cme295/05
 sources:
+  - course: cme295
+    lecture: "05"
+    timestamps: ["01:32:58", "01:33:52", "01:35:00", "01:41:53", "01:44:08"]
   - course: cs336
     lecture: "01"
     timestamps: ["43:15"]
@@ -13,14 +16,17 @@ sources:
 ---
 # Speculative Decoding
 
-An inference optimization using a small draft model to generate K candidate tokens, then verifying them in parallel with the full model. Accepted tokens provide multi- token speedup while maintaining the exact same output distribution as standard autoregressive generation.
+A draft model proposes k tokens and the target model scores them all in one parallel pass. Each token x is accepted with probability min(1, T(x)/D(x)); on rejection, a replacement is sampled from the residual max(0, T - D), normalized. This rejection scheme provably reproduces the target distribution exactly, and the verification pass also yields one bonus token for free.
 
 ## Key Points from Sources
 
+- **cme295 Lecture 05**
 - **cs336 Lecture 01**
 - **cs336 Lecture 10**
 
 ## Related Concepts
 
+- [[Rejection Sampling]] (uses) — Acceptance/residual rule guarantees the target distribution
+- [[Distillation]] (uses) — Distilling the draft from the target raises acceptance rates
+- [[Multi-Token Prediction]] (related to) — Self-drafting alternative to a separate draft model
 - [[KV Cache]] (related to) — Speculative decoding leverages KV cache for efficient parallel verification
-- [[Multi-Token Prediction]] (related to) — MTP builds a draft model into the architecture for speculative decoding

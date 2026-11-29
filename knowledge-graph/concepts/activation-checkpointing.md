@@ -1,9 +1,12 @@
 ---
-aliases: ["gradient checkpointing", "rematerialization", "Gradient Checkpointing", "Rematerialization"]
-tags: [training, optimization, memory, distributed-training]
+aliases: ["recomputation", "gradient checkpointing", "rematerialization", "Gradient Checkpointing", "Rematerialization"]
+tags: [systems, training, memory, optimization, distributed-training]
 type: concept
-first_seen: cs336/02
+first_seen: cme295/05
 sources:
+  - course: cme295
+    lecture: "05"
+    timestamps: ["42:21", "43:06", "44:13"]
   - course: cs336
     lecture: "02"
     timestamps: ["01:13:23", "01:15:56"]
@@ -13,14 +16,17 @@ sources:
 ---
 # Activation Checkpointing
 
-A memory optimization that stores activations only at periodic checkpoints (e.g., every 4th layer) and recomputes intermediate activations during the backward pass. Achieves ~4x memory reduction at ~33% extra compute cost. Widely used because GPU compute is cheaper than memory.
+Discarding large intermediate results after the forward pass and recomputing them during the backward pass when gradients need them. The lecture presents it in FlashAttention's backward pass: recomputing attention scores in SRAM beats reading a huge stored matrix from slow HBM, so extra compute yields lower runtime.
 
 ## Key Points from Sources
 
+- **cme295 Lecture 05**
 - **cs336 Lecture 02**
 - **mit-6s191 Lecture 09**
 
 ## Related Concepts
 
+- [[Flash Attention]] (part of) — FlashAttention's backward pass recomputes the attention matrix
+- [[Arithmetic Intensity]] (related to) — Worth it when memory movement, not compute, is the bottleneck
 - [[Gradient Accumulation]] (related to) — Both are memory-saving techniques that trade compute or latency for memory
 - [[Pipeline Parallelism]] (complements) — Often used together with pipeline parallelism for large model training.

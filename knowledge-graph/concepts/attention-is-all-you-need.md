@@ -1,33 +1,30 @@
 ---
-aliases: []
-tags: [paper, transformers, attention, architecture, nlp, deep-learning]
-type: paper
-first_seen: papers/foundations
+aliases: ["Vaswani et al. 2017", "Attention Is All You Need", "original transformer paper"]
+tags: [theory, reference, transformer, NLP]
+type: concept
+first_seen: MIT15.773/07
 sources:
-  - course: papers
-    lecture: "foundations"
+  - course: MIT15.773
+    lecture: "07"
+    timestamps: ["00:00"]
+  - course: cs4756
+    lecture: "25"
     timestamps: []
 ---
 # Attention Is All You Need
 
-Attention Is All You Need (2017, NeurIPS 2017). Seminal paper in foundations.
+Vaswani et al. "Attention Is All You Need." NeurIPS 2017. Introduced the transformer architecture with scaled dot-product attention and multi-head attention, originally for machine translation. The foundation for most modern large language models.
+
 
 ## Key Points from Sources
 
-- **papers Lecture foundations**
+- **MIT15.773 Lecture 07**
+- **cs4756 Lecture 25**
 
 ## Related Concepts
 
-- [[scaling laws]] (related to) — referenced in paper
-- [[BERT]] (related to) — referenced in paper
-- [[GPT-3]] (related to) — referenced in paper
-- [[The Bitter Lesson]] (related to) — referenced in paper
-- [[Tokenization]] (related to) — shared tags: nlp
-- [[Grouped Query Attention]] (related to) — name overlap
-- [[Sliding Window Attention]] (related to) — name overlap
-- [[Linear Attention]] (related to) — name overlap
-- [[DeepSeek Sparse Attention]] (related to) — name overlap
-- [[Flash Attention]] (related to) — name overlap
-- [[System 2 Attention]] (related to) — name overlap
-- [[Attention Mechanism]] (related to) — name overlap
-- [[Self-Attention]] (related to) — name overlap
+- [[Transformer Architecture]] (enables) — This paper introduced the transformer architecture
+- [[Self-Attention]] (enables) — The paper demonstrated self-attention as a replacement for recurrence
+- [[transformer]] (introduces)
+- [[dot_product_attention]] (introduces)
+- [[multi_head_attention]] (introduces)

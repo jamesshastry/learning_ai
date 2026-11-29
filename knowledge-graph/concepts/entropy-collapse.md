@@ -1,22 +1,27 @@
 ---
-aliases: ["entropy loss collapse", "mode collapse in RL"]
-tags: [training, failure-mode, RL]
+aliases: ["entropy loss collapse", "mode collapse in RL", "entropy decline"]
+tags: [training, failure-mode, RL, reinforcement-learning, exploration, training-stability]
 type: concept
 first_seen: cs294-agentic-f25/03
 sources:
   - course: cs294-agentic-f25
     lecture: "03"
     timestamps: ["57:13", "59:03"]
+  - course: agentic-ai-summit-2026
+    lecture: "88"
+    timestamps: ["10:33"]
 ---
 # Entropy Collapse
 
-A failure mode in RL training where the model's token generation probability distribution becomes increasingly peaked, destroying diversity of outputs. The model converges to producing a single answer per prompt, preventing further learning.
+The progressive loss of policy entropy over an RL run. Entropy measures the diversity within a rollout group and the capacity to discover new behaviors; once it collapses, the run has hit its performance ceiling. Retuning the SWE-1.7 recipe flattened the decline to nearly imperceptible, letting performance keep climbing.
 
 ## Key Points from Sources
 
 - **cs294-agentic-f25 Lecture 03**
+- **agentic-ai-summit-2026 Lecture 88**
 
 ## Related Concepts
 
 - [[On-Policy RL]] (mitigated by) — On-policy training helps maintain higher entropy
 - [[DAPO]] (mitigated by) — Decoupled clipping thresholds encourage exploration
+- [[Staleness]] (contrasts with) — both are stability-linked limits on how far an RL run can be pushed

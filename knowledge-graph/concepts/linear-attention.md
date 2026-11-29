@@ -1,9 +1,12 @@
 ---
-aliases: ["softmax-free attention", "associative attention"]
-tags: [architecture, optimization]
+aliases: ["recurrent attention", "softmax-free attention", "associative attention"]
+tags: [architecture, long-context, optimization]
 type: concept
-first_seen: cs336/04
+first_seen: cmu-agents-f26/03
 sources:
+  - course: cmu-agents-f26
+    lecture: "03"
+    timestamps: ["20:08", "25:01"]
   - course: cs336
     lecture: "04"
     timestamps: ["06:00", "09:07"]
@@ -14,8 +17,10 @@ Attention mechanism that drops the softmax normalization, enabling matrix multip
 
 ## Key Points from Sources
 
+- **cmu-agents-f26 Lecture 03**
 - **cs336 Lecture 04**
 
 ## Related Concepts
 
+- [[Dense Attention]] (contrasts with) — It trades exact pairwise access for more favorable scaling.
 - [[Mamba]] (prerequisite for) — Mamba 2 extends linear attention with input-dependent gating

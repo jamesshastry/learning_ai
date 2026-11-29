@@ -1,22 +1,42 @@
 ---
-aliases: ["RNN"]
-tags: [architecture, sequence-modeling]
+aliases: ["RNN", "recurrent neural network", "recurrent network", "recurrent neural net", "LSTM", "GRU"]
+tags: [architecture, sequence-modeling, RNN, recurrent-neural-networks, sequence-models, latent-space]
 type: concept
-first_seen: mit-6s191/02
+first_seen: cme295/01
 sources:
+  - course: cme295
+    lecture: "01"
+    timestamps: ["48:49", "51:11", "54:31"]
+  - course: cs4756
+    lecture: "25"
+    timestamps: []
   - course: mit-6s191
     lecture: "02"
     timestamps: ["13:20", "14:00"]
+  - course: scientific-computing
+    lecture: "114"
+    timestamps: ["08:23", "11:48", "12:38"]
 ---
 # Recurrent Neural Network
 
-A class of neural networks that maintain an internal hidden state h(t) updated at each time step via a recurrence relation, enabling processing of sequential data by linking computations across time. Uses shared weight matrices at every time step.
+A sequence model that processes tokens one at a time while maintaining a hidden state encoding the sequence seen so far, thereby capturing word order. Dominant in the 2010s, it struggles with long-range dependencies (vanishing gradients) and is slow to train because computation is inherently sequential.
 
 ## Key Points from Sources
 
+- **cme295 Lecture 01**
+- **cs4756 Lecture 25**
 - **mit-6s191 Lecture 02**
+- **scientific-computing Lecture 114**
 
 ## Related Concepts
 
+- [[Vanishing Gradient Problem]] (related to) — Root cause of RNNs' long-range dependency issue
+- [[Attention Mechanism]] (contrasts with) — Attention adds direct connections instead of relying on one hidden state
+- [[vanishing_gradient]] (suffers from)
+- [[exploding_gradient]] (suffers from)
+- [[limited_parallelism]] (suffers from)
+- [[transformer]] (alternative to)
+- [[attention_complexity_table]] (comparison)
 - [[Hidden State]] (contains) — The hidden state is the core mechanism enabling temporal memory in RNNs.
 - [[Backpropagation Through Time]] (trained by) — RNNs are trained using BPTT to propagate gradients across time steps.
+- [[Finite Look-Back]] (component of) — the fixed context window n is intrinsic to the RNN formulation

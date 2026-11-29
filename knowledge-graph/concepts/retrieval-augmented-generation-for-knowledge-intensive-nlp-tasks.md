@@ -23,51 +23,170 @@ Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (2020, NeurIPS 
 - [[InstructGPT]] (related to) — referenced in paper
 - [[Constitutional AI]] (related to) — referenced in paper
 - [[Tokenization]] (related to) — shared tags: nlp
+- [[Out-of-Vocabulary]] (related to) — shared tags: nlp
+- [[Vector Space Models]] (related to) — shared tags: nlp
+- [[RAG]] (related to) — shared tags: retrieval, agents
+- [[Subword Tokenization]] (related to) — shared tags: nlp
+- [[Group Relative Policy Optimization]] (related to) — shared tags: agents
+- [[DrGRPO]] (related to) — shared tags: agents
+- [[Bi-Encoder]] (related to) — shared tags: retrieval
+- [[BM25]] (related to) — shared tags: retrieval
+- [[Hybrid Retrieval]] (related to) — shared tags: retrieval
+- [[Hypothetical Document Embeddings]] (related to) — shared tags: retrieval
+- [[Cross-Encoder Reranking]] (related to) — shared tags: retrieval
+- [[Normalized Discounted Cumulative Gain]] (related to) — shared tags: retrieval
+- [[Function Calling]] (related to) — shared tags: agents
+- [[Prompt Optimization]] (related to) — shared tags: agents
+- [[Tool Selection]] (related to) — shared tags: agents
+- [[Model Context Protocol Server]] (related to) — shared tags: agents
+- [[Agentic Harness]] (related to) — shared tags: agents
+- [[Summarization Middleware]] (related to) — shared tags: agents
+- [[Memory Systems (Agentic Systems)]] (related to) — shared tags: agents
+- [[Agent Skill]] (related to) — shared tags: agents
+- [[BLEU]] (related to) — shared tags: nlp
+- [[METEOR]] (related to) — shared tags: nlp
+- [[Agent Evaluation]] (related to) — shared tags: agents
+- [[AI Task Time Horizon]] (related to) — shared tags: agents
+- [[Agent-Environment Loop]] (related to) — shared tags: agents
+- [[Temporal Agent Harness]] (related to) — shared tags: agents
+- [[Sandbox as EC2 of Agents]] (related to) — shared tags: agents
+- [[Tool Interface]] (related to) — shared tags: agents
+- [[Programmatic Tool Calling]] (related to) — shared tags: agents
+- [[Parallel Tool Calling]] (related to) — shared tags: agents
+- [[External Agent Memory]] (related to) — shared tags: agents
+- [[Episode Memory]] (related to) — shared tags: agents
+- [[Fact Memory]] (related to) — shared tags: agents
+- [[Progressive Disclosure]] (related to) — shared tags: agents
+- [[Skill Induction]] (related to) — shared tags: agents
+- [[Skill Admission]] (related to) — shared tags: agents
+- [[Memory Consolidation]] (related to) — shared tags: agents
+- [[Agent Plan Capture]] (related to) — shared tags: agents
+- [[Task Decomposition]] (related to) — shared tags: agents
+- [[Planner-Executor Architecture]] (related to) — shared tags: agents
+- [[Action Affordance]] (related to) — shared tags: agents
+- [[Adaptive Replanning]] (related to) — shared tags: agents
+- [[Execution Horizon]] (related to) — shared tags: agents
+- [[Plan as Security Boundary]] (related to) — shared tags: agents
+- [[Multi-Agent Computer Use]] (related to) — shared tags: agents
+- [[Execution-Based Code Evaluation]] (related to) — shared tags: agents
+- [[Localize-Edit-Verify Loop]] (related to) — shared tags: agents
+- [[Computer-Use Agent]] (related to) — shared tags: agents
+- [[Agent Supervised Fine-Tuning]] (related to) — shared tags: agents
+- [[Assistant-Only Loss]] (related to) — shared tags: agents
+- [[Agent Distillation]] (related to) — shared tags: agents
+- [[Unified Trajectory Representation]] (related to) — shared tags: agents
+- [[SFT Cold Start]] (related to) — shared tags: agents
+- [[On-Policy Reinforcement Learning]] (related to) — shared tags: agents
+- [[Reinforced Self-Training]] (related to) — shared tags: agents
 - [[Agentic Computing]] (related to) — shared tags: agents
 - [[Vera Rubin Architecture]] (related to) — shared tags: agents
 - [[Skills Layer]] (related to) — shared tags: agents
 - [[End-to-End Work]] (related to) — shared tags: agents
 - [[Cascaded Audio Architecture]] (related to) — shared tags: agents
 - [[Fused Audio Architecture]] (related to) — shared tags: agents
-- [[RAG]] (related to) — shared tags: retrieval
+- [[Recursive Self-Improving Superintelligence]] (related to) — shared tags: agents
 - [[Verifiable Agent]] (related to) — shared tags: agents
 - [[Environment-Tool-Verifier Triad]] (related to) — shared tags: agents
-- [[Green Agent]] (related to) — shared tags: agents
+- [[LLM-Judge Eval Loop]] (related to) — shared tags: agents
 - [[Environment Simulator]] (related to) — shared tags: agents
 - [[Multi-Turn Agentic Training]] (related to) — shared tags: agents
 - [[Agentic Model Requirements]] (related to) — shared tags: agents
 - [[Virtual Lab]] (related to) — shared tags: agents
-- [[AI Co-Scientist]] (related to) — shared tags: agents
+- [[Agentic Co-Scientist]] (related to) — shared tags: agents
 - [[Paper2Agent]] (related to) — shared tags: knowledge, agents
 - [[Agent School]] (related to) — shared tags: agents
 - [[Scientific Critic Agent]] (related to) — shared tags: agents
 - [[Customer-Facing Agent]] (related to) — shared tags: agents
 - [[AlphaStar]] (related to) — shared tags: agents
-- [[Agent Harness]] (related to) — shared tags: agents
-- [[Partial Observability in Agents]] (related to) — shared tags: agents
+- [[Partially Observable Markov Decision Process]] (related to) — shared tags: agents
 - [[Embodied Agent]] (related to) — shared tags: agents
 - [[Intelligent Complete Agent]] (related to) — shared tags: agents
 - [[Hybrid Agent System]] (related to) — shared tags: agents
 - [[Agentic AI Attack Surface]] (related to) — shared tags: agents
 - [[Prompt Injection]] (related to) — shared tags: agents
+- [[Step Size (tau)]] (related to) — shared tags: generation, agents
+- [[Mesh Generation]] (related to) — name overlap
+- [[Automatic Environment Generation]] (related to) — name overlap
+- [[Continual Learning]] (related to) — shared tags: agents
+- [[conditional_generation]] (related to) — name overlap
+- [[autoregressive_generation]] (related to) — shared tags: generation
 - [[Intermediate Step Generation]] (related to) — name overlap
 - [[Reasoning Agent]] (related to) — shared tags: agents
-- [[Long-Term Memory]] (related to) — shared tags: agents
 - [[Reflexion]] (related to) — shared tags: agents
 - [[WebShop]] (related to) — shared tags: agents
 - [[Digital Automation]] (related to) — shared tags: agents
 - [[KOALA Framework]] (related to) — shared tags: agents
 - [[Robustness vs Capability]] (related to) — shared tags: agents
 - [[Agentic RAG]] (related to) — shared tags: agents
-- [[Function Calling]] (related to) — shared tags: agents
 - [[Dynamic Retrieval]] (related to) — name overlap
 - [[Agent-Computer Interface]] (related to) — shared tags: agents
-- [[CodeAct]] (related to) — shared tags: agents
 - [[SWE-agent]] (related to) — shared tags: agents
 - [[Enterprise Agent Workflows]] (related to) — shared tags: agents
 - [[Search-Augmented Training]] (related to) — name overlap
 - [[Voyager]] (related to) — shared tags: agents
 - [[Generative Agents]] (related to) — shared tags: agents
 - [[Interview-Based Agent Creation]] (related to) — shared tags: agents
-- [[Computer Use Agent]] (related to) — shared tags: agents
 - [[Agent Safety]] (related to) — shared tags: agents
+- [[LLM as Outer Loop]] (related to) — shared tags: agents
+- [[Pipeline in a Person]] (related to) — shared tags: agents
+- [[Augmented Matrix]] (related to) — name overlap
+- [[Sequence Generation Benchmark]] (related to) — name overlap
+- [[Corpus of Human Knowledge Training]] (related to) — name overlap
+- [[Augmented LLM]] (related to) — shared tags: retrieval
+- [[Convolution Wavelet Generation]] (related to) — name overlap
+- [[End-to-End LLM Research]] (related to) — shared tags: agents
+- [[Verifiable Code Generation]] (related to) — name overlap
+- [[Knowledge Pricing]] (related to) — name overlap
+- [[Agentic Information Retrieval]] (related to) — name overlap
+- [[Reasoning-Aware Retrieval]] (related to) — shared tags: retrieval
+- [[Graph RAG]] (related to) — shared tags: retrieval
+- [[Tracing from Day Zero]] (related to) — shared tags: agents
+- [[Graph Ontology]] (related to) — shared tags: retrieval
+- [[Code Generation Harness]] (related to) — name overlap
+- [[BrowseComp]] (related to) — shared tags: retrieval
+- [[Backstory]] (related to) — shared tags: agents
+- [[Autonomous Protocol Generation]] (related to) — name overlap
+- [[Diagnostic Playbook]] (related to) — shared tags: retrieval
+- [[Long Horizon and Sparse Reward Tasks]] (related to) — name overlap
+- [[Knowledge Base Shelf Life]] (related to) — name overlap
+- [[Synthetic Long-Horizon Benchmark Generation]] (related to) — name overlap
+- [[Semantic and Metadata Readiness]] (related to) — shared tags: retrieval
+- [[Long Horizon Agents]] (related to) — shared tags: agents
+- [[Self-Improvement]] (related to) — shared tags: agents
+- [[Research Loop (Ideation-Implementation-Experimentation-Evaluation)]] (related to) — shared tags: agents
+- [[Cross-Source Query Planning]] (related to) — shared tags: retrieval
+- [[Procedural vs Declarative Knowledge]] (related to) — name overlap
+- [[Token Savings vs Context Stuffing]] (related to) — shared tags: retrieval
+- [[Eval-Driven Agent Optimization]] (related to) — shared tags: agents
+- [[Personalized Universal Agents]] (related to) — shared tags: agents
+- [[Personal AI]] (related to) — shared tags: agents
+- [[Model-Harness Plateau]] (related to) — shared tags: agents
+- [[Dynamic Agent Generation]] (related to) — name overlap
+- [[End-to-End Healthcare Knowledge Work]] (related to) — name overlap
+- [[Company Knowledge Consolidation]] (related to) — name overlap
+- [[Agent Search Traffic]] (related to) — shared tags: retrieval
+- [[Search-Grounded Reasoning]] (related to) — shared tags: retrieval
+- [[Computer Use]] (related to) — shared tags: agents
+- [[Domain-Specialized Retrieval Models]] (related to) — shared tags: retrieval
+- [[Knowledge Representation of Domain Expertise]] (related to) — name overlap
+- [[Long-Tail Scenario Generation]] (related to) — name overlap
+- [[Within-Domain Discrimination]] (related to) — shared tags: retrieval
+- [[Context Asymmetry]] (related to) — shared tags: agents
+- [[Counterfactual Scene Generation]] (related to) — name overlap
+- [[KV Connector]] (related to) — shared tags: agents
+- [[Long Tail of the Web]] (related to) — shared tags: agents
+- [[Multi-Agent Orchestrator]] (related to) — shared tags: retrieval
+- [[Semantic Knowledge Graph]] (related to) — name overlap
+- [[Document-Based Synthetic Data Generation]] (related to) — name overlap
+- [[Template-Based Synthetic Data Generation]] (related to) — name overlap
+- [[The Experience Gap]] (related to) — shared tags: agents
+- [[Compounding Systems]] (related to) — shared tags: agents
+- [[Roll-Out-Able Tasks]] (related to) — name overlap
+- [[Agent as Harness, Model, and Context]] (related to) — shared tags: agents
+- [[Core Agent Loop]] (related to) — shared tags: agents
+- [[Cognitive Architecture]] (related to) — shared tags: agents
+- [[Context Failure Hypothesis]] (related to) — shared tags: agents
+- [[Agent UX as Feedback Channel]] (related to) — shared tags: agents
+- [[LangSmith Engine]] (related to) — shared tags: agents
+- [[Ultra-Long Horizon Tasks]] (related to) — shared tags: agents
+- [[Rubric-First Data Generation]] (related to) — name overlap

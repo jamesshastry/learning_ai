@@ -1,9 +1,12 @@
 ---
 aliases: ["local attention", "banded attention"]
-tags: [architecture, optimization]
+tags: [attention, efficiency, architecture, optimization]
 type: concept
-first_seen: cs336/03
+first_seen: cme295/02
 sources:
+  - course: cme295
+    lecture: "02"
+    timestamps: ["01:10:09", "01:12:24"]
   - course: cs336
     lecture: "03"
     timestamps: ["01:25:08", "01:26:46"]
@@ -14,8 +17,10 @@ An attention pattern where tokens can only attend to a fixed-size local window o
 
 ## Key Points from Sources
 
+- **cme295 Lecture 02**
 - **cs336 Lecture 03**
 
 ## Related Concepts
 
+- [[Receptive Field]] (related to) — stacked local windows expand reach like CNN receptive fields
 - [[Flash Attention]] (related to) — Flash Attention provides constant-factor speedups for both full and windowed attention

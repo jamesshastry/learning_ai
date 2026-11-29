@@ -1,0 +1,31 @@
+---
+aliases: ["AI scientist", "scientific agent", "AI co-scientists", "agentic scientist", "co-scientist", "AI co-scientist"]
+tags: [science, paradigm, agents, ai-for-science, scientific-discovery, agentic-systems, enterprise-ai]
+type: concept
+first_seen: cs294-agentic-f25/08
+sources:
+  - course: cs294-agentic-f25
+    lecture: "08"
+    timestamps: ["00:00"]
+  - course: agentic-ai-summit-2026
+    lecture: "68"
+    timestamps: ["00:19", "00:27"]
+  - course: agentic-ai-summit-2026
+    lecture: "69"
+    timestamps: []
+---
+# Agentic Co-Scientist
+
+An AI agent that works alongside bench chemists on discovery, retrieving and reasoning over patents and literature inside an AI-native R&D platform. The talk stresses that retrieval errors do not stay local for such agents — they become false beliefs the agent then reasons from confidently.
+
+## Key Points from Sources
+
+- **cs294-agentic-f25 Lecture 08**
+- **agentic-ai-summit-2026 Lecture 68**
+- **agentic-ai-summit-2026 Lecture 69**
+
+## Related Concepts
+
+- [[Virtual Lab]] (realized by) — Virtual Lab implements the co-scientist paradigm with multi-agent teams
+- [[Physics-Guided AI]] (enabled by) — Yu's recipe for grounding co-scientists in physical law
+- [[Domain Alignment]] (enabled by) — a co-scientist is only as good as its alignment with the chemists' problem space

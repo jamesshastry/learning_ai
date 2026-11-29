@@ -1,21 +1,27 @@
 ---
-aliases: ["Image Augmentation"]
-tags: [data, training]
+aliases: ["Image Augmentation", "image augmentation", "input augmentation"]
+tags: [data, training, augmentation, good-practice, priors]
 type: concept
 first_seen: MIT15.773/04
 sources:
   - course: MIT15.773
     lecture: "04"
     timestamps: ["01:03:42", "01:04:03"]
+  - course: cs4756
+    lecture: "19"
+    timestamps: []
 ---
 # Data Augmentation
 
-A technique that artificially expands training data by applying semantic-preserving transformations (random flips, rotations, zooms, crops) to existing images, providing a "free lunch" for improving model generalization with limited data.
+Applying transformations to training inputs to incorporate prior knowledge about the problem, effectively expanding the dataset with label-preserving variations. Common image augmentations include horizontal/vertical flips, rotations, blur, brightness changes, added noise, grayscale conversion, and cropping. In robotics one must be careful about what to augment, because transformations that are label-preserving for computer vision (e.g., flips or rotations) can destroy the action-relevant geometry of a robotics observation.
 
 ## Key Points from Sources
 
 - **MIT15.773 Lecture 04**
+- **cs4756 Lecture 19**
 
 ## Related Concepts
 
 - [[Overfitting]] (contrasts with) — Data augmentation helps prevent overfitting by increasing effective training set size
+- [[Invariance and Equivariance]] (related to) — Augmentation encodes the invariances the model should have
+- [[End-to-End Visuomotor Policy]] (related to) — Careful augmentation is a good practice for training robust visuomotor policies

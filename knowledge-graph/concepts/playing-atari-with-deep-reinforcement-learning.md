@@ -22,44 +22,160 @@ Playing Atari with Deep Reinforcement Learning (2013, NIPS 2013 Deep Learning Wo
 - [[The Bitter Lesson]] (related to) — referenced in paper
 - [[ReAct]] (related to) — referenced in paper
 - [[InstructGPT]] (related to) — referenced in paper
+- [[Neural Networks]] (related to) — shared tags: deep-learning
+- [[Convolutional Neural Networks]] (related to) — shared tags: deep-learning
+- [[Transformer Architecture with Attention]] (related to) — shared tags: deep-learning
+- [[RAG]] (related to) — shared tags: agents
+- [[Reinforcement Learning from Human Feedback]] (related to) — shared tags: reinforcement-learning
+- [[Supervised Reward Learning]] (related to) — shared tags: reinforcement-learning
+- [[Agent Measurement Manipulation]] (related to) — shared tags: reinforcement-learning
+- [[Reinforcement Learning with Verifiable Rewards]] (related to) — shared tags: reinforcement-learning
+- [[Group Relative Policy Optimization]] (related to) — shared tags: reinforcement-learning, agents
+- [[Policy Gradient Theorem]] (related to) — shared tags: reinforcement-learning
+- [[Log-Derivative Trick]] (related to) — shared tags: reinforcement-learning
+- [[Initial State Distribution]] (related to) — shared tags: reinforcement-learning
+- [[Token-Level Credit Assignment]] (related to) — shared tags: reinforcement-learning
+- [[PPO]] (related to) — shared tags: reinforcement-learning
+- [[Value and Q Functions]] (related to) — shared tags: reinforcement-learning
+- [[Advantage Function]] (related to) — shared tags: reinforcement-learning
+- [[Clipped Surrogate Objective]] (related to) — shared tags: reinforcement-learning
+- [[KL Divergence]] (related to) — shared tags: reinforcement-learning
+- [[DAPO]] (related to) — shared tags: reinforcement-learning
+- [[DrGRPO]] (related to) — shared tags: reinforcement-learning, agents
+- [[Function Calling]] (related to) — shared tags: agents
+- [[Prompt Optimization]] (related to) — shared tags: agents
+- [[Tool Selection]] (related to) — shared tags: agents
+- [[Model Context Protocol Server]] (related to) — shared tags: agents
+- [[Agentic Harness]] (related to) — shared tags: agents
+- [[Summarization Middleware]] (related to) — shared tags: agents
+- [[Memory Systems (Agentic Systems)]] (related to) — shared tags: agents
+- [[Agent Skill]] (related to) — shared tags: agents
+- [[Agent Evaluation]] (related to) — shared tags: agents
+- [[AI Task Time Horizon]] (related to) — shared tags: agents
+- [[Agent-Environment Loop]] (related to) — shared tags: agents
+- [[Temporal Agent Harness]] (related to) — shared tags: agents
+- [[Sandbox as EC2 of Agents]] (related to) — shared tags: agents
+- [[Tool Interface]] (related to) — shared tags: agents
+- [[Programmatic Tool Calling]] (related to) — shared tags: agents
+- [[Parallel Tool Calling]] (related to) — shared tags: agents
+- [[External Agent Memory]] (related to) — shared tags: agents
+- [[Episode Memory]] (related to) — shared tags: agents
+- [[Fact Memory]] (related to) — shared tags: agents
+- [[Progressive Disclosure]] (related to) — shared tags: agents
+- [[Skill Induction]] (related to) — shared tags: agents
+- [[Skill Admission]] (related to) — shared tags: agents
+- [[Memory Consolidation]] (related to) — shared tags: agents
+- [[Agent Plan Capture]] (related to) — shared tags: agents
+- [[Task Decomposition]] (related to) — shared tags: agents
+- [[Planner-Executor Architecture]] (related to) — shared tags: agents
+- [[Action Affordance]] (related to) — shared tags: agents
+- [[Adaptive Replanning]] (related to) — shared tags: agents
+- [[Execution Horizon]] (related to) — shared tags: agents
+- [[Plan as Security Boundary]] (related to) — shared tags: agents
+- [[Multi-Agent Computer Use]] (related to) — shared tags: agents
+- [[Execution-Based Code Evaluation]] (related to) — shared tags: agents
+- [[Localize-Edit-Verify Loop]] (related to) — shared tags: agents
+- [[Computer-Use Agent]] (related to) — shared tags: agents
+- [[Agent Supervised Fine-Tuning]] (related to) — shared tags: agents
+- [[Assistant-Only Loss]] (related to) — shared tags: agents
+- [[Agent Distillation]] (related to) — shared tags: agents
+- [[Unified Trajectory Representation]] (related to) — shared tags: agents
+- [[SFT Cold Start]] (related to) — shared tags: reinforcement-learning, agents
+- [[On-Policy Reinforcement Learning]] (related to) — shared tags: reinforcement-learning, agents
+- [[Expected Return]] (related to) — shared tags: reinforcement-learning
+- [[Reinforced Self-Training]] (related to) — shared tags: reinforcement-learning, agents
+- [[REINFORCE]] (related to) — shared tags: reinforcement-learning
+- [[Reward Baseline]] (related to) — shared tags: reinforcement-learning
+- [[Reward-to-Go]] (related to) — shared tags: reinforcement-learning
 - [[Agentic Computing]] (related to) — shared tags: agents
 - [[Vera Rubin Architecture]] (related to) — shared tags: agents
 - [[Skills Layer]] (related to) — shared tags: agents
 - [[End-to-End Work]] (related to) — shared tags: agents
 - [[Cascaded Audio Architecture]] (related to) — shared tags: agents
 - [[Fused Audio Architecture]] (related to) — shared tags: agents
-- [[Reinforcement Learning from Human Feedback]] (related to) — shared tags: reinforcement-learning
+- [[Recursive Self-Improving Superintelligence]] (related to) — shared tags: agents
+- [[Test-Time Compute Scaling]] (related to) — shared tags: reinforcement-learning
 - [[Verifiable Agent]] (related to) — shared tags: agents
 - [[Environment-Tool-Verifier Triad]] (related to) — shared tags: agents
-- [[Green Agent]] (related to) — shared tags: agents
+- [[Entropy Collapse]] (related to) — shared tags: reinforcement-learning
+- [[On-Policy vs Off-Policy RL]] (related to) — shared tags: reinforcement-learning
+- [[LLM-Judge Eval Loop]] (related to) — shared tags: agents
 - [[Environment Simulator]] (related to) — shared tags: agents
 - [[Multi-Turn Agentic Training]] (related to) — shared tags: agents
 - [[Agentic Model Requirements]] (related to) — shared tags: agents
 - [[Virtual Lab]] (related to) — shared tags: agents
-- [[AI Co-Scientist]] (related to) — shared tags: agents
+- [[Agentic Co-Scientist]] (related to) — shared tags: agents
 - [[Paper2Agent]] (related to) — shared tags: agents
 - [[Agent School]] (related to) — shared tags: agents
 - [[Scientific Critic Agent]] (related to) — shared tags: agents
 - [[Customer-Facing Agent]] (related to) — shared tags: agents
 - [[AlphaStar]] (related to) — shared tags: agents
-- [[Agent Harness]] (related to) — shared tags: agents
-- [[Partial Observability in Agents]] (related to) — shared tags: agents
+- [[Partially Observable Markov Decision Process]] (related to) — shared tags: agents
 - [[Embodied Agent]] (related to) — shared tags: agents
 - [[Intelligent Complete Agent]] (related to) — shared tags: agents
+- [[Gran Turismo AI]] (related to) — shared tags: reinforcement-learning
 - [[Hybrid Agent System]] (related to) — shared tags: agents
 - [[Agentic AI Attack Surface]] (related to) — shared tags: agents
 - [[Prompt Injection]] (related to) — shared tags: agents
+- [[Robot Control]] (related to) — shared tags: reinforcement-learning
+- [[Reinforcement Learning]] (related to) — shared tags: reinforcement-learning
+- [[Markov Decision Process]] (related to) — shared tags: reinforcement-learning
+- [[Goal-Conditioned Reinforcement Learning]] (related to) — shared tags: reinforcement-learning
+- [[End-to-End Robot Learning]] (related to) — shared tags: deep-learning
+- [[Diffusion Policy]] (related to) — shared tags: deep-learning
+- [[Transformer Policy]] (related to) — shared tags: deep-learning
+- [[Feature Space]] (related to) — shared tags: reinforcement-learning
+- [[Correlation Operator R]] (related to) — shared tags: reinforcement-learning
+- [[Sparse Reward]] (related to) — shared tags: reinforcement-learning
+- [[Step Size (tau)]] (related to) — shared tags: agents
+- [[Amplification Factor]] (related to) — shared tags: reinforcement-learning
+- [[Discount Factor]] (related to) — shared tags: reinforcement-learning
+- [[Optimal Policy]] (related to) — shared tags: reinforcement-learning
+- [[Constrained Markov Decision Process]] (related to) — shared tags: reinforcement-learning
+- [[Bellman Equation]] (related to) — shared tags: reinforcement-learning
+- [[Bellman Optimality Equation]] (related to) — shared tags: reinforcement-learning
+- [[Value Iteration and Policy Iteration]] (related to) — shared tags: reinforcement-learning
+- [[Policy Evaluation]] (related to) — shared tags: reinforcement-learning
+- [[Policy Improvement]] (related to) — shared tags: reinforcement-learning
+- [[Policy Iteration]] (related to) — shared tags: reinforcement-learning
+- [[Q-Value Function]] (related to) — shared tags: reinforcement-learning
+- [[RL Algorithm Anatomy]] (related to) — shared tags: reinforcement-learning
+- [[Actor-Critic Methods]] (related to) — shared tags: reinforcement-learning
+- [[Q-Value Iteration]] (related to) — shared tags: reinforcement-learning
+- [[Fitted Q-Value Iteration]] (related to) — shared tags: reinforcement-learning
+- [[Target Network]] (related to) — shared tags: reinforcement-learning, deep-learning
+- [[Replay Buffer]] (related to) — shared tags: reinforcement-learning
+- [[Deep Q-Network]] (related to) — shared tags: reinforcement-learning, deep-learning
+- [[Exploration in Deep RL]] (related to) — shared tags: reinforcement-learning
+- [[Epsilon-Greedy]] (related to) — shared tags: reinforcement-learning
+- [[Softmax Exploration]] (related to) — shared tags: reinforcement-learning
+- [[Update-to-Data Ratio]] (related to) — shared tags: reinforcement-learning
+- [[Cross-Entropy Method]] (related to) — shared tags: reinforcement-learning
+- [[QT-Opt]] (related to) — shared tags: reinforcement-learning
+- [[Temporal Difference Learning]] (related to) — shared tags: reinforcement-learning
+- [[Model-Based Reinforcement Learning]] (related to) — name overlap
+- [[Compounding Error]] (related to) — shared tags: reinforcement-learning
+- [[Inverse Reinforcement Learning]] (related to) — name overlap
+- [[Residual Connection]] (related to) — shared tags: deep-learning
+- [[PointNet]] (related to) — shared tags: deep-learning
+- [[PointNet++]] (related to) — shared tags: deep-learning
+- [[Set Abstraction]] (related to) — shared tags: deep-learning
+- [[Symmetric Function]] (related to) — shared tags: deep-learning
+- [[Refinement Tuning]] (related to) — shared tags: deep-learning
+- [[Continual Learning]] (related to) — shared tags: agents
+- [[Universal Value Function Approximators]] (related to) — shared tags: reinforcement-learning
+- [[Goal-Reaching Reward]] (related to) — shared tags: reinforcement-learning
+- [[Hindsight Experience Replay]] (related to) — shared tags: reinforcement-learning
+- [[Language-Conditioned Reinforcement Learning]] (related to) — shared tags: reinforcement-learning
+- [[hierarchical_reinforcement_learning]] (related to) — shared tags: reinforcement-learning
 - [[Reasoning Agent]] (related to) — shared tags: agents
-- [[Long-Term Memory]] (related to) — shared tags: agents
 - [[Reflexion]] (related to) — shared tags: agents
 - [[WebShop]] (related to) — shared tags: agents
 - [[Digital Automation]] (related to) — shared tags: agents
 - [[KOALA Framework]] (related to) — shared tags: agents
 - [[Robustness vs Capability]] (related to) — shared tags: agents
 - [[Agentic RAG]] (related to) — shared tags: agents
-- [[Function Calling]] (related to) — shared tags: agents
 - [[Agent-Computer Interface]] (related to) — shared tags: agents
-- [[CodeAct]] (related to) — shared tags: agents
 - [[SWE-agent]] (related to) — shared tags: agents
 - [[Enterprise Agent Workflows]] (related to) — shared tags: agents
 - [[Voyager]] (related to) — shared tags: agents
@@ -67,11 +183,75 @@ Playing Atari with Deep Reinforcement Learning (2013, NIPS 2013 Deep Learning Wo
 - [[DrEureka]] (related to) — shared tags: reinforcement-learning
 - [[Generative Agents]] (related to) — shared tags: agents
 - [[Interview-Based Agent Creation]] (related to) — shared tags: agents
-- [[Computer Use Agent]] (related to) — shared tags: agents
 - [[Agent Safety]] (related to) — shared tags: agents
-- [[Q-Function]] (related to) — shared tags: reinforcement-learning
-- [[Deep Q-Network]] (related to) — shared tags: reinforcement-learning
-- [[Policy Gradient]] (related to) — shared tags: reinforcement-learning
-- [[Reward Signal]] (related to) — shared tags: reinforcement-learning
-- [[Discount Factor]] (related to) — shared tags: reinforcement-learning
 - [[Exploration vs Exploitation]] (related to) — shared tags: reinforcement-learning
+- [[Agentic AI]] (related to) — shared tags: reinforcement-learning
+- [[LLM as Outer Loop]] (related to) — shared tags: agents
+- [[Pipeline in a Person]] (related to) — shared tags: agents
+- [[Snake Apple Game]] (related to) — shared tags: reinforcement-learning
+- [[Hierarchical Multiscale Time Stepper]] (related to) — shared tags: deep-learning
+- [[Reinforcement Learning Loop]] (related to) — shared tags: reinforcement-learning
+- [[Agent]] (related to) — shared tags: reinforcement-learning
+- [[Observation]] (related to) — shared tags: reinforcement-learning
+- [[Reward Hypothesis]] (related to) — shared tags: reinforcement-learning
+- [[Post-Training Specialization]] (related to) — shared tags: reinforcement-learning
+- [[End-to-End LLM Research]] (related to) — shared tags: agents
+- [[Tracing from Day Zero]] (related to) — shared tags: agents
+- [[Reinforcement Learning Environment]] (related to) — shared tags: reinforcement-learning
+- [[Miles]] (related to) — shared tags: reinforcement-learning
+- [[Backstory]] (related to) — shared tags: agents
+- [[Unsafe Reinforcement Loop]] (related to) — name overlap
+- [[Long Horizon and Sparse Reward Tasks]] (related to) — shared tags: reinforcement-learning
+- [[Andrews-Curtis Conjecture]] (related to) — shared tags: reinforcement-learning
+- [[Bimodal Data Distribution]] (related to) — shared tags: reinforcement-learning
+- [[Rubric-Based RL]] (related to) — shared tags: reinforcement-learning
+- [[Online Rubric Evolution]] (related to) — shared tags: reinforcement-learning
+- [[Verifiable vs. Open-Ended Domains]] (related to) — shared tags: reinforcement-learning
+- [[Long Horizon Agents]] (related to) — shared tags: agents
+- [[Compounding Trajectory Failure]] (related to) — shared tags: reinforcement-learning
+- [[Quadratic Learning Signal Decay]] (related to) — shared tags: reinforcement-learning
+- [[Self-Improvement]] (related to) — shared tags: agents
+- [[Research Loop (Ideation-Implementation-Experimentation-Evaluation)]] (related to) — shared tags: agents
+- [[Environment Design Standards]] (related to) — shared tags: reinforcement-learning
+- [[RL-Optimized Thoughts]] (related to) — shared tags: reinforcement-learning
+- [[AI Agent Factory]] (related to) — shared tags: reinforcement-learning
+- [[Gran Turismo Racing Agent]] (related to) — shared tags: reinforcement-learning
+- [[Scalable Policy Evaluation]] (related to) — shared tags: reinforcement-learning
+- [[AV 3.0 Closed-Loop Scaling]] (related to) — shared tags: reinforcement-learning
+- [[TerraZero]] (related to) — shared tags: reinforcement-learning
+- [[Imitation-Free Autonomy]] (related to) — shared tags: reinforcement-learning
+- [[Neural Simulator]] (related to) — shared tags: reinforcement-learning
+- [[Eval-Driven Agent Optimization]] (related to) — shared tags: agents
+- [[Top-Down Processing]] (related to) — shared tags: reinforcement-learning
+- [[Personalized Universal Agents]] (related to) — shared tags: agents
+- [[Personal AI]] (related to) — shared tags: agents
+- [[Model-Harness Plateau]] (related to) — shared tags: agents
+- [[Agent Shadowing]] (related to) — shared tags: reinforcement-learning
+- [[Computer Use]] (related to) — shared tags: agents
+- [[Internalization]] (related to) — shared tags: reinforcement-learning
+- [[GFlow-IO]] (related to) — shared tags: reinforcement-learning
+- [[Asynchronous Reinforcement Learning]] (related to) — shared tags: reinforcement-learning
+- [[Reinforcement Learning with Feature Rewards]] (related to) — shared tags: reinforcement-learning
+- [[Context Asymmetry]] (related to) — shared tags: agents
+- [[Skill vs. Tactics vs. Strategy]] (related to) — shared tags: reinforcement-learning
+- [[Feasible Action for Optimal Control]] (related to) — shared tags: reinforcement-learning
+- [[Asymmetric Actor-Critic]] (related to) — shared tags: reinforcement-learning
+- [[Vid2Sim]] (related to) — shared tags: reinforcement-learning
+- [[KV Connector]] (related to) — shared tags: agents
+- [[Train-Inference Mismatch]] (related to) — shared tags: reinforcement-learning
+- [[Low-Precision Rollout]] (related to) — shared tags: reinforcement-learning
+- [[Not Okay Ratio]] (related to) — shared tags: reinforcement-learning
+- [[Multi-Turn Agentic RL]] (related to) — shared tags: reinforcement-learning
+- [[Verifiable Reward]] (related to) — shared tags: reinforcement-learning
+- [[Long Tail of the Web]] (related to) — shared tags: agents
+- [[Market Model]] (related to) — shared tags: deep-learning
+- [[Shared Single Environment]] (related to) — shared tags: reinforcement-learning
+- [[The Experience Gap]] (related to) — shared tags: agents
+- [[Compounding Systems]] (related to) — shared tags: agents
+- [[Agent as Harness, Model, and Context]] (related to) — shared tags: agents
+- [[Core Agent Loop]] (related to) — shared tags: agents
+- [[Cognitive Architecture]] (related to) — shared tags: agents
+- [[Context Failure Hypothesis]] (related to) — shared tags: agents
+- [[Agent UX as Feedback Channel]] (related to) — shared tags: agents
+- [[LangSmith Engine]] (related to) — shared tags: agents
+- [[Ultra-Long Horizon Tasks]] (related to) — shared tags: agents

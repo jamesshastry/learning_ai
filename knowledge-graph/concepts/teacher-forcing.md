@@ -1,0 +1,22 @@
+---
+aliases: ["teacher-forcing"]
+tags: [training, objective]
+type: concept
+first_seen: cme295/03
+sources:
+  - course: cme295
+    lecture: "03"
+    timestamps: ["07:56", "08:33"]
+---
+# Teacher Forcing
+
+Training regime where, regardless of what the model predicts, the ground-truth previous token is fed as input for the next step. Combined with masked self-attention this makes next-token prediction fully parallel across a sequence, but it creates a train/inference mismatch since at inference the model consumes its own outputs.
+
+## Key Points from Sources
+
+- **cme295 Lecture 03**
+
+## Related Concepts
+
+- [[On-Policy vs Off-Policy]] (related to) — Teacher-forced training is off-policy; the mismatch motivates on-policy methods
+- [[Pre-training]] (component of) — Standard way pretraining loss is computed

@@ -1,6 +1,6 @@
 ---
-aliases: ["prompt attack", "injection attack", "Indirect Prompt Injection", "Direct Prompt Injection"]
-tags: [security, attacks, LLM, safety, adversarial, agents, application]
+aliases: ["prompt attack", "injection attack", "Indirect Prompt Injection", "Direct Prompt Injection", "agent hijacking"]
+tags: [security, attacks, LLM, safety, adversarial, agents, application, privacy, prompt-injection]
 type: concept
 first_seen: cs294-agentic-f25/12
 sources:
@@ -13,6 +13,9 @@ sources:
   - course: llm-agents-sp25
     lecture: "12"
     timestamps: ["15:20", "22:45"]
+  - course: agentic-ai-summit-2026
+    lecture: "39"
+    timestamps: ["03:29"]
 ---
 # Prompt Injection
 
@@ -23,6 +26,7 @@ An attack vector where malicious instructions are embedded in content that agent
 - **cs294-agentic-f25 Lecture 12**
 - **llm-agents-f24 Lecture 12**
 - **llm-agents-sp25 Lecture 12**
+- **agentic-ai-summit-2026 Lecture 39**
 
 ## Related Concepts
 
@@ -31,3 +35,4 @@ An attack vector where malicious instructions are embedded in content that agent
 - [[Agentic RAG]] (threatens) — RAG systems are vulnerable to prompt injection through retrieved content.
 - [[DataSentinel]] (related to) — DataSentinel provides defense against prompt injection
 - [[Agentic AI Attack Surface]] (part of) — Prompt injection is a key component of the agent attack surface
+- [[Personal AI]] (contrasts with) — an always-on agent with access to private data maximizes injection blast radius

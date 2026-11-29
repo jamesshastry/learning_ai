@@ -1,0 +1,27 @@
+---
+aliases: ["randomization", "parameter randomization", "sim randomization", "physics randomization"]
+tags: [robot-learning, simulation, generalization, sim-to-real, reality-gap, robustness, transfer]
+type: concept
+first_seen: cs4756/02
+sources:
+  - course: cs4756
+    lecture: "02"
+    timestamps: []
+  - course: cs4756
+    lecture: "14"
+    timestamps: []
+---
+# Domain Randomization
+
+A sim-to-real transfer technique that randomizes simulation parameters (object masses, friction coefficients, visual textures, lighting, camera poses) during training to make policies robust to distribution shift. Forces the policy to learn behaviors that work across a range of simulated environments, improving generalization to the real world.
+
+## Key Points from Sources
+
+- **cs4756 Lecture 02**
+- **cs4756 Lecture 14**
+
+## Related Concepts
+
+- [[Simulation for Robot Learning]] (related to) — Domain randomization is applied within simulation to improve sim-to-real transfer
+- [[Reality Gap]] (related to) — Domain randomization addresses the reality gap by training on diverse simulations
+- [[Automatic Environment Generation]] (related to) — Automatic generation of diverse environments supports domain randomization

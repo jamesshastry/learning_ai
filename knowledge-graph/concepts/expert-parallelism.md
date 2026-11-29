@@ -1,9 +1,12 @@
 ---
-aliases: []
-tags: [training]
+aliases: ["EP"]
+tags: [systems, distributed-training, moe, training]
 type: concept
-first_seen: cs336/08
+first_seen: cme295/05
 sources:
+  - course: cme295
+    lecture: "05"
+    timestamps: ["01:06:10", "01:07:00", "01:07:39"]
   - course: cs336
     lecture: "08"
     timestamps: ["15:00"]
@@ -14,8 +17,11 @@ A key concept in language model training covered in CS336 Lecture 08 (Parallelis
 
 ## Key Points from Sources
 
+- **cme295 Lecture 05**
 - **cs336 Lecture 08**
 
 ## Related Concepts
 
+- [[Mixture of Experts]] (uses) — Exploits MoE's sparse per-token expert activation
+- [[5D Parallelism]] (part of) — One of the five parallelism dimensions
 - [[Transformer]] (related to) — Foundational concept in modern LLM development
