@@ -18,4 +18,4 @@ A base LLM given the additional ability to call tools, memory, or retrieval so t
 
 ## Related Concepts
 
-- [[Workflow AI]] (component of) — It is the first and simplest workflow construction.
+- [[Temporal Workflow]] (component of) — It is the first and simplest workflow construction.

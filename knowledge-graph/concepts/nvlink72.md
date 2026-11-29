@@ -18,5 +18,5 @@ NVIDIA's interconnect technology that gangs 72 GPUs together into a single rack-
 
 ## Related Concepts
 
-- [[Co-Design]] (part of) — NVLink72 is a product of full-stack co-design philosophy.
+- [[Model–Chip Co-Design]] (part of) — NVLink72 is a product of full-stack co-design philosophy.
 - [[Tokens Per Watt]] (enables) — NVLink72's aggregate bandwidth is the key factor for high tokens-per-watt in decode.

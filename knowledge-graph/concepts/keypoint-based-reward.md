@@ -18,5 +18,5 @@ A reward function defined as distances or relations between semantic keypoints o
 
 ## Related Concepts
 
-- [[Supervised Reward Learning]] (related to) — Keypoint generator trained via self-supervised learning from interactions
+- [[Reward Model]] (related to) — Keypoint generator trained via self-supervised learning from interactions
 - [[Language-Conditioned Reward]] (related to) — Both are learned reward representations replacing hand-coded functions

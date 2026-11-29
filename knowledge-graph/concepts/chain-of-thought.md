@@ -22,6 +22,6 @@ A key concept in language model training covered in CS336 Lecture 16 (Post-Train
 
 ## Related Concepts
 
-- [[Transformer]] (related to) — Foundational concept in modern LLM development
+- [[Transformer Architecture]] (related to) — Foundational concept in modern LLM development
 - [[Top-Down Processing]] (instance of) — Chain of thought is Chi's canonical example of top-down, explanation-driven teaching.
 - [[Next-Idea Prediction]] (enables) — Reasoning traces are what make next-idea prediction and cross-model distillation possible.

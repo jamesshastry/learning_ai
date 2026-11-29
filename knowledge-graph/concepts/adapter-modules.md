@@ -18,5 +18,5 @@ Small trainable feed-forward networks inserted between frozen transformer layers
 
 ## Related Concepts
 
-- [[LoRA]] (related to) — LoRA adapters are the most popular form of adapter for LLMs
+- [[LoRA Fine-Tuning]] (related to) — LoRA adapters are the most popular form of adapter for LLMs
 - [[Parameter-Efficient Fine-Tuning]] (part of) — Adapter modules are one of several PEFT approaches

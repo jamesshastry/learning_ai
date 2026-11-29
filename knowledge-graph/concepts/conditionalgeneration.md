@@ -22,5 +22,5 @@ The context c can be a text prompt, image, pose, segmentation map, depth map, et
 ## Related Concepts
 
 - [[stochastic_policy]] (enables)
-- [[dynamics_model]] (enables)
-- [[diffusion_policy]] (enables)
+- [[World Model]] (enables)
+- [[Diffusion Policy]] (enables)

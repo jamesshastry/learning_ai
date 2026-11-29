@@ -19,4 +19,4 @@ The rule that the Fourier transform of f'(x) equals i k times the transform of f
 ## Related Concepts
 
 - [[Fourier Transform]] (part of) — It is a key property derived from the Fourier transform definition.
-- [[Poisson Equation]] (prerequisite for) — It reduces the Poisson equation's derivatives to algebra in the Fourier domain.
+- [[Poisson Equation with Periodic Boundaries]] (prerequisite for) — It reduces the Poisson equation's derivatives to algebra in the Fourier domain.

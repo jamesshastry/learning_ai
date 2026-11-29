@@ -1,6 +1,6 @@
 ---
-aliases: ["neural scaling laws", "Scaling Deep Learning", "AI Model Scaling", "compute-performance relationship", "compute-optimal scaling", "Neural Scaling Laws", "Power Law Scaling"]
-tags: [scaling, training, theory, architecture, optimization, infrastructure, compute]
+aliases: ["neural scaling laws", "Scaling Deep Learning", "AI Model Scaling", "compute-performance relationship", "compute-optimal scaling", "Neural Scaling Laws", "Power Law Scaling", "foundation scaling"]
+tags: [scaling, training, theory, architecture, optimization, infrastructure, compute, scaling-laws, pretraining, foundation-models]
 type: concept
 first_seen: cme295/02
 sources:
@@ -19,6 +19,9 @@ sources:
   - course: mit-6s191
     lecture: "09"
     timestamps: ["05:51", "07:00"]
+  - course: agentic-ai-summit-2026
+    lecture: "22"
+    timestamps: ["00:38"]
 ---
 # Scaling Laws
 
@@ -31,6 +34,7 @@ Empirical power-law relationships (2020) showing that test cross-entropy loss fa
 - **cs294-agentic-f25 Lecture 01**
 - **cs336 Lecture 01**
 - **mit-6s191 Lecture 09**
+- **agentic-ai-summit-2026 Lecture 22**
 
 ## Related Concepts
 
@@ -38,8 +42,7 @@ Empirical power-law relationships (2020) showing that test cross-entropy loss fa
 - [[Scale as Systems Lever]] (example of) — Model scaling is the canonical example of scale providing returns beyond consensus.
 - [[Compute Shortage]] (related to) — Continued scaling and inference demand drive persistent compute shortages.
 - [[Identity Trap in Science]] (contrasts with) — Certainty about scaling limits, tied to identity, held back a generation of scientists.
-- [[Chinchilla Optimal]] (related to) — Chinchilla uses scaling laws to derive optimal data-to-parameter ratios
+- [[Compute-Optimal Training]] (related to) — Chinchilla uses scaling laws to derive optimal data-to-parameter ratios
 - [[Bitter Lesson]] (supports) — Scaling laws empirically validate that more compute yields better performance
-- [[Chinchilla Scaling]] (related to) — Chinchilla refined compute-optimal scaling to balance model size vs data
 - [[Hyperparameter Transfer]] (enables) — Scaling laws require predictable hyperparameter behavior across scales
 - [[Data Parallelism]] (motivates) — Scaling laws motivate the need for distributed training to handle more data.

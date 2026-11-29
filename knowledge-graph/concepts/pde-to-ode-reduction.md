@@ -18,5 +18,5 @@ Once space is discretized, a partial differential equation becomes a system of n
 
 ## Related Concepts
 
-- [[Differentiation Matrix]] (part of) — The matrix A defines the right-hand side of the ODE system.
-- [[Method of Lines]] (composes) — The resulting ODE system is what gets marched forward in time.
+- [[Chebyshev Differentiation Matrix]] (part of) — The matrix A defines the right-hand side of the ODE system.
+- [[Time Stepping Stencil]] (composes) — The resulting ODE system is what gets marched forward in time.

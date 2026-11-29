@@ -30,12 +30,11 @@ A sequence model that processes tokens one at a time while maintaining a hidden 
 
 ## Related Concepts
 
-- [[Vanishing Gradient Problem]] (related to) — Root cause of RNNs' long-range dependency issue
+- [[Vanishing Exploding Gradient]] (related to) — Root cause of RNNs' long-range dependency issue
 - [[Attention Mechanism]] (contrasts with) — Attention adds direct connections instead of relying on one hidden state
-- [[vanishing_gradient]] (suffers from)
-- [[exploding_gradient]] (suffers from)
+- [[Vanishing Exploding Gradient]] (suffers from)
 - [[limited_parallelism]] (suffers from)
-- [[transformer]] (alternative to)
+- [[Transformer Architecture]] (alternative to)
 - [[attention_complexity_table]] (comparison)
 - [[Hidden State]] (contains) — The hidden state is the core mechanism enabling temporal memory in RNNs.
 - [[Backpropagation Through Time]] (trained by) — RNNs are trained using BPTT to propagate gradients across time steps.

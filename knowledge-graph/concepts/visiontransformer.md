@@ -19,7 +19,7 @@ A transformer applied to images by treating fixed-size image patches as tokens. 
 
 ## Related Concepts
 
-- [[transformer]] (specializes)
+- [[Transformer Architecture]] (specializes)
 - [[cls_token]] (uses)
-- [[positional_encoding]] (uses)
+- [[Positional Encoding]] (uses)
 - [[dosovitskiy2020]] (reference)

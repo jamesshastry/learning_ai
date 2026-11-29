@@ -18,4 +18,4 @@ The predicted end state in which individual contributors — the large majority 
 
 ## Related Concepts
 
-- [[Agent Gateway]] (enabled by) — delegating to agents at scale presupposes a discoverable agent fleet
+- [[Agent Governance]] (enabled by) — delegating to agents at scale presupposes a discoverable agent fleet

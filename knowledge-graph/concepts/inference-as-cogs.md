@@ -18,5 +18,5 @@ The thesis that inference is the cost of goods sold for delivering AI value — 
 
 ## Related Concepts
 
-- [[Own Your Intelligence]] (related to) — Because inference is the COGS, controlling and optimizing it (via custom models) drives margins.
+- [[Owning Your Own Intelligence]] (related to) — Because inference is the COGS, controlling and optimizing it (via custom models) drives margins.
 - [[Rent vs. Own Compute]] (related to) — The stickiness and cost weight of inference justify owning compute to control the cost base.

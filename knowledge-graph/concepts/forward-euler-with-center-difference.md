@@ -25,4 +25,4 @@ An explicit discretization of the one-way wave equation using forward Euler in t
 - [[Backward Euler Scheme]] (contrasts with) — Forward Euler is always unstable whereas backward Euler is always stable.
 - [[von Neumann Analysis]] (example of) — Its instability is demonstrated by computing G via von Neumann analysis.
 - [[Leapfrog Scheme]] (contrasts with) — Euler handles diffusion where leapfrog fails, and vice versa.
-- [[Diffusion Equation]] (related to) — Well suited to diffusion behavior.
+- [[Heat Equation]] (related to) — Well suited to diffusion behavior.

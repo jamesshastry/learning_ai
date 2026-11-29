@@ -28,5 +28,5 @@ The simplest distributed training strategy: replicate the full model on each GPU
 
 - [[FSDP/ZeRO]] (enables) — ZeRO removes DP's redundancy by sharding states
 - [[Tensor Parallelism]] (composes) — DP and model parallelism are combined, not either/or
-- [[Transformer]] (related to) — Foundational concept in modern LLM development
+- [[Transformer Architecture]] (related to) — Foundational concept in modern LLM development
 - [[FSDP]] (extended by) — FSDP adds sharding on top of the data parallel baseline.

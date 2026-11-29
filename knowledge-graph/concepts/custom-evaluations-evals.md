@@ -19,5 +19,5 @@ Rigorous, custom-built evaluation mechanisms and meta-prompting used to ensure A
 ## Related Concepts
 
 - [[Taste (in AI Product Development)]] (enables) — Custom evals are the implementation of 'taste' in AI systems.
-- [[Agentic System]] (part of) — Evals serve as the crucial feedback and quality control loop in agentic systems.
+- [[Agentic Computing]] (part of) — Evals serve as the crucial feedback and quality control loop in agentic systems.
 - [[Meta-Prompting]] (enables) — Meta-prompting is used to conduct and interpret custom evaluations.

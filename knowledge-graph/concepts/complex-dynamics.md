@@ -19,4 +19,4 @@ The challenge of modeling and controlling physical interactions that involve con
 ## Related Concepts
 
 - [[Dexterity]] (part of) — One of three sub-challenges within dexterity
-- [[Dynamics Learning]] (related to) — Dynamics learning directly addresses modeling complex physical interactions
+- [[World Model]] (related to) — Dynamics learning directly addresses modeling complex physical interactions

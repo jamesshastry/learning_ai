@@ -18,4 +18,4 @@ A leapfrog scheme that keeps second-order center differencing in time but uses a
 
 ## Related Concepts
 
-- [[Leapfrog 22]] (related to) — Improves the spatial accuracy of leapfrog 22 while keeping its time order.
+- [[Leapfrog Scheme]] (related to) — Improves the spatial accuracy of leapfrog 22 while keeping its time order.

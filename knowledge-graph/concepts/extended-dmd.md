@@ -19,5 +19,5 @@ A practical Koopman approximation that stacks many nonlinear observables of the 
 ## Related Concepts
 
 - [[Observables]] (composes) — Built by stacking multiple observables of the state variable.
-- [[Dynamic Mode Decomposition (DMD)]] (related to) — Applies DMD to the lifted observable matrix.
+- [[Dynamic Mode Decomposition]] (related to) — Applies DMD to the lifted observable matrix.
 - [[Time-Delay Embedding]] (contrasts with) — An alternative lifting strategy that uses nonlinear functions instead of delays.

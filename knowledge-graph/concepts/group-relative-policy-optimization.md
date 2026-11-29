@@ -49,4 +49,4 @@ Policy optimization that samples G completions per prompt and uses the group-sta
 - [[Advantage Function]] (related to) — Group statistics provide the baseline for each rollout's advantage.
 - [[PPO]] (variant of) — GRPO extends PPO concepts with group-relative normalization
 - [[Entropy Collapse]] (addresses) — DAPO variant specifically combats entropy collapse
-- [[Transformer]] (related to) — Foundational concept in modern LLM development
+- [[Transformer Architecture]] (related to) — Foundational concept in modern LLM development

@@ -20,4 +20,4 @@ A Fourier-transform-based technique for computing the spectra of linear differen
 
 - [[Fourier Expansion of Coefficients]] (composes) — Step one expands each coefficient function in Fourier modes.
 - [[Floquet Theory]] (composes) — Step two invokes Floquet theory for periodic bounded solutions.
-- [[Operator Spectra]] (prerequisite for) — The method is used to compute operator spectra numerically.
+- [[Spectrum of an Operator]] (prerequisite for) — The method is used to compute operator spectra numerically.

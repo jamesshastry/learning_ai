@@ -27,7 +27,7 @@ Key design choices: (1) observation history o_{t-H_o+1:t} for partial observabil
 
 - [[End-to-End Robot Learning]] (related to) — Diffusion Policy is a specific end-to-end policy architecture
 - [[Transformer Policy]] (related to) — Both are large-capacity neural policy architectures for manipulation
-- [[diffusion_model]] (applies)
+- [[Diffusion Models]] (applies)
 - [[action_chunking]] (uses)
-- [[observation_history]] (uses)
+- [[Observation History]] (uses)
 - [[multimodal_action_distribution]] (solves)

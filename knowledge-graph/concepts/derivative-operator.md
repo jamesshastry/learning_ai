@@ -18,5 +18,5 @@ A matrix operation L acting on a function's coefficients so that the original ex
 
 ## Related Concepts
 
-- [[Chebyshev Polynomials]] (related to) — Provides the derivative relationship needed to solve PDEs in the Chebyshev domain.
+- [[Chebyshev Spectral Method]] (related to) — Provides the derivative relationship needed to solve PDEs in the Chebyshev domain.
 - [[Fourier Transform]] (contrasts with) — Fourier differentiation just multiplies by k, whereas Chebyshev's formula is less compact.

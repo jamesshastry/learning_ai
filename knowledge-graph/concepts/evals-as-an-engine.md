@@ -24,4 +24,4 @@ Uber's target state in which traces flow into failures, failures are automatical
 
 - [[Fixed-Size Evaluation Sets]] (extends) — Keeps benchmarks but repositions them inside a continuous improvement loop.
 - [[Evals as Default]] (extends) — the engine is the stage after evals became the default posture
-- [[Tracing from Day Zero]] (enabled by) — traces are the raw input the engine consumes
+- [[Agent Observability]] (enabled by) — traces are the raw input the engine consumes

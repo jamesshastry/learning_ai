@@ -34,12 +34,11 @@ The Euler method is the oldest one-step time-stepping scheme, computing the futu
 
 ## Related Concepts
 
-- [[Time-Stepping Scheme]] (example of) — It is the simplest and most classic time-stepping scheme.
-- [[Runge-Kutta Method]] (contrasts with) — Runge-Kutta uses higher-order Taylor terms for much better accuracy than Euler.
+- [[Time Stepping Stencil]] (example of) — It is the simplest and most classic time-stepping scheme.
+- [[Fourth-Order Runge-Kutta]] (contrasts with) — Runge-Kutta uses higher-order Taylor terms for much better accuracy than Euler.
 - [[Adams Methods]] (example of) — A degree-1 (constant) Adams approximation reproduces Euler's formula exactly.
 - [[Implicit Scheme]] (contrasts with) — Standard (forward) Euler is explicit, whereas the future-point version is implicit.
 - [[Taylor Series Expansion]] (example of) — Derived by rearranging a Taylor expansion and dropping the remainder.
-- [[Backward Euler]] (contrasts with) — Backward Euler evaluates f at the future time, giving far larger stability.
-- [[Diffusion Equation]] (related to) — Its stability limit of one half applies to the heat equation.
+- [[Heat Equation]] (related to) — Its stability limit of one half applies to the heat equation.
 - [[Leapfrog Scheme]] (contrasts with) — Euler suits diffusion while leapfrog suits wave behavior.
 - [[Heat Equation]] (example of) — Stable on the heat equation for CFL at or below one-half.

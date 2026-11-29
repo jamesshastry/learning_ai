@@ -19,5 +19,5 @@ The sequence beta_1, ..., beta_K that controls how much Gaussian noise is added 
 
 ## Related Concepts
 
-- [[diffusion_model]] (parameter of)
+- [[Diffusion Models]] (parameter of)
 - [[forward_process]] (parameter of)

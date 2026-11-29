@@ -19,4 +19,4 @@ Socher's name for the ultimate invention: a system that automates all future inv
 ## Related Concepts
 
 - [[Four Pillars of Automated Science]] (component of) — the four pillars are the substrate the Eureka Machine is built on
-- [[Recursive Self-Improving Superintelligence]] (enabled by) — Socher argues you have to pass through RSI to reach the Eureka Machine
+- [[Recursive Self-Improvement]] (enabled by) — Socher argues you have to pass through RSI to reach the Eureka Machine

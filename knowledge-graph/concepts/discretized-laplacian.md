@@ -19,4 +19,4 @@ The matrix representation of the second-derivative operator on a grid, with minu
 ## Related Concepts
 
 - [[Matrix Multiplication as Differentiation]] (example of) — Multiplying a flattened vector by this matrix computes two x plus two y derivatives.
-- [[Ax=b System]] (composes) — The Laplacian matrix is the A in the linear system for the stream function.
+- [[Solving Ax = b]] (composes) — The Laplacian matrix is the A in the linear system for the stream function.

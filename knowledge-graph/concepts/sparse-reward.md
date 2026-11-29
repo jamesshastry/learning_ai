@@ -22,8 +22,7 @@ A reward function that returns a nonzero signal only when the goal is reached: R
 
 ## Related Concepts
 
-- [[Reward Function]] (part of) — Sparse reward is a special form of the reward function R.
+- [[Reward Structure]] (part of) — Sparse reward is a special form of the reward function R.
 - [[Reward Shaping]] (contrasts with) — Dense/shaped rewards provide signal at every step to alleviate sparsity.
-- [[Dense Reward]] (contrasts with) — Dense reward provides per-step feedback; sparse does not
 - [[Reward Shaping]] (prerequisite for) — Sparse rewards motivate reward shaping to provide intermediate guidance
 - [[Potential-Based Reward Shaping]] (related to) — Potential-based shaping can densify a sparse reward safely

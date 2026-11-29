@@ -18,5 +18,5 @@ The principle that different parts of an input should receive different amounts 
 
 ## Related Concepts
 
-- [[Byte Pair Encoding]] (related to) — BPE implements adaptive computation through variable token granularity
+- [[Subword Tokenization]] (related to) — BPE implements adaptive computation through variable token granularity
 - [[Mixture of Experts]] (related to) — MoE also provides adaptive computation by routing to specialized experts

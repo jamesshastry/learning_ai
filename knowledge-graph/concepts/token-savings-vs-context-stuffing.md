@@ -31,6 +31,6 @@ Treating token volume or personal-assistant usage as evidence of enterprise AI a
 ## Related Concepts
 
 - [[Workflow-Level ROI]] (contrasts with) — workflow cycle-time compression is offered as the honest alternative metric
-- [[AI Memory]] (benchmark for) — the efficiency metric used to justify the memory layer
+- [[Memory Systems (Agentic Systems)]] (benchmark for) — the efficiency metric used to justify the memory layer
 - [[Reversible Context Compression]] (enables) — compression is how value-per-token is realized in practice
 - [[D3 Framework]] (enabled by) — D3's planning and agent caps are the mechanism for shifting to ROI maxing.

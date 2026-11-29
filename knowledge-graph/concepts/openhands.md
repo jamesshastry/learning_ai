@@ -18,5 +18,5 @@ An open-source coding agent platform that integrates web browsing, code executio
 
 ## Related Concepts
 
-- [[CodeAct]] (uses) — OpenHands uses CodeAct for action representation.
+- [[Programmatic Tool Calling]] (uses) — OpenHands uses CodeAct for action representation.
 - [[SWE-bench]] (evaluated on) — OpenHands agents are benchmarked on SWE-bench.

@@ -22,6 +22,6 @@ The transformation x = cos(theta) that maps the Chebyshev domain onto a grid of 
 
 ## Related Concepts
 
-- [[Chebyshev Polynomials]] (composes) — Defines the polynomials through T_n(cos theta) = cos(n theta).
+- [[Chebyshev Spectral Method]] (composes) — Defines the polynomials through T_n(cos theta) = cos(n theta).
 - [[Clustered Grid Points]] (prerequisite for) — Equal spacing in theta becomes unequal spacing in x, producing edge clustering.
 - [[Collocation Grid]] (prerequisite for) — The mapping generates the uneven grid used for Chebyshev differentiation.

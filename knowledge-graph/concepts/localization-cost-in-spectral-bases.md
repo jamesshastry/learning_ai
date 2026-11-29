@@ -18,5 +18,5 @@ The Fourier-pair property that a function localized in x is broad in frequency a
 
 ## Related Concepts
 
-- [[Fourier Mode Basis]] (component of) — the tradeoff is an intrinsic property of the Fourier representation
+- [[Fast Fourier Transform]] (component of) — the tradeoff is an intrinsic property of the Fourier representation
 - [[Reduced Order Model]] (enables) — motivates seeking a tailored basis where far fewer modes suffice

@@ -22,6 +22,6 @@ The property of Fourier-based spectral methods of having error smaller than any 
 
 ## Related Concepts
 
-- [[Spectral Methods]] (related to) — A defining advantage of spectral methods over finite differences.
-- [[Finite Differences]] (contrasts with) — Finite-difference error scales as a power of the step (e.g., delta t squared).
+- [[Spectral Method]] (related to) — A defining advantage of spectral methods over finite differences.
+- [[Finite Difference Approximation]] (contrasts with) — Finite-difference error scales as a power of the step (e.g., delta t squared).
 - [[Matrix Eigenvalue Problem]] (related to) — The spectral matrix formulation delivers exponential accuracy cheaply.

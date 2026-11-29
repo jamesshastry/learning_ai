@@ -20,4 +20,4 @@ An open-source deep learning framework providing: (1) tensors that can live on C
 
 - [[Tensor]] (related to) — PyTorch's fundamental data structure is the tensor, which supports GPU execution and autograd
 - [[Backpropagation]] (implements) — PyTorch autograd implements backpropagation through dynamic computational graphs
-- [[Neural Networks]] (related to) — PyTorch nn.Module provides the framework for defining and training neural networks
+- [[Neural Network]] (related to) — PyTorch nn.Module provides the framework for defining and training neural networks

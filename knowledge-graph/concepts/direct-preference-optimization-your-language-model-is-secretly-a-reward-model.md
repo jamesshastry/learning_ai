@@ -20,12 +20,14 @@ Direct Preference Optimization: Your Language Model is Secretly a Reward Model (
 
 - [[InstructGPT]] (related to) — referenced in paper
 - [[Constitutional AI]] (related to) — referenced in paper
+- [[Transfer Learning]] (related to) — shared tags: fine-tuning
 - [[Masked Language Modeling]] (related to) — name overlap
-- [[Reinforcement Learning from Human Feedback]] (related to) — shared tags: alignment
+- [[Large Language Model]] (related to) — name overlap
+- [[RLHF]] (related to) — shared tags: alignment
 - [[LoRA Fine-Tuning]] (related to) — shared tags: fine-tuning
 - [[Supervised Fine-Tuning]] (related to) — shared tags: alignment
-- [[Supervised Reward Learning]] (related to) — shared tags: alignment
-- [[Agent Measurement Manipulation]] (related to) — shared tags: alignment
+- [[Reward Model]] (related to) — shared tags: alignment
+- [[Reward Hacking]] (related to) — shared tags: alignment
 - [[DPO]] (related to) — shared tags: alignment
 - [[Reinforcement Learning with Verifiable Rewards]] (related to) — shared tags: rlhf
 - [[PPO]] (related to) — shared tags: rlhf
@@ -35,8 +37,10 @@ Direct Preference Optimization: Your Language Model is Secretly a Reward Model (
 - [[Reward-to-Go]] (related to) — name overlap
 - [[Preference Feedback Flywheel]] (related to) — name overlap
 - [[Vision-Language Model]] (related to) — name overlap
+- [[Reward Structure]] (related to) — name overlap
 - [[Reward Shaping]] (related to) — name overlap
 - [[Sparse Reward]] (related to) — name overlap
+- [[Cumulative Reward]] (related to) — name overlap
 - [[Potential-Based Reward Shaping]] (related to) — name overlap
 - [[Multi-Stage Reward]] (related to) — name overlap
 - [[Success Classifier Reward]] (related to) — name overlap
@@ -44,7 +48,6 @@ Direct Preference Optimization: Your Language Model is Secretly a Reward Model (
 - [[Keypoint-Based Reward]] (related to) — name overlap
 - [[Language-Conditioned Reward]] (related to) — name overlap
 - [[Vision-Language-Action Model]] (related to) — name overlap
-- [[Refinement Tuning]] (related to) — shared tags: fine-tuning
 - [[Goal-Reaching Reward]] (related to) — name overlap
 - [[Language-Conditioned Policy]] (related to) — name overlap
 - [[Language-Conditioned Behavior Cloning]] (related to) — name overlap
@@ -59,9 +62,7 @@ Direct Preference Optimization: Your Language Model is Secretly a Reward Model (
 - [[Additive Refinement]] (related to) — shared tags: fine-tuning
 - [[Value, Key, and Query Matrices]] (related to) — shared tags: fine-tuning
 - [[Human Performance Evaluation]] (related to) — shared tags: fine-tuning
-- [[Reinforcement Learning Loop]] (related to) — shared tags: fine-tuning
 - [[Direct Solve]] (related to) — name overlap
-- [[Reward Hypothesis]] (related to) — name overlap
 - [[Three-Way Update Loop]] (related to) — shared tags: fine-tuning
 - [[Scalar Reward Model]] (related to) — name overlap
 - [[Controlled Decoding]] (related to) — shared tags: alignment
@@ -86,7 +87,6 @@ Direct Preference Optimization: Your Language Model is Secretly a Reward Model (
 - [[Ontologically Structured Contrastive Training]] (related to) — shared tags: fine-tuning
 - [[Requirement Gap]] (related to) — shared tags: alignment
 - [[Mental Models for Intent]] (related to) — shared tags: alignment
-- [[Verifiable Reward]] (related to) — name overlap
 - [[Fundamental Protection]] (related to) — shared tags: alignment
 - [[Model vs Harness Routing]] (related to) — shared tags: fine-tuning
 - [[Hierarchy of Pertinence]] (related to) — shared tags: fine-tuning

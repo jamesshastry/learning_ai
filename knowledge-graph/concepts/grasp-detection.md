@@ -19,5 +19,5 @@ The problem of predicting valid end-effector poses for a robot to robustly pick 
 ## Related Concepts
 
 - [[Object Detection]] (related to) — Grasp detection is directly reducible to an object detection formulation
-- [[Convolutional Neural Networks]] (prerequisite for) — A CNN backbone predicts grasp success probabilities from image patches
+- [[Convolutional Neural Network]] (prerequisite for) — A CNN backbone predicts grasp success probabilities from image patches
 - [[RGB Image Representation]] (prerequisite for) — Grasp detection operates on 2D image patches extracted from RGB or RGB-D images

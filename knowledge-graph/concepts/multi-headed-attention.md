@@ -36,9 +36,9 @@ Multiple heads allow the model to capture different relationship types simultane
 
 - [[Self-Attention]] (related to) — Each head performs independent self-attention with its own projections
 - [[Transformer Architecture]] (part of) — Multi-head attention is the core building block of transformer layers
-- [[Scaled Dot-Product Attention]] (composes) — Each head computes scaled dot-product attention
-- [[dot_product_attention]] (extends)
+- [[Self-Attention]] (composes) — Each head computes scaled dot-product attention
+- [[Self-Attention]] (extends)
 - [[transformer_block]] (component of)
-- [[vaswani2017]] (reference)
+- [[Attention Is All You Need]] (reference)
 - [[Attention Mechanism]] (extends) — Generalizes a single attention head into a weighted ensemble.
 - [[Transformer Architecture]] (component of) — Multi-headed attention units sit in both encoder and decoder blocks.

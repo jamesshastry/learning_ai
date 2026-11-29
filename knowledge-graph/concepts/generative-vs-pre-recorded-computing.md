@@ -19,4 +19,4 @@ The fundamental shift in computing from serving pre-recorded, retrieval-based co
 ## Related Concepts
 
 - [[Agentic Computing]] (prerequisite for) — Generative computing is the foundation upon which agentic, continuous computing is built.
-- [[Co-Design]] (related to) — The shift to generative computing drives the need for full-stack co-design.
+- [[Model–Chip Co-Design]] (related to) — The shift to generative computing drives the need for full-stack co-design.

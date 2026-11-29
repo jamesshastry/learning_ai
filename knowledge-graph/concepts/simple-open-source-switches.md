@@ -18,4 +18,4 @@ Identifying places in a product where an open-source model can be substituted wi
 
 ## Related Concepts
 
-- [[Model Routing]] (precedes) — the easier first step before conditional routing
+- [[Runtime Model Routing]] (precedes) — the easier first step before conditional routing

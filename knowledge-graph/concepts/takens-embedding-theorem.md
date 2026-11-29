@@ -23,5 +23,5 @@ A theorem (1981) stating that time-delay embedding a single measured component o
 ## Related Concepts
 
 - [[Time-Delay Embedding]] (prerequisite for) — Provides the theoretical basis for reconstructing state from delays.
-- [[Recurrent Sequence Model]] (related to) — The recurrent network builds the time-delayed representation the theorem describes.
+- [[LSTM]] (related to) — The recurrent network builds the time-delayed representation the theorem describes.
 - [[SHRED]] (prerequisite for) — Provides theoretical justification for using sensor time histories in SHRED.

@@ -19,4 +19,4 @@ A device that supplies motive power to a robot, providing force and torque to dr
 ## Related Concepts
 
 - [[Articulated Rigid Body]] (enables) — Actuators drive relative motion at the joints between links
-- [[Control]] (related to) — The control module outputs commands that drive the actuators
+- [[Robot Control]] (related to) — The control module outputs commands that drive the actuators

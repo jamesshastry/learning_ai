@@ -22,6 +22,6 @@ A Taylor-series-based integrator that advances a differential equation from t to
 
 ## Related Concepts
 
-- [[First-Order System Conversion]] (related to) — Requires the equation expressed as a first-order system.
+- [[First-Order System]] (related to) — Requires the equation expressed as a first-order system.
 - [[Shooting Method]] (related to) — Performs the across-domain march inside each shooting iteration.
 - [[Neural Network Time-Stepper]] (contrasts with) — Requires the governing equations, whereas the neural stepper does not.

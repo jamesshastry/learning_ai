@@ -18,5 +18,5 @@ A pip-installable Python package (now on version two, led by Sarah Ichinaga) tha
 
 ## Related Concepts
 
-- [[BOP-DMD]] (related to) — Ships BOP-DMD and other DMD variants ready to use.
+- [[Dynamic Mode Decomposition]] (related to) — Ships BOP-DMD and other DMD variants ready to use.
 - [[Time-Delay Embedding]] (related to) — Provides a Hankel preprocessor for time-delay embedding.

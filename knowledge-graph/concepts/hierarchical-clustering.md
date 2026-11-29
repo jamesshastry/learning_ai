@@ -24,4 +24,3 @@ A clustering method that repeatedly merges the two closest data points into a si
 
 - [[Number of Clusters]] (prerequisite for) — Clusters are chosen by the height at which the dendrogram is cut.
 - [[Distance Computation]] (related to) — Each iteration requires distances between all remaining data points.
-- [[Hierarchical Clustering]] (part of) — The dendrogram is the geometric output of hierarchical clustering.

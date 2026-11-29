@@ -18,4 +18,4 @@ An MIT-originated project building the open infrastructure layer for the agentic
 
 ## Related Concepts
 
-- [[Agent DNS]] (component of) — agent discovery/naming is the first of NANDA's four bottlenecks
+- [[Agent Governance]] (component of) — agent discovery/naming is the first of NANDA's four bottlenecks

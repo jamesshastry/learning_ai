@@ -18,5 +18,5 @@ Attacking a shortened variant of AES — seven of the standard ten rounds — as
 
 ## Related Concepts
 
-- [[End-to-End LLM Research]] (instance of) — the flagship demonstration that a model produced a genuine novel result
+- [[Auto Research]] (instance of) — the flagship demonstration that a model produced a genuine novel result
 - [[AES S-Box Scale-and-Shift Structure]] (enabled by) — the attack hinges on this algebraic property of the substitution step

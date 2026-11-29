@@ -18,4 +18,4 @@ Careful schemes for setting initial random values of network weights to prevent 
 
 ## Related Concepts
 
-- [[Vanishing Gradient Problem]] (contrasts with) — Proper initialization helps prevent vanishing and exploding gradients
+- [[Vanishing Exploding Gradient]] (contrasts with) — Proper initialization helps prevent vanishing and exploding gradients

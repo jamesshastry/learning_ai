@@ -19,4 +19,4 @@ A technique that discards the many near-zero small components of an image's Four
 ## Related Concepts
 
 - [[Frequency Concentration]] (example of) — Compression works because information concentrates near zero frequency.
-- [[Denoising]] (related to) — Both exploit frequency structure but pursue different goals.
+- [[Image Denoising]] (related to) — Both exploit frequency structure but pursue different goals.

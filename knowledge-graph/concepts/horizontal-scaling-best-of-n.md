@@ -19,4 +19,4 @@ Generating multiple candidate outputs in parallel from the same model and then c
 ## Related Concepts
 
 - [[Agent Configuration Space]] (component of) — one of the execution-scaling dimensions of the space
-- [[Model Portfolio]] (contrasts with) — same-model candidates versus candidates drawn from different models
+- [[Token Efficiency]] (contrasts with) — same-model candidates versus candidates drawn from different models

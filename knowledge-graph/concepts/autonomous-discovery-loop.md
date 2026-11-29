@@ -19,4 +19,4 @@ A closed research cycle built from stacked agentic components: literature and da
 ## Related Concepts
 
 - [[Full-Stack Co-Optimization]] (enabled by) — the loop is what the co-optimized stack ultimately produces
-- [[AlphaEvolve]] (component of) — AlphaEvolve drives the execution stage of the loop
+- [[General-Purpose Optimizer]] (component of) — AlphaEvolve drives the execution stage of the loop

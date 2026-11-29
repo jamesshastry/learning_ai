@@ -19,4 +19,4 @@ A two-part view of an AI system. Production is the user-facing path behind every
 ## Related Concepts
 
 - [[Context Engineering]] (component of) — context supply is a major production-side performance lever
-- [[Post-Training Data Types]] (component of) — the development stack's data requirement
+- [[Synthetic Data]] (component of) — the development stack's data requirement

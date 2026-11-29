@@ -20,6 +20,6 @@ This online inference loop improves z estimates as more experience is gathered.
 
 ## Related Concepts
 
-- [[Meta-Learning]] (part of) — PEARL is the canonical context-based probabilistic approach to meta-RL.
+- [[In-Context Learning]] (part of) — PEARL is the canonical context-based probabilistic approach to meta-RL.
 - [[MAML]] (contrasts with) — MAML adapts via gradient steps; PEARL adapts via latent context inference (no gradient needed at test time).
 - [[One-Shot Imitation Learning]] (related to) — Both are context-based; one-shot imitation uses demonstration trajectories as context, PEARL uses reward transitions.

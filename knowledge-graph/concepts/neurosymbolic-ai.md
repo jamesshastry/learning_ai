@@ -18,4 +18,4 @@ A decades-old pairing of neural and symbolic representation that Rathle says is 
 
 ## Related Concepts
 
-- [[Enterprise Knowledge Layer]] (enabled by) — The graph substrate is what makes the human/machine bridge possible.
+- [[Context Intelligence Layer]] (enabled by) — The graph substrate is what makes the human/machine bridge possible.

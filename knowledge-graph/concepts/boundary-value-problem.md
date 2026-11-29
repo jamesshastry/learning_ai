@@ -35,4 +35,4 @@ A differential equation problem whose constraints are specified at two ends of a
 - [[First-Order System]] (related to) — The second-order BVP is rewritten as a first-order system before solving.
 - [[Direct Solve]] (related to) — A BVP can be discretized and solved directly as a linear system.
 - [[solve_bvp]] (related to) — solve_bvp is the SciPy routine used to solve boundary value problems.
-- [[First-Order System Reformulation]] (prerequisite for) — A BVP must first be rewritten as a first-order system before solving.
+- [[First-Order System]] (prerequisite for) — A BVP must first be rewritten as a first-order system before solving.

@@ -24,5 +24,5 @@ A dynamic programming subroutine that computes V^pi for a fixed policy pi by ite
 
 - [[Bellman Equation]] (related to) — Policy evaluation iterates the Bellman consistency equation to fixed point
 - [[Policy Iteration]] (part of) — Policy evaluation is the first phase of each Policy Iteration outer loop
-- [[Value Iteration]] (related to) — Policy evaluation uses E_{a~pi} where value iteration uses max_a
+- [[Value Iteration and Policy Iteration]] (related to) — Policy evaluation uses E_{a~pi} where value iteration uses max_a
 - [[Just-for-Task Runtime Access]] (component of) — Second narrowing stage in the access funnel.

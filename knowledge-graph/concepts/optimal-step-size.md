@@ -22,6 +22,5 @@ The step size Δt that minimizes total error by balancing truncation error (∝ 
 
 ## Related Concepts
 
-- [[Roundoff Error]] (related to) — Its existence stems from roundoff growing as Δt becomes small.
-- [[Truncation Error]] (related to) — Found by balancing truncation against roundoff and minimizing the total.
-- [[Round-off Error]] (related to) — It exists because round-off error grows as delta t shrinks.
+- [[Round-off Error]] (related to) — Its existence stems from roundoff growing as Δt becomes small.
+- [[Taylor Series Error Analysis]] (related to) — Found by balancing truncation against roundoff and minimizing the total.

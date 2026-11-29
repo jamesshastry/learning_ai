@@ -34,10 +34,9 @@ A scalar gamma in [0, 1] that controls the relative weight of future rewards in 
 
 ## Related Concepts
 
-- [[Return]] (part of) — The discount factor appears in the discounted return formula.
+- [[Cumulative Reward]] (part of) — The discount factor appears in the discounted return formula.
 - [[Infinite-Horizon MDP]] (prerequisite for) — Infinite-horizon MDPs require gamma < 1 for the return sum to converge.
-- [[Reward Signal]] (modifies) — The discount factor weights future rewards relative to immediate ones.
+- [[Reward Structure]] (modifies) — The discount factor weights future rewards relative to immediate ones.
 - [[Value Function]] (part of) — Applied within the value function to weight future rewards.
 - [[Reward Structure]] (related to) — Both are tuned to balance short-term and long-term reward.
-- [[Cumulative Reward]] (part of) — Applied to each future reward term to produce decaying weights.
 - [[Value Function]] (related to) — Weights the discounted future value term in the recursion.

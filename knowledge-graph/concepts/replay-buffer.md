@@ -23,7 +23,7 @@ A dataset D of past transitions (s, a, s', r) collected by the agent during trai
 ## Related Concepts
 
 - [[DQN]] (used in) — DQN introduced experience replay as a key component of deep Q-learning
-- [[Off-Policy Learning]] (related to) — Experience replay is enabled by the off-policy nature of Q-learning
+- [[On-Policy Learning]] (related to) — Experience replay is enabled by the off-policy nature of Q-learning
 - [[Update-to-Data Ratio]] (related to) — Replay buffers allow many gradient updates per collected sample (high UTD)
 - [[Off-Policy Actor-Critic]] (related to) — Replay buffer enables off-policy actor-critic by reusing past transitions
-- [[State Distribution Mismatch]] (related to) — States in the buffer do not follow the current pi_theta distribution
+- [[Distribution Shift]] (related to) — States in the buffer do not follow the current pi_theta distribution

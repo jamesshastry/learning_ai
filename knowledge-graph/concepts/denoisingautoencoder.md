@@ -19,5 +19,5 @@ An autoencoder trained to reconstruct a clean sample x from a corrupted input x_
 
 ## Related Concepts
 
-- [[diffusion_model]] (inspires)
-- [[autoencoder]] (variant of)
+- [[Diffusion Models]] (inspires)
+- [[Autoencoder]] (variant of)

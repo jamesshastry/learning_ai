@@ -19,5 +19,5 @@ Data in which the order of elements is significant and the position of each elem
 
 ## Related Concepts
 
-- [[tokenization]] (prerequisite for)
+- [[Tokenization]] (prerequisite for)
 - [[sequence_modeling]] (prerequisite for)

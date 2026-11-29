@@ -19,4 +19,4 @@ Cognition's latest frontier coding model at the time of the talk, RL-trained on 
 ## Related Concepts
 
 - [[Entropy Collapse]] (enabled by) — its gains came from a recipe that largely suppressed entropy collapse
-- [[Asynchronous RL]] (enabled by) — trained across four countries and three continents via async RL
+- [[Asynchronous Reinforcement Learning]] (enabled by) — trained across four countries and three continents via async RL

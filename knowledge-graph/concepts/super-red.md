@@ -22,5 +22,5 @@ An open-source, fully modularized framework and open ecosystem for automatic red
 
 ## Related Concepts
 
-- [[Exploit Gym]] (contrasts with) — Super Red attacks the AI system itself rather than conventional software targets
+- [[ExploitGym]] (contrasts with) — Super Red attacks the AI system itself rather than conventional software targets
 - [[Automatic Red Teaming]] (instance of) — community-scale implementation of the automatic red teaming loop

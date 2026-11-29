@@ -18,4 +18,4 @@ The range of designs from level one, where regular code drives control flow and 
 
 ## Related Concepts
 
-- [[Temporal Agent Harness]] (enabled by) — the harness aims to let teams move along the spectrum without a rewrite
+- [[Agent Harness]] (enabled by) — the harness aims to let teams move along the spectrum without a rewrite

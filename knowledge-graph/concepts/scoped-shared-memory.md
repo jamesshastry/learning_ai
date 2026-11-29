@@ -18,4 +18,4 @@ Access-controlled shared state for a team of cooperating agents, visible inside 
 
 ## Related Concepts
 
-- [[Agent-to-Agent Protocol]] (component of) — shared-memory scoping is one of the pieces an inter-agent protocol layer must specify
+- [[Agent-to-Agent Context Sharing]] (component of) — shared-memory scoping is one of the pieces an inter-agent protocol layer must specify

@@ -20,4 +20,4 @@ The phenomenon where a single robot observation corresponds to multiple valid ex
 ## Related Concepts
 
 - [[stochastic_policy]] (motivates)
-- [[diffusion_policy]] (motivates)
+- [[Diffusion Policy]] (motivates)

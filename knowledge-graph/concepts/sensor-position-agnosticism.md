@@ -18,4 +18,4 @@ The property that SHRED does not require an optimal sensor-placement algorithm; 
 
 ## Related Concepts
 
-- [[Compressive SHRED]] (enabled by) — The recurrent encoding of temporal history removes the placement constraint.
+- [[SHRED]] (enabled by) — The recurrent encoding of temporal history removes the placement constraint.

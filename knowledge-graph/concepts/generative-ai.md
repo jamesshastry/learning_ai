@@ -18,4 +18,4 @@ A subset of deep learning focused on generating unstructured outputs (text, imag
 
 ## Related Concepts
 
-- [[Deep Learning]] (part of) — Generative AI is a specific application area within deep learning
+- [[Neural Network as Curve Fitting]] (part of) — Generative AI is a specific application area within deep learning

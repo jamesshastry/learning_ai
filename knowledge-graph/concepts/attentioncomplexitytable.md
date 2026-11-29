@@ -24,5 +24,5 @@ Self-attention's O(1) path length is its key advantage over RNNs for long-range 
 
 ## Related Concepts
 
-- [[RNN]] (compares)
-- [[transformer]] (compares)
+- [[Recurrent Neural Network]] (compares)
+- [[Transformer Architecture]] (compares)

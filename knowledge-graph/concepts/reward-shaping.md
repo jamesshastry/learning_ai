@@ -30,7 +30,7 @@ Modifying the reward to speed learning: R'(s,a,s') = R(s,a,s') + F(s,a,s'), trad
 
 ## Related Concepts
 
-- [[Reward Function]] (related to) — Reward shaping produces the R component of an MDP.
+- [[Reward Structure]] (related to) — Reward shaping produces the R component of an MDP.
 - [[Sparse Reward]] (contrasts with) — Shaping is used to create dense rewards that supplement or replace sparse rewards.
 - [[Potential-Based Reward Shaping]] (related to) — Distance improvement d(s,g)-d(s',g) is a potential-based shaping function
 - [[Sparse Reward]] (related to) — Shaping is often used to densify sparse rewards

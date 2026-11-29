@@ -19,4 +19,4 @@ An order n-squared procedure for solving Ly = b when L is lower triangular, comp
 ## Related Concepts
 
 - [[LU Decomposition]] (part of) — The first solve step after obtaining the LU factorization.
-- [[Back Substitution]] (related to) — Paired with back substitution to complete an ax = b solve.
+- [[Back-Substitution]] (related to) — Paired with back substitution to complete an ax = b solve.

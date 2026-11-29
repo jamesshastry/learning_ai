@@ -18,5 +18,5 @@ The autonomy training paradigm in which policies are scaled by closed-loop reinf
 
 ## Related Concepts
 
-- [[Reactive World Model]] (enabled by) — Closed-loop scaling requires a simulator that reacts to the ego policy.
+- [[World Model]] (enabled by) — Closed-loop scaling requires a simulator that reacts to the ego policy.
 - [[Imitation-Free Autonomy]] (enables) — Closed-loop RL removes the need for human demonstrations in training.

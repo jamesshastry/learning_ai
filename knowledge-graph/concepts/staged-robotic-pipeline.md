@@ -20,6 +20,6 @@ The classical decomposition of an autonomous robotic system into four sequential
 
 - [[State Estimation]] (part of) — First stage of the pipeline; bridges sensors to downstream modules
 - [[Modeling and Prediction]] (part of) — Second stage; models robot and environment properties
-- [[Planning]] (part of) — Third stage; determines goal-achieving behavior sequences
-- [[Control]] (part of) — Fourth stage; translates planned behaviors into motor commands
+- [[symbolic_planning]] (part of) — Third stage; determines goal-achieving behavior sequences
+- [[Robot Control]] (part of) — Fourth stage; translates planned behaviors into motor commands
 - [[End-to-End Robot Learning]] (contrasts with) — Robot learning progressively replaces staged modules with learned components

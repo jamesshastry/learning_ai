@@ -18,4 +18,4 @@ A built-in Python command that integrates a function of two variables over a rec
 
 ## Related Concepts
 
-- [[quad]] (related to) — The two-dimensional counterpart of the one-dimensional quad command.
+- [[Quadrature Rule]] (related to) — The two-dimensional counterpart of the one-dimensional quad command.

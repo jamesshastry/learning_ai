@@ -19,5 +19,5 @@ The n x n matrix W of attention weights, where W_{i,j} = w_{i,j} represents how 
 
 ## Related Concepts
 
-- [[query_key_value]] (computed from)
+- [[Query, Key, Value Matrices]] (computed from)
 - [[masking]] (modified by)

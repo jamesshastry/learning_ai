@@ -18,5 +18,5 @@ Choosing how many POD modes to keep; low-energy modes may sit at the integrator'
 
 ## Related Concepts
 
-- [[Singular Value Spectrum]] (enabled by) — The decay plot plus inspection of mode shapes determines the cutoff.
+- [[Singular Value Decomposition]] (enabled by) — The decay plot plus inspection of mode shapes determines the cutoff.
 - [[Galerkin Projection]] (component of) — The chosen rank fixes the dimension of the projected ODE system.

@@ -26,8 +26,8 @@ A filter that multiplies an image by a Gaussian in the Fourier domain (with expo
 
 ## Related Concepts
 
-- [[Frequency Filtering]] (part of) — It is the specific filter shape applied during frequency filtering.
-- [[Band-Pass Filtering]] (example of) — A Gaussian is a specific band-pass filter shape.
+- [[Pseudo-Spectral Method with Filtering]] (part of) — It is the specific filter shape applied during frequency filtering.
+- [[Pseudo-Spectral Method with Filtering]] (example of) — A Gaussian is a specific band-pass filter shape.
 - [[Step Filter]] (contrasts with) — A Gaussian is smooth whereas a step filter has hard cutoffs.
 - [[Heat Equation]] (related to) — The heat equation performs the same operation as a Gaussian filter.
 - [[Image Denoising]] (example of) — Used as a band-pass filter to suppress high-frequency noise.

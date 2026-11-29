@@ -18,5 +18,5 @@ A dynamics model that predicts the change in state rather than the next state di
 
 ## Related Concepts
 
-- [[Dynamics Model]] (related to) — A specific parameterization of the dynamics model
+- [[World Model]] (related to) — A specific parameterization of the dynamics model
 - [[System Identification]] (related to) — Both aim to fit robot dynamics from data

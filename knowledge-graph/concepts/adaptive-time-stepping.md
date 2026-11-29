@@ -22,5 +22,5 @@ A technique that automatically selects the largest safe time step by comparing s
 
 ## Related Concepts
 
-- [[Time Stepper]] (part of) — An adaptive stepper wraps a base time stepper to choose its step size.
+- [[Time Stepping Stencil]] (part of) — An adaptive stepper wraps a base time stepper to choose its step size.
 - [[Numerical Stiffness]] (related to) — Stiff regions force the adaptive stepper to repeatedly halve delta t.

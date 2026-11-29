@@ -18,5 +18,5 @@ The observation that frontier models still fail when trying to spawn agents, mot
 
 ## Related Concepts
 
-- [[Self-Spawned Sub-Agents]] (enables) — training targets the model's currently unreliable ability to spawn agents
+- [[Recursive Agent Delegation]] (enables) — training targets the model's currently unreliable ability to spawn agents
 - [[Agent 2.0]] (extends) — pushes the agent-2.0 idea down into model training and inference

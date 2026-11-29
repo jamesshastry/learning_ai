@@ -26,7 +26,7 @@ A smoothing interpolation method that fits a separate cubic function with four u
 
 ## Related Concepts
 
-- [[Finite Difference Schemes]] (contrasts with) — Provides a smoother, finer function to differentiate instead of raw finite differences.
+- [[Finite Difference Approximation]] (contrasts with) — Provides a smoother, finer function to differentiate instead of raw finite differences.
 - [[Smoothing Spline]] (prerequisite for) — Smoothing splines relax the spline's pass-through constraint.
 - [[Spline Continuity Constraints]] (composes) — Continuity and endpoint conditions determine the spline coefficients.
 - [[Polynomial Interpolation]] (contrasts with) — Avoids the polynomial wiggle that a single high-degree polynomial suffers.

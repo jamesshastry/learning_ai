@@ -19,4 +19,4 @@ A generative model that encodes data into a latent variable z conditioned on som
 
 ## Related Concepts
 
-- [[ACT]] (used in)
+- [[action_chunking]] (used in)

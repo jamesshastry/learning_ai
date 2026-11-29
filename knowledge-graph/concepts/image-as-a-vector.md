@@ -18,5 +18,5 @@ A grayscale image is unrolled into a single row vector whose length equals its p
 
 ## Related Concepts
 
-- [[Data Matrix]] (composes) — Stacked image row vectors form the rows of the data matrix.
+- [[Snapshot Correlation Matrix]] (composes) — Stacked image row vectors form the rows of the data matrix.
 - [[Image Preprocessing]] (prerequisite for) — Images must first be grayscaled, cropped, and resized to a common size.

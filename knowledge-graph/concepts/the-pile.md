@@ -18,4 +18,4 @@ A key concept in language model data covered in CS336 Lecture 13 (Data: Sources 
 
 ## Related Concepts
 
-- [[Transformer]] (related to) — Foundational concept in modern LLM development
+- [[Transformer Architecture]] (related to) — Foundational concept in modern LLM development

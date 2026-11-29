@@ -18,5 +18,5 @@ The failure mode of the FFT Poisson solver when kx and ky are zero, fixed by rep
 
 ## Related Concepts
 
-- [[FFT Fast Poisson Solver]] (part of) — This is the specific defect that arises within the FFT solver.
+- [[Fast Poisson Solver]] (part of) — This is the specific defect that arises within the FFT solver.
 - [[Diagonal Pinning Fix]] (related to) — Its small-perturbation fix mirrors the matrix diagonal change.

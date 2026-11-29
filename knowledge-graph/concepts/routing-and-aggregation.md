@@ -18,4 +18,4 @@ Ensemble workflows over multiple LLM calls. A router inspects the calls and sele
 
 ## Related Concepts
 
-- [[Workflow AI]] (component of) — Routing and aggregation are workflow patterns, not agents.
+- [[Temporal Workflow]] (component of) — Routing and aggregation are workflow patterns, not agents.

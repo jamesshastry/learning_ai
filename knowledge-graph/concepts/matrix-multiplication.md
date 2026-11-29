@@ -18,5 +18,5 @@ A critical operation whose product entry c_ij is the sum over k of a_ik times b_
 
 ## Related Concepts
 
-- [[Inner Product]] (related to) — The dot product is a matrix multiplication of a transposed vector with another vector.
-- [[Identity Matrix]] (related to) — Multiplying by the identity leaves a matrix unchanged.
+- [[Inner Product Correlation]] (related to) — The dot product is a matrix multiplication of a transposed vector with another vector.
+- [[Matrix Inverse]] (related to) — Multiplying by the identity leaves a matrix unchanged.

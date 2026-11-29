@@ -18,5 +18,5 @@ A derivative-free interval method that shrinks a search interval using two overl
 
 ## Related Concepts
 
-- [[Bisection]] (related to) — Similar to bisection but uses overlapping rather than disjoint intervals.
+- [[Bisection Method]] (related to) — Similar to bisection but uses overlapping rather than disjoint intervals.
 - [[Golden Ratio]] (composes) — Uses the golden ratio as its interval reduction factor.

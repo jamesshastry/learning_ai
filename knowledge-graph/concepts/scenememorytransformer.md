@@ -19,6 +19,6 @@ A transformer policy for embodied navigation in POMDP settings (Fang et al., CVP
 
 ## Related Concepts
 
-- [[transformer_policy]] (is a)
-- [[transformer]] (uses)
+- [[Transformer Policy]] (is a)
+- [[Transformer Architecture]] (uses)
 - [[fang2019]] (reference)

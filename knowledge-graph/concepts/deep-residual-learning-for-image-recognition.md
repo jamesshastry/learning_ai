@@ -19,14 +19,15 @@ Deep Residual Learning for Image Recognition (2015, CVPR 2016). Seminal paper in
 ## Related Concepts
 
 - [[Attention Is All You Need]] (related to) — referenced in paper
-- [[scaling laws]] (related to) — referenced in paper
+- [[Scaling Laws]] (related to) — referenced in paper
 - [[AlexNet]] (related to) — referenced in paper
-- [[Transformer]] (related to) — referenced in paper
-- [[Neural Networks]] (related to) — shared tags: deep-learning
-- [[Convolutional Neural Networks]] (related to) — shared tags: cnn, computer-vision, deep-learning
+- [[Transformer Architecture]] (related to) — referenced in paper
+- [[Neural Network]] (related to) — shared tags: deep-learning
+- [[Convolution]] (related to) — shared tags: computer-vision
+- [[Convolutional Neural Network]] (related to) — shared tags: cnn, computer-vision, deep-learning
 - [[Max Pooling]] (related to) — shared tags: computer-vision
-- [[Transformer Architecture with Attention]] (related to) — shared tags: deep-learning
-- [[Residual Connections]] (related to) — name overlap
+- [[Transfer Learning]] (related to) — shared tags: deep-learning
+- [[Residual Connection]] (related to) — shared tags: deep-learning
 - [[End-to-End Robot Learning]] (related to) — shared tags: deep-learning
 - [[Diffusion Policy]] (related to) — shared tags: deep-learning
 - [[Transformer Policy]] (related to) — shared tags: deep-learning
@@ -41,15 +42,11 @@ Deep Residual Learning for Image Recognition (2015, CVPR 2016). Seminal paper in
 - [[RGB Image Representation]] (related to) — shared tags: computer-vision
 - [[Receptive Field]] (related to) — shared tags: computer-vision
 - [[Object Detection]] (related to) — shared tags: computer-vision
-- [[Residual Connection]] (related to) — shared tags: deep-learning
 - [[Depth Image]] (related to) — name overlap
-- [[PointNet]] (related to) — shared tags: deep-learning
 - [[PointNet++]] (related to) — shared tags: deep-learning
 - [[Set Abstraction]] (related to) — shared tags: deep-learning
 - [[Symmetric Function]] (related to) — shared tags: deep-learning
 - [[3D Reconstruction]] (related to) — shared tags: computer-vision
-- [[Refinement Tuning]] (related to) — shared tags: deep-learning
-- [[Convolution]] (related to) — shared tags: computer-vision
 - [[Feature Map]] (related to) — shared tags: computer-vision
 - [[Semantic Segmentation]] (related to) — shared tags: computer-vision
 - [[R-CNN]] (related to) — shared tags: computer-vision

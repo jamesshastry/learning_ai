@@ -22,20 +22,20 @@ Language Models are Few-Shot Learners (2020, NeurIPS 2020). Seminal paper in lan
 - [[Scaling Laws]] (related to) — referenced in paper
 - [[InstructGPT]] (related to) — referenced in paper
 - [[Attention Is All You Need]] (related to) — referenced in paper
-- [[Chain-of-Thought]] (related to) — referenced in paper
+- [[Chain of Thought]] (related to) — referenced in paper
 - [[Tokenization]] (related to) — shared tags: language-models
 - [[Masked Language Modeling]] (related to) — name overlap
+- [[Large Language Model]] (related to) — name overlap
 - [[Compute-Optimal Training]] (related to) — shared tags: scaling
 - [[Preference Feedback Flywheel]] (related to) — shared tags: scaling
 - [[Forward-Deployed Revenue Model]] (related to) — shared tags: scaling
 - [[Compute-Revenue Correlation]] (related to) — shared tags: scaling
-- [[Recursive Self-Improving Superintelligence]] (related to) — shared tags: scaling
-- [[Next-Word Prediction]] (related to) — shared tags: language-models
+- [[Recursive Self-Improvement]] (related to) — shared tags: scaling
 - [[Bitter Lesson]] (related to) — shared tags: scaling
-- [[Test-Time Compute Scaling]] (related to) — shared tags: scaling
+- [[Test-Time Compute]] (related to) — shared tags: scaling
 - [[Vision-Language Model]] (related to) — name overlap
 - [[Data Flywheel]] (related to) — shared tags: scaling
-- [[Step Size (tau)]] (related to) — shared tags: language-models
+- [[Trajectory]] (related to) — shared tags: language-models
 - [[Language-Conditioned Reward]] (related to) — name overlap
 - [[Vision-Language-Action Model]] (related to) — name overlap
 - [[Language-Conditioned Policy]] (related to) — name overlap
@@ -46,6 +46,7 @@ Language Models are Few-Shot Learners (2020, NeurIPS 2020). Seminal paper in lan
 - [[Emergent Abilities]] (related to) — shared tags: scaling
 - [[Prefill-Decode Disaggregation]] (related to) — shared tags: scaling
 - [[Contextual Meaning]] (related to) — shared tags: language-models
+- [[Next-Word Prediction]] (related to) — shared tags: language-models
 - [[Corpus of Human Knowledge Training]] (related to) — shared tags: scaling
 - [[Computational Cost Scaling]] (related to) — shared tags: scaling
 - [[Scaling Matrix]] (related to) — shared tags: scaling

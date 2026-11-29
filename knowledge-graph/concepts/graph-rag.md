@@ -23,5 +23,5 @@ Retrieval-augmented generation whose corpus is a graph rather than vectors alone
 ## Related Concepts
 
 - [[Agentic Information Retrieval]] (component of) — relationship-aware retrieval for multi-hop agent workflows
-- [[Enterprise Knowledge Layer]] (component of) — A graph RAG corpus is one of the five things agents require of knowledge.
+- [[Context Intelligence Layer]] (component of) — A graph RAG corpus is one of the five things agents require of knowledge.
 - [[Multihop Reasoning]] (enables) — Graph retrieval is what lets agents chain hops to answer complex questions.

@@ -1,28 +1,28 @@
 ---
-aliases: ["rho", "probability ratio", "IS ratio", "reset distribution"]
-tags: [reinforcement-learning, efficiency, mdp, initialization, distribution]
+aliases: ["rho", "reset distribution", "start state distribution", "curriculum start states"]
+tags: [mdp, initialization, distribution, policy-gradients, exploration, robotics]
 type: concept
-first_seen: cme295/04
+first_seen: cs4756/03
 sources:
-  - course: cme295
-    lecture: "04"
-    timestamps: ["25:53", "29:46", "52:06"]
   - course: cs4756
     lecture: "03"
+    timestamps: []
+  - course: cs4756
+    lecture: "08"
     timestamps: []
 ---
 # Initial State Distribution
 
-The ratio rho = pi_theta(tau) / pi_old(tau) used to rewrite an expectation under the current policy as an expectation under a fixed sampling policy. Because generation is sequential and expensive while scoring a known completion is a cheap parallel pass, completions can be generated once and reused across several updates. Papers often call it r; the course writes rho to avoid confusion with reward.
+The distribution over initial states from which the agent begins each episode. By default, all episodes start from the same or similar initial state, which can cause the policy to get stuck in a local optimum if that starting point leads to a misleading reward gradient. Using a diverse or strategically chosen reset distribution — such as initializing near the goal state or sampling broadly across the state space — exposes the agent to different gradient signals and helps escape local optima. Running REINFORCE from different start states is a practical heuristic for mitigating the local optima problem in robotics (e.g., placing the robot near the Ring of Fire delivers direct +100 reward signal).
 
 ## Key Points from Sources
 
-- **cme295 Lecture 04**
 - **cs4756 Lecture 03**
+- **cs4756 Lecture 08**
 
 ## Related Concepts
 
-- [[PPO]] (component of) — PPO optimizes E[rho * A] over a batch from pi_old
-- [[Clipped Surrogate Objective]] (related to) — Clipping bounds rho to [1-eps, 1+eps]
 - [[Trajectory]] (part of) — The initial state distribution determines how each trajectory begins.
-- [[Transition Model]] (related to) — The initial state distribution rho is sometimes considered part of the transition model.
+- [[World Model]] (related to) — The initial state distribution rho is sometimes considered part of the transition model.
+- [[Local Optima in Policy Gradients]] (mitigates) — Diverse start states prevent gradient from concentrating on suboptimal behavior
+- [[REINFORCE]] (improves) — A good reset distribution improves REINFORCE exploration without algorithm change

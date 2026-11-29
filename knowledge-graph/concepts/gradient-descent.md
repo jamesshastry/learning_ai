@@ -77,10 +77,9 @@ An iterative optimization algorithm that updates parameters W in the direction o
 - [[Machine Learning]] (prerequisite for) — Neural network training relies on gradient descent for nonlinear fitting.
 - [[Derivative-Free Methods]] (contrasts with) — Relies on derivatives unlike the golden search and parabolic methods.
 - [[Gradient]] (composes) — Uses the gradient at each point to determine the downhill step direction.
-- [[Step Size (tau)]] (composes) — Multiplies the gradient by a step size to set how far each iteration moves.
+- [[Learning Rate]] (composes) — Multiplies the gradient by a step size to set how far each iteration moves.
 - [[Newton-Raphson Iteration]] (related to) — Both take a step along the derivative direction to converge on a solution.
 - [[Genetic Algorithm]] (contrasts with) — Unlike a genetic algorithm, it uses the gradient of the objective landscape.
 - [[Objective Function]] (related to) — Used to minimize the objective function during training.
 - [[Training Procedure]] (part of) — Provides the mechanism for updating parameters in training.
-- [[Loss Function]] (related to) — It minimizes the root-mean-square error loss with respect to the weights.
 - [[Hyperparameters]] (related to) — Its learning rate and epoch count are tunable hyperparameters.

@@ -23,7 +23,7 @@ The phenomenon where training a neural network on a new task causes it to lose p
 ## Related Concepts
 
 - [[Parameter-Efficient Fine-Tuning]] (contrasts with) — PEFT methods avoid catastrophic forgetting by freezing the base model
-- [[LoRA]] (contrasts with) — LoRA preserves pretrained knowledge by only training small low-rank adapters
+- [[LoRA Fine-Tuning]] (contrasts with) — LoRA preserves pretrained knowledge by only training small low-rank adapters
 - [[Continual Learning]] (related to) — Catastrophic forgetting is the core problem that continual learning methods address.
-- [[Fine-Tuning]] (related to) — Unconstrained fine-tuning on a new task can erase representations from the source task.
+- [[Transfer Learning]] (related to) — Unconstrained fine-tuning on a new task can erase representations from the source task.
 - [[Modular Networks]] (related to) — Modular architectures mitigate forgetting by protecting earlier modules from new task gradients.

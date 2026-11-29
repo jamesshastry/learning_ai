@@ -18,4 +18,4 @@ The observation that a single word's meaning can invert with surrounding words �
 
 ## Related Concepts
 
-- [[Word Embedding]] (contrasts with) — a single static vector per word cannot capture inverted usage
+- [[Word Embeddings]] (contrasts with) — a single static vector per word cannot capture inverted usage

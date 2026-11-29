@@ -18,5 +18,5 @@ Cognee's core representation: a pipeline ingests, structures, and processes data
 
 ## Related Concepts
 
-- [[AI Memory]] (component of) — the representation layer that stores and evolves the memory
+- [[Memory Systems (Agentic Systems)]] (component of) — the representation layer that stores and evolves the memory
 - [[Entity Disambiguation Over Time]] (enables) — cross-connected layers carry the meta-representations needed to resolve referents

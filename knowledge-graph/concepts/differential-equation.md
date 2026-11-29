@@ -19,4 +19,4 @@ A differential equation is a relationship among derivatives that describes how a
 ## Related Concepts
 
 - [[Initial Value Problem]] (related to) — A differential equation must be paired with an initial state to evolve a unique solution.
-- [[Time-Stepping Scheme]] (prerequisite for) — Time-stepping schemes are numerical methods for solving differential equations.
+- [[Time Stepping Stencil]] (prerequisite for) — Time-stepping schemes are numerical methods for solving differential equations.

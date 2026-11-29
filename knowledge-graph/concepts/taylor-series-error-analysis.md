@@ -27,7 +27,7 @@ The error from discarding higher-order Taylor series terms in a finite differenc
 ## Related Concepts
 
 - [[Taylor Series Expansion]] (related to) — It is precisely the remainder term dropped from the Taylor expansion.
-- [[Roundoff Error]] (contrasts with) — Truncation shrinks with Δt while roundoff grows, together giving an optimal Δt.
+- [[Round-off Error]] (contrasts with) — Truncation shrinks with Δt while roundoff grows, together giving an optimal Δt.
 - [[Trapezoidal Rule]] (related to) — Shows the trapezoid rule's error is H-squared accurate.
 - [[Simpson's Rule]] (related to) — Shows Simpson's rule's error is H-to-the-fourth accurate.
-- [[Finite-Difference Differentiation]] (related to) — Choosing DX and formula order controls differentiation error.
+- [[Finite Difference Approximation]] (related to) — Choosing DX and formula order controls differentiation error.

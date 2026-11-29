@@ -24,5 +24,5 @@ The Transformer layout from "Attention Is All You Need" (2017), built for machin
 
 - [[Attention Is All You Need]] (part of) — Introduced in the 2017 paper
 - [[Cross-Attention]] (uses) — Connects decoder to encoder outputs
-- [[Feedforward Neural Network]] (uses) — FFN holds most parameters/capacity of the network
+- [[Feed-Forward Neural Network Architecture]] (uses) — FFN holds most parameters/capacity of the network
 - [[Recurrent Neural Network]] (instance of) — the RNN realizes this skeleton with a shared per-step model

@@ -18,4 +18,4 @@ The instantaneous rate of change of a function at a point, equal to the slope (r
 
 ## Related Concepts
 
-- [[Newton-Raphson Method]] (part of) — The derivative f'(x_n) appears in the denominator of the update rule.
+- [[Newton-Raphson Iteration]] (part of) — The derivative f'(x_n) appears in the denominator of the update rule.

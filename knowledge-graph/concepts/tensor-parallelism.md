@@ -28,5 +28,5 @@ A model-parallel technique that splits individual matrix multiplications across 
 
 - [[5D Parallelism]] (part of) — One of the five parallelism dimensions
 - [[Pipeline Parallelism]] (contrasts with) — TP splits within a layer; PP splits across layers
-- [[Transformer]] (related to) — Foundational concept in modern LLM development
+- [[Transformer Architecture]] (related to) — Foundational concept in modern LLM development
 - [[Pipeline Parallelism]] (complements) — TP splits within layers; PP splits across layers.

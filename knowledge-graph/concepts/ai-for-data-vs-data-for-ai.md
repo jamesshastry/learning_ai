@@ -18,4 +18,4 @@ Roth's framing that the AI/enterprise-data relationship runs both ways: AI unloc
 
 ## Related Concepts
 
-- [[Semantic Data Layer]] (enabled by) — the data-for-AI side requires a unified semantic layer to be workable
+- [[Semantic and Metadata Readiness]] (enabled by) — the data-for-AI side requires a unified semantic layer to be workable

@@ -24,6 +24,6 @@ An unordered set of 3D points in Euclidean space, where each point is represente
 
 - [[Depth Image]] (related to) — A depth image can be back-projected to produce a point cloud using the camera intrinsic matrix K and extrinsic parameters R, T.
 - [[Voxel]] (contrasts with) — Point clouds are memory-efficient and have no discretization artifacts, whereas voxels scale as O(n^3) and impose a regular grid.
-- [[PointNet]] (enables) — PointNet is designed specifically to learn from unordered point sets, directly consuming point clouds as input.
-- [[Camera Model]] (related to) — Depth and point clouds resolve the projection ambiguity of RGB camera models
+- [[PointNet++]] (enables) — PointNet is designed specifically to learn from unordered point sets, directly consuming point clouds as input.
+- [[Camera Matrix]] (related to) — Depth and point clouds resolve the projection ambiguity of RGB camera models
 - [[Invariance and Equivariance]] (related to) — Point cloud networks must be permutation invariant and transformation robust

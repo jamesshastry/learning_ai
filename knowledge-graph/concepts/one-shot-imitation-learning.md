@@ -18,6 +18,6 @@ A context-based meta-learning approach (Duan et al., NeurIPS 2017) that learns t
 
 ## Related Concepts
 
-- [[Meta-Learning]] (part of) — One-shot imitation learning is a context-based, nonparametric meta-learning method for robot manipulation.
+- [[In-Context Learning]] (part of) — One-shot imitation learning is a context-based, nonparametric meta-learning method for robot manipulation.
 - [[PEARL]] (related to) — Both are context-based meta-learning; one-shot imitation uses demonstrations as context, PEARL uses RL transitions.
 - [[MAML]] (contrasts with) — MAML adapts via gradient steps; one-shot imitation adapts via a forward pass conditioned on a demonstration.

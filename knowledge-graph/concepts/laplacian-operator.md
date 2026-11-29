@@ -25,4 +25,4 @@ The 2D Laplacian operator L constructed from second-derivative matrices using th
 - [[Kronecker Product]] (composes) — L is assembled from two Kronecker products summed together.
 - [[Heat Equation]] (prerequisite for) — The Laplacian is the right-hand side operator that drives the heat equation.
 - [[Heat Equation]] (part of) — The Laplacian is the spatial operator inside the heat equation.
-- [[Finite Differences]] (related to) — Its two derivatives in each direction are approximated by finite differences.
+- [[Finite Difference Approximation]] (related to) — Its two derivatives in each direction are approximated by finite differences.

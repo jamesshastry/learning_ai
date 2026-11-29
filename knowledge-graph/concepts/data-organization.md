@@ -18,4 +18,4 @@ The task of arranging a two-dimensional grid of values into a single flattened v
 
 ## Related Concepts
 
-- [[Ax=b System]] (prerequisite for) — Proper vector arrangement is required to set up and solve the linear system.
+- [[Solving Ax = b]] (prerequisite for) — Proper vector arrangement is required to set up and solve the linear system.

@@ -22,5 +22,5 @@ An organizational design where the central AI team or chief AI officer provides 
 
 ## Related Concepts
 
-- [[Agent Identity]] (contrasts with) — Registered, identity-bearing agents are the antidote to unregistered shadow usage.
+- [[Agent Governance]] (contrasts with) — Registered, identity-bearing agents are the antidote to unregistered shadow usage.
 - [[Adoption vs Impact]] (enables) — Distributing execution is how the bank pursues adoption and impact at scale.

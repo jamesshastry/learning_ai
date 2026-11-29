@@ -40,11 +40,11 @@ How an agent retains knowledge across long-running tasks, split into two philoso
 
 - [[RAG]] (uses) — Retrieval over past conversations
 - [[Tool Selection]] (enables) — Memory of past queries informs tool routing
-- [[Agentic System]] (part of) — Memory systems provide the persistent knowledge base for agents.
+- [[Agentic Computing]] (part of) — Memory systems provide the persistent knowledge base for agents.
 - [[Contextual Awareness (for agents)]] (enables) — Memory systems provide agents with the necessary context and knowledge.
 - [[Self-Healing Systems]] (enables) — Agents use memory to diagnose and implement fixes for self-healing.
 - [[Reflexion]] (enables) — Reflexion generates textual insights stored in long-term memory.
 - [[Reasoning Agent]] (part of) — Long-term memory is a core component of reasoning agent architecture.
 - [[Personal AI]] (component of) — one of the five unsolved problems blocking mass-market personal AI
 - [[Memory as a Data Problem]] (enabled by) — the talk argues AI memory is delivered by data-systems work, not agent design
-- [[Enterprise Knowledge Layer]] (component of) — Memory is one of the three strata of the layer.
+- [[Context Intelligence Layer]] (component of) — Memory is one of the three strata of the layer.

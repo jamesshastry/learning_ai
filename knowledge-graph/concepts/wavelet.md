@@ -25,4 +25,4 @@ A mean-zero, localized function used as a kernel in time-frequency analysis, cha
 - [[Wavelet Transform]] (composes) — The wavelet is the kernel of the wavelet transform.
 - [[Short-Time Fourier Transform]] (contrasts with) — A wavelet adapts its window width, unlike the fixed window of the STFT.
 - [[Dilation and Translation]] (prerequisite for) — The wavelet is only useful once it is dilated and translated.
-- [[Orthonormal Basis]] (example of) — The dilated and translated wavelets form an orthonormal basis for L2.
+- [[Orthogonality]] (example of) — The dilated and translated wavelets form an orthonormal basis for L2.

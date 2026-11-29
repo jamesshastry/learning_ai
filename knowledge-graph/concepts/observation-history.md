@@ -24,4 +24,4 @@ Using a stack of recent observations rather than a single frame as policy input,
 
 - [[History-Dependent Policy]] (example of) — Observation stacking is a practical, finite-horizon history-dependent policy
 - [[Partially Observable Markov Decision Process]] (related to) — History helps recover hidden state under partial observability
-- [[diffusion_policy]] (used in)
+- [[Diffusion Policy]] (used in)

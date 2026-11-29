@@ -23,6 +23,6 @@ A decoding strategy that samples multiple reasoning paths from an LLM and select
 ## Related Concepts
 
 - [[Pass@k]] (contrasts with) — Majority vote needs no verifier, unlike pass@k
-- [[LLM-as-a-Judge]] (enables) — Majority vote over several judgments reduces judge noise
+- [[LLM-as-Judge]] (enables) — Majority vote over several judgments reduces judge noise
 - [[Chain-of-Thought Prompting]] (requires) — Self-consistency requires intermediate reasoning steps to generate diverse paths.
 - [[Chain-of-Thought Decoding]] (related to) — Both leverage multiple generation paths; CoT decoding explores via top-k tokens.

@@ -18,5 +18,5 @@ The scoring mechanism attached to a task — a rubric or a unit test — that de
 
 ## Related Concepts
 
-- [[Trajectory Analysis]] (validated by) — how verifier accuracy is actually checked
+- [[Agent Trajectory Analysis]] (validated by) — how verifier accuracy is actually checked
 - [[Experts Measure the Frontier]] (depends on) — authorship requires someone who can judge frontier work

@@ -19,6 +19,6 @@ Trains a language-conditioned policy pi_theta(a_t | s_t, l) by maximizing log-li
 
 ## Related Concepts
 
-- [[Behavior Cloning]] (type of)
+- [[Imitation Learning]] (type of)
 - [[Language-Conditioned Policy]] (trains)
 - [[Goal-Conditioned Behavior Cloning]] (contrast)

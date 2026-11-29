@@ -28,7 +28,4 @@ An ill-conditioned oscillation at the edges that arises when fitting N polynomia
 
 - [[Polynomial Interpolation]] (related to) — Arises when constructing a single polynomial through all data points.
 - [[Cubic Spline]] (contrasts with) — Splines avoid this end-of-range wiggle by staying piecewise and smooth.
-- [[polyfit]] (related to) — Appears when the polyfit degree is raised too high.
-- [[Spline]] (contrasts with) — Splines avoid the wiggle problem while still fitting the data smoothly.
 - [[Chebyshev Points]] (contrasts with) — Chebyshev-spaced points eliminate polynomial wiggle that evenly spaced points cause.
-- [[Polynomial Approximation]] (related to) — The failure mode of polynomial approximation on evenly spaced grids.

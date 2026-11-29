@@ -26,8 +26,5 @@ Accuracy measures how closely a scheme tracks the true solution, distinguishing 
 
 ## Related Concepts
 
-- [[Time-Stepping Scheme]] (related to) — Are the primary criteria for evaluating any time-stepping scheme.
+- [[Time Stepping Stencil]] (related to) — Are the primary criteria for evaluating any time-stepping scheme.
 - [[Euler Method]] (related to) — Euler is only order delta t squared accurate and frequently unstable.
-- [[Global Error]] (composes) — Local errors accumulate over all steps to form the global error.
-- [[Local Truncation Error]] (part of) — It is the sum of local errors across the integration interval.
-- [[Euler Scheme]] (related to) — Euler's order-delta-t global error is a main reason it is rarely used.

@@ -18,5 +18,5 @@ Manually engineered image descriptors used before deep learning to extract task-
 
 ## Related Concepts
 
-- [[Convolutional Neural Networks]] (contrasts with) — CNNs replace hand-designed features with learned features end-to-end from data
+- [[Convolutional Neural Network]] (contrasts with) — CNNs replace hand-designed features with learned features end-to-end from data
 - [[RGB Image Representation]] (part of) — Feature extractors operate on the raw pixel representation

@@ -18,5 +18,5 @@ A family of methods that adapt large language models by training less than 1% of
 
 ## Related Concepts
 
-- [[LoRA]] (related to) — LoRA is the most widely adopted PEFT method
+- [[LoRA Fine-Tuning]] (related to) — LoRA is the most widely adopted PEFT method
 - [[Catastrophic Forgetting]] (contrasts with) — PEFT avoids catastrophic forgetting by keeping the base model frozen

@@ -22,7 +22,7 @@ The observed pattern at Anthropic where every time new compute infrastructure wa
 
 ## Related Concepts
 
-- [[Context Feedback Loop]] (enables) — More compute enables faster context feedback processing, driving revenue.
+- [[Preference Feedback Flywheel]] (enables) — More compute enables faster context feedback processing, driving revenue.
 - [[Infrastructure Cycles]] (related to) — The compute-revenue correlation drives the hoarding behavior in current infrastructure cycles.
 - [[Agentic Compute DAG]] (related to) — More complex agentic workloads increase compute consumption per user, accelerating the correlation.
 - [[AI Value Chain Triangle]] (related to) — The compute-revenue correlation explains why the bottom of the triangle grows faster than the top.

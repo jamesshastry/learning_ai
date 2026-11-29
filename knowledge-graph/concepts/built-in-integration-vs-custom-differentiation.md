@@ -18,5 +18,5 @@ The practical observation that languages like Python and MATLAB ship many built-
 
 ## Related Concepts
 
-- [[Finite-Difference Differentiation]] (related to) — Explains why differentiation must be hand-coded with finite differences.
+- [[Finite Difference Approximation]] (related to) — Explains why differentiation must be hand-coded with finite differences.
 - [[Trapezoidal Rule]] (related to) — Contrasts hand-coded differentiation with built-in integration tools.

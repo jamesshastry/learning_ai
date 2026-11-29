@@ -18,5 +18,5 @@ The directed acyclic graph describing modern agentic AI workloads: an inference 
 
 ## Related Concepts
 
-- [[Heterogeneous Compute]] (enables) — Complex DAGs require different hardware for different nodes (GPUs for inference, CPUs for tools, etc.).
+- [[Hardware Heterogeneity]] (enables) — Complex DAGs require different hardware for different nodes (GPUs for inference, CPUs for tools, etc.).
 - [[Human as Bottleneck]] (enables) — Fully executing the DAG at speed is what makes the human the bottleneck rather than the AI.

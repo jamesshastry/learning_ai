@@ -20,4 +20,4 @@ A special learnable token prepended to the input sequence. After transformer pro
 ## Related Concepts
 
 - [[vision_transformer]] (used in)
-- [[ACT]] (used in)
+- [[action_chunking]] (used in)

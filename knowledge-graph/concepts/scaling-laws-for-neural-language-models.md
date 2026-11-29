@@ -18,25 +18,24 @@ Scaling Laws for Neural Language Models (2020, arXiv). Seminal paper in scaling.
 
 ## Related Concepts
 
-- [[The Bitter Lesson]] (related to) — referenced in paper
-- [[Transformers]] (related to) — referenced in paper
-- [[GPT-3]] (related to) — referenced in paper
+- [[Bitter Lesson]] (related to) — referenced in paper
+- [[Transformer Architecture]] (related to) — referenced in paper
+- [[GPT-3 API]] (related to) — referenced in paper
 - [[Tokenization]] (related to) — shared tags: language-models
 - [[Masked Language Modeling]] (related to) — name overlap
-- [[Scaling Laws]] (related to) — shared tags: compute
+- [[Large Language Model]] (related to) — name overlap
+- [[Scaling Laws]] (related to) — shared tags: scaling-laws, compute
 - [[Compute-Optimal Training]] (related to) — shared tags: compute
 - [[AI Task Time Horizon]] (related to) — shared tags: scaling-laws
-- [[Sandbox as EC2 of Agents]] (related to) — shared tags: compute
+- [[Agent Sandbox]] (related to) — shared tags: compute
 - [[Capital as a Weapon]] (related to) — shared tags: compute
 - [[Compute Fungibility]] (related to) — shared tags: compute
 - [[Compute-Revenue Correlation]] (related to) — shared tags: compute
-- [[Next-Word Prediction]] (related to) — shared tags: language-models
-- [[Bitter Lesson]] (related to) — shared tags: compute
-- [[Test-Time Compute Scaling]] (related to) — shared tags: scaling-laws
+- [[Test-Time Compute]] (related to) — shared tags: scaling-laws
 - [[Scaling Recipe]] (related to) — name overlap
 - [[Inference-Optimal Scaling]] (related to) — name overlap
 - [[Vision-Language Model]] (related to) — name overlap
-- [[Step Size (tau)]] (related to) — shared tags: language-models
+- [[Trajectory]] (related to) — shared tags: language-models
 - [[Language-Conditioned Reward]] (related to) — name overlap
 - [[Vision-Language-Action Model]] (related to) — name overlap
 - [[Language-Conditioned Policy]] (related to) — name overlap
@@ -69,6 +68,7 @@ Scaling Laws for Neural Language Models (2020, arXiv). Seminal paper in scaling.
 - [[CDN for Tokens]] (related to) — shared tags: compute
 - [[Singular Value Loss Scaling]] (related to) — name overlap
 - [[Contextual Meaning]] (related to) — shared tags: language-models
+- [[Next-Word Prediction]] (related to) — shared tags: language-models
 - [[Computational Cost Scaling]] (related to) — name overlap
 - [[Wave Number Scaling]] (related to) — name overlap
 - [[Scaling Matrix]] (related to) — name overlap
@@ -78,7 +78,6 @@ Scaling Laws for Neural Language Models (2020, arXiv). Seminal paper in scaling.
 - [[Pre-training Scaling Law]] (related to) — shared tags: scaling-laws, compute
 - [[Context Scaling]] (related to) — shared tags: scaling-laws
 - [[Scaling Law for Dexterity]] (related to) — shared tags: scaling-laws
-- [[Neural Scaling Law]] (related to) — shared tags: scaling-laws
 - [[Physical Accuracy Scaling]] (related to) — shared tags: scaling-laws
 - [[AV 3.0 Closed-Loop Scaling]] (related to) — name overlap
 - [[Inference Demand Ceiling]] (related to) — shared tags: compute

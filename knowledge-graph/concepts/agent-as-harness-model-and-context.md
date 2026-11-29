@@ -18,6 +18,6 @@ LangChain's decomposition of an agent into a harness that orchestrates a model a
 
 ## Related Concepts
 
-- [[Harness]] (component of) — the orchestration layer, and the focus of the talk
+- [[Agentic Harness]] (component of) — the orchestration layer, and the focus of the talk
 - [[Model Switchability]] (component of) — what owning the model practically requires
 - [[Three-Way Update Loop]] (enables) — the decomposition is what makes the improvement loop actionable

@@ -19,4 +19,4 @@ In an image's Fourier transform, most of the information sits near the zero-freq
 ## Related Concepts
 
 - [[Compression]] (prerequisite for) — Concentration lets small, near-zero components be discarded.
-- [[Band-Pass Filtering]] (prerequisite for) — The signal region to keep is the concentrated center of the spectrum.
+- [[Pseudo-Spectral Method with Filtering]] (prerequisite for) — The signal region to keep is the concentrated center of the spectrum.

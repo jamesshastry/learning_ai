@@ -18,4 +18,4 @@ An elegant, easy-to-implement DMD algorithm that goes after the dynamics matrix 
 
 ## Related Concepts
 
-- [[Optimized DMD]] (contrasts with) — Exact DMD is less robust; its noise-biased eigenvalues cause decaying reconstructions.
+- [[Dynamic Mode Decomposition]] (contrasts with) — Exact DMD is less robust; its noise-biased eigenvalues cause decaying reconstructions.

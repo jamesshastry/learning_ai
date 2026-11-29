@@ -28,6 +28,6 @@ A ~2013 method that learns dense word embeddings via a proxy task with a one-hid
 
 - [[Word Embeddings]] (enables) — Word2Vec produces word embeddings via context prediction
 - [[GloVe]] (contrasts with) — Word2Vec uses local context windows while GloVe uses global co-occurrence statistics
-- [[Word Embedding]] (example of) — Learns static word embeddings
+- [[Word Embeddings]] (example of) — Learns static word embeddings
 - [[Recurrent Neural Network]] (contrasts with) — RNNs address Word2vec's lack of word order
 - [[Recommender Systems]] (enables) — John Riedl's 1992 proposal was to apply vector space models to user-item matrices instead of document-term matrices.

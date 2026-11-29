@@ -18,5 +18,5 @@ An optimization loop for attacking agentic systems: a generator produces attack 
 
 ## Related Concepts
 
-- [[SuperRed]] (instance of) — SuperRed is the open-source ecosystem realization of this loop
-- [[Agentic Attack Surface]] (benchmark for) — red teaming is how the attack surface is empirically measured
+- [[Super Red]] (instance of) — SuperRed is the open-source ecosystem realization of this loop
+- [[Agentic AI Attack Surface]] (benchmark for) — red teaming is how the attack surface is empirically measured

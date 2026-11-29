@@ -27,7 +27,7 @@ The foundational policy gradient algorithm (Williams, 1992). Iterates: (1) Colle
 ## Related Concepts
 
 - [[Reward Baseline]] (related to) — A baseline reduces estimator variance without biasing its expectation.
-- [[Policy Gradient Theorem]] (implements) — REINFORCE is the Monte Carlo implementation of the policy gradient theorem
+- [[Policy Gradients]] (implements) — REINFORCE is the Monte Carlo implementation of the policy gradient theorem
 - [[Reward-to-Go]] (improved by) — Reward-to-go replaces full trajectory return to reduce variance
 - [[Baseline Subtraction]] (improved by) — Subtracting a baseline further reduces variance without bias
 - [[Actor-Critic]] (contrasts with) — Actor-critic replaces MC returns with a learned critic to reduce variance

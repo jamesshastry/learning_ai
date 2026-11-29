@@ -18,4 +18,4 @@ A continual learning approach in which robots autonomously discover skills while
 
 ## Related Concepts
 
-- [[Physical Auto-Research]] (instance of) — ASPIRE is the many-task direction of the same agentic robot-fleet loop.
+- [[Auto Research]] (instance of) — ASPIRE is the many-task direction of the same agentic robot-fleet loop.

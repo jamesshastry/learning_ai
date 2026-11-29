@@ -1,5 +1,5 @@
 ---
-aliases: ["end-effector", "gripper", "tool"]
+aliases: ["end-effector", "gripper"]
 tags: [robot-structure, manipulation]
 type: concept
 first_seen: cs4756/02

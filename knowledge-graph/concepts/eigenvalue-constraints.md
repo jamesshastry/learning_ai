@@ -18,5 +18,5 @@ Restrictions that can be imposed within optimized DMD's optimization framing, su
 
 ## Related Concepts
 
-- [[Optimized DMD]] (part of) — Enabled by optimized DMD's optimization-based formulation.
+- [[Dynamic Mode Decomposition]] (part of) — Enabled by optimized DMD's optimization-based formulation.
 - [[DMD Forecasting]] (prerequisite for) — Stable eigenvalue constraints guarantee stable rollouts.

@@ -21,7 +21,7 @@ Input is an observation o (plus optional task specification c); output is a samp
 
 ## Related Concepts
 
-- [[diffusion_policy]] (instantiated by)
+- [[Diffusion Policy]] (instantiated by)
 - [[VAE]] (instantiated by)
-- [[GAN]] (instantiated by)
+- [[Generative Adversarial Network]] (instantiated by)
 - [[multimodal_action_distribution]] (solves)

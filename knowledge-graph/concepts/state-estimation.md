@@ -26,5 +26,5 @@ The process of computing a compact, structured, Markovian representation of the 
 - [[Modeling and Prediction]] (enables) — State estimates are passed to modeling and prediction
 - [[Perception-Action Loop]] (related to) — State estimation is the perception half of the loop
 - [[Probabilistic State Estimation]] (part of) — State estimation is framed as Bayesian inference over a hidden Markov model.
-- [[Markov Property]] (enables) — A good state estimate restores the Markov property so downstream modules need not retain full observation history.
+- [[Markov Assumption]] (enables) — A good state estimate restores the Markov property so downstream modules need not retain full observation history.
 - [[Filtering]] (related to) — Filtering is the temporal variant of state estimation, combining predict and update steps.

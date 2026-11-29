@@ -23,5 +23,5 @@ The region of the original input image that influences the activation of a singl
 ## Related Concepts
 
 - [[Convolution]] (part of) — Receptive field grows by stacking conv layers
-- [[Convolutional Neural Networks]] (related to) — Deeper CNNs have larger receptive fields, enabling detection of larger patterns
+- [[Convolutional Neural Network]] (related to) — Deeper CNNs have larger receptive fields, enabling detection of larger patterns
 - [[Convolution]] (property of) — Each convolution defines the local receptive field size.

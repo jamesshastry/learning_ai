@@ -18,4 +18,4 @@ The practice of always plotting results while coding because it cheaply reveals 
 
 ## Related Concepts
 
-- [[Matplotlib pyplot]] (related to) — Carried out using Matplotlib's plotting commands.
+- [[Matplotlib]] (related to) — Carried out using Matplotlib's plotting commands.

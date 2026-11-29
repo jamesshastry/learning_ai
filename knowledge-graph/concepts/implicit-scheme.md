@@ -31,8 +31,7 @@ A class of time-stepping schemes that almost always have better CFL conditioning
 ## Related Concepts
 
 - [[Predictor-Corrector Method]] (related to) — Predictor-corrector methods sidestep implicitness by supplying a predicted future value.
-- [[Euler Scheme]] (contrasts with) — Trades higher per-step cost for far greater stability than forward Euler.
+- [[Euler Method]] (contrasts with) — Trades higher per-step cost for far greater stability than forward Euler.
 - [[Stability Region]] (related to) — Its stability condition |1/(1 - lambda*delta t)| < 1 excludes only a small ball.
 - [[Numerical Stability]] (related to) — Implicit schemes are favored because they frequently deliver strong stability.
 - [[CFL Condition]] (related to) — Better CFL conditioning lets implicit schemes take bigger time steps.
-- [[Euler Method]] (contrasts with) — Offers better conditioning than explicit methods like Euler.

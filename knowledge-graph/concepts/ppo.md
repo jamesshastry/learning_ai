@@ -28,8 +28,8 @@ Proximal Policy Optimization (Schulman et al., 2017). A practical alternative to
 
 - [[Value Function]] (uses) — Value model trained jointly with the policy
 - [[Clipped Surrogate Objective]] (uses) — Limits per-iteration policy change
-- [[Reinforcement Learning from Human Feedback]] (enables) — Classic optimizer for RLHF preference tuning
+- [[RLHF]] (enables) — Classic optimizer for RLHF preference tuning
 - [[Group Relative Policy Optimization]] (contrasts with) — GRPO removes the value function
-- [[Transformer]] (related to) — Foundational concept in modern LLM development
+- [[Transformer Architecture]] (related to) — Foundational concept in modern LLM development
 - [[TRPO]] (approximates) — PPO approximates TRPO's exact KL constraint with a clipping objective
 - [[On-Policy Learning]] (mitigates) — Clipping bounds distribution shift between consecutive updates

@@ -26,7 +26,7 @@ The task of simultaneously classifying and localizing one or more objects in an 
 
 ## Related Concepts
 
-- [[Convolutional Neural Networks]] (prerequisite for) — CNNs are used as backbone feature extractors in all modern object detectors
+- [[Convolutional Neural Network]] (prerequisite for) — CNNs are used as backbone feature extractors in all modern object detectors
 - [[Grasp Detection]] (related to) — 4-DoF grasp detection is formulated as an object detection problem
 - [[Pose Estimation]] (prerequisite for) — Detection identifies which objects are present and roughly where; pose estimation then computes their precise 6-DoF transform.
 - [[State Estimation]] (part of) — Object detection is a single-frame state estimation task computing p(s_t | o_t).

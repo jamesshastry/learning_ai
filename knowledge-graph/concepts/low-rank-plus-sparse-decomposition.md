@@ -18,5 +18,5 @@ The model that a data matrix M equals a low-rank matrix capturing the meaningful
 
 ## Related Concepts
 
-- [[Low-Rank Structure]] (composes) — Provides the low-rank component targeted for modeling.
+- [[Low-Rank Structure Assumption]] (composes) — Provides the low-rank component targeted for modeling.
 - [[Sparse Matrix]] (composes) — Provides the sparse component that absorbs the corruption.

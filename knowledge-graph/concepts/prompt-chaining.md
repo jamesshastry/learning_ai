@@ -18,4 +18,4 @@ A workflow in which the output of one LLM call passes through an evaluation gate
 
 ## Related Concepts
 
-- [[Workflow AI]] (component of) — One of the enumerated workflow patterns.
+- [[Temporal Workflow]] (component of) — One of the enumerated workflow patterns.

@@ -18,4 +18,4 @@ A bump-shaped function whose first derivative (-sech*tanh) and second derivative
 
 ## Related Concepts
 
-- [[Finite-Difference Differentiation]] (example of) — Used to validate finite-difference derivatives against exact values.
+- [[Finite Difference Approximation]] (example of) — Used to validate finite-difference derivatives against exact values.

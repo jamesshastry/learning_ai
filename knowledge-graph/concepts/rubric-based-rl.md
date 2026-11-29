@@ -19,4 +19,4 @@ A post-training paradigm replacing preference-pair reward modeling with explicit
 ## Related Concepts
 
 - [[Verifiable vs. Open-Ended Domains]] (enabled by) — rubrics exist precisely to supply verification where no verifier does
-- [[GRPO]] (extends) — rubric-based reward pushed GRPO's performance boundary in Scale's work
+- [[Group Relative Policy Optimization]] (extends) — rubric-based reward pushed GRPO's performance boundary in Scale's work

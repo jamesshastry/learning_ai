@@ -18,4 +18,4 @@ Socher's working definition of AI as prediction (mathematically equivalent to co
 
 ## Related Concepts
 
-- [[Recursive Self-Improving Superintelligence]] (contrasts with) — used to argue how much headroom remains even after RSI takes off
+- [[Recursive Self-Improvement]] (contrasts with) — used to argue how much headroom remains even after RSI takes off

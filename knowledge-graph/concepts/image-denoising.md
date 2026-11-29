@@ -22,7 +22,7 @@ The process of recovering a cleaner approximation of a true image after it has b
 
 ## Related Concepts
 
-- [[Band-Pass Filtering]] (composes) — Denoising is carried out by band-pass filtering in the Fourier domain.
+- [[Pseudo-Spectral Method with Filtering]] (composes) — Denoising is carried out by band-pass filtering in the Fourier domain.
 - [[Filter-Width Trade-off]] (related to) — The quality of denoising depends on the chosen filter width.
 - [[Heat Equation]] (related to) — The heat equation is the mechanism used to filter and denoise the image.
-- [[Initial Condition]] (related to) — The noisy image serves as the initial condition to be evolved.
+- [[Initial Value Problem]] (related to) — The noisy image serves as the initial condition to be evolved.

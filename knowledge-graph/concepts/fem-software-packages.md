@@ -18,5 +18,5 @@ Commercial (ANSYS, COMSOL) and open-source (FEniCS, Firedrake, OpenFOAM) tools t
 
 ## Related Concepts
 
-- [[Ax = b Linear System]] (related to) — They automate the one-time construction and solution of the FEM linear system.
+- [[Solving Ax = b]] (related to) — They automate the one-time construction and solution of the FEM linear system.
 - [[Mesh Generation]] (related to) — Several packages integrate meshing with solving.

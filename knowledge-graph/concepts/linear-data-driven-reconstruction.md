@@ -18,6 +18,6 @@ A reconstruction that takes the SVD of a training data matrix to obtain POD mode
 
 ## Related Concepts
 
-- [[POD Modes]] (composes) — Uses the first r POD modes as the reconstruction basis.
+- [[Proper Orthogonal Decomposition]] (composes) — Uses the first r POD modes as the reconstruction basis.
 - [[Measurement Matrix C]] (related to) — Relies on a well-conditioned measurement matrix for the inverse.
 - [[Shallow Decoder Network]] (contrasts with) — Nonlinear decoders relax the placement and nonlinearity limits of the linear method.

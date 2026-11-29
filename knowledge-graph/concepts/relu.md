@@ -1,22 +1,34 @@
 ---
-aliases: ["Rectified Linear Unit"]
-tags: [architecture, optimization]
+aliases: ["Rectified Linear Unit", "Rectifier", "rectified linear unit", "nonlinear transfer function"]
+tags: [architecture, optimization, activation-function, neural-networks, activation-functions]
 type: concept
 first_seen: MIT15.773/01
 sources:
   - course: MIT15.773
     lecture: "01"
     timestamps: ["43:28", "45:26"]
+  - course: cs4756
+    lecture: "04"
+    timestamps: []
+  - course: scientific-computing
+    lecture: "86"
+    timestamps: ["06:06", "03:04"]
 ---
 # ReLU
 
-An activation function defined as max(0, x) — passes positive values unchanged and squishes negative values to zero. Considered a key factor in deep learning's success due to its gradient-preserving properties and minimal non-linearity.
+An activation function defined as max(0, x). The default choice for hidden layers in modern neural networks. Advantages: computationally cheap, no vanishing gradient for x > 0, fast convergence. Disadvantage: "dying ReLU" — neurons with negative pre-activations output zero gradient, potentially becoming permanently inactive. Addressed by Leaky ReLU (max(0.1x, x)) or ELU.
 
 ## Key Points from Sources
 
 - **MIT15.773 Lecture 01**
+- **cs4756 Lecture 04**
+- **scientific-computing Lecture 86**
 
 ## Related Concepts
 
 - [[Activation Function]] (part of) — ReLU is the default activation function for hidden layers
-- [[Vanishing Gradient Problem]] (contrasts with) — ReLU avoids vanishing gradients since its gradient is 1 for positive inputs
+- [[Vanishing Exploding Gradient]] (contrasts with) — ReLU avoids vanishing gradients since its gradient is 1 for positive inputs
+- [[Neural Network]] (part of) — ReLU is the standard activation function applied in hidden layers
+- [[Backpropagation]] (related to) — ReLU's non-saturation for positive inputs prevents vanishing gradients during backprop
+- [[Sigmoid]] (contrasts with) — Unlike sigmoid, ReLU does not saturate for large positive inputs
+- [[Autoencoder]] (composes) — ReLU layers in the encoder and decoder make the mapping nonlinear.

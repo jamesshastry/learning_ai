@@ -23,5 +23,3 @@ Small or fine-tuned models used to judge every incoming trace, because running a
 ## Related Concepts
 
 - [[Agent UX as Feedback Channel]] (component of) — the environmental half of the signal
-- [[Cheap Judge Models]] (component of) — the synthetic half, constrained by cost
-- [[Feedback Acquisition]] (component of) — makes synthetic feedback economically viable at production volume

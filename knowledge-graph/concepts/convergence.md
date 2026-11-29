@@ -27,8 +27,8 @@ The behavior of an iteration scheme as it either approaches a fixed point (conve
 ## Related Concepts
 
 - [[Fixed Point]] (related to) — Convergence is measured relative to a fixed point; unstable fixed points cause divergence.
-- [[Iteration Scheme]] (part of) — Convergence behavior characterizes the outcome of an iteration scheme.
+- [[Iterative Methods]] (part of) — Convergence behavior characterizes the outcome of an iteration scheme.
 - [[Jacobi Iteration]] (related to) — The iteration is run until the values converge to the fixed point.
 - [[Divergence]] (contrasts with) — An iteration can instead diverge, with solutions blowing up to infinity.
-- [[Step Size]] (related to) — The choice of step size governs how quickly convergence is reached.
+- [[Learning Rate]] (related to) — The choice of step size governs how quickly convergence is reached.
 - [[Gradient Descent]] (related to) — Iteration continues until the convergence criterion is satisfied.

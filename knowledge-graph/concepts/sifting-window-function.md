@@ -23,4 +23,3 @@ A Gaussian-shaped weighting function that is essentially zero outside a small re
 ## Related Concepts
 
 - [[Short-Time Fourier Transform]] (part of) — Multiplying by this window is what makes a Fourier transform short-time.
-- [[Gabor Transform]] (part of) — Slid across the signal to localize it before transforming.

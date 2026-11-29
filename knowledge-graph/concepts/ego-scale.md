@@ -19,4 +19,4 @@ Nvidia's data strategy in which 99.9% of training comes from annotated human ego
 ## Related Concepts
 
 - [[Scaling Law for Dexterity]] (enables) — The Ego Scale data mix is what exposed the log-linear video-hours-to-loss relationship.
-- [[Neural Scaling Law]] (extends) — Ports the compute/data scaling recipe to physical data by replacing teleop rigs, which Fan argues fundamentally do not scale.
+- [[Scaling Laws]] (extends) — Ports the compute/data scaling recipe to physical data by replacing teleop rigs, which Fan argues fundamentally do not scale.

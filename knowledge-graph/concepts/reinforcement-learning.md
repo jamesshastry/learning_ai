@@ -33,4 +33,4 @@ A family of ML approaches where an agent learns a policy by interacting with an 
 - [[Policy]] (related to) — Takes a policy and searches for a better-performing policy.
 - [[Expected Return]] (related to) — The quantity that policy optimization seeks to maximize.
 - [[Agent]] (composes) — RL centers on an agent that learns to act intelligently.
-- [[Reward Hypothesis]] (related to) — RL is framed fundamentally around maximizing cumulative reward.
+- [[Reward Structure]] (related to) — RL is framed fundamentally around maximizing cumulative reward.

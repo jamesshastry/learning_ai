@@ -19,4 +19,4 @@ The relationship where each singular value squared from the SVD equals the corre
 ## Related Concepts
 
 - [[Singular Value Decomposition]] (part of) — Connects the SVD's singular values to the eigenvalues of XX transpose.
-- [[Eigenvector Decomposition]] (related to) — Shows the two decompositions yield the same diagonal information.
+- [[Diagonalization]] (related to) — Shows the two decompositions yield the same diagonal information.

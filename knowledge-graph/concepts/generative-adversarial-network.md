@@ -26,5 +26,5 @@ Strengths: sharp, high-quality samples. Weaknesses: training instability, mode c
 ## Related Concepts
 
 - [[VAE]] (compared to)
-- [[diffusion_model]] (compared to)
+- [[Diffusion Models]] (compared to)
 - [[CycleGAN]] (extended by) — CycleGANs extend GANs for unpaired domain-to-domain translation.

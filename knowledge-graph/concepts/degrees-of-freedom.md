@@ -29,7 +29,7 @@ The number of independent parameters that define a mechanical system's configura
 - [[Grübler's Formula]] (related to) — Grübler's formula computes total system DoF from rigid body count and joint constraints
 - [[Configuration Space]] (enables) — The dimension of C-Space equals the system's DoF
 - [[Joint]] (related to) — Each joint type contributes a fixed number of DoFs
-- [[Camera Model]] (related to) — The 11-DoF camera matrix is a DoF-counting example
+- [[Camera Matrix]] (related to) — The 11-DoF camera matrix is a DoF-counting example
 - [[Markov Decision Process]] (related to) — State and action dimensions of an MDP are determined by the robot's degrees of freedom
 - [[Redundancy]] (contrasts with) — Extra measured degrees of freedom beyond the true ones are redundant.
-- [[Principal Component Analysis]] (related to) — PCA reduces measured degrees of freedom to the true underlying number.
+- [[Proper Orthogonal Decomposition]] (related to) — PCA reduces measured degrees of freedom to the true underlying number.

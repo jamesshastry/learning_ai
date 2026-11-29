@@ -23,4 +23,4 @@ A tokenizer-independent rescaling of the cross-entropy loss, obtained by multipl
 ## Related Concepts
 
 - [[Pre-training]] (related to) — Used to report and compare pretraining loss
-- [[Transformer]] (related to) — Foundational concept in modern LLM development
+- [[Transformer Architecture]] (related to) — Foundational concept in modern LLM development

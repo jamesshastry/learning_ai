@@ -18,5 +18,5 @@ Handing the KV cache from a prefill node to a decode node with two memory copies
 
 ## Related Concepts
 
-- [[Prefill/Decode Disaggregation]] (enabled by) — the transfer only exists because prefill and decode run on different nodes
+- [[Prefill-Decode Disaggregation]] (enabled by) — the transfer only exists because prefill and decode run on different nodes
 - [[KV Cache Reuse]] (enables) — cache left in the pool after transfer is immediately reusable

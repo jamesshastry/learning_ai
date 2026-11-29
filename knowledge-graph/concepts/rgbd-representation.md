@@ -20,4 +20,4 @@ A sensor modality that combines an RGB color image with a registered depth image
 
 - [[Depth Image]] (part of) — Depth is one component of RGBD; it provides geometric information that RGB alone cannot supply.
 - [[Camera Intrinsic Matrix]] (prerequisite for) — Both the RGB camera and depth camera must be independently calibrated (intrinsic + extrinsic) before RGBD fusion is possible.
-- [[Point Cloud]] (enables) — The depth component of RGBD can be back-projected to a colored point cloud, adding RGB attributes to each 3D point.
+- [[3D Representations]] (enables) — The depth component of RGBD can be back-projected to a colored point cloud, adding RGB attributes to each 3D point.

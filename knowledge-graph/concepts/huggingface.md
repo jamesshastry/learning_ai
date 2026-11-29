@@ -19,4 +19,4 @@ An open-source platform providing thousands of pretrained models, datasets, and 
 ## Related Concepts
 
 - [[BERT]] (related to) — Pretrained BERT models are available through HuggingFace Hub
-- [[Fine-Tuning]] (enables) — HuggingFace provides tools and pretrained models that simplify fine-tuning workflows
+- [[Transfer Learning]] (enables) — HuggingFace provides tools and pretrained models that simplify fine-tuning workflows

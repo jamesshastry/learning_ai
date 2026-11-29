@@ -34,4 +34,4 @@ A stage after pretraining that still uses next-token prediction on a raw corpus,
 - [[Supervised Fine-Tuning]] (contrasts with) — Corpus-level next-token prediction vs input/output behavior pairs
 - [[Pre-training]] (follows) — Mid-training continues pre-training with curated data
 - [[Supervised Fine-Tuning]] (precedes) — Mid-training prepares the model for post-training
-- [[Transformer]] (related to) — Foundational concept in modern LLM development
+- [[Transformer Architecture]] (related to) — Foundational concept in modern LLM development

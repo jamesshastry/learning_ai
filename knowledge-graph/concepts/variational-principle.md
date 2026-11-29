@@ -19,4 +19,4 @@ A generalization of the ordinary derivative in which the variational derivative 
 ## Related Concepts
 
 - [[Weak Form]] (prerequisite for) — The variational derivative produces and validates the weak form.
-- [[Ax = b Linear System]] (related to) — Minimizing over interior weights leads to the linear system.
+- [[Solving Ax = b]] (related to) — Minimizing over interior weights leads to the linear system.

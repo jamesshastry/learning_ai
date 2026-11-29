@@ -18,5 +18,5 @@ Small customization units inserted at defined points in the agent loop — befor
 
 ## Related Concepts
 
-- [[Summarization Middleware]] (instance of) — a before-model-call insertion
+- [[Context Compaction]] (instance of) — a before-model-call insertion
 - [[Context Offloading]] (instance of) — a tool-call-wrapping insertion

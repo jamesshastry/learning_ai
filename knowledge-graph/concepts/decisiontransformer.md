@@ -19,8 +19,8 @@ An offline RL method (Chen and Lu et al., NeurIPS 2021) that recasts reinforceme
 
 ## Related Concepts
 
-- [[transformer_policy]] (is a)
+- [[Transformer Policy]] (is a)
 - [[masking]] (uses)
 - [[autoregressive_generation]] (uses)
-- [[positional_encoding]] (uses)
+- [[Positional Encoding]] (uses)
 - [[chen2021]] (reference)

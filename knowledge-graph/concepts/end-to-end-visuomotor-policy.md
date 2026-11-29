@@ -26,6 +26,6 @@ Learning policies that map visual inputs directly to actions. An image is encode
 - [[Partially Observable Markov Decision Process]] (related to) — Because observations are partial, the visuomotor policy operates in a POMDP setting
 - [[Multimodal Fusion]] (composes) — Real visuomotor policies fuse multiple input modalities inside the network
 - [[Robot Perception]] (related to) — The policy implicitly performs perception as part of the image-to-action mapping
-- [[Camera Model]] (related to) — 4-DoF grasp detection uses camera parameters to lift 2D predictions to 3D grasps
+- [[Camera Matrix]] (related to) — 4-DoF grasp detection uses camera parameters to lift 2D predictions to 3D grasps
 - [[Invariance and Equivariance]] (related to) — Encoder symmetry properties affect visuomotor generalization
-- [[Behavior Cloning]] (related to) — End-to-end visuomotor policies are often trained by imitation on demonstrations
+- [[Imitation Learning]] (related to) — End-to-end visuomotor policies are often trained by imitation on demonstrations

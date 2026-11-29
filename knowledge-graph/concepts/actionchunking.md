@@ -29,8 +29,8 @@ At inference z=0. Action chunking reduces effective decision frequency and smoot
 
 ## Related Concepts
 
-- [[diffusion_policy]] (used in)
-- [[transformer_policy]] (is a)
+- [[Diffusion Policy]] (used in)
+- [[Transformer Policy]] (is a)
 - [[cls_token]] (uses)
 - [[CVAE]] (uses)
 - [[zhao2023]] (reference)

@@ -18,7 +18,7 @@ A batch offline RL algorithm that approximates Q-value iteration using a fixed d
 
 ## Related Concepts
 
-- [[Q-Learning]] (related to) — Q-learning is online FQI with SGD updates
+- [[Deep Q-Network]] (related to) — Q-learning is online FQI with SGD updates
 - [[Target Network]] (uses) — The y_i computation uses a frozen target network to stabilize training
 - [[Replay Buffer]] (uses) — FQI stores transitions in a dataset (replay buffer) for regression
-- [[Off-Policy Learning]] (is a) — FQI is off-policy because transitions are independent of the behavior policy
+- [[On-Policy Learning]] (is a) — FQI is off-policy because transitions are independent of the behavior policy

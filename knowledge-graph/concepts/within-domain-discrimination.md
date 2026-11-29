@@ -18,5 +18,5 @@ A retrieval model's ability to separate passages that share material ontology, f
 
 ## Related Concepts
 
-- [[Agentic Co-Scientist]] (component of) — retrieval quality determines what beliefs the agent reasons from
+- [[AI Co-Scientist]] (component of) — retrieval quality determines what beliefs the agent reasons from
 - [[Ontologically Structured Contrastive Training]] (enabled by) — contrastive training on ontological signals is what produced the capability

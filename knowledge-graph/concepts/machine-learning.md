@@ -1,5 +1,5 @@
 ---
-aliases: ["neural networks"]
+aliases: []
 tags: [machine-learning, curve-fitting]
 type: concept
 first_seen: scientific-computing/19

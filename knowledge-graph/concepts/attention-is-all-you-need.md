@@ -25,6 +25,6 @@ Vaswani et al. "Attention Is All You Need." NeurIPS 2017. Introduced the transfo
 
 - [[Transformer Architecture]] (enables) — This paper introduced the transformer architecture
 - [[Self-Attention]] (enables) — The paper demonstrated self-attention as a replacement for recurrence
-- [[transformer]] (introduces)
-- [[dot_product_attention]] (introduces)
-- [[multi_head_attention]] (introduces)
+- [[Transformer Architecture]] (introduces)
+- [[Self-Attention]] (introduces)
+- [[Multi-Headed Attention]] (introduces)

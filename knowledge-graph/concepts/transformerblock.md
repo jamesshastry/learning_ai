@@ -24,7 +24,7 @@ Stacking multiple blocks yields the full transformer model.
 
 ## Related Concepts
 
-- [[multi_head_attention]] (contains)
-- [[transformer]] (stacked to form)
-- [[residual_connection]] (uses)
-- [[layer_normalization]] (uses)
+- [[Multi-Headed Attention]] (contains)
+- [[Transformer Architecture]] (stacked to form)
+- [[Residual Connection]] (uses)
+- [[Layer Normalization]] (uses)

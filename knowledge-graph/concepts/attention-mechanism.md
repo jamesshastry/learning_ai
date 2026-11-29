@@ -32,7 +32,7 @@ A mechanism that enables neural networks to learn which parts of an input sequen
 
 - [[Self-Attention]] (enables) — Self-attention is attention "on steroids" across the whole sequence
 - [[Self-Attention]] (generalizes) — Self-attention applies attention within a single sequence.
-- [[Transformer]] (enables) — The attention mechanism is the foundational building block of transformers.
+- [[Transformer Architecture]] (enables) — The attention mechanism is the foundational building block of transformers.
 - [[Recurrent Neural Network]] (extends) — generalizes the recurrent sequence model presented here
 - [[Query, Key, Value Matrices]] (enabled by) — Attention is defined entirely in terms of the learned Q, K and V matrices.
 - [[Multi-Headed Attention]] (component of) — A single attention head is one member of the multi-head ensemble.

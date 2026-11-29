@@ -22,6 +22,6 @@ A technique for fusing a vector-valued modality (such as proprioception or a mot
 
 ## Related Concepts
 
-- [[Transformer]] (related to) — Foundational concept in modern LLM development
+- [[Transformer Architecture]] (related to) — Foundational concept in modern LLM development
 - [[Multimodal Fusion]] (part of) — Tiling is the standard way to fuse feature maps with feature vectors
 - [[Proprioception]] (related to) — Proprioception vectors are commonly tiled into image feature maps

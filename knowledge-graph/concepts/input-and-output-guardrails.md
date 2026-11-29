@@ -1,6 +1,6 @@
 ---
-aliases: ["gateway", "containment layer", "guardrails"]
-tags: [guardrails, ai-safety, agent-infrastructure, trustworthy-ai, safety, patient-safety]
+aliases: ["gateway", "containment layer", "guardrails", "guardrail", "AI firewall"]
+tags: [guardrails, ai-safety, agent-infrastructure, trustworthy-ai, safety, patient-safety, runtime-protection, agent-security]
 type: concept
 first_seen: agentic-ai-summit-2026/41
 sources:
@@ -10,6 +10,9 @@ sources:
   - course: agentic-ai-summit-2026
     lecture: "93"
     timestamps: ["08:22"]
+  - course: agentic-ai-summit-2026
+    lecture: "97"
+    timestamps: ["05:43"]
 ---
 # Input and Output Guardrails
 
@@ -19,7 +22,9 @@ Application-side controls that mediate what an agent can reach — a gateway an 
 
 - **agentic-ai-summit-2026 Lecture 41**
 - **agentic-ai-summit-2026 Lecture 93**
+- **agentic-ai-summit-2026 Lecture 97**
 
 ## Related Concepts
 
 - [[Agent Harness]] (component of) — containment is how a harness is made safe in production
+- [[Fundamental Protection]] (contrasts with) — Guardrails wrap the deployed system; fundamental protection changes the model itself.

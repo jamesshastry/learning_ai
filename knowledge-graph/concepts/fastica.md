@@ -19,4 +19,4 @@ A fast, effective Python package and algorithm for independent component analysi
 ## Related Concepts
 
 - [[Independent Component Analysis]] (example of) — FastICA is a specific, widely used algorithm for performing ICA.
-- [[Fixed-Point Iteration]] (composes) — FastICA is built on a fixed-point iteration that updates a weighting vector until convergence.
+- [[For Loop]] (composes) — FastICA is built on a fixed-point iteration that updates a weighting vector until convergence.

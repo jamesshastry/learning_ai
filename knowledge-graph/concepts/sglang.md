@@ -18,5 +18,5 @@ RadixArk's production-grade open-source inference engine for language and vision
 
 ## Related Concepts
 
-- [[HiCache]] (component of) — HiCache is the tiered KV cache subsystem inside SGLang
+- [[KV Connector]] (component of) — HiCache is the tiered KV cache subsystem inside SGLang
 - [[Miles]] (enables) — Miles uses SGLang natively as its rollout stage

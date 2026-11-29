@@ -1,9 +1,12 @@
 ---
-aliases: ["customFN", "feed forward neural network", "feed forward network", "feedforward NN"]
-tags: [pytorch, neural-networks, feed-forward-network]
+aliases: ["Feed-forward Network", "FFN", "customFN", "feed forward neural network", "feed forward network", "feedforward NN"]
+tags: [architecture, pytorch, neural-networks, feed-forward-network]
 type: concept
-first_seen: scientific-computing/30
+first_seen: MIT15.773/01
 sources:
+  - course: MIT15.773
+    lecture: "01"
+    timestamps: ["55:22"]
   - course: scientific-computing
     lecture: "30"
     timestamps: ["10:15", "11:26"]
@@ -13,15 +16,18 @@ sources:
 ---
 # Feed-Forward Neural Network Architecture
 
-A network that maps a fixed-size input through chosen hidden layers and activation functions to a fixed-size output; here a 3D XYZ input maps to a 3D XYZ output.
+A neural network architecture where data flows strictly from input to output through successive layers, with no cycles or backward connections, in contrast to recurrent neural networks.
 
 ## Key Points from Sources
 
+- **MIT15.773 Lecture 01**
 - **scientific-computing Lecture 30**
 - **scientific-computing Lecture 43**
 
 ## Related Concepts
 
+- [[Neural Network]] (part of) — Feedforward is the basic type of neural network architecture
+- [[Transformer Architecture]] (related to) — Transformers have largely replaced recurrent networks and use feedforward components
 - [[Neural Network as Curve Fitting]] (example of) — A concrete architecture implementing the curve-fitting model.
-- [[Data Scaling]] (prerequisite for) — Inputs are normalized before being passed into the network.
+- [[Normalization]] (prerequisite for) — Inputs are normalized before being passed into the network.
 - [[Neural Network Time-Stepper]] (part of) — Serves as the model architecture for the learned time stepper.

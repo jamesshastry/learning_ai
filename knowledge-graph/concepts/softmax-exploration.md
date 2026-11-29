@@ -18,5 +18,5 @@ An exploration strategy for discrete action spaces where action probabilities ar
 
 ## Related Concepts
 
-- [[Epsilon-Greedy]] (contrasts with) — Epsilon-greedy is a hard switch; softmax provides a smooth distribution over actions
-- [[Exploration Policy]] (is a) — Softmax exploration is an alternative behavior policy for Q-learning
+- [[Exploration in Deep RL]] (contrasts with) — Epsilon-greedy is a hard switch; softmax provides a smooth distribution over actions
+- [[Policy]] (is a) — Softmax exploration is an alternative behavior policy for Q-learning

@@ -23,7 +23,7 @@ An iterative stochastic optimization algorithm that concentrates sampling in pro
 ## Related Concepts
 
 - [[QT-Opt]] (used in) — QT-Opt uses CEM to solve the continuous action maximization in π(s) = argmax Q
-- [[Q-Learning]] (related to) — CEM replaces the discrete argmax in Q-learning when actions are continuous
+- [[Deep Q-Network]] (related to) — CEM replaces the discrete argmax in Q-learning when actions are continuous
 - [[Trajectory Optimization]] (enables) — CEM provides an efficient sampling strategy for trajectory optimization, replacing uniform random search.
 - [[Model Predictive Control]] (part of) — CEM is the standard inner-loop optimizer used within MPC's planning step.
 - [[Elite Samples]] (has component) — The elite selection step is what drives CEM's progressive concentration of the sampling distribution.

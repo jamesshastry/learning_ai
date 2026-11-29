@@ -19,4 +19,4 @@ A coupled 2D model in which vorticity is marched forward in time with a small di
 ## Related Concepts
 
 - [[Poisson Solve]] (composes) — The stream function is obtained by solving a Poisson equation each step.
-- [[Spectral Method Implementation]] (example of) — Serves as the worked example for the spectral implementation.
+- [[Spectral Method]] (example of) — Serves as the worked example for the spectral implementation.

@@ -18,4 +18,4 @@ The middle stage of Wells Fargo's maturity model, targeted for next year, where 
 
 ## Related Concepts
 
-- [[Autonomous AI]] (contrasts with) — Teammate-stage AI is still human-triggered; autonomous AI sets its own triggers.
+- [[Agentic Computing]] (contrasts with) — Teammate-stage AI is still human-triggered; autonomous AI sets its own triggers.

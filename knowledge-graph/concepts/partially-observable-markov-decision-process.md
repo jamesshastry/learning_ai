@@ -36,5 +36,5 @@ A sequential decision-making formalism defined by the tuple M = <S, Omega, A, P,
 - [[Contextual Markov Decision Process]] (contrasts with) — In a Contextual MDP the context c_t is observed; in a POMDP the full state is hidden.
 - [[History-Dependent Policy]] (prerequisite for) — Partial observability is what makes the optimal policy depend on history
 - [[End-to-End Visuomotor Policy]] (related to) — Visuomotor policies act under partial observability, i.e., in a POMDP
-- [[transformer_policy]] (addressed by)
-- [[RNN]] (addressed by)
+- [[Transformer Policy]] (addressed by)
+- [[Recurrent Neural Network]] (addressed by)

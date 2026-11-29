@@ -27,7 +27,6 @@ A mathematical framework for using an imperfect physics-based model and imperfec
 ## Related Concepts
 
 - [[Kalman Filter]] (composes) — the Kalman update is the formal statement of the assimilation estimate
-- [[Bayes' Theorem]] (enabled by) — the posterior estimate is the normalized product of model and observation distributions
+- [[Conditional Probability]] (enabled by) — the posterior estimate is the normalized product of model and observation distributions
 - [[Vector Kalman Filter]] (instance of) — the Kalman filter is the assimilation algorithm developed here
 - [[Kalman Filter]] (enabled by) — the filter's innovation step is the mechanism that performs the assimilation
-- [[Innovation]] (composes) — assimilation happens "simply by this innovation of the Kalman filter"

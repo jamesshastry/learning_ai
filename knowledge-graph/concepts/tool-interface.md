@@ -18,4 +18,4 @@ A named and described interface with typed parameters through which a model requ
 
 ## Related Concepts
 
-- [[Tool Calling]] (part of) — The interface defines the calls available to the model.
+- [[Function Calling]] (part of) — The interface defines the calls available to the model.

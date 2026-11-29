@@ -18,4 +18,4 @@ The observation that humans know more than they can articulate — we can perfor
 
 ## Related Concepts
 
-- [[Deep Learning]] (enables) — Deep learning circumvents Polanyi's paradox by learning directly from data
+- [[Neural Network as Curve Fitting]] (enables) — Deep learning circumvents Polanyi's paradox by learning directly from data

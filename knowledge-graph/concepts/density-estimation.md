@@ -19,4 +19,4 @@ The task of learning the underlying probability distribution from which observed
 ## Related Concepts
 
 - [[Generative Adversarial Network]] (achieved by) — GANs implicitly learn data distributions through adversarial training.
-- [[Variational Autoencoder]] (achieved by) — VAEs explicitly model data distributions via learned latent variables.
+- [[VAE]] (achieved by) — VAEs explicitly model data distributions via learned latent variables.

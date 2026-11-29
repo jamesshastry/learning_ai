@@ -19,4 +19,4 @@ Generalization of the scalar filter to high-dimensional state spaces needed for 
 ## Related Concepts
 
 - [[Covariance Propagation]] (component of) — requires the Jacobian-based P update
-- [[Kalman Gain]] (component of) — the vector gain sets how much the innovation is trusted
+- [[Kalman Filter]] (component of) — the vector gain sets how much the innovation is trusted

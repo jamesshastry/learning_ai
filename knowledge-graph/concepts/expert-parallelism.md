@@ -24,4 +24,4 @@ A key concept in language model training covered in CS336 Lecture 08 (Parallelis
 
 - [[Mixture of Experts]] (uses) — Exploits MoE's sparse per-token expert activation
 - [[5D Parallelism]] (part of) — One of the five parallelism dimensions
-- [[Transformer]] (related to) — Foundational concept in modern LLM development
+- [[Transformer Architecture]] (related to) — Foundational concept in modern LLM development

@@ -19,4 +19,4 @@ Fourier-transforming a PDE turns it into a system of ODEs where the linear opera
 ## Related Concepts
 
 - [[Nonlinear Term Evaluation]] (related to) — The transform decouples the linear part but leaves the nonlinearity to be evaluated in physical space.
-- [[Spectral Method Implementation]] (part of) — This transform is the first conceptual step of the spectral implementation.
+- [[Spectral Method]] (part of) — This transform is the first conceptual step of the spectral implementation.

@@ -18,5 +18,5 @@ Tool-using, asynchronous, goal-oriented systems that act on a user's behalf over
 
 ## Related Concepts
 
-- [[Test-Time Compute Scaling]] (enabled by) — RL-trained models that think longer are what made multi-hour horizons possible at all
+- [[Test-Time Compute]] (enabled by) — RL-trained models that think longer are what made multi-hour horizons possible at all
 - [[Compounding Trajectory Failure]] (contrasts with) — the failure mode that kept long-horizon agents from working for years

@@ -18,5 +18,5 @@ The tendency of an LLM judge comparing response A and response B to favor a part
 
 ## Related Concepts
 
-- [[LLM-as-a-Judge]] (part of) — Known judge failure mode
+- [[LLM-as-Judge]] (part of) — Known judge failure mode
 - [[Verbosity Bias]] (related to) — Another content-independent judge bias

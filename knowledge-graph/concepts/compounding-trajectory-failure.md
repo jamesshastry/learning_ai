@@ -18,4 +18,4 @@ The classical reinforcement learning observation that because each step of a neu
 
 ## Related Concepts
 
-- [[Test-Time Compute Scaling]] (contrasts with) — RL-scaled models escaped the trap by learning to recover from their own mistakes
+- [[Test-Time Compute]] (contrasts with) — RL-scaled models escaped the trap by learning to recover from their own mistakes

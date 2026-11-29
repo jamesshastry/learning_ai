@@ -48,10 +48,8 @@ An internal platform through which employees self-publish agents and others disc
 
 - [[Agent Platform Lifecycle]] (component of) — one of the four platform capabilities
 - [[Internet of AI Agents]] (component of) — without discovery, agents cannot transact outside trusted boundaries
-- [[Agent Governance]] (component of) — Presented as the foundation everything else in the governance stack builds on.
 - [[Agency Difference]] (enables) — Distinct agent identity is what makes shared-agent access mismatches resolvable.
-- [[Shadow AI]] (contrasts with) — Governance exists to surface and control the ungoverned agent usage shadow AI represents.
-- [[Agent Identity]] (extends) — Adds dynamic, per-task authorization on top of the static identity grant.
+- [[Hub and Spoke AI Operating Model]] (contrasts with) — Governance exists to surface and control the ungoverned agent usage shadow AI represents.
 - [[Agent-to-Agent Context Sharing]] (enables) — a registry is the precondition for composing agents into solutions
 - [[Agent Platform Layer]] (component of) — the identity/permission system is the platform's security substrate
 - [[Verifiable Metrics]] (component of) — metrics are the mechanism for validating what the agent did

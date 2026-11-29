@@ -18,5 +18,5 @@ A technique combining LoRA with 4-bit quantization (NF4) of the base model, enab
 
 ## Related Concepts
 
-- [[LoRA]] (related to) — QLoRA extends LoRA by adding base model quantization
+- [[LoRA Fine-Tuning]] (related to) — QLoRA extends LoRA by adding base model quantization
 - [[Quantization]] (related to) — QLoRA uses 4-bit NF4 quantization to compress base model weights

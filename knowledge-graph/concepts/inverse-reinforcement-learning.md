@@ -20,5 +20,5 @@ Given expert trajectories {tau_i} sampled from pi*, infer a reward function r_ps
 
 - [[Max Margin IRL]] (related to) — Max margin IRL is one algorithmic approach to IRL
 - [[Feature Expectation Matching]] (prerequisite for) — Linear IRL reduces to matching feature expectations
-- [[Supervised Reward Learning]] (contrasts with) — Supervised learning needs explicit reward labels; IRL only needs demonstrations
+- [[Reward Model]] (contrasts with) — Supervised learning needs explicit reward labels; IRL only needs demonstrations
 - [[Linear Reward Function IRL]] (part of) — Linear parameterization makes IRL tractable

@@ -18,6 +18,6 @@ An optimization-based meta-learning algorithm (Finn et al., ICML 2017) that lear
 
 ## Related Concepts
 
-- [[Meta-Learning]] (part of) — MAML is the seminal optimization-based meta-learning method.
-- [[Fine-Tuning]] (related to) — MAML optimizes the initialization so that fine-tuning from θ reaches good performance in one step.
+- [[In-Context Learning]] (part of) — MAML is the seminal optimization-based meta-learning method.
+- [[Transfer Learning]] (related to) — MAML optimizes the initialization so that fine-tuning from θ reaches good performance in one step.
 - [[PEARL]] (contrasts with) — PEARL adapts via context inference (forward pass); MAML adapts via gradient steps.

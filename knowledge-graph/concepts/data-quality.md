@@ -19,4 +19,4 @@ The two things practitioners actually mean by data quality: realism — whether 
 ## Related Concepts
 
 - [[Realism]] (component of) — the first half
-- [[Trajectory Analysis]] (component of) — the method behind the second half
+- [[Agent Trajectory Analysis]] (component of) — the method behind the second half

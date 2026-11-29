@@ -19,5 +19,5 @@ Posing proper orthogonal decomposition directly on the PDE field u(x,t) by minim
 ## Related Concepts
 
 - [[Snapshot POD]] (contrasts with) — same optimization posed over continuous integrals instead of discrete snapshots
-- [[L2 Inner Product]] (enabled by) — projections in the continuous setting are computed with the L2 inner product
+- [[Inner Product Correlation]] (enabled by) — projections in the continuous setting are computed with the L2 inner product
 - [[Trapezoid Rule Equivalence]] (enables) — discretizing its time integral is what recovers the snapshot method

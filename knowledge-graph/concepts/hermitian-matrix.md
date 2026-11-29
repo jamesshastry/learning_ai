@@ -18,4 +18,4 @@ A square matrix equal to its own conjugate transpose, so its upper and lower off
 
 ## Related Concepts
 
-- [[Eigenvector Decomposition]] (prerequisite for) — Being Hermitian guarantees a full eigenvector decomposition exists.
+- [[Diagonalization]] (prerequisite for) — Being Hermitian guarantees a full eigenvector decomposition exists.

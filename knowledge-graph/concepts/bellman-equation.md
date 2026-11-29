@@ -28,7 +28,7 @@ A self-consistency recursion for the value function: V^pi(s_t) = E_{a~pi}[R(s_t,
 
 - [[Value Function]] (related to) — The Bellman equation is the defining self-consistency property of the value function
 - [[Bellman Optimality Equation]] (prerequisite for) — The Bellman optimality equation replaces the expectation over pi with a max over actions
-- [[Value Iteration]] (enables) — Value iteration repeatedly applies the Bellman optimality operator to converge to V*
+- [[Value Iteration and Policy Iteration]] (enables) — Value iteration repeatedly applies the Bellman optimality operator to converge to V*
 - [[Policy Evaluation]] (enables) — Policy evaluation repeatedly applies the Bellman consistency operator to compute V^pi
 - [[Q-Value Iteration]] (related to) — Q-value iteration iteratively applies the Bellman backup
 - [[Temporal Difference Learning]] (related to) — TD learning minimizes the Bellman error using bootstrapped targets

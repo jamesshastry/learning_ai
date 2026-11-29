@@ -18,4 +18,4 @@ The two preprocessing steps applied to SHRED's sensor time series: prepending ze
 
 ## Related Concepts
 
-- [[Parametric SHRED]] (component of) — Defines the input format consumed by the LSTM encoder.
+- [[SHRED]] (component of) — Defines the input format consumed by the LSTM encoder.

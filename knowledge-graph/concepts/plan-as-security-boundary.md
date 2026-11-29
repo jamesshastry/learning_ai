@@ -18,4 +18,4 @@ A control pattern that separates investigation and planning from consequential e
 
 ## Related Concepts
 
-- [[Agent Plan]] (related to) — The plan becomes an auditable authorization artifact.
+- [[Agent Plan Capture]] (related to) — The plan becomes an auditable authorization artifact.

@@ -19,4 +19,4 @@ The handful of orthonormal U-matrix modes with the largest singular values that 
 ## Related Concepts
 
 - [[Singular Values]] (related to) — Which modes are dominant is read off from the singular value spectrum.
-- [[Low-Rank Approximation]] (composes) — Keeping only the dominant modes yields a low-rank approximation.
+- [[Singular Value Decomposition]] (composes) — Keeping only the dominant modes yields a low-rank approximation.

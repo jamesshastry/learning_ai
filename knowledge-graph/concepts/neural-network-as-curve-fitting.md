@@ -27,8 +27,8 @@ Learning compact, structured representations of states, observations, or actions
 ## Related Concepts
 
 - [[Neural Network]] (enables) — Deep learning is implemented through neural networks with many layers
-- [[Feature Engineering]] (contrasts with) — Deep learning replaces manual feature engineering with automatic representation learning
+- [[Representation Engineering]] (contrasts with) — Deep learning replaces manual feature engineering with automatic representation learning
 - [[Robot Perception]] (enables) — Representation learning produces the features that perception modules output
 - [[Robot Learning]] (part of) — Representation learning is one of the ML technique families within robot learning
 - [[Gradient Descent]] (related to) — Parameters are updated by walking downhill via gradient descent.
-- [[Line Fit]] (contrasts with) — A neural network is highly parameterized whereas a line fit is minimally parameterized.
+- [[Polynomial Interpolation]] (contrasts with) — A neural network is highly parameterized whereas a line fit is minimally parameterized.

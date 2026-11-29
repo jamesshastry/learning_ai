@@ -25,4 +25,4 @@ A numerical integration method that approximates the area under sampled data usi
 - [[Quadrature Rule]] (example of) — A simple two-point instance of the generic quadrature formula.
 - [[Simpson's Rule]] (contrasts with) — Simpson's rule fits a parabola for higher accuracy than the trapezoid's straight top.
 - [[Composite Rule]] (prerequisite for) — The composite trapezoidal rule is built by summing per-cell trapezoids.
-- [[quad]] (contrasts with) — Trapz integrates sampled data points, whereas quad integrates a function directly.
+- [[Quadrature Rule]] (contrasts with) — Trapz integrates sampled data points, whereas quad integrates a function directly.

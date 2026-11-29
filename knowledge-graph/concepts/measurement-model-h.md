@@ -24,5 +24,5 @@ The matrix mapping the full state space to what sensors actually see. In the sim
 
 - [[Partial Observability]] (enables) — H is the formal device that encodes only measuring part of the state
 - [[Vector Kalman Filter]] (component of) — appears in both the innovation term and the gain expression
-- [[Linear System Ax = b]] (composes) — Multiplied against the basis to form A and against the signal to form b.
+- [[Solving Ax = b]] (composes) — Multiplied against the basis to form A and against the signal to form b.
 - [[Nyquist Theorem]] (contrasts with) — Samples randomly and sparsely rather than at twice the highest frequency.

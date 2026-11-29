@@ -18,5 +18,5 @@ A learning method where agents reflect on failed task attempts, generate textual
 
 ## Related Concepts
 
-- [[Long-Term Memory]] (requires) — Reflexion insights are stored in and retrieved from long-term memory.
+- [[Memory Systems (Agentic Systems)]] (requires) — Reflexion insights are stored in and retrieved from long-term memory.
 - [[Reinforcement Learning]] (alternative to) — Replaces scalar rewards and gradient updates with textual feedback and memory.

@@ -19,4 +19,4 @@ The approximation of a definite integral (area under a curve) using finite sums 
 ## Related Concepts
 
 - [[Quadrature Rule]] (composes) — Numerical integration is carried out through quadrature rules.
-- [[Numerical Differentiation]] (contrasts with) — Integration is a stable smoothing operation, whereas differentiation is sensitive to noise.
+- [[Numerical Differentiation of Noisy Data]] (contrasts with) — Integration is a stable smoothing operation, whereas differentiation is sensitive to noise.

@@ -1,5 +1,5 @@
 ---
-aliases: ["nonlinearity", "coming in and out of the Fourier domain"]
+aliases: ["coming in and out of the Fourier domain"]
 tags: [spectral-methods, time-stepping]
 type: concept
 first_seen: scientific-computing/57
@@ -19,4 +19,4 @@ Because the nonlinear term of a PDE must be evaluated in physical space, each ti
 ## Related Concepts
 
 - [[PDE-to-ODE Transform]] (related to) — It is the term that could not be decoupled by the linear transform.
-- [[Fast Fourier Transform (FFT)]] (prerequisite for) — Requires repeated FFT and inverse FFT calls each step.
+- [[Fast Fourier Transform]] (prerequisite for) — Requires repeated FFT and inverse FFT calls each step.

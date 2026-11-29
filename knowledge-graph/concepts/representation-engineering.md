@@ -22,6 +22,6 @@ A technique for controlling model behavior by directly reading and manipulating 
 
 ## Related Concepts
 
-- [[Deep Learning]] (contrasts with) — Deep learning eliminates the need for manual feature engineering
+- [[Neural Network as Curve Fitting]] (contrasts with) — Deep learning eliminates the need for manual feature engineering
 - [[Jailbreak Attacks]] (defends against) — Representation engineering can detect and prevent jailbreak attempts.
 - [[Agent Safety]] (contributes to) — Provides a new mechanism for ensuring safe agent behavior.

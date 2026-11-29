@@ -25,4 +25,4 @@ Diagnosing agent quality by inspecting each ReAct step: tool-call prediction (no
 - [[ReAct]] (uses) — Failures are localized to the observe/plan/act steps
 - [[Context Engineering]] (related to) — Trimming tool output and managing context fixes many failures
 - [[AI Task Time Horizon]] (related to) — Aggregate proxy for how well ReAct loops perform over long tasks
-- [[Agent-Environment Loop]] (related to) — Evaluation scores the outcome or trajectory produced by the loop.
+- [[Perception-Action Loop]] (related to) — Evaluation scores the outcome or trajectory produced by the loop.

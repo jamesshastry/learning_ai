@@ -19,5 +19,5 @@ A property of RNNs where each hidden state h_t depends on h_{t-1}, forcing the c
 
 ## Related Concepts
 
-- [[RNN]] (caused by)
-- [[transformer]] (mitigated by)
+- [[Recurrent Neural Network]] (caused by)
+- [[Transformer Architecture]] (mitigated by)

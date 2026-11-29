@@ -1,9 +1,12 @@
 ---
 aliases: ["PointNet plus plus"]
-tags: [deep-learning, point-cloud, hierarchical-features, architecture]
+tags: [deep-learning, point-cloud, permutation-invariance, architecture, hierarchical-features]
 type: concept
 first_seen: cs4756/17
 sources:
+  - course: cs4756
+    lecture: "17"
+    timestamps: []
   - course: cs4756
     lecture: "17"
     timestamps: []
@@ -15,9 +18,11 @@ A hierarchical extension of PointNet (Qi et al., NeurIPS 2017) that builds spati
 ## Key Points from Sources
 
 - **cs4756 Lecture 17**
+- **cs4756 Lecture 17**
 
 ## Related Concepts
 
-- [[PointNet]] (related to) — PointNet++ applies PointNet locally within spatial neighborhoods, giving it spatial equivariance that flat PointNet lacks.
+- [[3D Representations]] (part of) — PointNet is the canonical deep learning backbone for point cloud understanding tasks.
+- [[Symmetric Function]] (prerequisite for) — The max-pool aggregation step is a symmetric function that enforces permutation invariance over the point set.
 - [[Set Abstraction]] (part of) — Set abstraction (FPS + grouping + PointNet) is the defining building block of PointNet++.
 - [[Farthest Point Sampling]] (part of) — FPS is used within each set abstraction layer to select centroids that provide good spatial coverage of the remaining points.

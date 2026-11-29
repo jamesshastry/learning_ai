@@ -1,5 +1,5 @@
 ---
-aliases: ["snapshot", "movie frame"]
+aliases: ["movie frame"]
 tags: [animations, frames]
 type: concept
 first_seen: scientific-computing/33

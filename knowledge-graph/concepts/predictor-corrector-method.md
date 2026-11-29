@@ -26,4 +26,4 @@ A widely used two-step time-stepping method that uses Adams-Bashforth to predict
 - [[Adams-Moulton]] (composes) — Used as the corrector, applied to the predicted future value.
 - [[Implicit Scheme]] (related to) — Gains implicit-method stability without solving an implicit equation.
 - [[Backward Euler Scheme]] (related to) — Avoids the matrix solve required by fully implicit schemes.
-- [[Forward Difference Discretization]] (composes) — Uses an explicit Euler-like step as the prediction stage.
+- [[Forward and Backward Difference]] (composes) — Uses an explicit Euler-like step as the prediction stage.

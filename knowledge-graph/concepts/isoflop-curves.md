@@ -18,4 +18,4 @@ Experimental methodology where, for each fixed FLOPs budget, model size is swept
 
 ## Related Concepts
 
-- [[Chinchilla Scaling]] (enables) — IsoFLOP is the experimental method behind Chinchilla scaling laws
+- [[Compute-Optimal Training]] (enables) — IsoFLOP is the experimental method behind Chinchilla scaling laws

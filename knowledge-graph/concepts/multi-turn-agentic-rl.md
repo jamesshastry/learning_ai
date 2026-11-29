@@ -18,4 +18,4 @@ Reinforcement learning applied over multi-step agent trajectories (tool calls, i
 
 ## Related Concepts
 
-- [[Verifiable Reward]] (enabled by) — needs a programmatic signal such as measured CUDA kernel speedup
+- [[Reinforcement Learning with Verifiable Rewards]] (enabled by) — needs a programmatic signal such as measured CUDA kernel speedup

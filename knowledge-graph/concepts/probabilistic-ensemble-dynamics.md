@@ -20,4 +20,4 @@ A dynamics model consisting of K neural networks with probabilistic outputs (eac
 
 - [[Gaussian Process Dynamics]] (contrasts with) — Ensembles scale better to high dimensions; GPs have principled uncertainty
 - [[Epistemic Uncertainty]] (enables) — Ensemble disagreement is a proxy for epistemic uncertainty
-- [[Dynamics Model]] (part of) — Ensemble is a specific family of probabilistic dynamics models
+- [[World Model]] (part of) — Ensemble is a specific family of probabilistic dynamics models

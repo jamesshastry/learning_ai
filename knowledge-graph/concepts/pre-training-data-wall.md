@@ -18,5 +18,5 @@ The challenge that pre-training models have consumed nearly all available intern
 
 ## Related Concepts
 
-- [[Post-Training Scaling]] (enables) — Running out of pre-training data makes post-training the primary lever for improving models.
+- [[Post-training Scaling Law]] (enables) — Running out of pre-training data makes post-training the primary lever for improving models.
 - [[RLVR (RL with Verifiable Rewards)]] (related to) — RLVR is far more data-efficient than pre-training, partly solving the data wall problem.

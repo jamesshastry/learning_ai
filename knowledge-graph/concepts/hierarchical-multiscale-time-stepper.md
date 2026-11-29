@@ -18,6 +18,6 @@ An architecture that trains several neural flow-map networks with different step
 
 ## Related Concepts
 
-- [[Neural Network Flow Map]] (composes) — built from multiple single-scale flow-map networks
+- [[Neural Network Time-Stepper]] (composes) — built from multiple single-scale flow-map networks
 - [[Exploding and Vanishing Gradient Problem]] (contrasts with) — small per-network p keeps backpropagation depth shallow
 - [[Parallel-in-Time Stepping]] (enables) — coarse states partition the time axis into independent subintervals

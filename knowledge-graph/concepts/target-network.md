@@ -31,5 +31,5 @@ A stabilization technique for bootstrapped value learning. A separate target net
 - [[Double Q-Learning]] (used with) — Target network provides the evaluation network in modern Double Q-learning
 - [[DDPG]] (used in) — DDPG maintains target actor and target critic, both updated by polyak averaging
 - [[Soft Actor-Critic]] (used in) — SAC maintains a target critic (two in the multi-critic version) for stable targets
-- [[Q-Learning]] (related to) — Target networks stabilize Q-learning's bootstrap targets
+- [[Deep Q-Network]] (related to) — Target networks stabilize Q-learning's bootstrap targets
 - [[DDPG]] (part of) — DDPG maintains Polyak-averaged target networks for both actor and critic

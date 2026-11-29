@@ -18,5 +18,5 @@ The spacing between data points (delta T); finite difference error decreases as 
 
 ## Related Concepts
 
-- [[Finite Difference Schemes]] (related to) — Determines the error of finite difference derivative estimates.
+- [[Finite Difference Approximation]] (related to) — Determines the error of finite difference derivative estimates.
 - [[Cubic Spline]] (related to) — Splines create a much smaller effective delta T to reduce error.

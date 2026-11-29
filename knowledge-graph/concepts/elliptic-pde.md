@@ -18,5 +18,5 @@ A partial differential equation with no explicit time dependence and no time mar
 
 ## Related Concepts
 
-- [[Poisson Equation]] (related to) — Parallels the earlier finite-difference stream-function/vorticity setup.
+- [[Poisson Equation with Periodic Boundaries]] (related to) — Parallels the earlier finite-difference stream-function/vorticity setup.
 - [[Weak Form]] (prerequisite for) — The second-order elliptic PDE is rewritten into its weak form.

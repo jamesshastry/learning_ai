@@ -1,9 +1,12 @@
 ---
-aliases: ["lifting", "variable lifting", "feature space"]
-tags: [feature-space, support-vector-machines]
+aliases: ["feature vector", "lifting", "variable lifting", "feature space"]
+tags: [feature-space, machine-learning, support-vector-machines]
 type: concept
-first_seen: scientific-computing/97
+first_seen: scientific-computing/93
 sources:
+  - course: scientific-computing
+    lecture: "93"
+    timestamps: ["09:09", "19:43", "25:32"]
   - course: scientific-computing
     lecture: "97"
     timestamps: ["12:43", "13:50", "15:12"]
@@ -14,9 +17,11 @@ The technique of projecting the original variables into functions of x (such as 
 
 ## Key Points from Sources
 
+- **scientific-computing Lecture 93**
 - **scientific-computing Lecture 97**
 
 ## Related Concepts
 
+- [[Classification]] (prerequisite for) — Similarity and separability in feature space determine classification difficulty.
 - [[Cover's Theorem]] (related to) — Cover's theorem justifies lifting by guaranteeing separability in high dimensions.
 - [[Kernel Trick]] (composes) — Kernel methods perform lifting implicitly and efficiently.

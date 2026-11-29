@@ -21,5 +21,5 @@ The -λ(dL_c/dθ) term reverses the domain classifier gradient, implementing the
 
 ## Related Concepts
 
-- [[Domain Adaptation]] (part of) — DANN is the canonical approach to feature-alignment-based unsupervised domain adaptation.
+- [[Sim-to-Real Transfer]] (part of) — DANN is the canonical approach to feature-alignment-based unsupervised domain adaptation.
 - [[Sim-to-Real Transfer]] (enables) — DANN has been applied to sim-to-real robotic grasping (Bousmalis et al., ICRA 2018).

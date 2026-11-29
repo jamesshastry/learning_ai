@@ -26,9 +26,9 @@ The Simplex method is the underlying algorithm of a linear program that walks fr
 
 ## Related Concepts
 
-- [[Linear Program]] (part of) — It is the algorithm that actually solves the linear program.
+- [[Linear Programming]] (part of) — It is the algorithm that actually solves the linear program.
 - [[Basic Feasible Solution]] (related to) — It moves from one basic feasible solution to the next.
-- [[Finite Element]] (example of) — The simplex is the simplest type of finite element.
+- [[Finite Element Method]] (example of) — The simplex is the simplest type of finite element.
 - [[Complex Element]] (contrasts with) — Complex elements use higher-order polynomials at greater cost than simplex.
 - [[Weak Form]] (prerequisite for) — The weak form (one derivative) is required to use simplex elements on second-order PDEs.
 - [[Finite Element Method]] (part of) — A specific, simplest choice of element within FEM.

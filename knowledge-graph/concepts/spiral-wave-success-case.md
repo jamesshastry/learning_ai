@@ -18,5 +18,5 @@ A localized, decaying spiral rotating in place, captured almost perfectly by two
 
 ## Related Concepts
 
-- [[Invariance]] (instance of) — A rotational invariance that happens not to destroy the reduced order model.
+- [[Invariance and Equivariance]] (instance of) — A rotational invariance that happens not to destroy the reduced order model.
 - [[Measurement-Induced Rank Inflation]] (contrasts with) — Perfect in u, but its rank grows when a different variable is measured.

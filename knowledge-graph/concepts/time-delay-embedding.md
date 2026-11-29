@@ -24,6 +24,5 @@ A lifting strategy that constructs the Koopman data matrix from time-shifted cop
 
 - [[PyDMD]] (part of) — Implemented as the Hankel preprocessor in PyDMD.
 - [[Dynamic Mode Decomposition]] (related to) — Improves DMD fits and handles standing waves.
-- [[Takens' Theorem]] (related to) — Guarantees that the delay embedding faithfully represents the full state.
+- [[Takens Embedding Theorem]] (related to) — Guarantees that the delay embedding faithfully represents the full state.
 - [[Extended DMD]] (contrasts with) — A more interpretable alternative to lifting via nonlinear observables.
-- [[Dynamic Mode Decomposition (DMD)]] (related to) — DMD is applied to the delay-embedded matrix Z.

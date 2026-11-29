@@ -18,5 +18,5 @@ The process of dividing a spatial domain into a finite grid of points with spaci
 
 ## Related Concepts
 
-- [[Stability of Stepping Schemes]] (related to) — The chosen delta x has a large impact on the allowable time step delta t.
-- [[Differentiation Matrix]] (prerequisite for) — Discretizing space produces the differentiation matrix.
+- [[Numerical Stability]] (related to) — The chosen delta x has a large impact on the allowable time step delta t.
+- [[Chebyshev Differentiation Matrix]] (prerequisite for) — Discretizing space produces the differentiation matrix.

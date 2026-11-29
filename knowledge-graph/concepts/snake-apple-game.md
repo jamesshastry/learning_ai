@@ -18,5 +18,5 @@ An interactive reinforcement-learning demo where a snake grows by eating apples 
 
 ## Related Concepts
 
-- [[Policy Optimization]] (example of) — A hands-on example for learning a winning policy via optimization.
+- [[Reinforcement Learning]] (example of) — A hands-on example for learning a winning policy via optimization.
 - [[Reward Structure]] (related to) — Its winning, losing, and efficient move rewards are configurable.

@@ -26,7 +26,7 @@ A technique that separates observed mixtures of signals back into their statisti
 
 ## Related Concepts
 
-- [[Principal Component Analysis]] (contrasts with) — PCA finds dominant correlated directions; ICA finds statistically independent components.
+- [[Proper Orthogonal Decomposition]] (contrasts with) — PCA finds dominant correlated directions; ICA finds statistically independent components.
 - [[Statistical Independence]] (prerequisite for) — ICA relies on the assumption that the source signals are statistically independent.
 - [[Blind Source Separation]] (related to) — ICA is the method used to perform blind source separation.
 - [[Blind Source Separation]] (example of) — ICA is the method used to solve the blind source separation problem.

@@ -43,14 +43,14 @@ The continuous version of the Fourier expansion that integrates a function again
 ## Related Concepts
 
 - [[Derivative Property of the Fourier Transform]] (composes) — Its integral definition yields the derivative property via integration by parts.
-- [[Spectral Methods]] (part of) — It is the leading basis expansion within spectral methods.
+- [[Spectral Method]] (part of) — It is the leading basis expansion within spectral methods.
 - [[Wave Numbers]] (related to) — The transform maps a function into a space indexed by wave numbers k.
 - [[Spectral Derivative Property]] (composes) — Its derivative rule is one of its two key properties.
 - [[Pseudo-Spectral Method with Filtering]] (part of) — The filtering method operates on the Fourier-transformed PDE.
 - [[Spectral Method]] (example of) — The Fourier transform is one basis expansion used by spectral methods.
 - [[Fourier Series]] (composes) — Extends the discrete series to a continuum of frequencies.
 - [[Frequency Domain]] (related to) — Maps a signal into the frequency or wave-number domain.
-- [[Frequency Filtering]] (prerequisite for) — Filtering is applied to the Fourier transform before inverse transforming back to time.
+- [[Pseudo-Spectral Method with Filtering]] (prerequisite for) — Filtering is applied to the Fourier transform before inverse transforming back to time.
 - [[Frequency-Domain Averaging]] (prerequisite for) — Provides the frequency-domain representation in which averaging is performed.
 - [[Radar Detection]] (related to) — Filtering and inverse transforming reconstruct the detected target.
 - [[Time-Frequency Analysis]] (contrasts with) — Gives full frequency information but no time localization.

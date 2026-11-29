@@ -30,4 +30,4 @@ A condition where a model forces extremely small time steps, typically because h
 - [[CFL Condition]] (related to) — Stiffness shows up directly through the delta x exponent in the CFL number.
 - [[High-Order Spatial Derivatives]] (related to) — Higher derivatives are a primary source of stiffness.
 - [[Stiff Solver]] (prerequisite for) — Stiff problems require solvers built specifically for them.
-- [[Wave Number]] (related to) — Arises when large wave numbers are raised to the power of the highest derivative.
+- [[Wave Numbers]] (related to) — Arises when large wave numbers are raised to the power of the highest derivative.

@@ -20,4 +20,4 @@ The problem of interpreting raw sensor data (cameras, lidar, tactile sensors) in
 
 - [[Robot Learning]] (part of) — Perception is one of the two robotics sub-problems that robot learning addresses
 - [[Robot Control]] (enables) — Perception outputs feed directly into control policies
-- [[Representation Learning]] (related to) — Representation learning produces the features that perception modules output
+- [[Neural Network as Curve Fitting]] (related to) — Representation learning produces the features that perception modules output

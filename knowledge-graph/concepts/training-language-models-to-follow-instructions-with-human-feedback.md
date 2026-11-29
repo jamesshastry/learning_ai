@@ -18,40 +18,39 @@ Training language models to follow instructions with human feedback (2022, NeurI
 
 ## Related Concepts
 
-- [[GPT-3]] (related to) — referenced in paper
+- [[GPT-3 API]] (related to) — referenced in paper
 - [[Constitutional AI]] (related to) — referenced in paper
-- [[GANs]] (related to) — referenced in paper
+- [[Generative Adversarial Network]] (related to) — referenced in paper
+- [[Transfer Learning]] (related to) — shared tags: fine-tuning
 - [[Tokenization]] (related to) — shared tags: language-models
+- [[Pre-training]] (related to) — name overlap
 - [[Masked Language Modeling]] (related to) — name overlap
-- [[Reinforcement Learning from Human Feedback]] (related to) — shared tags: alignment
+- [[Large Language Model]] (related to) — name overlap
+- [[RLHF]] (related to) — shared tags: alignment
 - [[LoRA Fine-Tuning]] (related to) — shared tags: fine-tuning
 - [[Compute-Optimal Training]] (related to) — name overlap
 - [[Mid-training]] (related to) — name overlap
 - [[Long-Context Training]] (related to) — name overlap
 - [[Supervised Fine-Tuning]] (related to) — shared tags: alignment
-- [[Supervised Reward Learning]] (related to) — shared tags: alignment
-- [[Agent Measurement Manipulation]] (related to) — shared tags: alignment
+- [[Reward Model]] (related to) — shared tags: alignment
+- [[Reward Hacking]] (related to) — shared tags: alignment
 - [[DPO]] (related to) — shared tags: alignment
 - [[Reinforcement Learning with Verifiable Rewards]] (related to) — shared tags: rlhf
 - [[PPO]] (related to) — shared tags: rlhf
 - [[Code Model Mid-Training]] (related to) — name overlap
 - [[Reinforced Self-Training]] (related to) — name overlap
 - [[Preference Feedback Flywheel]] (related to) — name overlap
-- [[Next-Word Prediction]] (related to) — shared tags: language-models
 - [[Multi-Turn Agentic Training]] (related to) — name overlap
 - [[Population-Based Training]] (related to) — name overlap
 - [[Mixed Precision Training]] (related to) — name overlap
-- [[Over-Training]] (related to) — name overlap
 - [[Training Data Composition]] (related to) — name overlap
-- [[Post-Training Data Types]] (related to) — name overlap
 - [[Vision-Language Model]] (related to) — name overlap
 - [[Multimodal Pre-Training]] (related to) — name overlap
-- [[Step Size (tau)]] (related to) — shared tags: language-models
+- [[Trajectory]] (related to) — shared tags: language-models
 - [[Training Loop]] (related to) — name overlap
 - [[Language-Conditioned Reward]] (related to) — name overlap
 - [[Human Pose Estimation]] (related to) — name overlap
 - [[Vision-Language-Action Model]] (related to) — name overlap
-- [[Refinement Tuning]] (related to) — shared tags: fine-tuning
 - [[Language-Conditioned Policy]] (related to) — name overlap
 - [[Language-Conditioned Behavior Cloning]] (related to) — name overlap
 - [[Language-Conditioned Reinforcement Learning]] (related to) — name overlap
@@ -67,12 +66,12 @@ Training language models to follow instructions with human feedback (2022, NeurI
 - [[Compressive Training]] (related to) — name overlap
 - [[Neutronics-Thermal Hydraulics Feedback Loop]] (related to) — name overlap
 - [[Contextual Meaning]] (related to) — shared tags: language-models
+- [[Next-Word Prediction]] (related to) — shared tags: language-models
 - [[Corpus of Human Knowledge Training]] (related to) — name overlap
 - [[Selective Refinement]] (related to) — shared tags: fine-tuning
 - [[Additive Refinement]] (related to) — shared tags: fine-tuning
 - [[Value, Key, and Query Matrices]] (related to) — shared tags: fine-tuning
 - [[Human Performance Evaluation]] (related to) — shared tags: fine-tuning
-- [[Reinforcement Learning Loop]] (related to) — shared tags: fine-tuning
 - [[Training Procedure]] (related to) — name overlap
 - [[Training Labels]] (related to) — name overlap
 - [[Post-Training Specialization]] (related to) — name overlap
@@ -110,7 +109,6 @@ Training language models to follow instructions with human feedback (2022, NeurI
 - [[Ontologically Structured Contrastive Training]] (related to) — shared tags: fine-tuning
 - [[Requirement Gap]] (related to) — shared tags: alignment
 - [[Mental Models for Intent]] (related to) — shared tags: alignment
-- [[Human Sign-Off]] (related to) — name overlap
 - [[Competency-Based Training Simulation]] (related to) — name overlap
 - [[Fundamental Protection]] (related to) — shared tags: alignment
 - [[Model vs Harness Routing]] (related to) — shared tags: fine-tuning

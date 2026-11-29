@@ -19,4 +19,4 @@ LLM-powered agents placed in virtual environments that exhibit emergent social b
 ## Related Concepts
 
 - [[Interview-Based Agent Creation]] (extended by) — Interview-based creation makes generative agents represent real individuals.
-- [[Long-Term Memory]] (uses) — Generative agents rely on episodic and semantic long-term memory systems.
+- [[Memory Systems (Agentic Systems)]] (uses) — Generative agents rely on episodic and semantic long-term memory systems.

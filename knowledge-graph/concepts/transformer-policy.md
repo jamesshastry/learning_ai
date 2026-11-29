@@ -24,8 +24,8 @@ A robot control policy that uses a transformer neural network architecture (orig
 
 - [[End-to-End Robot Learning]] (related to) — Transformer policies are a class of end-to-end learned controllers
 - [[Diffusion Policy]] (related to) — Both are high-capacity neural policy architectures for robot learning
-- [[transformer]] (uses)
-- [[POMDP]] (addresses)
+- [[Transformer Architecture]] (uses)
+- [[Partially Observable Markov Decision Process]] (addresses)
 - [[scene_memory_transformer]] (instantiated by)
 - [[decision_transformer]] (instantiated by)
-- [[ACT]] (instantiated by)
+- [[action_chunking]] (instantiated by)

@@ -18,6 +18,6 @@ Mechanisms in agentic systems for context management, preventing token overload 
 
 ## Related Concepts
 
-- [[Agentic System]] (part of) — Resolvers are critical components for efficient agentic operation.
+- [[Agentic Computing]] (part of) — Resolvers are critical components for efficient agentic operation.
 - [[Efficient Context Management]] (enables) — Resolvers provide efficient context management for agents.
 - [[Scalability]] (enables) — By managing token usage, resolvers contribute to the scalability of agentic systems.

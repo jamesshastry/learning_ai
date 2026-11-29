@@ -19,4 +19,4 @@ An orchestration layer sitting under the agentic orchestrator that blends or rou
 ## Related Concepts
 
 - [[Sovereign AI]] (enables) — routing lets enterprises mix frontier and self-hosted models per workload
-- [[Agentic Evaluation]] (enabled by) — eval is named the only way to decide which model is right for a use case
+- [[Fixed-Size Evaluation Sets]] (enabled by) — eval is named the only way to decide which model is right for a use case

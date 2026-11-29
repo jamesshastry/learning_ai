@@ -32,8 +32,8 @@ The three linear projections used in dot-product attention: - Query Q_i: encodes
 ## Related Concepts
 
 - [[Self-Attention]] (part of) — QKV projections are the fundamental components of the attention computation
-- [[Scaled Dot-Product Attention]] (component of) — Q, K, V are the inputs to the attention formula
-- [[dot_product_attention]] (used in)
+- [[Self-Attention]] (component of) — Q, K, V are the inputs to the attention formula
+- [[Self-Attention]] (used in)
 - [[attention_matrix]] (forms)
 - [[Attention Mechanism]] (enables) — Their scaled inner products and value projection define attention.
 - [[Corpus of Human Knowledge Training]] (enabled by) — All three matrices are learned from a massive written-text corpus.

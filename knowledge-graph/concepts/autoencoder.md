@@ -14,7 +14,7 @@ sources:
     lecture: "86"
     timestamps: ["01:02", "01:27"]
 ---
-# autoencoder
+# Autoencoder
 
 A neural network that compresses input x to a latent code z = f_phi(x) via an encoder, then reconstructs it as x_hat = g_theta(z). Trained with reconstruction loss L = ||x - x_hat||^2. Does not impose structure on the latent space, making sampling from arbitrary z unreliable.
 
@@ -29,7 +29,7 @@ A neural network that compresses input x to a latent code z = f_phi(x) via an en
 
 - [[denoising_autoencoder]] (precursor to)
 - [[VAE]] (precursor to)
-- [[Variational Autoencoder]] (extended by) — VAEs add probabilistic sampling to the autoencoder framework.
+- [[VAE]] (extended by) — VAEs add probabilistic sampling to the autoencoder framework.
 - [[Latent Space]] (contains) — The bottleneck layer defines the latent space.
 - [[Nonlinear SVD]] (example of) — An autoencoder is essentially a way to perform a nonlinear SVD.
 - [[Latent Space]] (composes) — The autoencoder compresses data into and reconstructs from the latent space.

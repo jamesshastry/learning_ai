@@ -18,8 +18,8 @@ BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding
 
 ## Related Concepts
 
-- [[Transformers]] (related to) — referenced in paper
-- [[GPT-3]] (related to) — referenced in paper
+- [[Transformer Architecture]] (related to) — referenced in paper
+- [[GPT-3 API]] (related to) — referenced in paper
 - [[Attention Is All You Need]] (related to) — referenced in paper
 - [[InstructGPT]] (related to) — referenced in paper
 - [[Scaling Laws]] (related to) — referenced in paper
@@ -27,8 +27,9 @@ BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding
 - [[Out-of-Vocabulary]] (related to) — shared tags: nlp
 - [[Vector Space Models]] (related to) — shared tags: nlp
 - [[Multi-Headed Attention]] (related to) — shared tags: transformers
-- [[Transformer Architecture with Attention]] (related to) — shared tags: transformers
+- [[Pre-training]] (related to) — name overlap
 - [[Masked Language Modeling]] (related to) — name overlap
+- [[Large Language Model]] (related to) — name overlap
 - [[Subword Tokenization]] (related to) — shared tags: nlp
 - [[Attention Mechanism]] (related to) — shared tags: transformers
 - [[Compute-Optimal Training]] (related to) — name overlap
@@ -38,17 +39,14 @@ BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding
 - [[METEOR]] (related to) — shared tags: nlp
 - [[Code Model Mid-Training]] (related to) — name overlap
 - [[Reinforced Self-Training]] (related to) — name overlap
-- [[Next-Word Prediction]] (related to) — shared tags: language-models
 - [[Multi-Turn Agentic Training]] (related to) — name overlap
 - [[Population-Based Training]] (related to) — name overlap
 - [[Mixed Precision Training]] (related to) — name overlap
-- [[Over-Training]] (related to) — name overlap
 - [[Training Data Composition]] (related to) — name overlap
-- [[Post-Training Data Types]] (related to) — name overlap
 - [[Vision-Language Model]] (related to) — name overlap
 - [[Multimodal Pre-Training]] (related to) — name overlap
 - [[Transformer Policy]] (related to) — shared tags: transformers
-- [[Step Size (tau)]] (related to) — shared tags: language-models
+- [[Trajectory]] (related to) — shared tags: language-models
 - [[Training Loop]] (related to) — name overlap
 - [[Language-Conditioned Reward]] (related to) — name overlap
 - [[Vision-Language-Action Model]] (related to) — name overlap
@@ -66,6 +64,7 @@ BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding
 - [[Pre-Training Data Wall]] (related to) — name overlap
 - [[Compressive Training]] (related to) — name overlap
 - [[Contextual Meaning]] (related to) — shared tags: language-models
+- [[Next-Word Prediction]] (related to) — shared tags: language-models
 - [[Corpus of Human Knowledge Training]] (related to) — name overlap
 - [[Value, Key, and Query Matrices]] (related to) — shared tags: transformers
 - [[Training Procedure]] (related to) — name overlap

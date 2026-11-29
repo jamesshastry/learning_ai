@@ -23,5 +23,5 @@ AI-powered tools and systems (e.g., Claude Code, Gstack) that automate and assis
 ## Related Concepts
 
 - [[1000x Productivity for Founders]] (enables) — These agents are direct enablers of the 1000x productivity.
-- [[Agentic System]] (part of) — AI coding agents are a specific type of agent within an agentic system.
+- [[Agentic Computing]] (part of) — AI coding agents are a specific type of agent within an agentic system.
 - [[Skillify]] (prerequisite for) — Agents execute skills created through the skillify process.

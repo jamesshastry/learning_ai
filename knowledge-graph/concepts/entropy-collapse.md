@@ -22,6 +22,6 @@ The progressive loss of policy entropy over an RL run. Entropy measures the dive
 
 ## Related Concepts
 
-- [[On-Policy RL]] (mitigated by) — On-policy training helps maintain higher entropy
+- [[On-Policy Reinforcement Learning]] (mitigated by) — On-policy training helps maintain higher entropy
 - [[DAPO]] (mitigated by) — Decoupled clipping thresholds encourage exploration
 - [[Staleness]] (contrasts with) — both are stability-linked limits on how far an RL run can be pushed

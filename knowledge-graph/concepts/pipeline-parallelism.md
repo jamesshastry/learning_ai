@@ -28,5 +28,5 @@ Splitting the model by layers so consecutive stages run on different devices, wi
 
 - [[Pipeline Bubble]] (related to) — Idle time inherent to stage-by-stage execution
 - [[5D Parallelism]] (part of) — One of the five parallelism dimensions
-- [[Transformer]] (related to) — Foundational concept in modern LLM development
+- [[Transformer Architecture]] (related to) — Foundational concept in modern LLM development
 - [[Tensor Parallelism]] (complements) — Pipeline parallel splits by depth; tensor parallel splits within layers.

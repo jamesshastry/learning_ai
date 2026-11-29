@@ -18,5 +18,5 @@ A performance metric measuring AI intelligence output (generated tokens) relativ
 
 ## Related Concepts
 
-- [[MFU]] (contrasts with) — Tokens per watt captures more than raw compute utilization, which MFU measures.
-- [[Co-Design]] (related to) — Achieving high tokens per watt requires co-design across the full stack.
+- [[Model FLOPs Utilization]] (contrasts with) — Tokens per watt captures more than raw compute utilization, which MFU measures.
+- [[Model–Chip Co-Design]] (related to) — Achieving high tokens per watt requires co-design across the full stack.

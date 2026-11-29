@@ -18,4 +18,4 @@ The enterprise requirement set that H positions as its differentiator: secure de
 
 ## Related Concepts
 
-- [[Computer Use]] (component of) — autonomy alone is insufficient in enterprises; control wraps the agent capability
+- [[Computer Use Agent]] (component of) — autonomy alone is insufficient in enterprises; control wraps the agent capability

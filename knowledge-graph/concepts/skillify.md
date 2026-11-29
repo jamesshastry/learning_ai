@@ -18,5 +18,5 @@ The process of taking a successful agent interaction or workflow, abstracting it
 
 ## Related Concepts
 
-- [[Skills (Agentic Systems)]] (enables) — Skillify is the method for creating and refining agent skills.
-- [[Agentic System]] (prerequisite for) — Skillify is crucial for building robust and reliable agentic systems.
+- [[Agent Skill]] (enables) — Skillify is the method for creating and refining agent skills.
+- [[Agentic Computing]] (prerequisite for) — Skillify is crucial for building robust and reliable agentic systems.

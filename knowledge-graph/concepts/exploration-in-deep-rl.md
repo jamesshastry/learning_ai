@@ -1,5 +1,5 @@
 ---
-aliases: ["Behavior Policy", "Exploration Strategy", "exploration strategy", "epsilon-greedy", "noise-based exploration", "entropy exploration"]
+aliases: ["ε-Greedy", "Epsilon-Greedy Policy", "exploration strategy", "epsilon-greedy", "noise-based exploration", "entropy exploration"]
 tags: [reinforcement-learning, exploration, fundamentals]
 type: concept
 first_seen: cs4756/07
@@ -22,8 +22,7 @@ Strategies for ensuring an RL agent tries sufficiently diverse actions to discov
 
 ## Related Concepts
 
-- [[Epsilon-Greedy]] (is a) — Epsilon-greedy is the simplest and most common exploration policy
-- [[Softmax Exploration]] (is a) — Softmax exploration is a differentiable alternative to epsilon-greedy
-- [[Q-Learning]] (used in) — Q-learning collects data using an exploration policy separate from the target policy
+- [[Policy]] (is a) — Epsilon-greedy is the canonical exploration policy for discrete Q-learning
+- [[Softmax Exploration]] (contrasts with) — Softmax provides a smooth probability distribution; ε-greedy is binary
 - [[Entropy-Regularized RL]] (related to) — Entropy maximization is the principled exploration mechanism in SAC
 - [[DDPG]] (related to) — DDPG requires external noise injection because its policy is deterministic

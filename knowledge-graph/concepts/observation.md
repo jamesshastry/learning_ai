@@ -18,4 +18,4 @@ A typically partial measurement of the environment's state at time t, usually fr
 
 ## Related Concepts
 
-- [[Environment]] (part of) — Captures only what the agent's sensors can perceive of the full state.
+- [[State Space]] (part of) — Captures only what the agent's sensors can perceive of the full state.

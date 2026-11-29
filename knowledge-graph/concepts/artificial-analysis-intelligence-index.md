@@ -19,5 +19,5 @@ An index aggregator, treated as an industry gold standard, that combines many be
 ## Related Concepts
 
 - [[Rubric-Based Evaluation]] (uses) — Knowledge-work tasks scored against golden-property rubrics
-- [[LLM-as-a-Judge]] (uses) — General and knowledge-work components use LLM judges
+- [[LLM-as-Judge]] (uses) — General and knowledge-work components use LLM judges
 - [[Benchmark Overfitting]] (related to) — Reweighting ("benchmaxx-maxxing") responds to score/user mismatches

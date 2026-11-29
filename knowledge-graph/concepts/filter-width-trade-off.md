@@ -18,5 +18,5 @@ The signal-processing decision that a tight filter yields a very blurry image (o
 
 ## Related Concepts
 
-- [[Denoising]] (related to) — Adjusting filter width tunes the denoising quality.
-- [[Band-Pass Filtering]] (related to) — The width parameter of the band-pass filter governs the trade-off.
+- [[Image Denoising]] (related to) — Adjusting filter width tunes the denoising quality.
+- [[Pseudo-Spectral Method with Filtering]] (related to) — The width parameter of the band-pass filter governs the trade-off.

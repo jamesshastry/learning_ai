@@ -18,6 +18,6 @@ A persistent per-user digital entity that accompanies its owner, understands the
 
 ## Related Concepts
 
-- [[Agent Memory]] (enabled by) — tasks spanning 24 hours or multiple days require long context and memory
+- [[Memory Systems (Agentic Systems)]] (enabled by) — tasks spanning 24 hours or multiple days require long context and memory
 - [[Personalization]] (enabled by) — an agent acting autonomously must model how to help its specific user
 - [[Local Inference]] (enabled by) — a home device holding weights and private data restores individual control

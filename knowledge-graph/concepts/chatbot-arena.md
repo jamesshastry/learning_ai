@@ -24,4 +24,4 @@ Platforms where users ask a question, see two model answers, and pick the better
 
 - [[Bradley-Terry / Elo Rating]] (uses) — Pairwise votes are converted to a ranking (math skipped in lecture)
 - [[Artificial Analysis Intelligence Index]] (contrasts with) — User-preference ranking vs benchmark aggregation
-- [[Transformer]] (related to) — Foundational concept in modern LLM development
+- [[Transformer Architecture]] (related to) — Foundational concept in modern LLM development

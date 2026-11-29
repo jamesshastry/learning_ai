@@ -23,6 +23,6 @@ A large neural network trained on diverse scientific simulation data across mult
 ## Related Concepts
 
 - [[Deep Learning Emulator]] (extends) — Foundation models generalize the emulator concept across scientific domains.
-- [[Transformer Architecture with Attention]] (instance of) — Uses the same architecture shown for large language models, unchanged.
-- [[Refinement Tuning]] (enabled by) — A raw foundation model needs refinement tuning to work well on a target application.
+- [[Transformer Architecture]] (instance of) — Uses the same architecture shown for large language models, unchanged.
+- [[Transfer Learning]] (enabled by) — A raw foundation model needs refinement tuning to work well on a target application.
 - [[Specialty Data]] (enabled by) — Owning a large domain-specific corpus is what makes a domain foundation model possible.

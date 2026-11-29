@@ -19,4 +19,4 @@ The use of large pretrained language models (LLMs) and vision-language models (V
 ## Related Concepts
 
 - [[End-to-End Robot Learning]] (related to) — Foundation models provide a complementary source of knowledge beyond sensor data
-- [[Planning]] (enables) — LLMs/VLMs can serve as high-level planners that interface with classical control
+- [[symbolic_planning]] (enables) — LLMs/VLMs can serve as high-level planners that interface with classical control

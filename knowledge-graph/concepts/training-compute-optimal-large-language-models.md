@@ -19,10 +19,11 @@ Training Compute-Optimal Large Language Models (2022, NeurIPS 2022). Seminal pap
 ## Related Concepts
 
 - [[Scaling Laws]] (related to) — referenced in paper
-- [[GPT-3]] (related to) — referenced in paper
-- [[The Bitter Lesson]] (related to) — referenced in paper
+- [[GPT-3 API]] (related to) — referenced in paper
+- [[Bitter Lesson]] (related to) — referenced in paper
+- [[Pre-training]] (related to) — name overlap
 - [[Masked Language Modeling]] (related to) — name overlap
-- [[Large Reasoning Models]] (related to) — name overlap
+- [[Large Language Model]] (related to) — name overlap
 - [[Compute-Optimal Training]] (related to) — name overlap
 - [[Mid-training]] (related to) — name overlap
 - [[Long-Context Training]] (related to) — name overlap
@@ -33,14 +34,12 @@ Training Compute-Optimal Large Language Models (2022, NeurIPS 2022). Seminal pap
 - [[Compute-Revenue Correlation]] (related to) — name overlap
 - [[Compute Shortage]] (related to) — name overlap
 - [[Compute Distribution Fork]] (related to) — name overlap
-- [[Test-Time Compute Scaling]] (related to) — shared tags: scaling-laws
+- [[Test-Time Compute]] (related to) — shared tags: scaling-laws
 - [[Multi-Turn Agentic Training]] (related to) — name overlap
 - [[Population-Based Training]] (related to) — name overlap
 - [[Mixed Precision Training]] (related to) — name overlap
 - [[Inference-Optimal Scaling]] (related to) — name overlap
-- [[Over-Training]] (related to) — name overlap
 - [[Training Data Composition]] (related to) — name overlap
-- [[Post-Training Data Types]] (related to) — name overlap
 - [[Vision-Language Model]] (related to) — name overlap
 - [[Multimodal Pre-Training]] (related to) — name overlap
 - [[Optimal Policy]] (related to) — name overlap
@@ -78,10 +77,10 @@ Training Compute-Optimal Large Language Models (2022, NeurIPS 2022). Seminal pap
 - [[Test-Time Training]] (related to) — name overlap
 - [[Context Scaling]] (related to) — shared tags: scaling-laws
 - [[Scaling Law for Dexterity]] (related to) — shared tags: scaling-laws
-- [[Neural Scaling Law]] (related to) — shared tags: scaling-laws
 - [[Physical Accuracy Scaling]] (related to) — shared tags: scaling-laws
 - [[Inductive Bias as Training Data]] (related to) — name overlap
 - [[Agent Compute Demand]] (related to) — name overlap
+- [[Large Reasoning Models]] (related to) — name overlap
 - [[Synthetic Training Grounds]] (related to) — name overlap
 - [[Web Query Language]] (related to) — name overlap
 - [[Harness-as-Training-Data Flywheel]] (related to) — name overlap

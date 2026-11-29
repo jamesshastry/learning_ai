@@ -22,6 +22,6 @@ Projecting an open-ended artifact (e.g., an Excel model or report) onto measurab
 
 ## Related Concepts
 
-- [[LLM-as-a-Judge]] (uses) — The judge checks each rubric property
+- [[LLM-as-Judge]] (uses) — The judge checks each rubric property
 - [[LLM-as-Judge]] (provides input for) — Rubrics structure the grading process for LLM or human judges
 - [[Data Synthesis]] (enables) — High-quality rubrics on seed examples enable scalable synthetic data generation

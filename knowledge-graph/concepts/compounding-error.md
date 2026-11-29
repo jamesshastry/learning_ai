@@ -26,8 +26,8 @@ In multi-step systems, minimizing error one step at a time produces highly corre
 
 ## Related Concepts
 
-- [[Dynamics Model]] (related to) — Arises from imperfect dynamics models used for long rollouts
+- [[World Model]] (related to) — Arises from imperfect dynamics models used for long rollouts
 - [[Short Rollout Model-Based RL]] (prerequisite for) — Compounding error motivates using short branched rollouts
 - [[Dyna]] (related to) — Dyna uses short K-step rollouts to mitigate compounding error
 - [[Trustworthiness as a Systems Property]] (component of) — robustness is one of the three system-level properties, and compounding error is its primary threat
-- [[Waymo World Model]] (enables) — imagining long-horizon futures is Waymo's mitigation for per-step error compounding
+- [[World Model]] (enables) — imagining long-horizon futures is Waymo's mitigation for per-step error compounding

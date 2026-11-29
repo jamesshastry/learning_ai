@@ -18,4 +18,4 @@ Training technique that maintains a diverse population of agent strategies/polic
 
 ## Related Concepts
 
-- [[Self-Play]] (extends) — PBT adds population diversity to basic self-play
+- [[Recursive Self-Improvement]] (extends) — PBT adds population diversity to basic self-play

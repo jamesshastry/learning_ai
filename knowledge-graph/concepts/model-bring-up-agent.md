@@ -18,4 +18,4 @@ A YAML-driven multi-agent pipeline for supporting new models quickly in TensorRT
 
 ## Related Concepts
 
-- [[Lightweight Harness]] (instance of) — an example of the thin custom workflow layered over general coding agents
+- [[Minimal Agent Harness]] (instance of) — an example of the thin custom workflow layered over general coding agents

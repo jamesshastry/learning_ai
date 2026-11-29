@@ -32,7 +32,7 @@ The process of replacing a continuous differential equation and its domain with 
 
 - [[Surface Plot]] (prerequisite for) — Supplies the coordinate arrays that surface and contour plots require.
 - [[Frame]] (prerequisite for) — The spatial grid is set up before evaluating and plotting each frame.
-- [[Linear System (Ax = b)]] (prerequisite for) — Discretizing and collecting like terms produces the Ax = b system.
+- [[Solving Ax = b]] (prerequisite for) — Discretizing and collecting like terms produces the Ax = b system.
 - [[Boundary Conditions]] (related to) — Discretization fixes the first and last grid points to the known boundary values.
-- [[Spatial Grid]] (composes) — Discretization chops the domain into a finite grid of collocation points.
+- [[Collocation Grid]] (composes) — Discretization chops the domain into a finite grid of collocation points.
 - [[Matrix Multiplication as Differentiation]] (prerequisite for) — Once data is discretized, taking derivatives becomes matrix multiplication.

@@ -18,4 +18,4 @@ The core training objective of modern LLMs: given a sequence of tokens, predict 
 
 ## Related Concepts
 
-- [[Cross-Entropy Loss]] (uses) — Next-token prediction uses cross-entropy to compare predicted and true token distributions.
+- [[Binary Cross-Entropy]] (uses) — Next-token prediction uses cross-entropy to compare predicted and true token distributions.

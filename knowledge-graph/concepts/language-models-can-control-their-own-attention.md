@@ -18,11 +18,11 @@ Language Models Can Control Their Own Attention (2026, arXiv). Seminal paper in 
 
 ## Related Concepts
 
-- [[Scaled Dot-Product Attention]] (related to) — name overlap
+- [[Self-Attention]] (related to) — name overlap
 - [[Multi-Headed Attention]] (related to) — name overlap
-- [[Transformer Architecture with Attention]] (related to) — name overlap
 - [[Attention Is All You Need]] (related to) — name overlap
 - [[Masked Language Modeling]] (related to) — name overlap
+- [[Large Language Model]] (related to) — name overlap
 - [[Chain-of-Thought Prompting]] (related to) — shared tags: chain-of-thought
 - [[Attention Mechanism]] (related to) — name overlap
 - [[Cross-Attention]] (related to) — name overlap
@@ -33,18 +33,18 @@ Language Models Can Control Their Own Attention (2026, arXiv). Seminal paper in 
 - [[Long-Context Training]] (related to) — shared tags: long-context
 - [[RoPE Extension]] (related to) — shared tags: long-context
 - [[Flash Attention]] (related to) — name overlap
-- [[Sequence Parallelism]] (related to) — shared tags: long-context
+- [[Context Parallelism]] (related to) — shared tags: long-context
 - [[Time to First Token]] (related to) — shared tags: inference-efficiency
 - [[Multi-Latent Attention]] (related to) — name overlap
 - [[Needle in a Haystack Test]] (related to) — shared tags: long-context
-- [[Summarization Middleware]] (related to) — shared tags: long-context
+- [[Context Compaction]] (related to) — shared tags: long-context
 - [[Memory Systems (Agentic Systems)]] (related to) — shared tags: long-context
-- [[Temporal Agent Harness]] (related to) — shared tags: inference-efficiency
+- [[Agent Harness]] (related to) — shared tags: inference-efficiency
 - [[Dense Attention]] (related to) — shared tags: long-context
 - [[Linear Attention]] (related to) — shared tags: long-context
 - [[Centralized Control Shared Economics]] (related to) — name overlap
 - [[Emotional Expressivity Control]] (related to) — name overlap
-- [[Test-Time Compute Scaling]] (related to) — shared tags: chain-of-thought
+- [[Test-Time Compute]] (related to) — shared tags: chain-of-thought
 - [[DeepSeek Sparse Attention]] (related to) — name overlap
 - [[Vision-Language Model]] (related to) — name overlap
 - [[High-Dimensional Control]] (related to) — name overlap
@@ -64,6 +64,7 @@ Language Models Can Control Their Own Attention (2026, arXiv). Seminal paper in 
 - [[task_planning_language_space]] (related to) — name overlap
 - [[Self-Rewarding Language Models]] (related to) — name overlap
 - [[System 2 Attention]] (related to) — name overlap
+- [[Prefill-Decode Disaggregation]] (related to) — shared tags: kv-cache
 - [[Version Control with GitHub]] (related to) — name overlap
 - [[Control Flow Logic]] (related to) — name overlap
 - [[Control Variables]] (related to) — name overlap
@@ -78,7 +79,6 @@ Language Models Can Control Their Own Attention (2026, arXiv). Seminal paper in 
 - [[Hard vs. Soft Control Surfaces]] (related to) — name overlap
 - [[Releasing Control]] (related to) — name overlap
 - [[Pooled-Memory KV Cache Transfer]] (related to) — shared tags: kv-cache
-- [[Prefill/Decode Disaggregation]] (related to) — shared tags: kv-cache
 - [[KV Cache Reuse]] (related to) — shared tags: kv-cache
 - [[Software Factory Process Control]] (related to) — name overlap
 - [[Test-Time Training]] (related to) — shared tags: long-context

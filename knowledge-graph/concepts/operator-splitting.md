@@ -18,5 +18,5 @@ A numerical technique for solving a PDE with multiple physics terms by advancing
 
 ## Related Concepts
 
-- [[CFL Stability of Schemes]] (prerequisite for) — Splitting exploits the fact that different schemes are stable for different physics.
+- [[CFL Condition]] (prerequisite for) — Splitting exploits the fact that different schemes are stable for different physics.
 - [[Strang Splitting]] (related to) — Strang splitting is an improved, higher-order variant of operator splitting.

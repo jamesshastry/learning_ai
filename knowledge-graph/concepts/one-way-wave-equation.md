@@ -31,8 +31,8 @@ A linear hyperbolic PDE describing propagating waves that serves as the test pro
 ## Related Concepts
 
 - [[Center Difference Discretization]] (related to) — Its space derivative is discretized with a center-difference formula.
-- [[CFL Number]] (related to) — Stepping schemes for this equation carry the CFL number lambda.
+- [[CFL Condition]] (related to) — Stepping schemes for this equation carry the CFL number lambda.
 - [[von Neumann Analysis]] (related to) — Stability of its various discretizations is assessed through von Neumann analysis.
 - [[Leapfrog Scheme]] (related to) — Leapfrog on the wave equation is stable for CFL less than one.
-- [[Diffusion Equation]] (contrasts with) — Its milder delta x scaling makes it cheaper to refine than diffusion.
+- [[Heat Equation]] (contrasts with) — Its milder delta x scaling makes it cheaper to refine than diffusion.
 - [[Advection-Diffusion Equation]] (part of) — Forms the advection term in a combined advection-diffusion PDE.

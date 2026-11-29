@@ -1,12 +1,9 @@
 ---
-aliases: ["next-word prediction", "language modeling", "conditional probability of the next word", "language modeling objective"]
-tags: [training, foundation, next-word-prediction, probability, language-models]
+aliases: ["conditional probability of the next word", "language modeling objective"]
+tags: [next-word-prediction, probability, language-models]
 type: concept
-first_seen: cs294-agentic-f25/01
+first_seen: scientific-computing/114
 sources:
-  - course: cs294-agentic-f25
-    lecture: "01"
-    timestamps: ["00:27", "12:00"]
   - course: scientific-computing
     lecture: "114"
     timestamps: ["05:28", "06:07", "06:14"]
@@ -17,12 +14,9 @@ The core language-modeling task of estimating p(w_{j+1} | w_j, w_{j-1}, …, w_{
 
 ## Key Points from Sources
 
-- **cs294-agentic-f25 Lecture 01**
 - **scientific-computing Lecture 114**
 
 ## Related Concepts
 
-- [[Scaling Laws]] (enables) — Pre-training performance follows predictable scaling laws with compute
-- [[Mid-training]] (followed by) — Mid-training continues pre-training on higher-quality curated data
 - [[Sequence Model]] (enabled by) — a trained F_theta supplies the conditional distribution
-- [[Rollout]] (composes) — repeated next-word sampling produces a rollout
+- [[Trajectory]] (composes) — repeated next-word sampling produces a rollout

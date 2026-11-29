@@ -19,4 +19,4 @@ An iterative technique involving prompting AI models to evaluate and refine the 
 ## Related Concepts
 
 - [[Custom Evaluations (Evals)]] (enables) — Meta-prompting is a key method for conducting and improving custom evaluations.
-- [[Agentic System]] (part of) — Meta-prompting is an operational technique used within agentic systems.
+- [[Agentic Computing]] (part of) — Meta-prompting is an operational technique used within agentic systems.

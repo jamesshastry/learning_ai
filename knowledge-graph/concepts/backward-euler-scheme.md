@@ -22,7 +22,7 @@ An implicit discretization that evaluates a term in the future rather than the p
 
 ## Related Concepts
 
-- [[Predictor-Corrector Scheme]] (related to) — Predictor-corrector methods emulate implicit stability without the matrix solve.
+- [[Predictor-Corrector Method]] (related to) — Predictor-corrector methods emulate implicit stability without the matrix solve.
 - [[Numerical Stability]] (related to) — Implicit schemes typically buy strong stability at higher cost.
 - [[Implicit Scheme]] (example of) — Backward Euler is a canonical implicit scheme with strong stability.
 - [[Forward Euler with Center Difference]] (contrasts with) — It is unconditionally stable, the complete opposite of forward Euler.

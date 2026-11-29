@@ -18,4 +18,4 @@ The mathematical insight behind LoRA: weight updates during fine-tuning have low
 
 ## Related Concepts
 
-- [[LoRA]] (enables) — Low-rank decomposition is the mathematical foundation of the LoRA method
+- [[LoRA Fine-Tuning]] (enables) — Low-rank decomposition is the mathematical foundation of the LoRA method

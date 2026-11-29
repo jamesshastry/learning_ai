@@ -37,8 +37,6 @@ A form of transfer learning where source domain D_S (e.g., simulation) has label
 - [[SLAC]] (enabled by) — SLAC provides a framework for efficient sim-to-real transfer
 - [[Transfer Learning]] (part of) — Domain adaptation is transfer learning with target domain data available at train time.
 - [[Adversarial Domain Classifier (DANN)]] (enables) — DANN is the canonical feature-alignment algorithm for unsupervised domain adaptation.
-- [[Sim-to-Real Transfer]] (related to) — Sim-to-real is the dominant domain adaptation application in robotics (simulation as source, real world as target).
-- [[Domain Adaptation]] (part of) — Sim-to-real is the principal application of domain adaptation in robot learning.
 - [[DrEureka]] (automated by) — DrEureka uses LLMs to automate sim-to-real domain randomization.
 - [[Physical Intelligence]] (enables) — Transfer from simulation is how RL policies reach real-world physical tasks.
 - [[AI Agent Factory]] (enabled by) — Reuses the same training infrastructure built for Gran Turismo.

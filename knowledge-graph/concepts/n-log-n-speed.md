@@ -23,6 +23,6 @@ The computational scaling of spectral (FFT/cosine-transform-based) methods, whic
 ## Related Concepts
 
 - [[Fourier Transform]] (example of) — The Fourier transform achieves n log n speed due to a property of its kernel.
-- [[Chebyshev Polynomials]] (example of) — Chebyshev is the only other n log n transform, via the cosine transform.
+- [[Chebyshev Spectral Method]] (example of) — Chebyshev is the only other n log n transform, via the cosine transform.
 - [[Spectral Method Boundary Condition Limitation]] (related to) — The speed advantage motivates working around the boundary-condition weakness.
 - [[Fast Cosine Transform]] (related to) — Chebyshev methods achieve N log N speed via the fast cosine transform.

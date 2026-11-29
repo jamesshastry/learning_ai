@@ -20,4 +20,4 @@ A SHRED training variant in which the shallow decoder outputs only the coefficie
 
 - [[Proper Orthogonal Decomposition]] (enabled by) — POD/SVD of the snapshot matrix provides the coefficients the decoder predicts.
 - [[Spherical Harmonics Basis]] (enabled by) — Physics-driven bases can replace POD as the compression target.
-- [[Parametric SHRED]] (component of) — Used unchanged in the parametric architecture.
+- [[SHRED]] (component of) — Used unchanged in the parametric architecture.

@@ -18,5 +18,5 @@ A parametric model f(x, W) = Wx + b that maps an input vector x to class scores 
 
 ## Related Concepts
 
-- [[Cross-Entropy Loss]] (related to) — Cross-entropy loss is used to train linear classifiers for classification
-- [[Neural Networks]] (contrasts with) — Neural networks extend linear classifiers by stacking non-linear transformations
+- [[Binary Cross-Entropy]] (related to) — Cross-entropy loss is used to train linear classifiers for classification
+- [[Neural Network]] (contrasts with) — Neural networks extend linear classifiers by stacking non-linear transformations

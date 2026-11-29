@@ -18,6 +18,6 @@ A design layer built separately from agent knowledge and training that governs h
 
 ## Related Concepts
 
-- [[Context Layer]] (enabled by) — the UX layer is fed by mined historical interaction data
+- [[Context Intelligence Layer]] (enabled by) — the UX layer is fed by mined historical interaction data
 - [[Graduated Agency]] (component of) — one of the three UX categories
 - [[In-Moment Reading]] (component of) — one of the three UX categories

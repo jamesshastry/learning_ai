@@ -22,7 +22,7 @@ Training a single model to perform multiple tasks simultaneously, enabling posit
 
 ## Related Concepts
 
-- [[Goal-Conditioned Learning]] (related to) — Goal conditioning is a common implementation strategy for multi-task policies
+- [[Goal-Conditioned Reinforcement Learning]] (related to) — Goal conditioning is a common implementation strategy for multi-task policies
 - [[Open-World Generalization Levels]] (related to) — Multi-task learning targets behavior-level generalization
 - [[Transfer Learning]] (contrasts with) — Transfer learning is sequential; multi-task learning is simultaneous. Transfer learning can solve multi-task learning but not vice versa.
 - [[Continual Learning]] (contrasts with) — Continual learning arrives at data incrementally; multi-task learning processes all data at once.

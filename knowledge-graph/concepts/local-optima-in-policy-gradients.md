@@ -18,5 +18,5 @@ Policy gradient ascent optimizes a non-convex objective and can converge to loca
 
 ## Related Concepts
 
-- [[Reset Distribution]] (mitigated by) — Randomizing start states exposes the agent to diverse gradient signals
+- [[Initial State Distribution]] (mitigated by) — Randomizing start states exposes the agent to diverse gradient signals
 - [[REINFORCE]] (affects) — REINFORCE is a local method and inherits this limitation

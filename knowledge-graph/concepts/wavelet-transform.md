@@ -24,5 +24,5 @@ A linear transform that projects a signal onto dilated and translated copies of 
 
 - [[Fourier Transform]] (related to) — Uses a wavelet as its kernel where the Fourier transform uses e^(i omega t).
 - [[Wavelet]] (composes) — Built by projecting a function against dilated and translated wavelets.
-- [[Gabor Transform]] (contrasts with) — Wavelets use many window sizes at once, unlike the single-window Gabor transform.
+- [[Short-Time Fourier Transform]] (contrasts with) — Wavelets use many window sizes at once, unlike the single-window Gabor transform.
 - [[Wavelet Compression]] (prerequisite for) — The wavelet transform produces the coefficients that compression thresholds.

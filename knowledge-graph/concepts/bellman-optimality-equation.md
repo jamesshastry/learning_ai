@@ -19,5 +19,5 @@ The Bellman equation for the optimal value function V*: V*(s) = max_a[R(s,a) + g
 ## Related Concepts
 
 - [[Bellman Equation]] (related to) — Replaces expectation over pi with max over a; reduces to Bellman equation when pi is fixed
-- [[Value Iteration]] (enables) — Value iteration iteratively applies the Bellman optimality operator
-- [[Q-Value Function]] (related to) — V*(s) = max_a Q*(s,a) connects optimal V and Q via Bellman optimality
+- [[Value Iteration and Policy Iteration]] (enables) — Value iteration iteratively applies the Bellman optimality operator
+- [[Q-Function]] (related to) — V*(s) = max_a Q*(s,a) connects optimal V and Q via Bellman optimality

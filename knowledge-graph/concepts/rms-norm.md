@@ -23,4 +23,3 @@ A normalization that rescales activations by their root mean square with a singl
 ## Related Concepts
 
 - [[Layer Normalization]] (contrasts with) — drops re-centering and the beta bias
-- [[Layer Norm]] (contrasts with) — RMS norm drops mean subtraction for efficiency without quality loss

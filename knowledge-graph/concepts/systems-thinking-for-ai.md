@@ -18,4 +18,4 @@ Designing the whole serving architecture — model routing, prompt caching, guar
 
 ## Related Concepts
 
-- [[Containment and Gateways]] (component of) — security controls are part of the system-level architecture, not the model
+- [[Input and Output Guardrails]] (component of) — security controls are part of the system-level architecture, not the model

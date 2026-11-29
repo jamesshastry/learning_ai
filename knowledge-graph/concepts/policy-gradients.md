@@ -1,12 +1,12 @@
 ---
-aliases: ["Monte Carlo policy gradient", "Direct Policy Gradients", "REINFORCE", "Williams 1992", "vanilla policy gradient", "Policy Gradient"]
-tags: [reinforcement-learning, optimization, theory, algorithm, policy-gradients, on-policy, policy-gradient, algorithms]
+aliases: ["policy gradient", "vanilla policy gradient", "REINFORCE-style gradient", "Direct Policy Gradients", "REINFORCE", "direct policy differentiation", "policy gradient theorem", "log-derivative trick", "reward-to-go", "Policy Learning", "Policy Network"]
+tags: [reinforcement-learning, optimization, algorithm, policy-gradients, rl-theory, gradient-estimation, model-free, on-policy, decision-making]
 type: concept
-first_seen: cmu-agents-f26/09
+first_seen: cme295/04
 sources:
-  - course: cmu-agents-f26
-    lecture: "09"
-    timestamps: ["32:00", "40:02"]
+  - course: cme295
+    lecture: "04"
+    timestamps: ["14:57", "20:03", "24:31"]
   - course: cs4756
     lecture: "06"
     timestamps: []
@@ -14,27 +14,32 @@ sources:
     lecture: "08"
     timestamps: []
   - course: cs4756
-    lecture: "09"
+    lecture: "20"
     timestamps: []
+  - course: mit-6s191
+    lecture: "05"
+    timestamps: ["34:57", "47:13"]
 ---
 # Policy Gradients
 
-The foundational policy gradient algorithm (Williams, 1992). Iterates: (1) Collect N rollout trajectories {(s_i, a_i, s_i', r_i)} under the current policy π_θ; (2) compute the gradient estimate ∇̂_θ J(θ) = (1/N) Σ_i [(Σ_t ∇_θ log π_θ(a_{i,t}|s_{i,t}))(Σ_t R(s_{i,t}, a_{i,t}))]; (3) update θ ← θ + α ∇̂_θ J(θ). Compared to behavior cloning, the only difference is the trajectory return multiplier — REINFORCE formalizes "trial and error" by making high-return trajectories more likely and low-return trajectories less likely. REINFORCE is on-policy: trajectories must be collected fresh for each update.
+A family of on-policy RL methods that directly optimize J(θ) = E_{τ~p_θ}[R(τ)] over policy parameters θ. The policy gradient theorem, derived via the log-derivative trick ∇log p_θ(τ) = ∇p_θ(τ)/p_θ(τ), yields ∇J(θ) = E[∇log p_θ(τ) R(τ)]. REINFORCE estimates this from sampled rollouts. Two variance-reduction techniques: causality (reward-to-go), which replaces the full-episode return with the sum of rewards from time t onward since actions cannot affect past rewards; and baselines b_t (constant w.r.t. the action), which reduce variance without introducing bias.
 
 ## Key Points from Sources
 
-- **cmu-agents-f26 Lecture 09**
+- **cme295 Lecture 04**
 - **cs4756 Lecture 06**
 - **cs4756 Lecture 08**
-- **cs4756 Lecture 09**
+- **cs4756 Lecture 20**
+- **mit-6s191 Lecture 05**
 
 ## Related Concepts
 
-- [[Reward Baseline]] (related to) — A baseline reduces estimator variance without biasing its expectation.
+- [[Log-Derivative Trick]] (uses) — The trick turns the gradient of an integral into an expectation under the policy
+- [[Reward Baseline]] (related to) — Without a baseline the vanilla estimator has high variance
 - [[RL Algorithm Anatomy]] (part of) — Policy gradients estimate return via MC rollout and improve policy via gradient ascent
-- [[Q-Value Function]] (related to) — Actor-critic methods augment policy gradients with a fitted Q or V as a baseline
-- [[Policy Gradient Theorem]] (implements) — REINFORCE is the Monte Carlo implementation of the policy gradient theorem
-- [[Reward-to-Go]] (improved by) — Reward-to-go replaces full trajectory return to reduce variance
-- [[Baseline Subtraction]] (improved by) — Subtracting a baseline further reduces variance without bias
-- [[Actor-Critic]] (contrasts with) — Actor-critic replaces MC returns with a learned critic to reduce variance
-- [[Bias-Variance Tradeoff]] (related to) — REINFORCE is the unbiased, high-variance end of the tradeoff spectrum
+- [[Q-Function]] (related to) — Actor-critic methods augment policy gradients with a fitted Q or V as a baseline
+- [[REINFORCE]] (instantiated by) — REINFORCE is the Monte Carlo algorithm that implements this theorem
+- [[Value Function]] (related to) — Baselines and advantage estimates draw on value/Q functions
+- [[Actor-Critic]] (composes) — Actor-critic methods combine a policy gradient actor with a learned critic
+- [[On-Policy vs Off-Policy]] (part of) — REINFORCE is the on-policy stochastic-policy entry in the algorithm taxonomy
+- [[Q-Function]] (alternative to) — Policy gradients learn policies directly, bypassing Q-function estimation.

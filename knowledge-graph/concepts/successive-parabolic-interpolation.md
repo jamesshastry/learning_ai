@@ -18,5 +18,5 @@ A derivative-free method that fits a parabola through three points, differentiat
 
 ## Related Concepts
 
-- [[Lagrange Polynomial]] (prerequisite for) — The parabola through three points is fit using the Lagrange polynomial formula.
+- [[Lagrange Polynomial Coefficients]] (prerequisite for) — The parabola through three points is fit using the Lagrange polynomial formula.
 - [[Golden Search]] (related to) — Both are iterative interval-squeezing, derivative-free minimizers.

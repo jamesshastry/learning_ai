@@ -24,4 +24,4 @@ Evaluation that covers the full agent execution — task, trajectory, context, a
 
 - [[Production Trace Analysis]] (contrasts with) — Fixed evals cover a subset of capabilities; production signal grows with traffic.
 - [[Organizational Resistance]] (contrasts with) — evals address the technical-confidence half of adoption; the rest is organizational
-- [[Data Governance for Agents]] (component of) — both are named preconditions for trustworthy enterprise agents
+- [[Runtime Access Control for Agents]] (component of) — both are named preconditions for trustworthy enterprise agents

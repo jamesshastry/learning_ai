@@ -19,4 +19,4 @@ A map F that advances the solution of a dynamical system from time K to time K p
 ## Related Concepts
 
 - [[Koopman Operator]] (related to) — The Koopman operator linearizes the flow map on the observable space.
-- [[Dynamic Mode Decomposition (DMD)]] (related to) — DMD approximates the flow map as a single matrix A.
+- [[Dynamic Mode Decomposition]] (related to) — DMD approximates the flow map as a single matrix A.

@@ -31,8 +31,8 @@ Taylor series expansion approximates a function using its derivatives and is the
 ## Related Concepts
 
 - [[Finite Difference Approximation]] (prerequisite for) — Finite difference formulas are derived by adding or subtracting Taylor expansions.
-- [[Truncation Error]] (related to) — The discarded higher-order Taylor term is the truncation error.
-- [[Time-Stepping Scheme]] (prerequisite for) — Nearly all time-stepping schemes are derived from Taylor expansions.
-- [[Runge-Kutta Method]] (prerequisite for) — The Runge-Kutta coefficients come from Taylor expanding a multi-stage update.
-- [[Euler Scheme]] (prerequisite for) — The Euler scheme is derived by truncating a Taylor series expansion.
-- [[Local Truncation Error]] (prerequisite for) — The dropped higher-order Taylor term is the source of truncation error.
+- [[Taylor Series Error Analysis]] (related to) — The discarded higher-order Taylor term is the truncation error.
+- [[Time Stepping Stencil]] (prerequisite for) — Nearly all time-stepping schemes are derived from Taylor expansions.
+- [[Fourth-Order Runge-Kutta]] (prerequisite for) — The Runge-Kutta coefficients come from Taylor expanding a multi-stage update.
+- [[Euler Method]] (prerequisite for) — The Euler scheme is derived by truncating a Taylor series expansion.
+- [[Accuracy and Stability]] (prerequisite for) — The dropped higher-order Taylor term is the source of truncation error.

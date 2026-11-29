@@ -22,5 +22,5 @@ Systematic adversarial stress testing of models, agents, and multi-agent systems
 
 ## Related Concepts
 
-- [[Transformer]] (related to) — Foundational concept in modern LLM development
+- [[Transformer Architecture]] (related to) — Foundational concept in modern LLM development
 - [[DecodingTrust Agent (D-TAG)]] (enabled by) — D-TAG is the platform that operationalizes agentic red teaming.

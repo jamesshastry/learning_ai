@@ -18,5 +18,5 @@ A language model that produces text by starting from a gibberish token sequence 
 
 ## Related Concepts
 
-- [[Autoregressive Generation]] (contrasts with) — Replaces sequential token-by-token decoding with parallel denoising.
+- [[autoregressive_generation]] (contrasts with) — Replaces sequential token-by-token decoding with parallel denoising.
 - [[Discrete Diffusion]] (enabled by) — Requires noising/denoising schemes defined over discrete tokens.

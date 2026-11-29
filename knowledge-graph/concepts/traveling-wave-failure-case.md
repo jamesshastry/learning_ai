@@ -18,5 +18,5 @@ A bump of fixed shape moving across the grid — intrinsically one degree of fre
 
 ## Related Concepts
 
-- [[Invariance]] (instance of) — A canonical example of translational invariance defeating the SVD.
+- [[Invariance and Equivariance]] (instance of) — A canonical example of translational invariance defeating the SVD.
 - [[Co-Moving Coordinate Frame]] (enabled by) — Becomes a single constant-in-time mode once viewed in the wave-speed variable.

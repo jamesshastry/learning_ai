@@ -18,4 +18,4 @@ The claim that AI's distinctive edge in mathematics is broad familiarity and dec
 
 ## Related Concepts
 
-- [[Test-Time Compute Scaling]] (contrasts with) — the two independent trends whose multiplied effect Chen credits for the result
+- [[Test-Time Compute]] (contrasts with) — the two independent trends whose multiplied effect Chen credits for the result

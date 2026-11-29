@@ -18,4 +18,4 @@ A function f(x_1, x_2, ..., x_n) that produces the same output regardless of the
 
 ## Related Concepts
 
-- [[PointNet]] (prerequisite for) — PointNet's global max-pool is a symmetric function that enables permutation-invariant processing of point clouds.
+- [[PointNet++]] (prerequisite for) — PointNet's global max-pool is a symmetric function that enables permutation-invariant processing of point clouds.

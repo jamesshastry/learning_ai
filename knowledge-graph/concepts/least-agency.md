@@ -18,5 +18,5 @@ Restricting an agent to the minimum task and data authority required, tiered by 
 
 ## Related Concepts
 
-- [[Agent Gateway]] (enabled by) — Runtime, task-aware permission checking is how least agency is actually enforced.
+- [[Agent Governance]] (enabled by) — Runtime, task-aware permission checking is how least agency is actually enforced.
 - [[Agent Governance]] (component of) — Least agency is the "control" leg of visibility/control/security.

@@ -24,4 +24,4 @@ A famous differential eigenvalue problem with an operator of the form d/dx(p(x) 
 
 - [[Spectrum of an Operator]] (example of) — It is the canonical operator whose spectrum appears throughout physics.
 - [[Boundary Conditions]] (related to) — The problem is posed with left and right boundary conditions.
-- [[Chebyshev Polynomials]] (prerequisite for) — Because Chebyshev polynomials solve a Sturm-Liouville problem, they inherit orthogonality and completeness.
+- [[Chebyshev Spectral Method]] (prerequisite for) — Because Chebyshev polynomials solve a Sturm-Liouville problem, they inherit orthogonality and completeness.

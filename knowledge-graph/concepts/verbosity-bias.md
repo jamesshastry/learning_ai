@@ -18,4 +18,4 @@ The tendency of an LLM judge to prefer a longer, more detailed response over a s
 
 ## Related Concepts
 
-- [[LLM-as-a-Judge]] (part of) — Known judge failure mode
+- [[LLM-as-Judge]] (part of) — Known judge failure mode

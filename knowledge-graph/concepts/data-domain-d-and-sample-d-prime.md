@@ -19,4 +19,4 @@ D is the full n-dimensional domain of all possible data, while D-prime is the fi
 ## Related Concepts
 
 - [[Supervised Learning]] (related to) — Both supervised and unsupervised methods are formulated over samples from D.
-- [[Feature Space]] (related to) — The domain is spanned by the feature vectors describing each data point.
+- [[Feature Lifting]] (related to) — The domain is spanned by the feature vectors describing each data point.

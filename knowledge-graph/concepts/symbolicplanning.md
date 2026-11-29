@@ -24,7 +24,7 @@ The third module in the staged robotic pipeline. Determines the sequence of beha
 
 - [[Staged Robotic Pipeline]] (part of) — Third stage; outputs action sequences for the control module
 - [[Modeling and Prediction]] (related to) — Uses models of robot and environment to plan feasible paths
-- [[Control]] (enables) — The plan is executed by the control module
+- [[Robot Control]] (enables) — The plan is executed by the control module
 - [[tamp]] (related to)
 - [[grounding_symbolic_actions]] (related to)
 - [[hierarchical_decision_making]] (related to)

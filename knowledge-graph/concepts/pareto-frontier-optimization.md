@@ -19,4 +19,4 @@ The practice of training small, specialized models that match large frontier mod
 ## Related Concepts
 
 - [[Enterprise Model Specialization]] (part of) — Pareto optimization is the economic rationale for enterprise model specialization.
-- [[Post-Training Scaling]] (enables) — Efficient post-training makes it viable to create small, high-performance specialized models.
+- [[Post-training Scaling Law]] (enables) — Efficient post-training makes it viable to create small, high-performance specialized models.

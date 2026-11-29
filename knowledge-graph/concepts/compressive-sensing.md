@@ -19,4 +19,4 @@ A signal reconstruction technique that recovers a signal from far fewer samples 
 ## Related Concepts
 
 - [[Nyquist Theorem]] (contrasts with) — Circumvents the Nyquist sampling requirement by exploiting sparsity.
-- [[Sparsity]] (prerequisite for) — Only works when the underlying signal has a sparse representation.
+- [[Sparsity Promotion]] (prerequisite for) — Only works when the underlying signal has a sparse representation.

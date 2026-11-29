@@ -23,4 +23,4 @@ A mathematical identity used to differentiate expectations with respect to distr
 ## Related Concepts
 
 - [[Policy Gradients]] (prerequisite for) — Core step in deriving the policy gradient
-- [[Policy Gradient Theorem]] (enables) — The trick is the key mathematical step in deriving the theorem
+- [[Policy Gradients]] (enables) — The trick is the key mathematical step in deriving the theorem

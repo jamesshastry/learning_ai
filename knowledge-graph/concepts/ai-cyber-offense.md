@@ -18,4 +18,4 @@ The dual-use capability of AI agents to autonomously discover vulnerabilities, g
 
 ## Related Concepts
 
-- [[Agent Attack Surface]] (exploits) — AI offense capabilities can be directed at other AI agent systems
+- [[Agentic AI Attack Surface]] (exploits) — AI offense capabilities can be directed at other AI agent systems

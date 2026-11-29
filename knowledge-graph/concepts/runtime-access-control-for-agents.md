@@ -22,5 +22,5 @@ Enforcing that an agent exposes only the data each requester is entitled to see 
 
 ## Related Concepts
 
-- [[Agentic Evaluation]] (component of) — accuracy guardrails and access controls together constitute enterprise trust
+- [[Fixed-Size Evaluation Sets]] (component of) — accuracy guardrails and access controls together constitute enterprise trust
 - [[Just-for-Task Runtime Access]] (enabled by) — Just-for-task provisioning is the specific discipline AgntID uses to implement runtime access control.

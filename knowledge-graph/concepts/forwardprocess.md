@@ -19,5 +19,5 @@ In a diffusion model, the fixed (non-learned) Markov chain that progressively ad
 
 ## Related Concepts
 
-- [[diffusion_model]] (part of)
+- [[Diffusion Models]] (part of)
 - [[reverse_process]] (reversed by)

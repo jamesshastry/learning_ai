@@ -19,4 +19,4 @@ The first LLM-powered open-ended embodied agent in Minecraft that continuously e
 ## Related Concepts
 
 - [[Eureka]] (complementary) — Voyager explores and builds skills; Eureka trains low-level motor control.
-- [[Long-Term Memory]] (instantiation of) — Voyager's skill library is a form of procedural long-term memory.
+- [[Memory Systems (Agentic Systems)]] (instantiation of) — Voyager's skill library is a form of procedural long-term memory.

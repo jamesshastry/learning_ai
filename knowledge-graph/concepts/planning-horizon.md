@@ -19,4 +19,4 @@ The number of future steps H_p over which MPC plans at each replanning cycle, wh
 ## Related Concepts
 
 - [[Model Predictive Control]] (part of) — H_p is the primary design knob of MPC — it defines how far into the future each planning cycle looks.
-- [[Control Horizon]] (related to) — H_c <= H_p; H_c determines how many of the H_p planned steps are actually executed.
+- [[Execution Horizon]] (related to) — H_c <= H_p; H_c determines how many of the H_p planned steps are actually executed.

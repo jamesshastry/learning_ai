@@ -19,4 +19,4 @@ Spatial derivatives of order two or higher whose discretization places a larger 
 ## Related Concepts
 
 - [[Numerical Stiffness]] (related to) — The higher the derivative, the more severe the stiffness and refinement cost.
-- [[Diffusion Equation]] (example of) — The diffusion and hyper-diffusion equations illustrate this scaling.
+- [[Heat Equation]] (example of) — The diffusion and hyper-diffusion equations illustrate this scaling.

@@ -19,6 +19,6 @@ The task of encoding a sequence of token embeddings x_0, x_1, ..., x_n into a re
 
 ## Related Concepts
 
-- [[RNN]] (solved by)
-- [[transformer]] (solved by)
-- [[transformer_policy]] (applied in)
+- [[Recurrent Neural Network]] (solved by)
+- [[Transformer Architecture]] (solved by)
+- [[Transformer Policy]] (applied in)

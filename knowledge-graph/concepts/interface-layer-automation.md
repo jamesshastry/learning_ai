@@ -18,4 +18,4 @@ Automating fragmented enterprise work (HR, procurement, supply chain, ERPs, CRMs
 
 ## Related Concepts
 
-- [[Computer Use]] (instance of) — it is the enterprise deployment pattern that computer use makes possible
+- [[Computer Use Agent]] (instance of) — it is the enterprise deployment pattern that computer use makes possible

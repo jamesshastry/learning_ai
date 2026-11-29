@@ -19,4 +19,4 @@ A trick that transforms data (e.g., taking the log of Y for an exponential) so t
 ## Related Concepts
 
 - [[Nonlinear System of Equations]] (contrasts with) — Avoids solving a nonlinear system by reducing it to a linear fit.
-- [[Polynomial Fit]] (related to) — Reduces the problem to an ordinary line (polynomial) fit.
+- [[Polynomial Interpolation]] (related to) — Reduces the problem to an ordinary line (polynomial) fit.

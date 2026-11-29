@@ -18,5 +18,5 @@ The discretization of the operator eigenvalue problem into a matrix, parameteriz
 
 ## Related Concepts
 
-- [[Operator Spectra]] (prerequisite for) — Solving the matrix eigenvalue problem yields the operator spectra.
+- [[Spectrum of an Operator]] (prerequisite for) — Solving the matrix eigenvalue problem yields the operator spectra.
 - [[Exponential Convergence]] (related to) — The spectral discretization converges exponentially in accuracy.

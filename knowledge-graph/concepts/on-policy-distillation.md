@@ -35,5 +35,4 @@ The student generates a completion, then a teacher, teacher-forced on the prompt
 - [[Reverse KL Divergence]] (uses) — Per-token loss between student and teacher distributions
 - [[Token-Level Credit Assignment]] (enables) — Teacher provides per-token signal without a reward model
 - [[Group Relative Policy Optimization]] (contrasts with) — Teacher distribution instead of true verifiable labels
-- [[On-Policy Distillation]] (example of) — Removes the need for an external teacher
 - [[Reinforcement Learning with Verifiable Rewards]] (extends) — Composes with RL by consolidating multiple specialized RL runs into a single deployable model.

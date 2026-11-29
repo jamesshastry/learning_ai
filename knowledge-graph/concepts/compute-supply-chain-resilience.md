@@ -18,5 +18,5 @@ The strategic imperative for the AI compute supply chain to avoid single-threadi
 
 ## Related Concepts
 
-- [[Heterogeneous Compute]] (related to) — Heterogeneous compute is partly a forced response to supply chain constraints.
+- [[Hardware Heterogeneity]] (related to) — Heterogeneous compute is partly a forced response to supply chain constraints.
 - [[ASIC Competition]] (related to) — TSMC's allocation ensures multiple ASICs get manufacturing capacity.

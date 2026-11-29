@@ -22,5 +22,5 @@ Decoding that restricts the model at each step to a set of valid tokens so the o
 
 ## Related Concepts
 
-- [[LLM-as-a-Judge]] (enables) — Reliable parsing of judge rationale and score
+- [[LLM-as-Judge]] (enables) — Reliable parsing of judge rationale and score
 - [[JSON Schema]] (related to) — Tool schemas can be compiled into decoding constraints.

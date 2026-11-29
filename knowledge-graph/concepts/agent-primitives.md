@@ -18,4 +18,4 @@ The building blocks anyone writing an agent from scratch must implement: an exec
 
 ## Related Concepts
 
-- [[Goal-Directed Loop]] (component of) — loops are one of the standard orchestration primitives in the inventory
+- [[Perception-Action Loop]] (component of) — loops are one of the standard orchestration primitives in the inventory

@@ -18,6 +18,6 @@ A scalable deep Q-learning system for vision-based robotic manipulation (Kalashn
 
 ## Related Concepts
 
-- [[Q-Learning]] (is a) — QT-Opt is Q-learning scaled to robot manipulation with continuous actions
+- [[Deep Q-Network]] (is a) — QT-Opt is Q-learning scaled to robot manipulation with continuous actions
 - [[Cross-Entropy Method]] (uses) — CEM is used for policy extraction in the continuous action space
-- [[Off-Policy Learning]] (uses) — QT-Opt mixes off-policy historical data with on-policy robot data
+- [[On-Policy Learning]] (uses) — QT-Opt mixes off-policy historical data with on-policy robot data

@@ -29,5 +29,5 @@ A middleware tier that sits between agentic harnesses and the model, interceptin
 - [[Context Bloat]] (enabled by) — the layer exists because raw tool output floods the context window
 - [[Open Context]] (component of) — the open spec is the sharing half of the context intelligence vision
 - [[Property Graph Data Model]] (enabled by) — The layer stores its data as a graph using the property graph model.
-- [[Semantic Layer]] (component of) — The ontology/semantic layer is one of the layer's three strata.
-- [[Long-Term and Procedural Memory]] (component of) — Memory is the third stratum alongside domain data and ontology.
+- [[Semantic and Metadata Readiness]] (component of) — The ontology/semantic layer is one of the layer's three strata.
+- [[Memory Systems (Agentic Systems)]] (component of) — Memory is the third stratum alongside domain data and ontology.

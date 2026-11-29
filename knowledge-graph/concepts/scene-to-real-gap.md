@@ -23,5 +23,5 @@ The distribution shift between simulated and real environments along two axes: (
 ## Related Concepts
 
 - [[Physics Engine]] (related to) — Imperfect physics engines are the primary cause of the dynamics gap
-- [[Digital Twin]] (related to) — Digital twins aim to reduce the reality gap by matching real environments
+- [[Digital Cousins]] (related to) — Digital twins aim to reduce the reality gap by matching real environments
 - [[Domain Randomization]] (related to) — Domain randomization is a common strategy for bridging the reality gap

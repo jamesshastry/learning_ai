@@ -20,4 +20,4 @@ Multi-Joint dynamics with Contact — a physics engine widely used for robot lea
 
 - [[Physics Engine]] (part of) — MuJoCo is one of the primary physics engines for robot learning
 - [[PyBullet]] (contrasts with) — Both are popular; MuJoCo faster; PyBullet open-source and older
-- [[Reality Gap]] (related to) — MuJoCo physics is an approximation; sim-to-real gap remains
+- [[Scene-to-Real Gap]] (related to) — MuJoCo physics is an approximation; sim-to-real gap remains

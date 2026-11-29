@@ -19,4 +19,4 @@ Open-sourced agent red teaming platform built around 50+ purpose-built sandbox e
 ## Related Concepts
 
 - [[Verifiable Judge]] (component of) — D-TAG scores attacks by inspecting real environment state.
-- [[Environment Injection]] (benchmark for) — Its sandboxes are built to exercise tool and environment injection.
+- [[Indirect Prompt Injection]] (benchmark for) — Its sandboxes are built to exercise tool and environment injection.

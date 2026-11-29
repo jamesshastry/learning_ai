@@ -18,4 +18,4 @@ A key concept in language model safety covered in CS336 Lecture 17 (Alignment an
 
 ## Related Concepts
 
-- [[Transformer]] (related to) — Foundational concept in modern LLM development
+- [[Transformer Architecture]] (related to) — Foundational concept in modern LLM development

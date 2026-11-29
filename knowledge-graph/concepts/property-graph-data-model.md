@@ -18,4 +18,4 @@ The graph data model blessed by the ISO two years before the talk, the first new
 
 ## Related Concepts
 
-- [[Enterprise Knowledge Layer]] (enables) — Provides the standardized representation the knowledge layer is built on.
+- [[Context Intelligence Layer]] (enables) — Provides the standardized representation the knowledge layer is built on.

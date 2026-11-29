@@ -19,4 +19,4 @@ An agent architecture in which a language model handles orchestration and open-e
 ## Related Concepts
 
 - [[Constrained Price Optimization]] (component of) — optimization is one of the two delegated capabilities
-- [[Grounding Hook]] (enabled by) — hooks verify the agent actually used the guaranteed tools
+- [[Grounding and Citation Precision]] (enabled by) — hooks verify the agent actually used the guaranteed tools

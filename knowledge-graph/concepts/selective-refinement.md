@@ -18,5 +18,5 @@ A refinement strategy that randomly selects a subset of the attention heads and 
 
 ## Related Concepts
 
-- [[Refinement Tuning]] (instance of) — A specific way to perform refinement tuning.
+- [[Transfer Learning]] (instance of) — A specific way to perform refinement tuning.
 - [[Additive Refinement]] (contrasts with) — Modifies existing weights in place rather than appending a new model.

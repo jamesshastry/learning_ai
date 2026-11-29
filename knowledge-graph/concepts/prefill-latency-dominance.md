@@ -19,4 +19,4 @@ The 400-500ms delay before the first output token is generated, caused by comput
 ## Related Concepts
 
 - [[Human as Bottleneck]] (contrasts with) — Prefill latency is the main barrier to achieving human-as-bottleneck flow state.
-- [[Heterogeneous Compute]] (enables) — Specialized chips (Cerebras) can dramatically reduce prefill latency but expose other bottlenecks.
+- [[Hardware Heterogeneity]] (enables) — Specialized chips (Cerebras) can dramatically reduce prefill latency but expose other bottlenecks.

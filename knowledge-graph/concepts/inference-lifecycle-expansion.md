@@ -18,5 +18,5 @@ The insight that inference compute is not just for serving products to end users
 
 ## Related Concepts
 
-- [[Revenue as Compute Proxy]] (related to) — The broad definition of inference means more compute creates more intelligence and more revenue.
+- [[Compute-Revenue Correlation]] (related to) — The broad definition of inference means more compute creates more intelligence and more revenue.
 - [[Training vs Inference Split]] (related to) — Expands the definition of inference far beyond product serving.

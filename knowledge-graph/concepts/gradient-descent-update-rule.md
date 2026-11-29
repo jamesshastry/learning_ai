@@ -18,5 +18,5 @@ The rule x_new = x_current − tau · ∇F(x) that updates the current guess by 
 
 ## Related Concepts
 
-- [[Step Size]] (composes) — The step size tau scales how far each update moves downhill.
+- [[Learning Rate]] (composes) — The step size tau scales how far each update moves downhill.
 - [[Gradient Descent]] (part of) — Repeated application of this rule constitutes the gradient descent algorithm.

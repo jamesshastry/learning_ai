@@ -18,4 +18,4 @@ Free infrastructure that converts scientific databases and full-text literature 
 
 ## Related Concepts
 
-- [[Paper Agent]] (component of) — supplies the agentified literature and database layer agents read from
+- [[Paper2Agent]] (component of) — supplies the agentified literature and database layer agents read from

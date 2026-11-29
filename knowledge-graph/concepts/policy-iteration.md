@@ -20,4 +20,4 @@ A dynamic programming algorithm that alternates between Policy Evaluation (compu
 
 - [[Policy Evaluation]] (related to) — Policy evaluation is the first phase of each PI iteration
 - [[Policy Improvement]] (related to) — Policy improvement is the second phase of each PI iteration
-- [[Value Iteration]] (related to) — VI tracks only values; PI tracks both; PI often needs fewer outer iterations
+- [[Value Iteration and Policy Iteration]] (related to) — VI tracks only values; PI tracks both; PI often needs fewer outer iterations

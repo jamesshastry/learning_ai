@@ -18,4 +18,4 @@ A chance-corrected measure of inter-rater agreement, kappa = (Po - Pe) / (1 - Pe
 
 ## Related Concepts
 
-- [[LLM-as-a-Judge]] (prerequisite for) — Reliable human labels are needed to calibrate a judge
+- [[LLM-as-Judge]] (prerequisite for) — Reliable human labels are needed to calibrate a judge

@@ -18,5 +18,5 @@ An explicitly scripted multi-step agent flow — generate sub-questions, fan out
 
 ## Related Concepts
 
-- [[Harness]] (contrasts with) — explicit scripted control versus a general loop with insertions
+- [[Agentic Harness]] (contrasts with) — explicit scripted control versus a general loop with insertions
 - [[Predictability Requirement]] (motivated by) — financial services customers reject general agents as too unconstrained

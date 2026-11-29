@@ -19,4 +19,4 @@ A Python optimization command that iteratively adjusts model parameters from an 
 ## Related Concepts
 
 - [[Nonlinear Fitting]] (part of) — Provides the iterative minimization engine for nonlinear fits.
-- [[Least-Squares Error]] (related to) — Minimizes the least-squares error returned by the fit function.
+- [[Root-Mean-Square Error]] (related to) — Minimizes the least-squares error returned by the fit function.

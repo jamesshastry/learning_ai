@@ -19,4 +19,4 @@ The process of transforming a large-scale language model into an autonomous agen
 ## Related Concepts
 
 - [[Internalization]] (enabled by) — agentic capability is acquired by distilling harness functions into the model
-- [[Reinforcement Learning Environment]] (enabled by) — needs environments that run agents at scale to produce trajectory data
+- [[RL Environment]] (enabled by) — needs environments that run agents at scale to produce trajectory data

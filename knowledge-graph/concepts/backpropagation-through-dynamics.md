@@ -18,6 +18,6 @@ A model-based policy optimization approach that unrolls the policy through the l
 
 ## Related Concepts
 
-- [[Dynamics Model]] (prerequisite for) — Requires a differentiable dynamics model
+- [[World Model]] (prerequisite for) — Requires a differentiable dynamics model
 - [[Vanishing Exploding Gradient]] (related to) — Chaining Jacobians over T steps causes vanishing/exploding gradients
 - [[Dyna]] (contrasts with) — Dyna avoids gradient-through-dynamics by using model-free RL on synthetic samples

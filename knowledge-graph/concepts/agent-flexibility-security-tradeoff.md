@@ -18,4 +18,4 @@ The fundamental tension that increasing agent flexibility along any dimension (w
 
 ## Related Concepts
 
-- [[Agent Attack Surface]] (determines) — More flexibility means more attack surface
+- [[Agentic AI Attack Surface]] (determines) — More flexibility means more attack surface

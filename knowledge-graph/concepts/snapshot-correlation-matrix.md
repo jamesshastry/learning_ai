@@ -26,6 +26,6 @@ The matrix of solution snapshots whose correlations the SVD analyzes to find dom
 
 ## Related Concepts
 
-- [[Singular Value Spectrum]] (composes) — Its SVD produces the singular value decay used to choose the truncation rank.
+- [[Singular Value Decomposition]] (composes) — Its SVD produces the singular value decay used to choose the truncation rank.
 - [[Singular Value Decomposition]] (component of) — The SVD is applied to this matrix to extract the POD modes.
-- [[Correlation Matrix]] (composes) — The correlation matrix is formed from B and its transpose.
+- [[Covariance Matrix]] (composes) — The correlation matrix is formed from B and its transpose.

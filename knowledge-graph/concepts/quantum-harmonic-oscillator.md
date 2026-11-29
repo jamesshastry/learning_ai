@@ -25,4 +25,4 @@ A worked example in which a second-derivative operator plus an x^2 (parabolic) p
 - [[Gauss-Hermite Polynomials]] (enabled by) — Its analytic eigenfunctions from Sturm-Liouville theory.
 - [[Proper Orthogonal Decomposition]] (instance of) — Used as the test case for extracting a POD basis from simulation data.
 - [[Eigenvalue Problem]] (example of) — A concrete operator whose spectrum is computed numerically.
-- [[Differentiation Matrix]] (composes) — Assembled from the second-derivative matrix plus the x^2 diagonal term.
+- [[Chebyshev Differentiation Matrix]] (composes) — Assembled from the second-derivative matrix plus the x^2 diagonal term.

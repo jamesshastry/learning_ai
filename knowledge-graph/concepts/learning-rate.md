@@ -1,25 +1,41 @@
 ---
-aliases: ["Alpha", "Step Size", "Eta"]
-tags: [optimization, training, hyperparameter]
+aliases: ["Alpha", "Step Size", "eta", "Eta", "tau", "learning rate", "hyperparameter"]
+tags: [optimization, training, hyperparameter, step-size, learning-rate]
 type: concept
 first_seen: MIT15.773/02
 sources:
   - course: MIT15.773
     lecture: "02"
     timestamps: ["41:56", "42:20"]
+  - course: cs4756
+    lecture: "04"
+    timestamps: []
   - course: mit-6s191
     lecture: "01"
     timestamps: ["43:17", "44:26"]
+  - course: scientific-computing
+    lecture: "11"
+    timestamps: ["10:24", "11:14", "11:47"]
+  - course: scientific-computing
+    lecture: "24"
+    timestamps: ["06:14", "06:43", "10:07"]
 ---
 # Learning Rate
 
-A hyperparameter (eta) that controls the size of weight updates during gradient descent. Too small leads to getting stuck in local minima; too large causes overshooting and divergence. Adaptive methods like Adam adjust the learning rate automatically.
+A hyperparameter (eta) that controls the size of each gradient descent step: W := W - eta * grad L. Too high: loss oscillates or diverges. Too low: convergence is very slow. A good learning rate produces smooth, fast convergence. Common practice is to use learning rate decay — reduce eta by a fixed factor (e.g., 10x) at scheduled epochs to fine-tune after initial convergence.
 
 ## Key Points from Sources
 
 - **MIT15.773 Lecture 02**
+- **cs4756 Lecture 04**
 - **mit-6s191 Lecture 01**
+- **scientific-computing Lecture 11**
+- **scientific-computing Lecture 24**
 
 ## Related Concepts
 
 - [[Gradient Descent]] (part of) — Learning rate is a key parameter in the gradient descent update rule
+- [[Gradient Descent]] (related to) — Learning rate is the primary hyperparameter of gradient descent
+- [[Stochastic Gradient Descent]] (related to) — Learning rate selection is especially sensitive in SGD due to gradient variance
+- [[Gradient Descent Update Rule]] (part of) — Determines the magnitude of each downhill step in the update rule.
+- [[Convergence]] (related to) — Optimal step sizes converge in a few iterations; fixed ones converge slower.

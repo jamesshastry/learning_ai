@@ -19,4 +19,4 @@ A theoretical framework showing that any agent can be expressed through three co
 ## Related Concepts
 
 - [[Reasoning Agent]] (formalizes) — KOALA provides the formal abstraction for reasoning agent design.
-- [[Long-Term Memory]] (part of) — Memory is one of the three core components in the KOALA framework.
+- [[Memory Systems (Agentic Systems)]] (part of) — Memory is one of the three core components in the KOALA framework.

@@ -22,7 +22,7 @@ The problem of detecting a moving object by sending out radiation (electromagnet
 
 ## Related Concepts
 
-- [[Frequency Filtering]] (composes) — Radar detection is implemented by filtering for the emitted frequency in the returned signal.
+- [[Pseudo-Spectral Method with Filtering]] (composes) — Radar detection is implemented by filtering for the emitted frequency in the returned signal.
 - [[Fourier Transform]] (related to) — Radar analysis relies on transforming signals into the frequency domain.
 - [[Averaging Over Realizations]] (related to) — Averaging is the core technique used to make a detection decision under noise.
 - [[White Noise]] (related to) — The returned measurement is corrupted by noise that must be suppressed.

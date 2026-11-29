@@ -32,6 +32,6 @@ where alpha_k = 1 - beta_k, alpha_bar_k = prod_{s=1}^k alpha_s. The reverse proc
 - [[Latent Diffusion]] (prerequisite for) — Latent diffusion extends pixel-space diffusion by operating in compressed latent space
 - [[U-Net]] (related to) — U-Net is the neural network architecture trained to perform the denoising
 - [[VAE]] (compared to)
-- [[GAN]] (compared to)
-- [[diffusion_policy]] (applied as)
+- [[Generative Adversarial Network]] (compared to)
+- [[Diffusion Policy]] (applied as)
 - [[Generative Adversarial Network]] (alternative to) — Diffusion models address GAN training instability while achieving superior sample quality.

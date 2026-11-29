@@ -18,4 +18,4 @@ Enforcing platform policy by intercepting an agent's outward interactions rather
 
 ## Related Concepts
 
-- [[Agent Identity]] (enables) — interception is where identity, delegation, and policy-based access are applied
+- [[Agent Governance]] (enables) — interception is where identity, delegation, and policy-based access are applied

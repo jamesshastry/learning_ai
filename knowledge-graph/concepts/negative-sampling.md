@@ -18,4 +18,4 @@ An efficient training technique for Word2Vec that contrasts real context word pa
 
 ## Related Concepts
 
-- [[Word2Vec]] (part of) — Negative sampling is the key training efficiency technique used in Word2Vec
+- [[Vector Space Models]] (part of) — Negative sampling is the key training efficiency technique used in Word2Vec

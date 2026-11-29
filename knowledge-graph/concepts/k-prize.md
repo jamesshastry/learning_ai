@@ -18,4 +18,4 @@ A $1M prize Konwinski announced at NeurIPS, payable to the first team whose agen
 
 ## Related Concepts
 
-- [[Contamination-Free Benchmark]] (instance of) — the prize's evaluation protocol was its defining feature
+- [[Private Benchmarks]] (instance of) — the prize's evaluation protocol was its defining feature

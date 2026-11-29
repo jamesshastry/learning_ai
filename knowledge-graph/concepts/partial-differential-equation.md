@@ -19,4 +19,4 @@ A differential equation in multiple variables that expresses relationships among
 ## Related Concepts
 
 - [[Discretization]] (prerequisite for) — PDEs assume continuous variables and must be discretized to be solved numerically.
-- [[Finite Difference Method]] (related to) — Finite difference methods are used to approximate the derivatives in a PDE.
+- [[Finite Difference Approximation]] (related to) — Finite difference methods are used to approximate the derivatives in a PDE.

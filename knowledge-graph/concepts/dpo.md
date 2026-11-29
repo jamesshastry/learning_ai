@@ -22,6 +22,6 @@ A supervised reformulation of preference tuning obtained by substituting r = bet
 
 ## Related Concepts
 
-- [[Reinforcement Learning from Human Feedback]] (contrasts with) — Simpler and supervised, but off-policy
+- [[RLHF]] (contrasts with) — Simpler and supervised, but off-policy
 - [[Bradley-Terry / Elo Rating]] (uses) — Same pairwise sigmoid loss structure
-- [[Transformer]] (related to) — Foundational concept in modern LLM development
+- [[Transformer Architecture]] (related to) — Foundational concept in modern LLM development

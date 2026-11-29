@@ -24,4 +24,4 @@ A data-parallel scheme that shards optimizer states, then gradients, then parame
 
 - [[Data Parallelism]] (example of) — Sharded variant of data parallelism
 - [[Tensor Parallelism]] (contrasts with) — ZeRO moves parameters to the compute; model parallelism splits the compute itself
-- [[Transformer]] (related to) — Foundational concept in modern LLM development
+- [[Transformer Architecture]] (related to) — Foundational concept in modern LLM development

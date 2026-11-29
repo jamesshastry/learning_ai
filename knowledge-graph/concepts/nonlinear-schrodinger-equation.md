@@ -23,6 +23,6 @@ A dispersive nonlinear PDE (with a mod-u-squared times u nonlinearity) that has 
 ## Related Concepts
 
 - [[Soliton]] (enables) — Its balance of dispersion and nonlinearity supports self-sustaining soliton solutions.
-- [[Fourier Spectral Method]] (enabled by) — The high-fidelity solve is done in the Fourier domain with rescaled wave numbers.
+- [[Fast Fourier Transform]] (enabled by) — The high-fidelity solve is done in the Fourier domain with rescaled wave numbers.
 - [[Leapfrog Scheme]] (example of) — Solved with leapfrog because it exhibits wave-like dispersion.
 - [[Convergence Study]] (related to) — Stability is verified by halving dt rather than by an explicit CFL.

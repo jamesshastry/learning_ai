@@ -18,4 +18,4 @@ Resolving ambiguous references — pronouns like "him", business terms such as r
 
 ## Related Concepts
 
-- [[AI Memory]] (component of) — presented as the concrete capability memory must deliver
+- [[Memory Systems (Agentic Systems)]] (component of) — presented as the concrete capability memory must deliver

@@ -18,6 +18,6 @@ A dynamic programming algorithm that iteratively applies the Bellman backup over
 
 ## Related Concepts
 
-- [[Value Iteration]] (related to) — Q-value iteration is value iteration reformulated in terms of Q(s,a)
+- [[Value Iteration and Policy Iteration]] (related to) — Q-value iteration is value iteration reformulated in terms of Q(s,a)
 - [[Fitted Q-Value Iteration]] (extends) — FQI approximates the expectation in Q-iteration using sampled roll-out data
 - [[Bellman Equation]] (implements) — Each backup applies the Bellman optimality equation to update Q

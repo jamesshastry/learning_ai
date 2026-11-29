@@ -18,4 +18,4 @@ A common purpose for ROMs: rather than matching the full model pointwise, a chea
 
 ## Related Concepts
 
-- [[Reduced-Order Model]] (enabled by) — Only a cheap reduced model makes large ensembles of simulations affordable.
+- [[Reduced Order Model]] (enabled by) — Only a cheap reduced model makes large ensembles of simulations affordable.

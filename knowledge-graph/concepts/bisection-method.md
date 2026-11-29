@@ -37,8 +37,8 @@ A root-finding technique that starts with two points bracketing a sign change, r
 - [[For Loop]] (example of) — Uses a for loop to repeat the halving a bounded number of times.
 - [[If Statement]] (example of) — Uses two if statements to pick the interval side and to stop at tolerance.
 - [[Break Command]] (related to) — A tolerance if statement triggers break to exit early for efficiency.
-- [[Newton-Raphson Method]] (contrasts with) — Bisection needs bracketing and more iterations than Newton-Raphson.
+- [[Newton-Raphson Iteration]] (contrasts with) — Bisection needs bracketing and more iterations than Newton-Raphson.
 - [[Root Finding]] (example of) — Bisection is another method for solving f(x) = 0.
 - [[Golden Search]] (related to) — Golden search generalizes bisection using overlapping intervals.
 - [[Shooting Method]] (part of) — Provides the iteration used to adjust the shooting launch angle.
-- [[Tolerance]] (related to) — Bisection continues until the landing is within the specified tolerance.
+- [[Error Tolerance]] (related to) — Bisection continues until the landing is within the specified tolerance.

@@ -18,4 +18,4 @@ Commands (plt.xlabel, plt.ylabel, plt.title, and legend) that add axis labels, a
 
 ## Related Concepts
 
-- [[Matplotlib pyplot]] (part of) — Applied to a Matplotlib figure to label and annotate it.
+- [[Matplotlib]] (part of) — Applied to a Matplotlib figure to label and annotate it.

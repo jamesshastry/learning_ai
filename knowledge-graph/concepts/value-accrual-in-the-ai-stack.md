@@ -19,4 +19,4 @@ The class's central question of where value accrues across chips, data centers, 
 ## Related Concepts
 
 - [[Peanut Butter and Jelly of Coding Agents]] (related to) — Owning the deployment/front-door layer is how Vercel captures value.
-- [[Sandbox as EC2 of Agents]] (related to) — Sandboxes are one of the concrete things that make a model useful and thus capture value.
+- [[Agent Sandbox]] (related to) — Sandboxes are one of the concrete things that make a model useful and thus capture value.

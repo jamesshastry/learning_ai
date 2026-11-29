@@ -19,6 +19,6 @@ Trains a goal-conditioned policy pi_theta(a_t | s_t, g) by maximizing log-likeli
 
 ## Related Concepts
 
-- [[Behavior Cloning]] (type of)
-- [[Goal-Conditioned Policy]] (trains)
+- [[Imitation Learning]] (type of)
+- [[Goal-Conditioned Reinforcement Learning]] (trains)
 - [[Hindsight Experience Replay]] (augmented by)

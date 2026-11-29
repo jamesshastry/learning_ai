@@ -22,7 +22,7 @@ Per-example loss for multi-class classification: L_i = -log(exp(s_{y_i}) / sum_j
 
 ## Related Concepts
 
-- [[Loss Function]] (part of) — BCE is the standard loss function for binary classification
+- [[Objective Function]] (part of) — BCE is the standard loss function for binary classification
 - [[Categorical Cross-Entropy]] (related to) — Categorical cross-entropy generalizes BCE to multi-class problems
 - [[Softmax]] (related to) — Cross-entropy loss applies softmax to logits before computing the negative log-probability
 - [[Regularization]] (related to) — Regularization loss is added to the data loss (cross-entropy) for the total training objective

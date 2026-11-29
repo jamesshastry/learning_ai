@@ -18,5 +18,5 @@ A word embedding method trained on global word co-occurrence statistics from lar
 
 ## Related Concepts
 
-- [[Word2Vec]] (contrasts with) — GloVe uses global co-occurrence counts rather than local context prediction
+- [[Vector Space Models]] (contrasts with) — GloVe uses global co-occurrence counts rather than local context prediction
 - [[Embedding Layer]] (related to) — Pretrained GloVe vectors can initialize Keras embedding layers

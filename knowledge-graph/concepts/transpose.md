@@ -25,4 +25,4 @@ An operation, denoted a^T, that switches the row and column position of every en
 - [[Vector]] (related to) — Flips a vector between row and column orientation.
 - [[Complex Conjugate]] (contrasts with) — Unlike MATLAB, NumPy transpose does not conjugate complex numbers.
 - [[Adjoint]] (part of) — The adjoint is the transpose combined with complex conjugation.
-- [[Inner Product]] (prerequisite for) — The first vector must be transposed so shapes match before taking the dot product.
+- [[Inner Product Correlation]] (prerequisite for) — The first vector must be transposed so shapes match before taking the dot product.

@@ -22,7 +22,7 @@ A 3D rendering of a 2D function f(x, y) that plots the function value as height 
 
 ## Related Concepts
 
-- [[Mesh Grid]] (prerequisite for) — A mesh grid discretizes x and y before the surface can be plotted.
+- [[Discretization]] (prerequisite for) — A mesh grid discretizes x and y before the surface can be plotted.
 - [[Colormap]] (related to) — A colormap colors the surface by its function value.
 - [[Contour Plot]] (related to) — Often combined with a contour underneath to convey more information.
 - [[Matplotlib]] (example of) — Rendered using Matplotlib's 3D projection subplot.

@@ -18,5 +18,5 @@ A workflow in which one LLM proposes a solution and a second, different LLM eval
 
 ## Related Concepts
 
-- [[Workflow AI]] (component of) — The last of the workflow patterns before true agents.
+- [[Temporal Workflow]] (component of) — The last of the workflow patterns before true agents.
 - [[Reward Model]] (contrasts with) — Both score outputs, but the evaluator is another LLM rather than a trained scalar reward function.

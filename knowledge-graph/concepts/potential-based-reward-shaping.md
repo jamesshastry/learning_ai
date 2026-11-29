@@ -20,4 +20,4 @@ A reward shaping function of the form F(s,a,s') = gamma*Phi(s') - Phi(s), where 
 
 - [[Reward Shaping]] (part of) — PBRS is the theoretically safe subclass of reward shaping
 - [[Sparse Reward]] (related to) — Can be used to densify sparse rewards without changing optimal policy
-- [[Dense Reward]] (related to) — Distance improvement d(s,g)-d(s',g) = gamma*(-d(s',g)) - (-d(s,g)) is PBRS
+- [[Reward Shaping]] (related to) — Distance improvement d(s,g)-d(s',g) = gamma*(-d(s',g)) - (-d(s,g)) is PBRS

@@ -19,4 +19,4 @@ The rule that the Fourier transform of a derivative equals ik times the transfor
 ## Related Concepts
 
 - [[Fourier Transform]] (part of) — A core computational property of the Fourier transform.
-- [[Spectral Methods]] (prerequisite for) — Underlies solving differential equations in the Fourier domain.
+- [[Spectral Method]] (prerequisite for) — Underlies solving differential equations in the Fourier domain.

@@ -31,8 +31,7 @@ A machine learning approach in which both the data and its labels are provided, 
 ## Related Concepts
 
 - [[Unsupervised Learning]] (contrasts with) — Supervised uses labeled data whereas unsupervised must discover labels.
-- [[Labeled Data]] (prerequisite for) — Requires a labeled training set to learn from.
+- [[Training Labels]] (prerequisite for) — Requires a labeled training set to learn from.
 - [[Classification]] (related to) — Trains a classifier that assigns labels to new inputs.
 - [[Linear Discriminant Analysis]] (composes) — LDA is one supervised learning algorithm presented as an example.
-- [[Training Labels]] (prerequisite for) — Supervised learning requires labeled data to inform the model.
 - [[Classification Tree]] (related to) — Classification trees are one supervised learning technique.

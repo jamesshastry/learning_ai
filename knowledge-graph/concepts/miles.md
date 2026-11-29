@@ -25,4 +25,4 @@ RadixArk's enterprise-grade reinforcement learning framework for post-training, 
 - [[RL Environment]] (enabled by) — consumes environments and agent frameworks to generate scored trajectories
 - [[Router Replay]] (component of) — R3 router replay is a reproducibility feature inside Miles
 - [[Train-Inference Mismatch]] (enabled by) — correctness work on mismatch is Miles' central engineering focus
-- [[Fully Async RL]] (component of) — Miles ships mature fully async RL support for throughput
+- [[Asynchronous Reinforcement Learning]] (component of) — Miles ships mature fully async RL support for throughput

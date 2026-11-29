@@ -18,4 +18,4 @@ The phenomenon where unhandled symmetries make the SVD report far more modes tha
 
 ## Related Concepts
 
-- [[Invariance]] (enabled by) — Caused by translations or rotations that break snapshot correlation.
+- [[Invariance and Equivariance]] (enabled by) — Caused by translations or rotations that break snapshot correlation.

@@ -18,4 +18,4 @@ Spurious behavior in a numerical solution that looks like realistic physics but 
 
 ## Related Concepts
 
-- [[Time-Stepping Stability]] (related to) — Arises when a scheme is unstable yet does not visibly blow up.
+- [[Numerical Stability]] (related to) — Arises when a scheme is unstable yet does not visibly blow up.

@@ -24,4 +24,4 @@ A family of time-stepping algorithms; a bulletproof fourth-order Runge-Kutta wit
 
 - [[Euler Method]] (related to) — Both approximate the derivative to advance the solution in time.
 - [[Adaptive Time Stepping]] (composes) — Good Runge-Kutta implementations have an adaptive stepper built in.
-- [[Time Stepper]] (example of) — A specific class of time-stepping schemes.
+- [[Time Stepping Stencil]] (example of) — A specific class of time-stepping schemes.

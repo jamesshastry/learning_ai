@@ -18,5 +18,5 @@ The emerging competition between AI companies and platforms for access to unique
 
 ## Related Concepts
 
-- [[Context Feedback Loop]] (part of) — Context loop wars are fought over who controls the context feedback loops.
+- [[Preference Feedback Flywheel]] (part of) — Context loop wars are fought over who controls the context feedback loops.
 - [[Sovereign AI]] (related to) — Sovereign AI is the geopolitical dimension of context loop wars.

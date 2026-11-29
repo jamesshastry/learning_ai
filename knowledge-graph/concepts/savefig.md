@@ -22,5 +22,5 @@ A Matplotlib command that exports a figure to disk in formats such as PDF, PNG, 
 
 ## Related Concepts
 
-- [[Matplotlib pyplot]] (part of) — Saves the figures produced by Matplotlib's plotting commands.
+- [[Matplotlib]] (part of) — Saves the figures produced by Matplotlib's plotting commands.
 - [[Frame]] (related to) — Produces the on-disk PNG for each frame of the animation.

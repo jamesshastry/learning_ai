@@ -18,4 +18,4 @@ A weighted sum of quadratic forms in Q1, Q2 and Q3, with Q1 integrated over the 
 
 ## Related Concepts
 
-- [[Gaussian Assumption]] (enabled by) — the negative log of a product of Gaussians is exactly this sum of quadratics
+- [[Normal Distribution]] (enabled by) — the negative log of a product of Gaussians is exactly this sum of quadratics

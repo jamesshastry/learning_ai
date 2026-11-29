@@ -19,4 +19,4 @@ A pre-LLM machine translation metric that computes precision-like n-gram overlap
 ## Related Concepts
 
 - [[METEOR]] (contrasts with) — METEOR adds recall, ordering penalty, and synonym/stem matching
-- [[LLM-as-a-Judge]] (contrasts with) — Judges need no reference and handle linguistic variation
+- [[LLM-as-Judge]] (contrasts with) — Judges need no reference and handle linguistic variation

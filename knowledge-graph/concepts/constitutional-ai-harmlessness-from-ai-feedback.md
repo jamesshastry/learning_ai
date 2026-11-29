@@ -20,11 +20,11 @@ Constitutional AI: Harmlessness from AI Feedback (2022, arXiv). Seminal paper in
 
 - [[InstructGPT]] (related to) — referenced in paper
 - [[Scaling Laws]] (related to) — referenced in paper
-- [[GPT-3]] (related to) — referenced in paper
-- [[Reinforcement Learning from Human Feedback]] (related to) — shared tags: alignment
+- [[GPT-3 API]] (related to) — referenced in paper
+- [[RLHF]] (related to) — shared tags: alignment
 - [[Supervised Fine-Tuning]] (related to) — shared tags: alignment
-- [[Supervised Reward Learning]] (related to) — shared tags: alignment
-- [[Agent Measurement Manipulation]] (related to) — shared tags: alignment
+- [[Reward Model]] (related to) — shared tags: alignment
+- [[Reward Hacking]] (related to) — shared tags: alignment
 - [[DPO]] (related to) — shared tags: alignment
 - [[Reinforcement Learning with Verifiable Rewards]] (related to) — shared tags: rlhf
 - [[PPO]] (related to) — shared tags: rlhf

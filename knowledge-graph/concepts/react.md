@@ -28,6 +28,6 @@ A paradigm formalized in 2023 in which an agent observes the current state, plan
 
 - [[Function Calling]] (uses) — Act step executes tool calls
 - [[Agentic Harness]] (part of) — Core loop of the harness
-- [[Tool Calling]] (enables) — Tool calls provide the actions in a ReAct trajectory.
+- [[Function Calling]] (enables) — Tool calls provide the actions in a ReAct trajectory.
 - [[Chain-of-Thought Prompting]] (extends) — ReAct adds external actions to CoT's internal reasoning.
 - [[Reasoning Agent]] (instantiation of) — ReAct is the prototypical reasoning agent paradigm.

@@ -18,4 +18,4 @@ The weight matrices inside the attention mechanism; refinement tuning is fundame
 
 ## Related Concepts
 
-- [[Transformer Architecture with Attention]] (component of) — They live inside the attention heads of the transformer.
+- [[Transformer Architecture]] (component of) — They live inside the attention heads of the transformer.

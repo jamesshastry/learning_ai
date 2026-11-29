@@ -19,4 +19,4 @@ A theorem stating that if a basic feasible solution satisfies the reduced-cost c
 ## Related Concepts
 
 - [[Basic Feasible Solution]] (related to) — The condition is checked on a basic feasible solution to confirm optimality.
-- [[Simplex Method]] (part of) — It defines when the Simplex method's progression can stop.
+- [[Simplex Element]] (part of) — It defines when the Simplex method's progression can stop.

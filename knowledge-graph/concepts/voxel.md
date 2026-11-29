@@ -18,5 +18,5 @@ A 3D grid representation where space is discretized into small cubic cells (voxe
 
 ## Related Concepts
 
-- [[Point Cloud]] (contrasts with) — Voxels impose a regular grid at O(n^3) memory cost; point clouds are unstructured and store only surface points.
+- [[3D Representations]] (contrasts with) — Voxels impose a regular grid at O(n^3) memory cost; point clouds are unstructured and store only surface points.
 - [[Neural Radiance Field (NeRF)]] (contrasts with) — Voxels discretize space explicitly; NeRF represents density continuously in network weights.

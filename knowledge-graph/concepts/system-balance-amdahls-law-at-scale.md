@@ -18,7 +18,7 @@ The critical need to balance all components of a large-scale compute system (flo
 
 ## Related Concepts
 
-- [[Amdahl's Law]] (related to) — This concept is an extension of Amdahl's Law to modern, large-scale distributed systems.
+- [[Amdahl's Law for Organizations]] (related to) — This concept is an extension of Amdahl's Law to modern, large-scale distributed systems.
 - [[Value per Gigawatt]] (prerequisite for) — Achieves higher value per gigawatt by ensuring efficient use of all resources.
 - [[Goodput]] (enables) — System balance directly improves goodput by eliminating resource starvation.
 - [[Hardware Specialization (TPUs)]] (related to) — Specialization often involves designing chips with specific balance points for particular workloads (e.g., AI/AT).

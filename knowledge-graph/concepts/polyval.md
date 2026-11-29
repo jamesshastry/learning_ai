@@ -18,5 +18,5 @@ A Python command that evaluates a set of polynomial coefficients over a chosen s
 
 ## Related Concepts
 
-- [[polyfit]] (part of) — Second step of the fitting workflow, evaluating polyfit's coefficients.
-- [[Least-Squares Error]] (related to) — Used to evaluate the fit at data x-values so error can be computed.
+- [[Polynomial Interpolation]] (part of) — Second step of the fitting workflow, evaluating polyfit's coefficients.
+- [[Root-Mean-Square Error]] (related to) — Used to evaluate the fit at data x-values so error can be computed.

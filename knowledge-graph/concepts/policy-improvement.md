@@ -20,4 +20,4 @@ The second phase of Policy Iteration: given the current value function V^pi, upd
 
 - [[Policy Iteration]] (part of) — Policy improvement is the second phase of each Policy Iteration outer loop
 - [[Policy Evaluation]] (related to) — Improvement requires V^pi computed by policy evaluation in the prior phase
-- [[Value Iteration]] (related to) — VI implicitly performs improvement at every update via the max operator
+- [[Value Iteration and Policy Iteration]] (related to) — VI implicitly performs improvement at every update via the max operator

@@ -18,5 +18,5 @@ A filter that zeros out all frequencies except one chosen region, built as a bin
 
 ## Related Concepts
 
-- [[Band-Pass Filtering]] (example of) — A step mask acts as a band-pass filter with sharp boundaries.
+- [[Pseudo-Spectral Method with Filtering]] (example of) — A step mask acts as a band-pass filter with sharp boundaries.
 - [[Gaussian Filter]] (contrasts with) — A step filter uses hard cutoffs whereas a Gaussian is smooth.

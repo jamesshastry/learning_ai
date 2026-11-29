@@ -18,4 +18,4 @@ Proprietary or expert-held data in a narrow domain; the instructor stresses that
 
 ## Related Concepts
 
-- [[Foundation Model]] (enables) — Whoever holds the domain's data can train that domain's foundation model.
+- [[Foundation Model for Science]] (enables) — Whoever holds the domain's data can train that domain's foundation model.

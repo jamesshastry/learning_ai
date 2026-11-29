@@ -18,5 +18,5 @@ The empirical observation that open-source models trail closed frontier models b
 
 ## Related Concepts
 
-- [[Own Your Intelligence]] (prerequisite for) — The lag and cost advantage are what make owning your intelligence economically viable.
+- [[Owning Your Own Intelligence]] (prerequisite for) — The lag and cost advantage are what make owning your intelligence economically viable.
 - [[World of Many Models]] (related to) — A healthy open-source ecosystem underpins the world-of-many-models thesis.

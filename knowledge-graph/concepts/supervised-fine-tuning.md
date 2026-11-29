@@ -31,7 +31,7 @@ Training on curated input/output pairs (e.g. instruction/response) to change the
 ## Related Concepts
 
 - [[LoRA Fine-Tuning]] (related to) — LoRA is a parameter-efficient way to perform SFT
-- [[Reinforcement Learning from Human Feedback]] (prerequisite for) — The SFT model initializes and serves as reference for preference tuning
+- [[RLHF]] (prerequisite for) — The SFT model initializes and serves as reference for preference tuning
 - [[Rejection Sampling]] (uses) — SFT data can be generated via rejection sampling with verifiers
 - [[Reinforcement Learning]] (precedes) — SFT often serves as initialization before RL training
-- [[Transformer]] (related to) — Foundational concept in modern LLM development
+- [[Transformer Architecture]] (related to) — Foundational concept in modern LLM development

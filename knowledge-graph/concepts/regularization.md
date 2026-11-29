@@ -19,4 +19,4 @@ An additive penalty R(W) on model parameters that prevents overfitting by constr
 ## Related Concepts
 
 - [[Overfitting]] (contrasts with) — Regularization is the primary tool for preventing overfitting
-- [[Cross-Entropy Loss]] (related to) — Regularization is added to the data loss to form the total training objective
+- [[Binary Cross-Entropy]] (related to) — Regularization is added to the data loss to form the total training objective

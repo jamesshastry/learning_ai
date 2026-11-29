@@ -18,14 +18,16 @@ ImageNet Classification with Deep Convolutional Neural Networks (2012, NeurIPS 2
 
 ## Related Concepts
 
-- [[The Bitter Lesson]] (related to) — referenced in paper
+- [[Bitter Lesson]] (related to) — referenced in paper
 - [[ResNet]] (related to) — referenced in paper
-- [[Neural Networks]] (related to) — shared tags: deep-learning
-- [[Convolutional Filter]] (related to) — name overlap
-- [[Convolutional Neural Networks]] (related to) — shared tags: cnn, computer-vision, deep-learning
+- [[Neural Network]] (related to) — shared tags: deep-learning
+- [[Convolution]] (related to) — shared tags: computer-vision
+- [[Convolutional Neural Network]] (related to) — shared tags: cnn, computer-vision, deep-learning
 - [[Max Pooling]] (related to) — shared tags: computer-vision
+- [[Transfer Learning]] (related to) — shared tags: deep-learning
 - [[ImageNet]] (related to) — name overlap
-- [[Transformer Architecture with Attention]] (related to) — shared tags: deep-learning
+- [[Transformer Architecture]] (related to) — shared tags: deep-learning
+- [[Residual Connection]] (related to) — shared tags: deep-learning
 - [[End-to-End Robot Learning]] (related to) — shared tags: deep-learning
 - [[Diffusion Policy]] (related to) — shared tags: deep-learning
 - [[Transformer Policy]] (related to) — shared tags: deep-learning
@@ -39,14 +41,10 @@ ImageNet Classification with Deep Convolutional Neural Networks (2012, NeurIPS 2
 - [[RGB Image Representation]] (related to) — shared tags: computer-vision
 - [[Receptive Field]] (related to) — shared tags: computer-vision
 - [[Object Detection]] (related to) — shared tags: computer-vision
-- [[Residual Connection]] (related to) — shared tags: deep-learning
-- [[PointNet]] (related to) — shared tags: deep-learning
 - [[PointNet++]] (related to) — shared tags: deep-learning
 - [[Set Abstraction]] (related to) — shared tags: deep-learning
 - [[Symmetric Function]] (related to) — shared tags: deep-learning
 - [[3D Reconstruction]] (related to) — shared tags: computer-vision
-- [[Refinement Tuning]] (related to) — shared tags: deep-learning
-- [[Convolution]] (related to) — shared tags: computer-vision
 - [[Feature Map]] (related to) — shared tags: computer-vision
 - [[Semantic Segmentation]] (related to) — shared tags: computer-vision
 - [[R-CNN]] (related to) — shared tags: computer-vision

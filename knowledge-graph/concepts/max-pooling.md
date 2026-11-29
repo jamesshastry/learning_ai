@@ -27,5 +27,4 @@ An operation that downsamples feature maps by aggregating values over local spat
 ## Related Concepts
 
 - [[Convolutional Neural Network]] (part of) — Max pooling layers follow convolutional layers to reduce dimensions
-- [[Invariance]] (enables) — Pooling discards precise spatial position, implementing spatial invariance
-- [[Convolutional Neural Networks]] (part of) — Pooling layers are a standard CNN building block between conv layers
+- [[Invariance and Equivariance]] (enables) — Pooling discards precise spatial position, implementing spatial invariance

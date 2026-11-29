@@ -18,4 +18,4 @@ A clean log-linear relationship discovered between the volume of human egocentri
 
 ## Related Concepts
 
-- [[Neural Scaling Law]] (instance of) — The robotics analogue of the LLM neural scaling law, in video hours rather than text tokens.
+- [[Scaling Laws]] (instance of) — The robotics analogue of the LLM neural scaling law, in video hours rather than text tokens.

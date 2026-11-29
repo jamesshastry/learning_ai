@@ -24,5 +24,5 @@ A normalization technique that normalizes activations across the feature dimensi
 ## Related Concepts
 
 - [[Transformer Architecture]] (part of) — Layer normalization is applied after each sub-layer in the transformer
-- [[Residual Connections]] (related to) — Layer normalization is paired with residual connections in transformer blocks
+- [[Residual Connection]] (related to) — Layer normalization is paired with residual connections in transformer blocks
 - [[transformer_block]] (used in)

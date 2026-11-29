@@ -18,5 +18,5 @@ The simplest refinement strategy: the output becomes a concatenation of the LLM 
 
 ## Related Concepts
 
-- [[Refinement Tuning]] (instance of) — A specific way to perform refinement tuning.
-- [[LoRA]] (contrasts with) — Concatenates a new model alongside rather than merging it in.
+- [[Transfer Learning]] (instance of) — A specific way to perform refinement tuning.
+- [[LoRA Fine-Tuning]] (contrasts with) — Concatenates a new model alongside rather than merging it in.

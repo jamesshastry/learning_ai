@@ -18,4 +18,4 @@ The mathematical form governing how loss decreases with scale — L(N) = aN^(-b)
 
 ## Related Concepts
 
-- [[Chinchilla Scaling]] (part of) — Power laws are the functional form fit to isoFLOP optimal points
+- [[Compute-Optimal Training]] (part of) — Power laws are the functional form fit to isoFLOP optimal points

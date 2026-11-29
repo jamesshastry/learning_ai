@@ -24,4 +24,4 @@ KL(p||q) = sum_x p(x) log(p(x)/q(x)), an asymmetric measure of how bad it is to 
 
 - [[Reverse KL Divergence]] (related to) — Swapping arguments gives the mode-seeking reverse KL
 - [[DPO]] (related to) — DPO's beta equals the KL-penalty coefficient
-- [[Variational Autoencoder]] (part of) — KL divergence is the regularization term in the VAE loss function.
+- [[VAE]] (part of) — KL divergence is the regularization term in the VAE loss function.

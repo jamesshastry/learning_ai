@@ -21,10 +21,12 @@ Learning Transferable Visual Models From Natural Language Supervision (2021, ICM
 - [[AlexNet]] (related to) — referenced in paper
 - [[ResNet]] (related to) — referenced in paper
 - [[Attention Is All You Need]] (related to) — referenced in paper
-- [[GPT-3]] (related to) — referenced in paper
-- [[DDPM]] (related to) — referenced in paper
+- [[GPT-3 API]] (related to) — referenced in paper
+- [[Diffusion Models]] (related to) — referenced in paper
+- [[Invariance and Equivariance]] (related to) — shared tags: vision
 - [[Masked Language Modeling]] (related to) — name overlap
-- [[Computer-Use Agent]] (related to) — shared tags: multimodal
+- [[Large Language Model]] (related to) — name overlap
+- [[Computer Use Agent]] (related to) — shared tags: multimodal
 - [[Visual Grounding]] (related to) — shared tags: multimodal
 - [[Nemotron]] (related to) — shared tags: language
 - [[Unified Model Architecture]] (related to) — shared tags: multimodal
@@ -32,12 +34,11 @@ Learning Transferable Visual Models From Natural Language Supervision (2021, ICM
 - [[Self-Flow]] (related to) — shared tags: multimodal
 - [[Vision-Language Model]] (related to) — shared tags: multimodal
 - [[Robot Perception]] (related to) — shared tags: vision
-- [[Reactive World Model]] (related to) — shared tags: multimodal
+- [[World Model]] (related to) — shared tags: multimodal
 - [[Language-Conditioned Reward]] (related to) — shared tags: multimodal, language, clip
 - [[Visual Mesh]] (related to) — name overlap
 - [[Camera Matrix]] (related to) — shared tags: vision
 - [[Hand-Designed Visual Features]] (related to) — name overlap
-- [[Invariance and Equivariance]] (related to) — shared tags: vision
 - [[3D Representations]] (related to) — shared tags: vision
 - [[End-to-End Visuomotor Policy]] (related to) — shared tags: vision
 - [[Multimodal Fusion]] (related to) — shared tags: multimodal

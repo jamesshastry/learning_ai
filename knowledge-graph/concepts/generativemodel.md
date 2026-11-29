@@ -20,8 +20,8 @@ A model that learns a probability distribution p(x) over high-dimensional data a
 ## Related Concepts
 
 - [[VAE]] (subtypes)
-- [[GAN]] (subtypes)
-- [[diffusion_model]] (subtypes)
+- [[Generative Adversarial Network]] (subtypes)
+- [[Diffusion Models]] (subtypes)
 - [[normalizing_flow]] (subtypes)
 - [[stochastic_policy]] (used as)
-- [[dynamics_model]] (used as)
+- [[World Model]] (used as)

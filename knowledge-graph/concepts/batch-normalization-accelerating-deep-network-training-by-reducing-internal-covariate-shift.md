@@ -21,11 +21,14 @@ Batch Normalization: Accelerating Deep Network Training by Reducing Internal Cov
 - [[ResNet]] (related to) — referenced in paper
 - [[AlexNet]] (related to) — referenced in paper
 - [[Adam]] (related to) — referenced in paper
-- [[Neural Networks]] (related to) — shared tags: deep-learning
+- [[Neural Network]] (related to) — shared tags: deep-learning
 - [[Early Stopping]] (related to) — shared tags: regularization
-- [[Convolutional Neural Networks]] (related to) — shared tags: deep-learning
-- [[Transformer Architecture with Attention]] (related to) — shared tags: deep-learning
+- [[Convolutional Neural Network]] (related to) — shared tags: deep-learning
+- [[Transfer Learning]] (related to) — shared tags: deep-learning
+- [[Transformer Architecture]] (related to) — shared tags: deep-learning
+- [[Residual Connection]] (related to) — shared tags: deep-learning
 - [[Layer Normalization]] (related to) — shared tags: normalization
+- [[Pre-training]] (related to) — name overlap
 - [[Label Smoothing]] (related to) — shared tags: regularization
 - [[Compute-Optimal Training]] (related to) — name overlap
 - [[Load Balancing Loss]] (related to) — shared tags: regularization
@@ -41,24 +44,20 @@ Batch Normalization: Accelerating Deep Network Training by Reducing Internal Cov
 - [[Population-Based Training]] (related to) — name overlap
 - [[Mixed Precision Training]] (related to) — name overlap
 - [[Critical Batch Size]] (related to) — name overlap
-- [[Over-Training]] (related to) — name overlap
 - [[Training Data Composition]] (related to) — name overlap
-- [[Post-Training Data Types]] (related to) — name overlap
 - [[Multimodal Pre-Training]] (related to) — name overlap
 - [[End-to-End Robot Learning]] (related to) — shared tags: deep-learning
 - [[Diffusion Policy]] (related to) — shared tags: deep-learning
 - [[Transformer Policy]] (related to) — shared tags: deep-learning
+- [[Distribution Shift]] (related to) — name overlap
 - [[Covariate Shift]] (related to) — name overlap
 - [[Concept Shift]] (related to) — name overlap
 - [[Training Loop]] (related to) — name overlap
 - [[Target Network]] (related to) — shared tags: deep-learning
 - [[Deep Q-Network]] (related to) — shared tags: deep-learning
-- [[Residual Connection]] (related to) — shared tags: deep-learning
-- [[PointNet]] (related to) — shared tags: deep-learning
 - [[PointNet++]] (related to) — shared tags: deep-learning
 - [[Set Abstraction]] (related to) — shared tags: deep-learning
 - [[Symmetric Function]] (related to) — shared tags: deep-learning
-- [[Refinement Tuning]] (related to) — shared tags: deep-learning
 - [[Search-Augmented Training]] (related to) — name overlap
 - [[Tulu 3 Post-Training Recipe]] (related to) — name overlap
 - [[Data Mixing for Post-Training]] (related to) — name overlap

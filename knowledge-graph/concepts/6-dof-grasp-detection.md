@@ -18,5 +18,5 @@ A grasping paradigm (Mousavian et al., CVPR 2019) where a grasp is parameterized
 
 ## Related Concepts
 
-- [[Point Cloud]] (part of) — Point clouds are the input representation for 6-DoF grasp detection, providing the 3D geometry needed for arbitrary approach-angle scoring.
+- [[3D Representations]] (part of) — Point clouds are the input representation for 6-DoF grasp detection, providing the 3D geometry needed for arbitrary approach-angle scoring.
 - [[Dex-Net 4-DoF Grasp Detection]] (contrasts with) — 6-DoF grasping generalizes 4-DoF by removing the planar assumption and requiring full 3D orientation estimation.

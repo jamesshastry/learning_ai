@@ -18,5 +18,5 @@ A cutoff level applied to the recovered signal that decides whether an object is
 
 ## Related Concepts
 
-- [[Frequency Filtering]] (related to) — Applied to the inverse-transformed, filtered signal to declare a detection.
+- [[Pseudo-Spectral Method with Filtering]] (related to) — Applied to the inverse-transformed, filtered signal to declare a detection.
 - [[Radar Detection]] (part of) — Provides the yes/no criterion for whether a target was detected.

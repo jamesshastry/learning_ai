@@ -18,5 +18,5 @@ An explicit scheme derived from a Taylor expansion of the solution one step into
 
 ## Related Concepts
 
-- [[CFL Number]] (related to) — The scheme contains both the CFL number and its square.
+- [[CFL Condition]] (related to) — The scheme contains both the CFL number and its square.
 - [[Numerical Stability]] (related to) — Its artificial diffusion stabilizes the stepping.

@@ -18,5 +18,5 @@ The entity imbued with intelligence through algorithmic structure that takes obs
 
 ## Related Concepts
 
-- [[Environment]] (related to) — The agent interacts with and is embedded in an environment.
+- [[State Space]] (related to) — The agent interacts with and is embedded in an environment.
 - [[Policy]] (related to) — The agent executes a learned policy to decide actions.

@@ -18,7 +18,7 @@ An assessment of a company's traceability, evals, harness design, and model post
 
 ## Related Concepts
 
-- [[Traceability]] (component of) — wish one
+- [[Traceable Output]] (component of) — wish one
 - [[Product-Eval-Training Surface Convergence]] (component of) — wish two
 - [[Primitives Over Flows]] (component of) — wish three
 - [[Open-Weight Readiness]] (component of) — wish four

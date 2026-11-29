@@ -18,5 +18,5 @@ The representation of each coefficient function (multiplying a derivative term) 
 
 ## Related Concepts
 
-- [[Differentiation in Fourier Space]] (prerequisite for) — Expanding coefficients enables building the operator matrix in Fourier space.
+- [[Chebyshev Differentiation Matrix]] (prerequisite for) — Expanding coefficients enables building the operator matrix in Fourier space.
 - [[Floquet-Fourier-Hill Method]] (part of) — It is the first step of the method.

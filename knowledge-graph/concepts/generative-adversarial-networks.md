@@ -21,12 +21,14 @@ Generative Adversarial Networks (2014, NeurIPS 2014). Seminal paper in foundatio
 - [[Constitutional AI]] (related to) — referenced in paper
 - [[InstructGPT]] (related to) — referenced in paper
 - [[AlexNet]] (related to) — referenced in paper
-- [[Neural Networks]] (related to) — shared tags: deep-learning
+- [[Neural Network]] (related to) — shared tags: deep-learning
 - [[Generative AI]] (related to) — name overlap
-- [[Convolutional Neural Networks]] (related to) — shared tags: deep-learning
-- [[Transformer Architecture with Attention]] (related to) — shared tags: deep-learning
+- [[Convolutional Neural Network]] (related to) — shared tags: deep-learning
+- [[Transfer Learning]] (related to) — shared tags: deep-learning
+- [[Transformer Architecture]] (related to) — shared tags: deep-learning
+- [[Residual Connection]] (related to) — shared tags: deep-learning
 - [[Diffusion Models]] (related to) — shared tags: generative-models
-- [[Variational Autoencoder]] (related to) — shared tags: generative-models
+- [[VAE]] (related to) — shared tags: generative-models
 - [[KL Divergence]] (related to) — shared tags: generative-models
 - [[Generative vs Pre-Recorded Computing]] (related to) — name overlap
 - [[Adversarial Diffusion Distillation]] (related to) — name overlap
@@ -36,23 +38,19 @@ Generative Adversarial Networks (2014, NeurIPS 2014). Seminal paper in foundatio
 - [[Target Network]] (related to) — shared tags: deep-learning
 - [[Deep Q-Network]] (related to) — shared tags: deep-learning
 - [[Reparameterization Trick]] (related to) — shared tags: generative-models
-- [[Residual Connection]] (related to) — shared tags: deep-learning
-- [[PointNet]] (related to) — shared tags: deep-learning
 - [[PointNet++]] (related to) — shared tags: deep-learning
 - [[Set Abstraction]] (related to) — shared tags: deep-learning
 - [[Symmetric Function]] (related to) — shared tags: deep-learning
-- [[Refinement Tuning]] (related to) — shared tags: deep-learning
 - [[Adversarial Domain Classifier (DANN)]] (related to) — shared tags: adversarial-training
 - [[generative_model]] (related to) — shared tags: generative-models
-- [[latent_variable]] (related to) — shared tags: generative-models
-- [[autoencoder]] (related to) — shared tags: generative-models
+- [[Latent Space]] (related to) — shared tags: generative-models
+- [[Autoencoder]] (related to) — shared tags: generative-models
 - [[denoising_autoencoder]] (related to) — shared tags: generative-models
 - [[Generative Adversarial Network]] (related to) — shared tags: generative-models, adversarial-training
 - [[conditional_generation]] (related to) — shared tags: generative-models
 - [[stochastic_policy]] (related to) — shared tags: generative-models
 - [[Generative Agents]] (related to) — name overlap
 - [[Adversarial Web Agent Attacks]] (related to) — name overlap
-- [[Latent Space]] (related to) — shared tags: generative-models
 - [[CycleGAN]] (related to) — shared tags: generative-models
 - [[Density Estimation]] (related to) — shared tags: generative-models
 - [[Adversarial Attack]] (related to) — name overlap

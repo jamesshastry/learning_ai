@@ -34,4 +34,4 @@ A starting solution vector supplied to an iterative solver; when time stepping, 
 - [[Local Minimum]] (related to) — Determines which local minimum the iteration settles into.
 - [[solve_bvp]] (related to) — A good initial guess is critical for solve_bvp to converge on hard problems.
 - [[Nonlinear Eigenvalue Problem]] (prerequisite for) — Strongly nonlinear eigenvalue solutions require a good guess to be found.
-- [[Iterative Solvers]] (part of) — One of several options (with tolerance, iterations, preconditioners) for these solvers.
+- [[Iterative Methods]] (part of) — One of several options (with tolerance, iterations, preconditioners) for these solvers.

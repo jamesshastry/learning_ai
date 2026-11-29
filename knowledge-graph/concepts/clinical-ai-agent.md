@@ -19,4 +19,4 @@ Oracle's deployed healthcare product that listens to consented doctor-patient co
 ## Related Concepts
 
 - [[Multi-Agent Orchestrator]] (component of) — The orchestrator is described as one of the key components of the product.
-- [[Semantic Knowledge Graph]] (enabled by) — Domain nuance frontier models lack is encoded in a semantic knowledge graph and data layer.
+- [[Semantic and Metadata Readiness]] (enabled by) — Domain nuance frontier models lack is encoded in a semantic knowledge graph and data layer.

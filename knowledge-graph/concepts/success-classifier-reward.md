@@ -18,4 +18,4 @@ Training a classifier R_theta(s,a,s') to predict binary success labels y_i in {0
 
 ## Related Concepts
 
-- [[Supervised Reward Learning]] (related to) — Binary-label variant of supervised reward learning
+- [[Reward Model]] (related to) — Binary-label variant of supervised reward learning

@@ -19,4 +19,4 @@ A built-in Python optimization command that searches for a function's minimum us
 ## Related Concepts
 
 - [[Gradient Descent]] (related to) — Performs iterative downhill search in line with gradient descent but is more advanced.
-- [[Least Squares Curve Fitting]] (example of) — Used to fit a parametric curve by minimizing least-square error.
+- [[Least-Squares Fitting]] (example of) — Used to fit a parametric curve by minimizing least-square error.

@@ -24,5 +24,4 @@ A technique that draws values directly between data points rather than fitting a
 
 - [[Polynomial Interpolation]] (related to) — Polynomial fits and splines are built to provide interpolation values.
 - [[Cubic Spline]] (related to) — Splines produce smooth interpolated values between data points.
-- [[Spline]] (related to) — interp1d with kind cubic is equivalent to a spline.
 - [[Least-Squares Fitting]] (contrasts with) — Interpolation passes between data points instead of fitting a model.

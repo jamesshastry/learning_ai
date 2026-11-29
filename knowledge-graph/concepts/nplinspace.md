@@ -19,4 +19,4 @@ A NumPy function that generates evenly spaced points over an interval by specify
 ## Related Concepts
 
 - [[np.arange]] (contrasts with) — linspace fixes the number of points while arange fixes the step size.
-- [[Matplotlib pyplot]] (related to) — Commonly used to build the x-values that are then plotted.
+- [[Matplotlib]] (related to) — Commonly used to build the x-values that are then plotted.

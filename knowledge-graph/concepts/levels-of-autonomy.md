@@ -1,12 +1,9 @@
 ---
-aliases: ["L2", "square-integrable functions", "L3", "L4", "five levels of driving automation"]
-tags: [l2-space, signal-decomposition, autonomy, human-agent-interaction, system-design]
+aliases: ["L2", "L3", "L4", "five levels of driving automation"]
+tags: [autonomy, human-agent-interaction, system-design]
 type: concept
-first_seen: scientific-computing/72
+first_seen: agentic-ai-summit-2026/78
 sources:
-  - course: scientific-computing
-    lecture: "72"
-    timestamps: ["05:49", "09:42", "11:21"]
   - course: agentic-ai-summit-2026
     lecture: "78"
     timestamps: ["04:04"]
@@ -17,10 +14,4 @@ The autonomous-driving gradation from no automation to full autonomy, mapped ont
 
 ## Key Points from Sources
 
-- **scientific-computing Lecture 72**
 - **agentic-ai-summit-2026 Lecture 78**
-
-## Related Concepts
-
-- [[Nested Subspaces]] (related to) — The union of all subspaces spans L2 space as their scales go to infinity.
-- [[Orthonormal Basis]] (related to) — The mother wavelet generates a complete orthonormal basis for L2.

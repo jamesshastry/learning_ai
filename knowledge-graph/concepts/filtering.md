@@ -25,4 +25,4 @@ Three canonical implementations: Bayesian filter (general, nonparametric), Kalma
 - [[Probabilistic State Estimation]] (part of) — Filtering is the recursive algorithm that solves temporal Bayesian state estimation.
 - [[Object Tracking]] (enables) — The Kalman filter predict-update cycle is the classical engine for object trackers.
 - [[SLAM]] (enables) — EKF-SLAM applies the Kalman filter to the high-dimensional joint pose-map state.
-- [[Markov Property]] (prerequisite for) — The recursive predict step is valid only when the state satisfies the Markov property.
+- [[Markov Assumption]] (prerequisite for) — The recursive predict step is valid only when the state satisfies the Markov property.

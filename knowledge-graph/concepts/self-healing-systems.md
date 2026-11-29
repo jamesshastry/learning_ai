@@ -20,4 +20,4 @@ AI systems designed to automatically detect, diagnose, and resolve issues or bug
 
 - [[Closed-Loop System (AI-Native Company)]] (enabled by) — Closed-loop systems provide the necessary feedback for self-healing capabilities.
 - [[Memory Systems (Agentic Systems)]] (enabled by) — Memory systems provide the knowledge for agents to diagnose and fix issues.
-- [[Agentic System]] (enabled by) — Self-healing is a core capability enabled by robust agentic systems.
+- [[Agentic Computing]] (enabled by) — Self-healing is a core capability enabled by robust agentic systems.

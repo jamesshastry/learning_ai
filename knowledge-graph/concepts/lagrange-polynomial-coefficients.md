@@ -24,5 +24,5 @@ A compact, indicator-function-style representation (N_i, N_j, ...) that equals o
 
 - [[Indicator Function]] (composes) — Its coefficients are indicator functions equal to one at their own point and zero elsewhere.
 - [[Polynomial Interpolation]] (example of) — Provides an efficient alternative to solving an N-by-N system for the coefficients.
-- [[Finite Element]] (related to) — Provides a direct way to represent simplex elements without re-solving.
-- [[Ax = b System]] (related to) — Equivalent to explicitly inverting the small linear system for the coefficients.
+- [[Finite Element Method]] (related to) — Provides a direct way to represent simplex elements without re-solving.
+- [[Solving Ax = b]] (related to) — Equivalent to explicitly inverting the small linear system for the coefficients.

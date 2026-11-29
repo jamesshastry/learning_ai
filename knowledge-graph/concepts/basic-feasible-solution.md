@@ -23,5 +23,5 @@ A feasible solution formed by setting the n-M non-basic variables to zero, leavi
 ## Related Concepts
 
 - [[Fundamental Theorem of Linear Programming]] (part of) — Its existence is guaranteed by the fundamental theorem.
-- [[Simplex Method]] (related to) — The method advances from one basic feasible solution to the next.
+- [[Simplex Element]] (related to) — The method advances from one basic feasible solution to the next.
 - [[Optimality Condition]] (prerequisite for) — A basic feasible solution meeting the reduced-cost condition is optimal.

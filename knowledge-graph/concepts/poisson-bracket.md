@@ -18,4 +18,4 @@ A combination of x and y derivatives arising in the vorticity and stream functio
 
 ## Related Concepts
 
-- [[Derivative Matrices]] (related to) — Computed entirely through the B and C derivative matrix multiplies.
+- [[Chebyshev Differentiation Matrix]] (related to) — Computed entirely through the B and C derivative matrix multiplies.

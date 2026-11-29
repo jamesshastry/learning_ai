@@ -18,4 +18,4 @@ A pipeline for generating reusable mock applications together with tasks, initia
 
 ## Related Concepts
 
-- [[Computer-Use Agent]] (enables) — It supplies resettable interactive environments and scored rollouts.
+- [[Computer Use Agent]] (enables) — It supplies resettable interactive environments and scored rollouts.

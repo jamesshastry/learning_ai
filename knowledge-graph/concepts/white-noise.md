@@ -22,5 +22,5 @@ Random signal corruption from an entire spectrum of electromagnetic energy that 
 
 ## Related Concepts
 
-- [[Frequency Filtering]] (contrasts with) — Frequency filtering is designed to strip away this noise.
+- [[Pseudo-Spectral Method with Filtering]] (contrasts with) — Frequency filtering is designed to strip away this noise.
 - [[Averaging Over Realizations]] (prerequisite for) — Its zero mean is the property that makes averaging effective.

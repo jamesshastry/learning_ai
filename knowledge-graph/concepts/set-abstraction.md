@@ -20,4 +20,3 @@ The fundamental building block of PointNet++. Given N input points in Euclidean 
 
 - [[PointNet++]] (part of) — Set abstraction layers are stacked to form the PointNet++ architecture.
 - [[Farthest Point Sampling]] (part of) — FPS is the sampling sub-step within set abstraction.
-- [[PointNet]] (part of) — A local PointNet is applied within each neighborhood in the grouping+encoding sub-step.

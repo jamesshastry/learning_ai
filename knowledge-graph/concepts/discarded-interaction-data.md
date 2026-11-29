@@ -18,4 +18,4 @@ The vast volume of agent-generated tokens representing real work that people act
 
 ## Related Concepts
 
-- [[Traceability]] (requires) — the data is worthless unless captured in full
+- [[Traceable Output]] (requires) — the data is worthless unless captured in full

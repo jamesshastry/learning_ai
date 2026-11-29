@@ -33,6 +33,6 @@ Running AI workloads without surrendering enterprise data to model providers. Th
 - [[Context Loop Wars]] (part of) — Sovereign AI is the nation-state level manifestation of context loop competition.
 - [[Compute Fungibility]] (related to) — Lack of compute fungibility makes sovereign AI deployment more challenging.
 - [[GPUs Are the New Mainframe]] (enabled by) — owning GPU capacity is what makes local, sovereign inference possible
-- [[Data Governance for Agents]] (component of) — both concern who may see enterprise data once agents are in the loop
+- [[Runtime Access Control for Agents]] (component of) — both concern who may see enterprise data once agents are in the loop
 - [[Own vs. Rent Framework]] (operationalized by) — the framework is how a company decides where on the sovereignty spectrum each capability sits
 - [[Not Your Weights, Not Your Product]] (summarized by) — the slogan compressing the sovereignty argument

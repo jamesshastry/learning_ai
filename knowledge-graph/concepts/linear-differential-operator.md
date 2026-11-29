@@ -23,5 +23,5 @@ A linear operator L, typically built from differential components (derivatives) 
 ## Related Concepts
 
 - [[Eigenvalue Problem]] (composes) — A linear operator acting on an eigenfunction produces the eigenvalue problem.
-- [[Differentiation Matrix]] (related to) — Discretizing the operator replaces its derivatives with matrices.
+- [[Chebyshev Differentiation Matrix]] (related to) — Discretizing the operator replaces its derivatives with matrices.
 - [[Sturm-Liouville Problem]] (related to) — Sturm-Liouville-type operators are a restricted class with analytic spectra.

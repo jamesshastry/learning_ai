@@ -20,4 +20,4 @@ Cognizant AI Lab's configuration-driven multi-agent framework. Agents, coded too
 
 - [[AAOSA]] (component of) — AAOSA is the prompting infrastructure layered on Neuro SAN networks
 - [[Sly Data]] (component of) — sly data is Neuro SAN's out-of-band credential channel
-- [[Agentic Web]] (enables) — config-driven agents can trivially call other agent systems as tools
+- [[Internet of AI Agents]] (enables) — config-driven agents can trivially call other agent systems as tools

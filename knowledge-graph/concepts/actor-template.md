@@ -22,7 +22,7 @@ The policy network pi_theta that is updated via the policy gradient in actor-cri
 
 ## Related Concepts
 
-- [[Critic Network]] (related to) — The critic provides advantage estimates to train the actor
+- [[Value Function]] (related to) — The critic provides advantage estimates to train the actor
 - [[Advantage Function]] (related to) — The actor gradient is weighted by the advantage from the critic
 - [[Agent Substrate]] (component of) — templates are the unit substrate admins create and the controller pre-warms
 - [[Runtime Class]] (extends) — templates select sandbox tech the way Kubernetes runtime classes do

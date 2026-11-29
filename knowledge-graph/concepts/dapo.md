@@ -24,4 +24,4 @@ A GRPO follow-up that gives every token equal contribution by normalizing by the
 
 - [[Group Relative Policy Optimization]] (related to) — Modifies GRPO's length normalization
 - [[DrGRPO]] (related to) — Alternative fix to the same length bias
-- [[GRPO]] (variant of) — DAPO modifies GRPO's clipping mechanism
+- [[Group Relative Policy Optimization]] (variant of) — DAPO modifies GRPO's clipping mechanism

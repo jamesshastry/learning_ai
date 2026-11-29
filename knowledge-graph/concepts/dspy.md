@@ -18,5 +18,5 @@ A programming framework for building compound AI systems where developers declar
 
 ## Related Concepts
 
-- [[Compound AI Systems]] (enables) — DSPy provides the programming abstraction for building compound AI systems.
+- [[Hybrid Agent System]] (enables) — DSPy provides the programming abstraction for building compound AI systems.
 - [[MePro Optimizer]] (contains) — MePro is one of several optimizers available in DSPy.

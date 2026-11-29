@@ -24,6 +24,6 @@ A neural network trained to approximate the Δt-lag flow map of an autonomous in
 
 - [[Error Accumulation]] (enabled by) — recursive self-feeding of predictions is what compounds per-step error
 - [[Hierarchical Multiscale Time Stepper]] (component of) — several such networks at different Δt are the building blocks of the hierarchy
-- [[Feed-Forward Neural Network]] (composes) — The stepper is implemented as a feed-forward neural network.
+- [[Feed-Forward Neural Network Architecture]] (composes) — The stepper is implemented as a feed-forward neural network.
 - [[Numerical Time Stepper]] (contrasts with) — Learns the update from data instead of from the governing equations.
 - [[Time-Stepping as Curve Fitting]] (example of) — The stepper is a concrete instance of regression on time-shifted data.

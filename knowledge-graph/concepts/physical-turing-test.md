@@ -18,4 +18,4 @@ Fan's endgame criterion for robotics: across a wide range of tasks, an observer 
 
 ## Related Concepts
 
-- [[Physical Auto-Research]] (benchmark for) — The physical Turing test is the target that both foundation and agentic robot scaling are aimed at.
+- [[Auto Research]] (benchmark for) — The physical Turing test is the target that both foundation and agentic robot scaling are aimed at.

@@ -19,4 +19,4 @@ Small models (1B–2B parameters rather than very large ones) embedded with a do
 ## Related Concepts
 
 - [[Knowledge Representation of Domain Expertise]] (enabled by) — the domain encoding is what gets embedded into the small model
-- [[Token Maximizing]] (enables) — filtering junk results cuts the tokens an agent burns per task
+- [[Token Efficiency]] (enables) — filtering junk results cuts the tokens an agent burns per task

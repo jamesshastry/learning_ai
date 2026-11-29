@@ -18,6 +18,6 @@ A reward function defined as the dot product between visual and text feature emb
 
 ## Related Concepts
 
-- [[Supervised Reward Learning]] (related to) — VLM reward is a form of learned reward using multimodal pretraining
+- [[Reward Model]] (related to) — VLM reward is a form of learned reward using multimodal pretraining
 - [[Keypoint-Based Reward]] (related to) — Both replace manually designed rewards with learned representations
 - [[Inverse Reinforcement Learning]] (contrasts with) — Language reward uses pretrained VLM rather than expert demonstrations

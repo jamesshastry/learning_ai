@@ -22,6 +22,6 @@ The error from representing numbers in finite (double) precision, roughly 16 dec
 
 ## Related Concepts
 
-- [[Truncation Error]] (contrasts with) — Roundoff grows as Δt shrinks while truncation shrinks, defining a trade-off.
+- [[Taylor Series Error Analysis]] (contrasts with) — Roundoff grows as Δt shrinks while truncation shrinks, defining a trade-off.
 - [[Optimal Step Size]] (prerequisite for) — The growth of roundoff at small Δt is what creates an optimal step size.
-- [[Local Truncation Error]] (contrasts with) — Truncation error shrinks with delta t while round-off grows, giving a tradeoff.
+- [[Accuracy and Stability]] (contrasts with) — Truncation error shrinks with delta t while round-off grows, giving a tradeoff.

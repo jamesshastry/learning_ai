@@ -19,5 +19,5 @@ An operator that linearizes the flow of a dynamical system on the space of obser
 ## Related Concepts
 
 - [[Observables]] (related to) — Acts on a set of observables rather than the raw state variables.
-- [[Dynamic Mode Decomposition (DMD)]] (related to) — Koopman generalizes DMD by fitting a linear model in the observable space.
+- [[Dynamic Mode Decomposition]] (related to) — Koopman generalizes DMD by fitting a linear model in the observable space.
 - [[Koopman Linearization Theorem]] (composes) — The operator realizes the linear evolution guaranteed by the theorem.

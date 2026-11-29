@@ -18,4 +18,4 @@ A scaling axis for robot policies in which task performance rises reliably as th
 
 ## Related Concepts
 
-- [[Neural Scaling Law]] (extends) — Adds context length as a scaling dimension alongside compute and data.
+- [[Scaling Laws]] (extends) — Adds context length as a scaling dimension alongside compute and data.

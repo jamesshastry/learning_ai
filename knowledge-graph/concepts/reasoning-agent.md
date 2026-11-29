@@ -23,5 +23,5 @@ An agent that uses LLMs not just to generate actions but to reason before acting
 ## Related Concepts
 
 - [[ReAct]] (foundation of) — ReAct is the primary implementation paradigm for reasoning agents.
-- [[Long-Term Memory]] (enables) — Reasoning agents can reflect and build persistent memory.
+- [[Memory Systems (Agentic Systems)]] (enables) — Reasoning agents can reflect and build persistent memory.
 - [[Micro-Worlds Hypothesis]] (contrasts with) — code is the one privileged, uniform world where language agents already work

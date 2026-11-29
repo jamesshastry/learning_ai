@@ -18,5 +18,5 @@ An iterative imitation learning algorithm that fixes behavior cloning's distribu
 
 ## Related Concepts
 
-- [[Behavior Cloning]] (contrasts with) — DAgger improves on BC by aggregating expert-labeled data from learner rollouts
+- [[Imitation Learning]] (contrasts with) — DAgger improves on BC by aggregating expert-labeled data from learner rollouts
 - [[Distribution Shift]] (related to) — DAgger directly targets the covariate shift that BC suffers from

@@ -18,5 +18,5 @@ The probability distribution over full trajectories τ = (s_0, a_0, s_1, a_1, ..
 
 ## Related Concepts
 
-- [[Policy Gradient Theorem]] (central to) — The trajectory distribution is the distribution over which the policy gradient expectation is taken
+- [[Policy Gradients]] (central to) — The trajectory distribution is the distribution over which the policy gradient expectation is taken
 - [[Log-Derivative Trick]] (applied to) — The log-derivative trick is applied to p_θ(τ) to derive the gradient estimator

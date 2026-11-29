@@ -19,4 +19,4 @@ A set of strategies where no player can improve by unilaterally deviating. In tw
 ## Related Concepts
 
 - [[Exploitability]] (measured by) — Exploitability = 0 means the strategy is a minimax equilibrium
-- [[Self-Play]] (converges to) — Sound self-play converges to minimax equilibrium in 2p0s games
+- [[Recursive Self-Improvement]] (converges to) — Sound self-play converges to minimax equilibrium in 2p0s games

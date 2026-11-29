@@ -19,4 +19,4 @@ An L1 sparsity-promoting regression method (available in sklearn.linear_model) w
 ## Related Concepts
 
 - [[L1 Norm Minimization]] (example of) — LASSO is a concrete algorithm that performs L1 norm minimization.
-- [[Regularization Hyperparameter]] (related to) — Its sparsity level is set by a tunable regularization parameter.
+- [[Sparsity-Promotion Hyperparameter]] (related to) — Its sparsity level is set by a tunable regularization parameter.

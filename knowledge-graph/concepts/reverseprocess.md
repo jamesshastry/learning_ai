@@ -19,5 +19,5 @@ In a diffusion model, the learned Markov chain p_theta(x_{k-1}|x_k) that iterati
 
 ## Related Concepts
 
-- [[diffusion_model]] (part of)
+- [[Diffusion Models]] (part of)
 - [[forward_process]] (reverses)

@@ -20,4 +20,4 @@ The formulation of state estimation as inference in a Hidden Markov Model (HMM) 
 
 - [[Filtering]] (enables) — Temporal inference p(s_t | o_{0:t}) is computed recursively via the predict-update filtering equations.
 - [[State Estimation]] (part of) — Probabilistic framing is the mathematical backbone of state estimation.
-- [[Markov Property]] (prerequisite for) — The HMM structure assumes the Markov property — s_t is conditionally independent of o_{0:t-1} given s_{t-1}.
+- [[Markov Assumption]] (prerequisite for) — The HMM structure assumes the Markov property — s_t is conditionally independent of o_{0:t-1} given s_{t-1}.

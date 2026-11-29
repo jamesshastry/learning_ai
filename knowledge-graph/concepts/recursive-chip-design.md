@@ -18,5 +18,5 @@ The emerging practice of using current AI models to design the next generation o
 
 ## Related Concepts
 
-- [[Heterogeneous Compute]] (enables) — AI can co-optimize model architecture and chip design for the most efficient hardware.
+- [[Hardware Heterogeneity]] (enables) — AI can co-optimize model architecture and chip design for the most efficient hardware.
 - [[Compute Supply Chain Resilience]] (related to) — Faster chip design cycles could help diversify the supply chain.

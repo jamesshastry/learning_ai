@@ -22,5 +22,5 @@ Issuing multiple tool calls within a single agent turn to cut end-to-end latency
 
 ## Related Concepts
 
-- [[Tool Calling]] (related to) — Parallelism reduces turns when calls have no dependency on one another.
+- [[Function Calling]] (related to) — Parallelism reduces turns when calls have no dependency on one another.
 - [[Multi-Turn Agentic RL]] (extends) — a behavior that emerges within multi-turn agent rollouts under RL

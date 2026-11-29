@@ -19,5 +19,5 @@ A global strategy that discretizes the entire boundary value problem across the 
 ## Related Concepts
 
 - [[Finite Difference Approximation]] (prerequisite for) — Direct solve relies on finite differences to discretize the derivatives.
-- [[Linear System (Ax = b)]] (composes) — The discretized BVP is assembled into an Ax = b system.
+- [[Solving Ax = b]] (composes) — The discretized BVP is assembled into an Ax = b system.
 - [[Shooting Method]] (contrasts with) — Solves the whole domain at once instead of marching from one boundary.

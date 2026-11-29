@@ -18,5 +18,5 @@ Automatically creating diverse simulated environments using generative AI or pro
 
 ## Related Concepts
 
-- [[Digital Twin]] (part of) — Digital twin creation is one automated environment generation approach
-- [[Reality Gap]] (related to) — Diverse generated environments help bridge the reality gap via domain randomization
+- [[Digital Cousins]] (part of) — Digital twin creation is one automated environment generation approach
+- [[Scene-to-Real Gap]] (related to) — Diverse generated environments help bridge the reality gap via domain randomization

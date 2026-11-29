@@ -18,5 +18,5 @@ Training many SHRED models on different random three-sensor subsets of the avail
 
 ## Related Concepts
 
-- [[Compressive SHRED]] (composes) — Each ensemble member is an independently trained SHRED model.
+- [[SHRED]] (composes) — Each ensemble member is an independently trained SHRED model.
 - [[Proper Orthogonal Decomposition]] (component of) — The mean and standard deviation are formed on the POD coefficients, then decompressed.

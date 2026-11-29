@@ -20,4 +20,4 @@ The second module in the staged robotic pipeline. Builds models of the robot's d
 
 - [[Staged Robotic Pipeline]] (part of) — Second stage of the classical pipeline
 - [[State Estimation]] (related to) — Receives state estimates as input
-- [[Planning]] (enables) — Models and predictions feed the planning stage
+- [[symbolic_planning]] (enables) — Models and predictions feed the planning stage

@@ -22,6 +22,6 @@ SGLang's tiered KV cache design that moves cache from HBM down to DRAM and onwar
 
 ## Related Concepts
 
-- [[Prefill Disaggregation]] (enables) — the same abstraction carries KV movement between prefill and decode instances
+- [[Prefill-Decode Disaggregation]] (enables) — the same abstraction carries KV movement between prefill and decode instances
 - [[vLLM]] (component of) — core mechanism for multi-turn agent session performance
 - [[SGLang]] (component of) — shipped as part of the SGLang runtime

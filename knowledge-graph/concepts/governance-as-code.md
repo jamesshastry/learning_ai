@@ -18,4 +18,4 @@ Embedding a composed governance plan into a versioned, configurable set of code 
 
 ## Related Concepts
 
-- [[Governing Harness]] (enables) — the code is installed and enforced in the harness where the agent runs
+- [[Agent Harness]] (enables) — the code is installed and enforced in the harness where the agent runs

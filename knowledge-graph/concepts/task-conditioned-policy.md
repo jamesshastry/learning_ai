@@ -21,6 +21,6 @@ A policy that maps state and task specification to action: a_t ~ pi(a_t | s_t, c
 
 - [[Policy]] (broader)
 - [[Task Index Conditioning]] (instantiated by)
-- [[Goal-Conditioned Policy]] (instantiated by)
+- [[Goal-Conditioned Reinforcement Learning]] (instantiated by)
 - [[Language-Conditioned Policy]] (instantiated by)
 - [[Latent-Conditioned Policy]] (instantiated by)

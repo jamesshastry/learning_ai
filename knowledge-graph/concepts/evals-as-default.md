@@ -18,5 +18,5 @@ The platform posture of removing the friction that makes teams defer evals until
 
 ## Related Concepts
 
-- [[Tracing from Day Zero]] (component of) — the first of the two friction points Uber removed
+- [[Agent Observability]] (component of) — the first of the two friction points Uber removed
 - [[Starter Kit Evaluators]] (component of) — the second of the two friction points Uber removed

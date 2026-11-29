@@ -26,6 +26,6 @@ Boundary conditions assumed by the FFT in which the domain wraps around, so a fe
 
 ## Related Concepts
 
-- [[Spatial Grid]] (related to) — They link the edge grid points, wrapping the domain around on itself.
-- [[Derivative Matrix]] (related to) — Realized through corner entries of the derivative matrices.
-- [[Fast Fourier Transform (FFT)]] (prerequisite for) — The FFT inherently assumes a periodic domain, enabling its use here.
+- [[Collocation Grid]] (related to) — They link the edge grid points, wrapping the domain around on itself.
+- [[Chebyshev Differentiation Matrix]] (related to) — Realized through corner entries of the derivative matrices.
+- [[Fast Fourier Transform]] (prerequisite for) — The FFT inherently assumes a periodic domain, enabling its use here.

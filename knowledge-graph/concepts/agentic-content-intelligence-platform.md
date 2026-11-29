@@ -19,4 +19,4 @@ Siteimprove's platform, released last year, organized around four agent pillars:
 ## Related Concepts
 
 - [[Auto-Remediation Agent]] (component of) — auto-remediation sits inside the accessibility pillar
-- [[Model Context Protocol Server]] (enabled by) — the MCP server exposes the platform's agents to external AI tools
+- [[Model Context Protocol]] (enabled by) — the MCP server exposes the platform's agents to external AI tools

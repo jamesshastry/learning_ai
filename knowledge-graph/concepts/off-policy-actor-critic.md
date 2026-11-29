@@ -20,4 +20,4 @@ An actor-critic variant that stores transitions in a replay buffer and reuses th
 
 - [[Replay Buffer]] (related to) — Off-policy actor-critic uses a replay buffer to reuse past transitions
 - [[Actor-Critic]] (contrasts with) — On-policy actor-critic discards data after each update; off-policy reuses it
-- [[State Distribution Mismatch]] (related to) — Buffered states do not follow current pi_theta; accepted as wider state coverage
+- [[Distribution Shift]] (related to) — Buffered states do not follow current pi_theta; accepted as wider state coverage

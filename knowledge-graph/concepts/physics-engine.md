@@ -20,4 +20,4 @@ Software that computes forces, torques, contacts, and state transitions under ph
 
 - [[Contact and Collision]] (part of) — Contact/collision solving is the central computation in physics engines
 - [[Rigid Body]] (prerequisite for) — Most physics engines assume rigid body dynamics
-- [[Reality Gap]] (related to) — Imperfect physics modeling causes the sim-to-real reality gap
+- [[Scene-to-Real Gap]] (related to) — Imperfect physics modeling causes the sim-to-real reality gap

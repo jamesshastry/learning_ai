@@ -19,5 +19,5 @@ A 2D array of shape [W, H] where each element stores the scalar distance d from 
 ## Related Concepts
 
 - [[Camera Intrinsic Matrix]] (related to) — K is required to back-project depth pixels into 3D coordinates.
-- [[Point Cloud]] (enables) — Depth images are a primary source for generating point clouds via per-pixel back-projection and optional world-frame transformation.
-- [[Dex-Net (4-DoF Grasp Detection)]] (enables) — Dex-Net 2.0 uses depth images as input to a CNN for predicting grasp success probability, avoiding the table-height assumption needed for pure RGB-based grasping.
+- [[3D Representations]] (enables) — Depth images are a primary source for generating point clouds via per-pixel back-projection and optional world-frame transformation.
+- [[Dex-Net 4-DoF Grasp Detection]] (enables) — Dex-Net 2.0 uses depth images as input to a CNN for predicting grasp success probability, avoiding the table-height assumption needed for pure RGB-based grasping.

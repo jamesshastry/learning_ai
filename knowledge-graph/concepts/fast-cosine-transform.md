@@ -19,4 +19,4 @@ The transform to which Chebyshev polynomial approximation is connected, enabling
 ## Related Concepts
 
 - [[Chebyshev Spectral Method]] (related to) — Provides the fast machinery behind Chebyshev methods.
-- [[N log N Speed]] (related to) — Delivers the N log N scaling of Chebyshev methods.
+- [[n log n Speed]] (related to) — Delivers the N log N scaling of Chebyshev methods.

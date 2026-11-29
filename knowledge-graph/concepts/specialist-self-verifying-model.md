@@ -18,4 +18,4 @@ A model narrowed to a domain — for APT, agentic interaction with humans on one
 
 ## Related Concepts
 
-- [[Verifiable RL]] (extends) — verifiability is threaded through data, architecture, training, and inference
+- [[Reinforcement Learning with Verifiable Rewards]] (extends) — verifiability is threaded through data, architecture, training, and inference

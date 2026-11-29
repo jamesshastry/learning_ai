@@ -18,4 +18,4 @@ Short strings passed to plot that combine a color and a marker or line style (e.
 
 ## Related Concepts
 
-- [[Matplotlib pyplot]] (part of) — Specified as arguments within the plot command.
+- [[Matplotlib]] (part of) — Specified as arguments within the plot command.

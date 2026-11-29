@@ -18,5 +18,5 @@ The ratio of bytes to tokens in a tokenized sequence, measuring how efficiently 
 
 ## Related Concepts
 
-- [[Byte Pair Encoding]] (related to) — BPE aims to maximize compression ratio through learned merges
+- [[Subword Tokenization]] (related to) — BPE aims to maximize compression ratio through learned merges
 - [[Vocabulary Size]] (contrasts with) — Increasing vocab size improves compression but introduces sparsity

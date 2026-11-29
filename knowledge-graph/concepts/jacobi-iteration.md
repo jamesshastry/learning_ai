@@ -25,5 +25,5 @@ An iterative scheme that solves each equation for one variable, then repeatedly 
 - [[Iterative Methods]] (example of) — A concrete iterative scheme for solving Ax = b.
 - [[Gauss-Seidel Iteration]] (contrasts with) — Gauss-Seidel improves on Jacobi by reusing newly updated values immediately.
 - [[Strict Diagonal Dominance]] (related to) — Convergence is guaranteed when the system is strictly diagonally dominant.
-- [[Iterative Solver]] (part of) — A specific, foundational iterative scheme.
-- [[Diagonal Dominance]] (prerequisite for) — Its convergence is guaranteed when the matrix is strictly diagonally dominant.
+- [[Iterative Methods]] (part of) — A specific, foundational iterative scheme.
+- [[Strict Diagonal Dominance]] (prerequisite for) — Its convergence is guaranteed when the matrix is strictly diagonally dominant.

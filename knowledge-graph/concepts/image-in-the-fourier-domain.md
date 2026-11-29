@@ -19,4 +19,4 @@ An image normally represented in pixel space can be Fourier transformed into a f
 ## Related Concepts
 
 - [[Frequency Concentration]] (related to) — The transform reveals that image information clusters near zero frequency.
-- [[Band-Pass Filtering]] (prerequisite for) — Filtering operates on this frequency-domain representation.
+- [[Pseudo-Spectral Method with Filtering]] (prerequisite for) — Filtering operates on this frequency-domain representation.

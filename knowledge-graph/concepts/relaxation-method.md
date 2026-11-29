@@ -23,6 +23,6 @@ An iterative technique for solving the system of nonlinear equations that arises
 ## Related Concepts
 
 - [[Direct Solve]] (related to) — Extends the direct-discretization idea to nonlinear problems via iteration.
-- [[Linear System (Ax = b)]] (contrasts with) — Solves a nonlinear system iteratively rather than a single linear solve.
+- [[Solving Ax = b]] (contrasts with) — Solves a nonlinear system iteratively rather than a single linear solve.
 - [[solve_bvp]] (part of) — solve_bvp uses a relaxation scheme as its underlying solver.
 - [[Shooting Method]] (contrasts with) — Relaxation is an alternative to shooting for solving BVPs.

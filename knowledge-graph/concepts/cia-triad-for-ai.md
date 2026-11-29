@@ -18,4 +18,4 @@ Extension of the classic CIA security framework to agentic AI: Confidentiality (
 
 ## Related Concepts
 
-- [[Agent Attack Surface]] (protected by) — CIA goals define what the attack surface threatens
+- [[Agentic AI Attack Surface]] (protected by) — CIA goals define what the attack surface threatens

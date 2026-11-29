@@ -1,9 +1,15 @@
 ---
-aliases: ["skip connection", "residual block", "ResNet block", "shortcut connection", "residual link"]
-tags: [residual-connection, resnet, skip-connection, deep-learning, optimization, transformer, architecture, training-stability]
+aliases: ["Skip Connections", "skip connection", "residual connections", "residual block", "ResNet block", "shortcut connection", "residual link"]
+tags: [architecture, optimization, residual-connection, resnet, skip-connection, deep-learning, transformer, training-stability]
 type: concept
-first_seen: cs4756/16
+first_seen: MIT15.773/07
 sources:
+  - course: MIT15.773
+    lecture: "07"
+    timestamps: ["50:00"]
+  - course: cme295
+    lecture: "01"
+    timestamps: ["01:22:26", "01:23:26"]
   - course: cs4756
     lecture: "16"
     timestamps: []
@@ -17,11 +23,15 @@ A network design pattern that directly adds the input of a block to its output: 
 
 ## Key Points from Sources
 
+- **MIT15.773 Lecture 07**
+- **cme295 Lecture 01**
 - **cs4756 Lecture 16**
 - **cs4756 Lecture 25**
 
 ## Related Concepts
 
-- [[Convolutional Neural Networks]] (part of) — Residual connections are the defining feature of ResNet-style CNN architectures
+- [[Transformer Architecture]] (part of) — Residual connections wrap every sub-layer in the transformer
+- [[Layer Normalization]] (related to) — Layer normalization is applied after each residual connection
+- [[Convolutional Neural Network]] (part of) — Residual connections are the defining feature of ResNet-style CNN architectures
 - [[Convolution]] (related to) — Residual blocks are composed of conv-BN-ReLU sequences with skip connections
 - [[transformer_block]] (used in)

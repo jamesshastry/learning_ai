@@ -18,11 +18,11 @@ ReAct: Synergizing Reasoning and Acting in Language Models (2023, ICLR 2023). Se
 
 ## Related Concepts
 
-- [[Chain-of-Thought]] (related to) — referenced in paper
+- [[Chain of Thought]] (related to) — referenced in paper
 - [[RAG]] (related to) — referenced in paper
-- [[GPT-3]] (related to) — referenced in paper
+- [[GPT-3 API]] (related to) — referenced in paper
 - [[Masked Language Modeling]] (related to) — name overlap
-- [[Large Reasoning Models]] (related to) — shared tags: reasoning
+- [[Large Language Model]] (related to) — name overlap
 - [[Chain-of-Thought Prompting]] (related to) — shared tags: reasoning, chain-of-thought
 - [[Reinforcement Learning with Verifiable Rewards]] (related to) — shared tags: reasoning
 - [[Group Relative Policy Optimization]] (related to) — shared tags: agents, reasoning
@@ -32,19 +32,19 @@ ReAct: Synergizing Reasoning and Acting in Language Models (2023, ICLR 2023). Se
 - [[Function Calling]] (related to) — shared tags: agents
 - [[Prompt Optimization]] (related to) — shared tags: agents
 - [[Tool Selection]] (related to) — shared tags: agents
-- [[Model Context Protocol Server]] (related to) — shared tags: agents
+- [[Model Context Protocol]] (related to) — shared tags: agents
 - [[Agentic Harness]] (related to) — shared tags: agents
 - [[ReAct]] (related to) — shared tags: agents, reasoning, planning
-- [[Summarization Middleware]] (related to) — shared tags: agents
+- [[Context Compaction]] (related to) — shared tags: agents
 - [[Memory Systems (Agentic Systems)]] (related to) — shared tags: agents
 - [[Agent Skill]] (related to) — shared tags: agents
 - [[Pass@k]] (related to) — shared tags: reasoning
 - [[Self-Consistency]] (related to) — shared tags: reasoning
 - [[Agent Evaluation]] (related to) — shared tags: agents
 - [[AI Task Time Horizon]] (related to) — shared tags: agents
-- [[Agent-Environment Loop]] (related to) — shared tags: agents, tool-use
-- [[Temporal Agent Harness]] (related to) — shared tags: agents, tool-use
-- [[Sandbox as EC2 of Agents]] (related to) — shared tags: agents
+- [[Perception-Action Loop]] (related to) — shared tags: agents, tool-use
+- [[Agent Harness]] (related to) — shared tags: agents, tool-use
+- [[Agent Sandbox]] (related to) — shared tags: agents
 - [[Tool Interface]] (related to) — shared tags: agents
 - [[Programmatic Tool Calling]] (related to) — shared tags: agents
 - [[Parallel Tool Calling]] (related to) — shared tags: agents, tool-use
@@ -66,7 +66,7 @@ ReAct: Synergizing Reasoning and Acting in Language Models (2023, ICLR 2023). Se
 - [[Execution-Based Code Evaluation]] (related to) — shared tags: agents
 - [[Localize-Edit-Verify Loop]] (related to) — shared tags: agents
 - [[Code World Model]] (related to) — shared tags: planning
-- [[Computer-Use Agent]] (related to) — shared tags: agents
+- [[Computer Use Agent]] (related to) — shared tags: agents
 - [[Agent Supervised Fine-Tuning]] (related to) — shared tags: agents
 - [[Assistant-Only Loss]] (related to) — shared tags: agents
 - [[Agent Distillation]] (related to) — shared tags: agents
@@ -80,8 +80,8 @@ ReAct: Synergizing Reasoning and Acting in Language Models (2023, ICLR 2023). Se
 - [[End-to-End Work]] (related to) — shared tags: agents
 - [[Cascaded Audio Architecture]] (related to) — shared tags: agents
 - [[Fused Audio Architecture]] (related to) — shared tags: agents
-- [[Recursive Self-Improving Superintelligence]] (related to) — shared tags: agents
-- [[Test-Time Compute Scaling]] (related to) — shared tags: reasoning, chain-of-thought
+- [[Recursive Self-Improvement]] (related to) — shared tags: agents
+- [[Test-Time Compute]] (related to) — shared tags: reasoning, chain-of-thought
 - [[Verifiable Agent]] (related to) — shared tags: agents
 - [[Environment-Tool-Verifier Triad]] (related to) — shared tags: agents
 - [[LLM-Judge Eval Loop]] (related to) — shared tags: agents
@@ -89,7 +89,7 @@ ReAct: Synergizing Reasoning and Acting in Language Models (2023, ICLR 2023). Se
 - [[Multi-Turn Agentic Training]] (related to) — shared tags: agents
 - [[Agentic Model Requirements]] (related to) — shared tags: agents
 - [[Virtual Lab]] (related to) — shared tags: agents
-- [[Agentic Co-Scientist]] (related to) — shared tags: agents
+- [[AI Co-Scientist]] (related to) — shared tags: agents
 - [[Paper2Agent]] (related to) — shared tags: agents
 - [[Agent School]] (related to) — shared tags: agents
 - [[Scientific Critic Agent]] (related to) — shared tags: agents
@@ -103,11 +103,11 @@ ReAct: Synergizing Reasoning and Acting in Language Models (2023, ICLR 2023). Se
 - [[Prompt Injection]] (related to) — shared tags: agents
 - [[Vision-Language Model]] (related to) — name overlap
 - [[Model Predictive Control]] (related to) — shared tags: planning
-- [[Reactive World Model]] (related to) — shared tags: planning
+- [[World Model]] (related to) — shared tags: planning
 - [[Configuration Space]] (related to) — shared tags: planning
 - [[Task Space]] (related to) — shared tags: planning
 - [[symbolic_planning]] (related to) — shared tags: planning
-- [[Step Size (tau)]] (related to) — shared tags: agents
+- [[Trajectory]] (related to) — shared tags: agents
 - [[Sequential Decision Making]] (related to) — shared tags: planning
 - [[Cross-Entropy Method]] (related to) — shared tags: planning
 - [[Model-Based Reinforcement Learning]] (related to) — shared tags: planning
@@ -160,7 +160,7 @@ ReAct: Synergizing Reasoning and Acting in Language Models (2023, ICLR 2023). Se
 - [[Augmented LLM]] (related to) — shared tags: tool-use
 - [[Autonomous Reasoning Loop]] (related to) — shared tags: reasoning
 - [[Accelerated Agentic Tools]] (related to) — shared tags: tool-use
-- [[End-to-End LLM Research]] (related to) — shared tags: agents
+- [[Auto Research]] (related to) — shared tags: agents
 - [[Bidirectional Agent]] (related to) — shared tags: tool-use
 - [[Parallel Reasoning]] (related to) — shared tags: reasoning
 - [[Coordinated Reasoning]] (related to) — shared tags: reasoning
@@ -168,7 +168,7 @@ ReAct: Synergizing Reasoning and Acting in Language Models (2023, ICLR 2023). Se
 - [[Reasoning-Aware Retrieval]] (related to) — shared tags: reasoning
 - [[Reasoning Only on Recovery]] (related to) — shared tags: reasoning
 - [[Reasoning Graph]] (related to) — name overlap
-- [[Tracing from Day Zero]] (related to) — shared tags: agents
+- [[Agent Observability]] (related to) — shared tags: agents
 - [[Temporal Activity]] (related to) — shared tags: tool-use
 - [[Compositional Reasoning]] (related to) — name overlap
 - [[Backstory]] (related to) — shared tags: agents
@@ -187,6 +187,7 @@ ReAct: Synergizing Reasoning and Acting in Language Models (2023, ICLR 2023). Se
 - [[Next-Idea Prediction]] (related to) — shared tags: reasoning
 - [[Top-Down Processing]] (related to) — shared tags: chain-of-thought
 - [[Personalized Universal Agents]] (related to) — shared tags: agents, planning
+- [[Large Reasoning Models]] (related to) — shared tags: reasoning
 - [[Personal AI]] (related to) — shared tags: agents
 - [[Model-Harness Plateau]] (related to) — shared tags: agents
 - [[Critic-Guided Distillation]] (related to) — shared tags: reasoning
@@ -194,7 +195,6 @@ ReAct: Synergizing Reasoning and Acting in Language Models (2023, ICLR 2023). Se
 - [[Reversible Context Compression]] (related to) — shared tags: tool-use
 - [[Web Query Language]] (related to) — name overlap
 - [[Search-Grounded Reasoning]] (related to) — name overlap
-- [[Computer Use]] (related to) — shared tags: agents
 - [[Problem Difficulty Wheel]] (related to) — shared tags: reasoning
 - [[Thinking Time Axis]] (related to) — shared tags: reasoning
 - [[Solution Length as Accuracy Proxy]] (related to) — shared tags: reasoning

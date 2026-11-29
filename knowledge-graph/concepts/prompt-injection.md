@@ -30,7 +30,7 @@ An attack vector where malicious instructions are embedded in content that agent
 
 ## Related Concepts
 
-- [[Agent Attack Surface]] (exploits) — Prompt injection exploits the boundary between user input and model instructions
+- [[Agentic AI Attack Surface]] (exploits) — Prompt injection exploits the boundary between user input and model instructions
 - [[Agent Safety]] (critical threat to) — Prompt injection is one of the most critical agent-specific safety vulnerabilities.
 - [[Agentic RAG]] (threatens) — RAG systems are vulnerable to prompt injection through retrieved content.
 - [[DataSentinel]] (related to) — DataSentinel provides defense against prompt injection

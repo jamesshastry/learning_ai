@@ -18,5 +18,5 @@ The prediction that AI compute systems will evolve from simple compute-unit-plus
 
 ## Related Concepts
 
-- [[Heterogeneous Compute]] (part of) — Memory hierarchy is one dimension of the broader heterogeneous compute thesis.
+- [[Hardware Heterogeneity]] (part of) — Memory hierarchy is one dimension of the broader heterogeneous compute thesis.
 - [[Prefill Latency Dominance]] (enables) — Better memory architecture could reduce the context paging bottleneck that drives prefill latency.

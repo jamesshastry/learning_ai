@@ -18,4 +18,4 @@ Extrapolating a world model into scenarios never observed in the fleet data, or 
 
 ## Related Concepts
 
-- [[Waymo World Model]] (component of) — generalization is the third named ingredient after realism and controllability
+- [[World Model]] (component of) — generalization is the third named ingredient after realism and controllability

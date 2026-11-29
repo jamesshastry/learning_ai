@@ -18,4 +18,4 @@ A key concept in language model optimization covered in CS336 Lecture 06 (Kernel
 
 ## Related Concepts
 
-- [[Transformer]] (related to) — Foundational concept in modern LLM development
+- [[Transformer Architecture]] (related to) — Foundational concept in modern LLM development

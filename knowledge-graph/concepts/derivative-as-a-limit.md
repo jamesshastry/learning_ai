@@ -18,4 +18,4 @@ The analytic definition of the derivative as the limit of (f(t+Δt) - f(t))/Δt 
 
 ## Related Concepts
 
-- [[Numerical Differentiation]] (prerequisite for) — Numerical differentiation approximates this limit with a small but finite Δt.
+- [[Numerical Differentiation of Noisy Data]] (prerequisite for) — Numerical differentiation approximates this limit with a small but finite Δt.

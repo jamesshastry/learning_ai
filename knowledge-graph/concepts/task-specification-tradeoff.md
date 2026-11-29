@@ -20,6 +20,6 @@ Summary of tradeoffs among the four task specification types across expressivene
 ## Related Concepts
 
 - [[Task Index]] (summarizes)
-- [[Goal-Conditioned Policy]] (summarizes)
+- [[Goal-Conditioned Reinforcement Learning]] (summarizes)
 - [[Language-Conditioned Policy]] (summarizes)
 - [[Latent Task Representation]] (summarizes)

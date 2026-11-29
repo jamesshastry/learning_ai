@@ -18,4 +18,4 @@ Updating future actions during execution in response to new observations, failur
 
 ## Related Concepts
 
-- [[Agent Plan]] (part of) — Replanning makes a plan responsive rather than fixed.
+- [[Agent Plan Capture]] (part of) — Replanning makes a plan responsive rather than fixed.

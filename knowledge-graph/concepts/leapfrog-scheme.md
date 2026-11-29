@@ -37,7 +37,7 @@ A time-stepping scheme using a point in front and a point behind with center dif
 - [[Center Difference Discretization]] (composes) — Built from center differences in both time and space.
 - [[Leapfrog 24]] (related to) — Leapfrog 24 raises the spatial accuracy of this scheme to fourth order.
 - [[CFL Condition]] (related to) — Its stability is conditional on the CFL number staying at or below one.
-- [[Forward Euler Scheme]] (contrasts with) — Leapfrog handles waves where Euler fails, and vice versa.
-- [[Wave Equation]] (related to) — Well suited to wave/advection behavior.
-- [[Euler Scheme]] (contrasts with) — Leapfrog is stable for wave behavior where Euler is always unstable.
+- [[Forward Euler with Center Difference]] (contrasts with) — Leapfrog handles waves where Euler fails, and vice versa.
+- [[One-Way Wave Equation]] (related to) — Well suited to wave/advection behavior.
+- [[Euler Method]] (contrasts with) — Leapfrog is stable for wave behavior where Euler is always unstable.
 - [[One-Way Wave Equation]] (example of) — Used to march the one-way wave equation stably.

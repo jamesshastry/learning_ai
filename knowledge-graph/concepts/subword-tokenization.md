@@ -32,7 +32,5 @@ Tokenization at a granularity between words and characters, learned from a train
 
 - [[Large Language Model]] (part of) — BPE tokenization is the standard input processing step for LLMs
 - [[Tokenization]] (part of) — One of three tokenization granularities discussed
-- [[Byte Pair Encoding]] (uses) — BPE is the dominant subword algorithm
-- [[Subword Tokenization]] (example of) — The most common subword tokenizer used in modern LLMs
 - [[Vocabulary]] (related to) — Merges stop at a target vocabulary size (~200K for modern LLMs)
 - [[Compression Ratio]] (enables) — BPE optimizes compression ratio by creating tokens for frequent byte sequences

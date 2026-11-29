@@ -1,9 +1,12 @@
 ---
-aliases: ["translation equivariance", "covariance", "invariance", "equivariance", "symmetry priors", "symmetry", "coariance", "covariance score"]
-tags: [equivariance, convolution, spatial-structure, weight-sharing, invariance, priors, representation, perception, vision, theory, covariance, multi-dimensional, statistics]
+aliases: ["Shift Invariance", "translation invariance", "scale invariance", "spatial invariance", "invariance", "equivariance", "symmetry priors", "symmetry", "translational invariance", "rotational invariance"]
+tags: [theory, architecture, invariance, pooling, spatial-invariance, transformation, equivariance, priors, representation, perception, vision, translational-invariance, rotational-invariance, symmetry]
 type: concept
-first_seen: cs4756/16
+first_seen: MIT15.773/04
 sources:
+  - course: MIT15.773
+    lecture: "04"
+    timestamps: ["05:36"]
   - course: cs4756
     lecture: "16"
     timestamps: []
@@ -14,32 +17,28 @@ sources:
     lecture: "20"
     timestamps: []
   - course: scientific-computing
-    lecture: "65"
-    timestamps: ["21:52", "22:42"]
-  - course: scientific-computing
-    lecture: "79"
-    timestamps: ["20:36", "21:09"]
+    lecture: "105"
+    timestamps: ["01:33", "02:03", "13:31"]
 ---
 # Invariance and Equivariance
 
-A property of a function f where, when the input undergoes a transformation T, the output transforms in a corresponding way: f(T(x)) = T(f(x)). For image representations, translation equivariance means that if the input image is shifted, the output feature map shifts by the same amount. Convolution is translation-equivariant by construction due to weight sharing — the same filter is applied at every spatial location. Equivariance preserves spatial structure and is essential for tasks like object detection and grasp detection where location matters.
+A property of a function f where the output remains unchanged when the input undergoes a specified transformation T: f(T(x)) = f(x). For image recognition, desirable invariances include translation (object location in frame should not change classification), scale (object size should not change classification), and rotation. In CNNs, spatial invariance is achieved through pooling operations, particularly max pooling and global average pooling, which discard precise spatial position information while retaining what features are present.
 
 ## Key Points from Sources
 
+- **MIT15.773 Lecture 04**
 - **cs4756 Lecture 16**
 - **cs4756 Lecture 19**
 - **cs4756 Lecture 20**
-- **scientific-computing Lecture 65**
-- **scientific-computing Lecture 79**
+- **scientific-computing Lecture 105**
 
 ## Related Concepts
 
-- [[Invariance]] (contrasts with) — Equivariance preserves transformation information; invariance discards it
-- [[Convolution]] (enables) — The weight-sharing in convolution is what makes it translation-equivariant
+- [[Convolution]] (enables) — Shared filter weights across positions provide translation invariance
+- [[Equivariance]] (contrasts with) — Invariance collapses spatial information; equivariance tracks it
+- [[Max Pooling]] (enables) — Pooling operations implement approximate translation invariance in CNNs
 - [[Data Augmentation]] (related to) — Data augmentation is a way to encourage desired invariances in the learned model
 - [[End-to-End Visuomotor Policy]] (related to) — Symmetry priors are good-practice considerations when designing policy architectures
 - [[3D Representations]] (related to) — Point cloud models require permutation invariance and transformation robustness
-- [[Visuomotor Learning]] (related to) — Choosing invariant/equivariant encoders shapes visuomotor policy generalization
-- [[Variance]] (related to) — Structurally resembles the variance but for a pair of variables.
-- [[Independence]] (contrasts with) — A covariance of zero indicates the variables are independent.
-- [[Redundancy]] (related to) — Large covariance between measurements indicates redundant data.
+- [[Artificial Rank Inflation]] (enables) — Unhandled invariances inflate the apparent dimensionality of the data.
+- [[Co-Moving Coordinate Frame]] (enabled by) — Removed by transforming into a frame that follows the symmetry.

@@ -19,5 +19,5 @@ A built-in SciPy routine, imported from scipy.integrate, that solves boundary va
 ## Related Concepts
 
 - [[Boundary Value Problem]] (related to) — Solves BVPs written in first-order form with zero-form boundary conditions.
-- [[Relaxation Scheme]] (composes) — Internally sets up a relaxation iteration scheme to converge to the solution.
+- [[Relaxation Method]] (composes) — Internally sets up a relaxation iteration scheme to converge to the solution.
 - [[Initial Guess]] (related to) — Takes an initial guess whose quality strongly affects convergence.

@@ -18,5 +18,5 @@ Jointly navigating the trillions of interdependent choices across workload, mode
 
 ## Related Concepts
 
-- [[Tokenomics]] (enables) — cross-stack tuning is the mechanism for extracting token efficiency
+- [[Token Efficiency]] (enables) — cross-stack tuning is the mechanism for extracting token efficiency
 - [[Chakra]] (enabled by) — measurement and benchmarking are prerequisites for optimizing the stack

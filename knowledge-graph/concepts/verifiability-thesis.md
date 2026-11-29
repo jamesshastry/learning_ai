@@ -18,5 +18,5 @@ The principle that AI frontier progress is fastest in domains where task perform
 
 ## Related Concepts
 
-- [[Context Feedback Loop]] (enables) — Verifiable domains produce clean reward signals for context feedback loops.
+- [[Preference Feedback Flywheel]] (enables) — Verifiable domains produce clean reward signals for context feedback loops.
 - [[Compute Fungibility]] (related to) — Verifiable domains justify compute investment with predictable capability returns.

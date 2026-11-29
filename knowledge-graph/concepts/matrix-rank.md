@@ -19,4 +19,4 @@ The number of linearly independent directions in a matrix, equal to the number o
 ## Related Concepts
 
 - [[Singular Values]] (related to) — Rank equals the count of nonzero singular values.
-- [[Low-Rank Approximation]] (prerequisite for) — Low-rank approximation seeks a smaller rank than the full matrix.
+- [[Singular Value Decomposition]] (prerequisite for) — Low-rank approximation seeks a smaller rank than the full matrix.

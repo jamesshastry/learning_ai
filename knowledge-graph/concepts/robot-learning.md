@@ -20,8 +20,8 @@ The application of machine learning techniques to solve robotics problems. Speci
 
 - [[Imitation Learning]] (part of) — Imitation learning is one of the primary ML techniques used in robot learning
 - [[Reinforcement Learning]] (part of) — RL is another primary ML technique in the robot learning toolkit
-- [[Representation Learning]] (part of) — Representation learning provides the feature extraction underpinning perception
-- [[Dynamics Learning]] (part of) — Dynamics learning enables model-based planning and control
+- [[Neural Network as Curve Fitting]] (part of) — Representation learning provides the feature extraction underpinning perception
+- [[World Model]] (part of) — Dynamics learning enables model-based planning and control
 - [[Robot Perception]] (enables) — Robot learning provides the learned models that interpret sensor data
 - [[Robot Control]] (enables) — Robot learning produces policies that generate motor commands
 - [[Data Flywheel]] (related to) — Robotics lacks the data flywheel that powers internet-scale ML — a key bottleneck

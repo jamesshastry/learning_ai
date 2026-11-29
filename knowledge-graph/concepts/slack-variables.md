@@ -24,4 +24,4 @@ Extra positive variables added to each inequality constraint to convert it into 
 
 - [[Feasible Region]] (related to) — Setting slack variables to zero defines the boundary lines of the feasible region.
 - [[Basic Feasible Solution]] (prerequisite for) — Enable finding basic feasible solutions by driving as many variables to zero as possible.
-- [[Linear Program]] (part of) — They convert constraints into a solvable form within the linear program.
+- [[Linear Programming]] (part of) — They convert constraints into a solvable form within the linear program.

@@ -34,4 +34,4 @@ A technique to compute low-variance gradients through stochastic sampling by exp
 - [[Soft Actor-Critic]] (used in) — SAC uses reparameterization to train the stochastic actor via critic gradients
 - [[DDPG]] (related to) — DDPG uses a deterministic policy to sidestep this problem entirely; SAC uses reparam instead
 - [[VAE]] (used in)
-- [[Variational Autoencoder]] (enables) — Without reparameterization, VAEs cannot be trained via backpropagation.
+- [[VAE]] (enables) — Without reparameterization, VAEs cannot be trained via backpropagation.

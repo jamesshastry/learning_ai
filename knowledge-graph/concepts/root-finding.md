@@ -22,6 +22,5 @@ The task of finding the values of x where a function (or hypersurface) equals ze
 
 ## Related Concepts
 
-- [[Newton-Raphson Method]] (related to) — Newton-Raphson is a primary technique for root finding.
-- [[Iteration Scheme]] (example of) — Root finding is one class of problem solved by iteration.
-- [[Newton-Raphson Iteration]] (related to) — Newton-Raphson is a classic method for finding roots.
+- [[Newton-Raphson Iteration]] (related to) — Newton-Raphson is a primary technique for root finding.
+- [[Iterative Methods]] (example of) — Root finding is one class of problem solved by iteration.

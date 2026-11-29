@@ -29,4 +29,4 @@ A method that factors a matrix a into a product of a lower-triangular matrix L a
 - [[Factorization]] (example of) — LU is a specific factorization of a matrix into triangular factors.
 - [[Gaussian Elimination]] (related to) — LU is built using the same elimination structure as Gaussian elimination.
 - [[Pivoting]] (related to) — Simplex pivoting reuses LU-style elimination and factor storage.
-- [[Iterative Solvers]] (contrasts with) — Iterative solvers aim to be faster than LU's N squared cost.
+- [[Iterative Methods]] (contrasts with) — Iterative solvers aim to be faster than LU's N squared cost.

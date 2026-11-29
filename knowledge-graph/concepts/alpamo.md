@@ -19,4 +19,4 @@ NVIDIA's open foundation model for autonomous vehicles that fuses a language mod
 ## Related Concepts
 
 - [[Nemotron]] (related to) — Alpamo fuses Nemotron-family language models with domain-specific driving world models.
-- [[Open Models]] (part of) — Alpamo is part of NVIDIA's open foundation model portfolio.
+- [[Open Weight Models]] (part of) — Alpamo is part of NVIDIA's open foundation model portfolio.

@@ -26,8 +26,8 @@ A matrix that is mostly zeros and is stored by keeping only its nonzero diagonal
 
 ## Related Concepts
 
-- [[Ax = b From Discretized PDEs]] (part of) — Differentiation matrices from discretization are massively sparse.
+- [[Solving Ax = b]] (part of) — Differentiation matrices from discretization are massively sparse.
 - [[spdiags]] (related to) — Built with scipy.sparse spdiags by specifying diagonals and positions.
-- [[Derivative Matrix]] (composes) — Used to hold derivative matrices efficiently.
+- [[Chebyshev Differentiation Matrix]] (composes) — Used to hold derivative matrices efficiently.
 - [[Computational Performance]] (related to) — Reduces storage and improves performance at large scale.
 - [[Outliers and Data Corruption]] (related to) — Isolates outliers and corrupt entries away from the clean data.

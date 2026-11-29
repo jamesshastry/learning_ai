@@ -33,6 +33,6 @@ An algorithm for computing gradients of a scalar loss L with respect to all para
 - [[Gradient Descent]] (enables) — Backprop provides the gradients that gradient descent needs
 - [[GPU]] (related to) — Backprop's matrix operations are accelerated by GPU hardware
 - [[Chain Rule]] (uses) — Backpropagation is a systematic application of the chain rule through computational graphs
-- [[Neural Networks]] (related to) — Backpropagation is the standard algorithm for training neural networks
+- [[Neural Network]] (related to) — Backpropagation is the standard algorithm for training neural networks
 - [[PyTorch]] (related to) — PyTorch autograd implements backpropagation automatically via dynamic computational graphs
 - [[Gradient Descent]] (prerequisite for) — Supplies the gradients that gradient descent uses to update weights.

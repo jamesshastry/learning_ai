@@ -30,4 +30,4 @@ The projection machinery of the continuous formulation, defined as ⟨f, g⟩ = 
 - [[Orthogonality]] (prerequisite for) — Two vectors are orthogonal when their inner product is zero.
 - [[Continuous Formulation of POD]] (component of) — every projection and the correlation operator are built from it
 - [[Correlation Operator R]] (composes) — the eigenvalue problem is an inner product of R against psi
-- [[Correlation Matrix]] (composes) — Each entry of the correlation matrix is an inner product between two images.
+- [[Covariance Matrix]] (composes) — Each entry of the correlation matrix is an inner product between two images.

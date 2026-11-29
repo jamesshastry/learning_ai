@@ -42,8 +42,7 @@ Vectors that encode a token's position and are added to its embedding, because s
 - [[Self-Attention]] (related to) — Positional encoding compensates for attention's lack of inherent position awareness
 - [[Self-Attention]] (enables) — Restores word order information lost by order-agnostic attention
 - [[RoPE]] (contrasts with) — RoPE injects position only inside attention instead of adding it to inputs
-- [[transformer]] (required by)
+- [[Transformer Architecture]] (required by)
 - [[vision_transformer]] (used in)
 - [[decision_transformer]] (used in)
-- [[Transformer]] (part of) — Positional encodings are a required component of transformer architectures.
 - [[Transformer Architecture]] (component of) — Applied to the embedded input before the attention head.

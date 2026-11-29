@@ -26,6 +26,5 @@ A layout mechanism where arguments such as 211 or 2,2,1 specify the number of ro
 
 ## Related Concepts
 
-- [[Matplotlib pyplot]] (part of) — Built on top of Matplotlib's figure and plotting commands.
-- [[Matplotlib]] (part of) — Subplots are one of Matplotlib's figure-layout features.
+- [[Matplotlib]] (part of) — Built on top of Matplotlib's figure and plotting commands.
 - [[Surface Plot]] (related to) — A subplot panel can be given a 3D projection to hold a surface.

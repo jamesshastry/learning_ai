@@ -42,8 +42,8 @@ The process of dividing input text into indivisible units called tokens, drawn f
 - [[Text Vectorization]] (prerequisite for) — Tokenization must occur before text can be vectorized
 - [[Subword Tokenization]] (related to) — Subword is the most popular of the three granularities
 - [[Out-of-Vocabulary]] (related to) — Word-level tokenization risks OOV tokens at inference time
-- [[RNN]] (used in)
-- [[transformer]] (used in)
+- [[Recurrent Neural Network]] (used in)
+- [[Transformer Architecture]] (used in)
 - [[vision_transformer]] (used in)
-- [[Transformer]] (prerequisite for) — Tokenization is the first step before feeding data into transformer models.
+- [[Transformer Architecture]] (prerequisite for) — Tokenization is the first step before feeding data into transformer models.
 - [[Transformer Architecture]] (component of) — Tokenization is the transformer's input embedding stage.

@@ -28,7 +28,7 @@ A representation of a function f(x) on a fixed domain (e.g. -pi to pi) as a cons
 
 - [[Fourier Transform]] (prerequisite for) — The Fourier transform is the continuous limit of the Fourier series.
 - [[Orthogonality]] (related to) — Coefficients are extracted using the orthogonality of sines and cosines.
-- [[Orthonormal Basis]] (example of) — Sines and cosines are orthogonal, forming an orthonormal basis.
+- [[Orthogonality]] (example of) — Sines and cosines are orthogonal, forming an orthonormal basis.
 - [[Wavelet]] (contrasts with) — Wavelets add a dilation dimension, giving a double sum over scale and shift.
 - [[Modal Expansion]] (example of) — A Fourier series is a modal expansion in Fourier modes.
 - [[Proper Orthogonal Decomposition]] (contrasts with) — Fourier uses a fixed analytical basis while POD derives its basis from data.

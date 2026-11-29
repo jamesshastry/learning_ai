@@ -18,4 +18,4 @@ The number of optimizer steps by which the rollout/inference policy lags the tra
 
 ## Related Concepts
 
-- [[Asynchronous RL]] (component of) — staleness is the intrinsic trade-off introduced by async decoupling
+- [[Asynchronous Reinforcement Learning]] (component of) — staleness is the intrinsic trade-off introduced by async decoupling

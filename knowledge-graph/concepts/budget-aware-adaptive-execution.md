@@ -18,6 +18,6 @@ An agent design in which the execution policy — which next action to take from
 
 ## Related Concepts
 
-- [[Constrained Markov Decision Process]] (enabled by) — the talk formulates budget-aware execution as a constrained MDP
+- [[Contextual Markov Decision Process]] (enabled by) — the talk formulates budget-aware execution as a constrained MDP
 - [[Computational Budget]] (component of) — the budget is the binding constraint the policy must respect
 - [[Scalar Reward Model]] (contrasts with) — learned adaptive policies outperformed the commonly used scalar reward baseline

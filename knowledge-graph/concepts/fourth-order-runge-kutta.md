@@ -22,7 +22,7 @@ Fourth-order Runge-Kutta is the canonical go-to time-stepping scheme, correcting
 
 ## Related Concepts
 
-- [[Time-Stepping Scheme]] (example of) — A higher-order scheme offering a strong accuracy-stability trade-off.
+- [[Time Stepping Stencil]] (example of) — A higher-order scheme offering a strong accuracy-stability trade-off.
 - [[First-Order System]] (related to) — It applies to systems of first-order equations, so higher-order equations must be rewritten.
-- [[Euler Scheme]] (contrasts with) — Far more accurate and stable than Euler at the same step size.
-- [[Global Error]] (related to) — Achieves order delta-t-to-the-fourth global error versus Euler's order delta t.
+- [[Euler Method]] (contrasts with) — Far more accurate and stable than Euler at the same step size.
+- [[Accuracy and Stability]] (related to) — Achieves order delta-t-to-the-fourth global error versus Euler's order delta t.

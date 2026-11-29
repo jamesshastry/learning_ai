@@ -23,5 +23,5 @@ A sim-to-real transfer technique that randomizes simulation parameters (object m
 ## Related Concepts
 
 - [[Simulation for Robot Learning]] (related to) — Domain randomization is applied within simulation to improve sim-to-real transfer
-- [[Reality Gap]] (related to) — Domain randomization addresses the reality gap by training on diverse simulations
+- [[Scene-to-Real Gap]] (related to) — Domain randomization addresses the reality gap by training on diverse simulations
 - [[Automatic Environment Generation]] (related to) — Automatic generation of diverse environments supports domain randomization

@@ -18,5 +18,5 @@ A change of variables that locks the coordinate system onto the translating puls
 
 ## Related Concepts
 
-- [[Invariance]] (enables) — Removes the symmetry so the SVD can find genuine correlated features.
-- [[Projection-Based Reduced Order Modeling]] (component of) — A preprocessing step applied before building the reduced model.
+- [[Invariance and Equivariance]] (enables) — Removes the symmetry so the SVD can find genuine correlated features.
+- [[Reduced Order Model]] (component of) — A preprocessing step applied before building the reduced model.

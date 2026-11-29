@@ -18,4 +18,4 @@ A graph in which business and regulatory rules are both stored and executed. Ube
 
 ## Related Concepts
 
-- [[Long-Term and Procedural Memory]] (instance of) — Rathle classifies the rules graph as procedural memory.
+- [[Memory Systems (Agentic Systems)]] (instance of) — Rathle classifies the rules graph as procedural memory.

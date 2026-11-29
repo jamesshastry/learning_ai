@@ -19,4 +19,4 @@ A one-line remedy for a singular Poisson system that changes a single corner dia
 ## Related Concepts
 
 - [[Singular System (Zero Determinant)]] (related to) — Directly resolves the zero-determinant problem.
-- [[FFT Fast Poisson Solver]] (related to) — Analogous to the small-perturbation fix used in the FFT solver.
+- [[Fast Poisson Solver]] (related to) — Analogous to the small-perturbation fix used in the FFT solver.

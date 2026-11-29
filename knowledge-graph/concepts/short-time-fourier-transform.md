@@ -34,6 +34,4 @@ A time-frequency method that applies windowed Fourier transforms with a single f
 - [[Sifting Window Function]] (composes) — Uses the sliding window g to localize the signal in time.
 - [[Uncertainty Principle]] (related to) — Its time-frequency resolution is limited by the uncertainty principle.
 - [[Wavelet]] (contrasts with) — Uses a fixed window, whereas wavelets use an adaptive window via dilation.
-- [[Gabor Transform]] (related to) — The Gabor transform is the short-time Fourier transform using a single Gaussian window.
-- [[Gaussian Window]] (composes) — The Gabor transform slides a Gaussian window across the signal.
 - [[Wavelet Transform]] (contrasts with) — The Gabor transform has one fixed window size, while wavelets use many window sizes simultaneously.

@@ -18,5 +18,5 @@ A collection of representative fitting functions (constant, linear, quadratic, c
 
 ## Related Concepts
 
-- [[Regression Ax = b]] (part of) — Forms the matrix A (Theta) in the regression formulation.
+- [[Least-Squares Fitting]] (part of) — Forms the matrix A (Theta) in the regression formulation.
 - [[Sparsity Promotion]] (prerequisite for) — Provides the pool of terms that sparsity promotion selects from.

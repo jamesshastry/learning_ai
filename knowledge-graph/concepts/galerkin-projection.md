@@ -29,4 +29,4 @@ Substituting u = sum a_j(t) phi_j(x) into the PDE and taking inner products agai
 - [[Reduced Order Model]] (enables) — truncating the projected system at r modes produces the reduced model
 - [[Nonlinear Term Bottleneck]] (contrasts with) — The linear projection is cheap and one-time; the nonlinear projection is not.
 - [[Modal Amplitude Equations]] (composes) — The projection produces the amplitude ODEs.
-- [[Reduced-Order Model]] (component of) — Projection is the step that turns the POD basis into a usable dynamical model.
+- [[Reduced Order Model]] (component of) — Projection is the step that turns the POD basis into a usable dynamical model.

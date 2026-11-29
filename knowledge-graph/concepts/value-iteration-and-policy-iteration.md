@@ -24,7 +24,7 @@ Two dynamic programming methods for solving MDPs. Value iteration initializes V_
 
 - [[Bellman Optimality Equation]] (related to) — Each VI update is one application of the Bellman optimality operator
 - [[Policy Iteration]] (related to) — VI tracks only the value function; PI tracks both policy and value function
-- [[Q-Value Function]] (related to) — The Q_i(s,a) intermediate quantity in VI is the Q-value at iteration i
+- [[Q-Function]] (related to) — The Q_i(s,a) intermediate quantity in VI is the Q-value at iteration i
 - [[Policy Evaluation]] (related to) — VI replaces the expectation over pi in policy evaluation with a max over actions
-- [[Value and Q Functions]] (part of) — Both methods are built on the Bellman equations for value and Q functions
+- [[Value Function]] (part of) — Both methods are built on the Bellman equations for value and Q functions
 - [[Markov Decision Process]] (related to) — These are exact planning methods for a known MDP

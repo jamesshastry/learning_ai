@@ -18,5 +18,5 @@ The classical robotics approach to fitting a dynamics model (typically linear: s
 
 ## Related Concepts
 
-- [[Dynamics Model]] (part of) — Linear system identification is the simplest dynamics model family
+- [[World Model]] (part of) — Linear system identification is the simplest dynamics model family
 - [[Gaussian Process Dynamics]] (contrasts with) — GP provides uncertainty and handles nonlinearity; sysid is linear but faster
