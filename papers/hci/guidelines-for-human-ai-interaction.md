@@ -65,8 +65,8 @@ The guidelines predate LLM-based products, but they map directly to current conc
 
 ## Connections
 
-- Google's [People + AI Guidebook](../../books/summaries/people-ai-guidebook.md) covers the same territory (expectations, trust and explanations, feedback and control, errors) as chapters with worksheets rather than a checklist
+- Google's *People + AI Guidebook* (summary: `books/summaries/people-ai-guidebook.md`) covers the same territory (expectations, trust and explanations, feedback and control, errors) as chapters with worksheets rather than a checklist
 - CS347 (HCI) Lecture 10, Human-Centered AI, and Lectures 04-06 on design cover the interaction-design foundations these guidelines build on
 - Relevant to the CS329Z evaluation and safety lectures: the guidelines can serve as a rubric for interface-level evaluation of AI products
-- [Building AI-Powered Products](../../books/summaries/building-ai-powered-products.md) frames the product-management side of the same decisions (when to automate, how to roll out AI features)
+- *Building AI-Powered Products* (summary: `books/summaries/building-ai-powered-products.md`) frames the product-management side of the same decisions (when to automate, how to roll out AI features)
 - Related to [Constitutional AI](../language-models/constitutional-ai.md) and [InstructGPT](../language-models/instruct-gpt.md) at the model layer: those papers shape model behavior, while these guidelines shape how that behavior is presented and corrected in the interface
