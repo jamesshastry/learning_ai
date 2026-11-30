@@ -46,6 +46,10 @@ A curated collection of foundational and influential papers in AI, organized chr
 - [ReAct: Synergizing Reasoning and Acting in Language Models](agents/react.md) (2023)
 - [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](agents/rag.md) (2020)
 
+## Human-AI Interaction
+
+- [Guidelines for Human-AI Interaction](hci/guidelines-for-human-ai-interaction.md) (2019)
+
 ## Reinforcement Learning
 
 - [Playing Atari with Deep Reinforcement Learning](reinforcement-learning/dqn.md) (2013)
