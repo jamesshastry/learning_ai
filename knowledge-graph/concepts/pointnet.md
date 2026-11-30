@@ -1,5 +1,5 @@
 ---
-aliases: ["PointNet plus plus"]
+aliases: ["PointNet plus plus", "PointNet"]
 tags: [deep-learning, point-cloud, permutation-invariance, architecture, hierarchical-features]
 type: concept
 first_seen: cs4756/17

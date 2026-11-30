@@ -1,15 +1,15 @@
 ---
-aliases: ["on-policy learning", "off-policy learning", "Off-Policy RL", "Off-Policy Learner", "On-Policy RL", "on-policy", "on-policy requirement"]
-tags: [RL, training, algorithm, reinforcement-learning, theory, policy-gradients, rl-concepts, sample-efficiency]
+aliases: ["on-policy learning", "off-policy learning", "On-Policy RL", "on-policy", "on-policy requirement", "On-Policy vs Off-Policy RL"]
+tags: [reinforcement-learning, RL, training, algorithm, theory, policy-gradients, rl-concepts, sample-efficiency]
 type: concept
-first_seen: cs294-agentic-f25/03
+first_seen: cs221/11
 sources:
+  - course: cs221
+    lecture: "11"
+    timestamps: ["04:19", "23:40"]
   - course: cs294-agentic-f25
     lecture: "03"
     timestamps: ["01:00:07"]
-  - course: cs4756
-    lecture: "07"
-    timestamps: []
   - course: cs4756
     lecture: "07"
     timestamps: []
@@ -23,16 +23,17 @@ A property of algorithms that require data to be collected under the same policy
 
 ## Key Points from Sources
 
+- **cs221 Lecture 11**
 - **cs294-agentic-f25 Lecture 03**
-- **cs4756 Lecture 07**
 - **cs4756 Lecture 07**
 - **cs4756 Lecture 08**
 
 ## Related Concepts
 
+- [[Temporal Difference Learning]] (related to) — TD learning as presented is on-policy
+- [[SARSA]] (related to) — SARSA is on-policy
 - [[Entropy Collapse]] (affects) — On-policy training better preserves entropy during RL
-- [[Deep Q-Network]] (related to) — Q-learning is the canonical off-policy RL algorithm
-- [[Replay Buffer]] (enables) — Off-policy learning allows storing and reusing transitions from any policy
+- [[Off-Policy Learning]] (contrasts with) — Off-policy methods can reuse data from any behavior policy
 - [[Policy Gradients]] (related to) — Policy gradient methods are typically on-policy
 - [[TRPO]] (addressed by) — TRPO limits how much the policy changes per step, reducing the severity of the on-policy requirement
 - [[PPO]] (addressed by) — PPO uses clipping to achieve similar effect to TRPO more efficiently

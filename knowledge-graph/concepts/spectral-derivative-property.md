@@ -19,4 +19,4 @@ The property that the Fourier transform of the nth derivative equals (ik)^n time
 ## Related Concepts
 
 - [[Fourier Transform]] (part of) — One of the two key properties making the transform useful for PDEs.
-- [[Finite Difference Approximation]] (contrasts with) — Replaces stencil-based differentiation matrices with simple multiplication.
+- [[Finite Difference Method]] (contrasts with) — Replaces stencil-based differentiation matrices with simple multiplication.

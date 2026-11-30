@@ -1,17 +1,14 @@
 ---
-aliases: ["learned dynamics model", "world model", "dynamics model", "transition probability", "transition function", "P", "transition model", "forward model", "learned dynamics", "world models", "simulator of experience", "high-throughput reactive world model", "action-conditioned world model", "generative world model", "Omni Dreams", "interactive world model", "WWM"]
-tags: [algorithm, model-based, dynamics, mdp, stochastic, deterministic, model-based-rl, function-approximation, world-models, foundation-models, multimodal, planning, simulation, closed-loop-training, embodied-ai, prediction, generative-simulation, video-generation, generative-video, lidar, evaluation]
+aliases: ["learned dynamics model", "world model", "dynamics model", "world models", "simulator of experience", "high-throughput reactive world model", "action-conditioned world model", "generative world model", "Omni Dreams", "interactive world model", "WWM", "Dynamics Learning", "Reactive World Model", "Waymo World Model"]
+tags: [reinforcement-learning, model-based, algorithm, dynamics, world-models, foundation-models, multimodal, model-based-rl, planning, simulation, closed-loop-training, embodied-ai, prediction, generative-simulation, video-generation, generative-video, lidar, evaluation]
 type: concept
-first_seen: cs4756/01
+first_seen: cs221/08
 sources:
+  - course: cs221
+    lecture: "08"
+    timestamps: ["01:02:40", "01:03:11"]
   - course: cs4756
     lecture: "01"
-    timestamps: []
-  - course: cs4756
-    lecture: "03"
-    timestamps: []
-  - course: cs4756
-    lecture: "12"
     timestamps: []
   - course: scientific-computing
     lecture: "116"
@@ -38,9 +35,8 @@ Learning a predictive model of how the environment transitions in response to ro
 
 ## Key Points from Sources
 
+- **cs221 Lecture 08**
 - **cs4756 Lecture 01**
-- **cs4756 Lecture 03**
-- **cs4756 Lecture 12**
 - **scientific-computing Lecture 116**
 - **agentic-ai-summit-2026 Lecture 24**
 - **agentic-ai-summit-2026 Lecture 25**
@@ -50,16 +46,11 @@ Learning a predictive model of how the environment transitions in response to ro
 
 ## Related Concepts
 
+- [[Model-Based Reinforcement Learning]] (related to) — Modern take on model-based RL
 - [[Model Predictive Control]] (enables) — A learned dynamics model is the core component that MPC plans over
 - [[Complex Dynamics]] (related to) — Dynamics learning is a key approach to the complex dynamics challenge in dexterity
 - [[Reinforcement Learning]] (related to) — Model-based RL uses learned dynamics models to reduce sample complexity
-- [[Markov Decision Process]] (part of) — P is one of the four components of an MDP tuple.
-- [[Trajectory]] (enables) — The transition model governs how states evolve along a trajectory.
-- [[Markov Assumption]] (related to) — The transition model is Markovian — it only conditions on the current (s, a) pair.
-- [[Model-Based Reinforcement Learning]] (part of) — The learned dynamics model is the core component of model-based RL
-- [[Residual Dynamics Model]] (related to) — Residual formulation improves conditioning of regression targets
-- [[Compounding Error]] (enables) — Imperfect dynamics models lead to compounding error in rollouts
-- [[Foundation Model for Science]] (extends) — Generalizes single-domain foundation models to all data streams at once.
+- [[Foundation Model]] (extends) — Generalizes single-domain foundation models to all data streams at once.
 - [[Next-Frame Prediction]] (enabled by) — Runway bootstraps its world models by training on pixel frame prediction at scale.
 - [[Learned Simulator]] (instance of) — A video world model is a learned rather than hand-authored simulator.
 - [[AV 3.0 Closed-Loop Scaling]] (component of) — Throughput of the world model is called the decisive factor for the paradigm.

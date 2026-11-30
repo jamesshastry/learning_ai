@@ -23,6 +23,6 @@ The distribution over initial states from which the agent begins each episode. B
 ## Related Concepts
 
 - [[Trajectory]] (part of) — The initial state distribution determines how each trajectory begins.
-- [[World Model]] (related to) — The initial state distribution rho is sometimes considered part of the transition model.
+- [[Dynamics Model]] (related to) — The initial state distribution rho is sometimes considered part of the transition model.
 - [[Local Optima in Policy Gradients]] (mitigates) — Diverse start states prevent gradient from concentrating on suboptimal behavior
 - [[REINFORCE]] (improves) — A good reset distribution improves REINFORCE exploration without algorithm change

@@ -1,5 +1,5 @@
 ---
-aliases: ["delta-t lag flow map", "neural time stepper", "NN time stepper", "learned stepper"]
+aliases: ["delta-t lag flow map", "neural time stepper", "NN time stepper", "learned stepper", "Neural Network Flow Map"]
 tags: [flow-map, data-driven-dynamics, neural-network, time-stepping, neural-network-time-stepper, data-driven-modeling]
 type: concept
 first_seen: scientific-computing/110

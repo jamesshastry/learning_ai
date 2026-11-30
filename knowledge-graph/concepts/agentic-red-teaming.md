@@ -1,5 +1,5 @@
 ---
-aliases: ["red teaming", "AI risk assessment", "AI pen test"]
+aliases: ["red teaming", "AI risk assessment", "AI pen test", "Red-Teaming"]
 tags: [safety, ai-security, red-teaming, risk-assessment]
 type: concept
 first_seen: cs336/17

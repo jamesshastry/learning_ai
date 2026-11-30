@@ -1,5 +1,5 @@
 ---
-aliases: ["quadrature", "weighted sum rule", "quad command"]
+aliases: ["quadrature", "weighted sum rule", "quad command", "quad"]
 tags: [quadrature, numerical-integration, quad]
 type: concept
 first_seen: scientific-computing/16

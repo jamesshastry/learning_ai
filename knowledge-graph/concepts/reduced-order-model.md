@@ -1,5 +1,5 @@
 ---
-aliases: ["ROM", "reduced order modeling", "proxy model", "surrogate model", "model reduction", "reduced order model", "model order reduction"]
+aliases: ["ROM", "reduced order modeling", "proxy model", "surrogate model", "model reduction", "reduced order model", "model order reduction", "Reduced-Order Model", "Projection-Based Reduced Order Modeling"]
 tags: [reduced-order-modeling, model-reduction, surrogate-models, low-rank-subspace, galerkin-projection, reduced-order-models, projection, pod, surrogate-modeling]
 type: concept
 first_seen: scientific-computing/101

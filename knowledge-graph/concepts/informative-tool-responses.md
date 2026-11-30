@@ -1,5 +1,5 @@
 ---
-aliases: ["no "Done. Finished."", "observable tool output"]
+aliases: ["no \"Done. Finished.\"", "observable tool output"]
 tags: [tool-design, training-signal, agent-harness]
 type: concept
 first_seen: own-your-intelligence-2026/01

@@ -1,9 +1,15 @@
 ---
 aliases: ["recommendation systems", "collaborative filtering"]
-tags: [recommender-systems, ranking, information-retrieval]
+tags: [recommendation, history, hci, social-media, recommender-systems, ranking, information-retrieval]
 type: concept
-first_seen: agentic-ai-summit-2026/37
+first_seen: cs347/01
 sources:
+  - course: cs347
+    lecture: "01"
+    timestamps: []
+  - course: cs347
+    lecture: "07"
+    timestamps: []
   - course: agentic-ai-summit-2026
     lecture: "37"
     timestamps: ["02:29"]
@@ -14,8 +20,12 @@ Systems born from applying vector space modeling to user-item matrices rather th
 
 ## Key Points from Sources
 
+- **cs347 Lecture 01**
+- **cs347 Lecture 07**
 - **agentic-ai-summit-2026 Lecture 37**
 
 ## Related Concepts
 
+- [[Context-Aware Computing]] (related to) — Both adapt the experience using information about the user
+- [[Collaborative Filtering]] (uses) — Core technique
 - [[Sorting and Ranking]] (instance of) — Chi argues recommendation, search, and next-token prediction are all the same sorting problem.

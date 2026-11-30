@@ -18,4 +18,4 @@ The state Sharma diagnoses across industry where heavy, unconstrained agentic AI
 
 ## Related Concepts
 
-- [[Multi-Agent Orchestration]] (enabled by) — Swarm patterns are one of the hype-driven practices that produce the hangover.
+- [[Agent Swarm]] (enabled by) — Swarm patterns are one of the hype-driven practices that produce the hangover.

@@ -1,17 +1,29 @@
 ---
-aliases: ["policy gradient", "vanilla policy gradient", "REINFORCE-style gradient", "Direct Policy Gradients", "REINFORCE", "direct policy differentiation", "policy gradient theorem", "log-derivative trick", "reward-to-go", "Policy Learning", "Policy Network"]
-tags: [reinforcement-learning, optimization, algorithm, policy-gradients, rl-theory, gradient-estimation, model-free, on-policy, decision-making]
+aliases: ["policy gradient", "vanilla policy gradient", "REINFORCE-style gradient", "Policy-Based Methods", "policy gradient methods", "Direct Policy Gradients", "REINFORCE", "policy gradient theorem", "log-derivative trick", "reward-to-go", "Policy Learning", "Policy Network", "Vanilla Policy Gradient Algorithm"]
+tags: [reinforcement-learning, optimization, policy-based, policy-gradients, rl, algorithm, model-free, on-policy, decision-making]
 type: concept
 first_seen: cme295/04
 sources:
   - course: cme295
     lecture: "04"
     timestamps: ["14:57", "20:03", "24:31"]
+  - course: cs221
+    lecture: "09"
+    timestamps: ["34:30", "44:05"]
+  - course: cs224r
+    lecture: "03"
+    timestamps: ["16:55", "21:30", "26:35"]
+  - course: cs224r
+    lecture: "09"
+    timestamps: ["16:06", "27:08"]
+  - course: cs234
+    lecture: "05"
+    timestamps: ["23:42", "29:03", "58:25"]
+  - course: cs234
+    lecture: "06"
+    timestamps: ["12:38", "13:20"]
   - course: cs4756
     lecture: "06"
-    timestamps: []
-  - course: cs4756
-    lecture: "08"
     timestamps: []
   - course: cs4756
     lecture: "20"
@@ -27,8 +39,12 @@ A family of on-policy RL methods that directly optimize J(θ) = E_{τ~p_θ}[R(τ
 ## Key Points from Sources
 
 - **cme295 Lecture 04**
+- **cs221 Lecture 09**
+- **cs224r Lecture 03**
+- **cs224r Lecture 09**
+- **cs234 Lecture 05**
+- **cs234 Lecture 06**
 - **cs4756 Lecture 06**
-- **cs4756 Lecture 08**
 - **cs4756 Lecture 20**
 - **mit-6s191 Lecture 05**
 
@@ -36,9 +52,19 @@ A family of on-policy RL methods that directly optimize J(θ) = E_{τ~p_θ}[R(τ
 
 - [[Log-Derivative Trick]] (uses) — The trick turns the gradient of an integral into an expectation under the policy
 - [[Reward Baseline]] (related to) — Without a baseline the vanilla estimator has high variance
+- [[Policy Gradient Theorem]] (uses) — gradient identity behind the method
+- [[REINFORCE]] (prerequisite for) — REINFORCE is the simplest instance
+- [[Imitation Learning]] (related to) — same loss, weighted by utility
+- [[REINFORCE]] (related to) — REINFORCE is the basic algorithm
+- [[Imitation Learning]] (contrasts with) — Same grad log pi term, but weighted by reward on own data
+- [[RLHF]] (enables) — Optimization step of RLHF
+- [[Likelihood Ratio Policy Gradient]] (uses) — The derivation that yields a computable gradient
+- [[Policy Search]] (part of) — The gradient-based branch of policy search
+- [[Policy Gradient Variance]] (related to) — The estimator is unbiased but noisy
+- [[Baseline Subtraction]] (uses) — Advantage is return minus a re-fit baseline
+- [[Actor-Critic]] (prerequisite for) — Critic targets replace the Monte Carlo returns
 - [[RL Algorithm Anatomy]] (part of) — Policy gradients estimate return via MC rollout and improve policy via gradient ascent
 - [[Q-Function]] (related to) — Actor-critic methods augment policy gradients with a fitted Q or V as a baseline
-- [[REINFORCE]] (instantiated by) — REINFORCE is the Monte Carlo algorithm that implements this theorem
 - [[Value Function]] (related to) — Baselines and advantage estimates draw on value/Q functions
 - [[Actor-Critic]] (composes) — Actor-critic methods combine a policy gradient actor with a learned critic
 - [[On-Policy vs Off-Policy]] (part of) — REINFORCE is the on-policy stochastic-policy entry in the algorithm taxonomy

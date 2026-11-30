@@ -23,36 +23,120 @@ Training language models to follow instructions with human feedback (2022, NeurI
 - [[Generative Adversarial Network]] (related to) — referenced in paper
 - [[Transfer Learning]] (related to) — shared tags: fine-tuning
 - [[Tokenization]] (related to) — shared tags: language-models
-- [[Pre-training]] (related to) — name overlap
-- [[Masked Language Modeling]] (related to) — name overlap
-- [[Large Language Model]] (related to) — name overlap
-- [[RLHF]] (related to) — shared tags: alignment
+- [[Pre-training]] (related to) — shared tags: language-models
+- [[Masked Language Modeling]] (related to) — shared tags: language-models
+- [[Large Language Model]] (related to) — shared tags: language-models
+- [[In-Context Learning]] (related to) — shared tags: language-models
+- [[RLHF]] (related to) — shared tags: rlhf, alignment, language-models
 - [[LoRA Fine-Tuning]] (related to) — shared tags: fine-tuning
+- [[Catastrophic Forgetting]] (related to) — shared tags: fine-tuning
+- [[Byte Pair Encoding]] (related to) — shared tags: language-models
+- [[Scaling Laws]] (related to) — shared tags: language-models
 - [[Compute-Optimal Training]] (related to) — name overlap
 - [[Mid-training]] (related to) — name overlap
 - [[Long-Context Training]] (related to) — name overlap
-- [[Supervised Fine-Tuning]] (related to) — shared tags: alignment
-- [[Reward Model]] (related to) — shared tags: alignment
+- [[Supervised Fine-Tuning]] (related to) — shared tags: rlhf, alignment, fine-tuning
+- [[Reward Model]] (related to) — shared tags: rlhf, alignment, language-models
 - [[Reward Hacking]] (related to) — shared tags: alignment
-- [[DPO]] (related to) — shared tags: alignment
+- [[DPO]] (related to) — shared tags: rlhf, alignment
 - [[Reinforcement Learning with Verifiable Rewards]] (related to) — shared tags: rlhf
 - [[PPO]] (related to) — shared tags: rlhf
+- [[KL Divergence]] (related to) — shared tags: rlhf
 - [[Code Model Mid-Training]] (related to) — name overlap
 - [[Reinforced Self-Training]] (related to) — name overlap
 - [[Preference Feedback Flywheel]] (related to) — name overlap
+- [[Alignment]] (related to) — shared tags: alignment
+- [[Foundation Model]] (related to) — shared tags: language-models
+- [[Trajectory]] (related to) — shared tags: language-models
+- [[Horizontal Scaling (Best-of-N)]] (related to) — shared tags: rlhf
+- [[Test-Time Compute]] (related to) — shared tags: language-models
+- [[Verifier]] (related to) — shared tags: language-models
+- [[Autoregressive Language Model as Bayesian Network]] (related to) — shared tags: language-models
+- [[Rejection Sampling]] (related to) — shared tags: fine-tuning
+- [[Hidden Markov Model]] (related to) — shared tags: language-models
+- [[Language Model]] (related to) — shared tags: language-models
+- [[Next-Token Prediction]] (related to) — shared tags: language-models
+- [[Autoregressive Language Modeling]] (related to) — shared tags: language-models
+- [[N-gram Language Model]] (related to) — shared tags: language-models
+- [[Multi-Task Learning]] (related to) — shared tags: language-models
+- [[Post-Training]] (related to) — shared tags: alignment, language-models
+- [[Jailbreak Attacks]] (related to) — shared tags: language-models
+- [[Open Weight Models]] (related to) — shared tags: language-models
+- [[Pluralism]] (related to) — shared tags: alignment
+- [[Scalable Oversight]] (related to) — shared tags: alignment
+- [[Memorization vs Extraction]] (related to) — shared tags: language-models
+- [[Perplexity]] (related to) — shared tags: language-models
+- [[Emergent Abilities]] (related to) — shared tags: language-models
+- [[Decentralized Training]] (related to) — name overlap
+- [[Human-Gated DAgger]] (related to) — name overlap
+- [[Vision-Language-Action Model]] (related to) — name overlap
+- [[Preference-Based Reward Learning]] (related to) — shared tags: rlhf
+- [[RLAIF]] (related to) — shared tags: alignment, language-models
+- [[Reward Model Over-Optimization]] (related to) — shared tags: alignment
+- [[AI Sycophancy]] (related to) — shared tags: alignment
+- [[Meta-Exploration for Student Program Feedback]] (related to) — name overlap
+- [[Language-Conditioned Behavior Cloning]] (related to) — name overlap
+- [[Hallucination]] (related to) — shared tags: language-models
+- [[Confidence Calibration and Abstention]] (related to) — shared tags: rlhf
+- [[Human-AI Hybrid Teams]] (related to) — name overlap
+- [[Closed-Form KL-Regularized Optimal Policy]] (related to) — shared tags: rlhf
+- [[Nash Learning from Human Feedback]] (related to) — name overlap
+- [[Paperclip Maximizer]] (related to) — shared tags: alignment
+- [[Intent Alignment]] (related to) — shared tags: alignment
+- [[Revealed Preferences]] (related to) — shared tags: alignment
+- [[Best-Interest Alignment]] (related to) — shared tags: alignment
+- [[Autonomy and Paternalism]] (related to) — shared tags: alignment
+- [[Moral Alignment]] (related to) — shared tags: alignment
+- [[Common-Sense Morality]] (related to) — shared tags: alignment
+- [[Chatbot Personalization Case Study]] (related to) — shared tags: alignment
 - [[Multi-Turn Agentic Training]] (related to) — name overlap
 - [[Population-Based Training]] (related to) — name overlap
+- [[Autoregressive Factorization]] (related to) — shared tags: language-models
+- [[Training Randomness Sources]] (related to) — name overlap
+- [[Chaotic Training Dynamics]] (related to) — name overlap
+- [[Training Loss Jitter]] (related to) — name overlap
+- [[CompleteP]] (related to) — shared tags: alignment
+- [[Weight Averaging]] (related to) — shared tags: fine-tuning
+- [[Model Soups]] (related to) — shared tags: fine-tuning
+- [[Task Arithmetic]] (related to) — shared tags: fine-tuning
+- [[Data-Constrained Training]] (related to) — name overlap
+- [[Effective Data Transferred]] (related to) — shared tags: fine-tuning
+- [[Rewarming Learning Rate]] (related to) — shared tags: fine-tuning
+- [[Out-of-Distribution Generalization]] (related to) — shared tags: fine-tuning
+- [[Pre-training Initialization Mismatch]] (related to) — shared tags: fine-tuning
+- [[Execution Feedback]] (related to) — name overlap
+- [[Self-Critique and Revision]] (related to) — shared tags: alignment
+- [[Helpfulness-Harmlessness Pareto Frontier]] (related to) — shared tags: alignment
+- [[Language Agent Tree Search]] (related to) — name overlap
+- [[Self-Taught Reasoner]] (related to) — shared tags: fine-tuning
+- [[GOLD Regularized Fine-Tuning]] (related to) — shared tags: fine-tuning
+- [[Human Baseline Time Calibration]] (related to) — name overlap
+- [[Multi-Agent Fine-Tuning]] (related to) — shared tags: fine-tuning
+- [[Toolformer]] (related to) — shared tags: fine-tuning
+- [[Gorilla]] (related to) — shared tags: fine-tuning
+- [[Recursive Language Models]] (related to) — name overlap
+- [[Retrieval-Aware Training]] (related to) — shared tags: fine-tuning
+- [[Parametric vs Context Memory]] (related to) — shared tags: fine-tuning
+- [[Human Demonstration Recording]] (related to) — name overlap
+- [[Negative-Aware Training]] (related to) — name overlap
+- [[Human Code Review Bottleneck]] (related to) — name overlap
+- [[Human Graders]] (related to) — name overlap
 - [[Mixed Precision Training]] (related to) — name overlap
 - [[Training Data Composition]] (related to) — name overlap
 - [[Vision-Language Model]] (related to) — name overlap
 - [[Multimodal Pre-Training]] (related to) — name overlap
-- [[Trajectory]] (related to) — shared tags: language-models
+- [[Eco-Feedback]] (related to) — name overlap
+- [[Pattern Language]] (related to) — name overlap
+- [[Covert Stereotypes in Language Models]] (related to) — shared tags: language-models
+- [[Human-AI Seam]] (related to) — name overlap
+- [[Human-AI Complementarity]] (related to) — name overlap
+- [[Human-AI Interaction Guidelines]] (related to) — name overlap
+- [[Domain-Specific Language]] (related to) — name overlap
+- [[Model Human Processor]] (related to) — name overlap
 - [[Training Loop]] (related to) — name overlap
 - [[Language-Conditioned Reward]] (related to) — name overlap
 - [[Human Pose Estimation]] (related to) — name overlap
-- [[Vision-Language-Action Model]] (related to) — name overlap
 - [[Language-Conditioned Policy]] (related to) — name overlap
-- [[Language-Conditioned Behavior Cloning]] (related to) — name overlap
 - [[Language-Conditioned Reinforcement Learning]] (related to) — name overlap
 - [[task_planning_language_space]] (related to) — name overlap
 - [[Search-Augmented Training]] (related to) — name overlap
@@ -93,7 +177,6 @@ Training language models to follow instructions with human feedback (2022, NeurI
 - [[Verbal Coaching Supervision]] (related to) — shared tags: fine-tuning
 - [[Test-Time Training]] (related to) — name overlap
 - [[Inductive Bias as Training Data]] (related to) — name overlap
-- [[Human-AI Hybrid Teams]] (related to) — name overlap
 - [[Personalization]] (related to) — shared tags: alignment
 - [[Specialty-Specific Models]] (related to) — shared tags: fine-tuning
 - [[Synthetic Training Grounds]] (related to) — name overlap

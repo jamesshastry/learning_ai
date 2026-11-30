@@ -1,5 +1,5 @@
 ---
-aliases: ["snapshots", "data matrix", "correlation matrix", "B", "image matrix"]
+aliases: ["snapshots", "data matrix", "correlation matrix", "B", "image matrix", "Snapshot Matrix"]
 tags: [snapshots, data-matrix, svd, pod, image-as-vector]
 type: concept
 first_seen: scientific-computing/103

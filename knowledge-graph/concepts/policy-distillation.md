@@ -1,9 +1,12 @@
 ---
-aliases: ["teacher-student policy learning", "privileged learning"]
-tags: [distillation, teacher-student, good-practice, imitation]
+aliases: ["distilling the planner into a policy", "teacher-student policy learning", "privileged learning"]
+tags: [distillation, planning, teacher-student, good-practice, imitation]
 type: concept
-first_seen: cs4756/19
+first_seen: cs224r/11
 sources:
+  - course: cs224r
+    lecture: "11"
+    timestamps: ["1:03:09", "1:03:20"]
   - course: cs4756
     lecture: "19"
     timestamps: []
@@ -14,9 +17,11 @@ A two-stage training strategy where a teacher policy is first trained via RL and
 
 ## Key Points from Sources
 
+- **cs224r Lecture 11**
 - **cs4756 Lecture 19**
 
 ## Related Concepts
 
+- [[Model-Based Planning]] (related to) — Amortizes the planner's cost
 - [[Imitation Learning]] (related to) — The student is trained by imitating the teacher policy
 - [[End-to-End Visuomotor Policy]] (related to) — Distillation is a good practice for producing vision-based visuomotor policies

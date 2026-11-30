@@ -1,14 +1,23 @@
 ---
-aliases: ["Dataset Shift", "Domain Shift", "Distribution Shift", "Off-Policy State Distribution", "covariate shift", "label shift", "concept shift", "distributional shift"]
-tags: [theory, generalization, off-policy, fundamentals]
+aliases: ["data distribution mismatch", "Data Distribution Shift", "Dataset Shift", "Domain Shift", "covariate shift", "label shift", "concept shift", "distributional shift"]
+tags: [reinforcement-learning, offline-rl, failure-mode, data-coverage, imitation-learning, theory, off-policy, generalization, fundamentals]
 type: concept
-first_seen: cs4756/04
+first_seen: cs224r/07
 sources:
+  - course: cs224r
+    lecture: "07"
+    timestamps: ["17:25", "18:04"]
+  - course: cs224r
+    lecture: "11"
+    timestamps: ["10:36", "49:51", "50:08"]
+  - course: cs234
+    lecture: "07"
+    timestamps: ["57:45", "58:18"]
+  - course: cs234
+    lecture: "16"
+    timestamps: ["52:48", "55:33", "56:11"]
   - course: cs4756
     lecture: "04"
-    timestamps: []
-  - course: cs4756
-    lecture: "09"
     timestamps: []
   - course: cs4756
     lecture: "20"
@@ -20,16 +29,22 @@ A mismatch between training and test data distributions, categorized by which fa
 
 ## Key Points from Sources
 
+- **cs224r Lecture 07**
+- **cs224r Lecture 11**
+- **cs234 Lecture 07**
+- **cs234 Lecture 16**
 - **cs4756 Lecture 04**
-- **cs4756 Lecture 09**
 - **cs4756 Lecture 20**
 
 ## Related Concepts
 
+- [[Offline Q-Value Overestimation]] (enables) — Shift leads to queries at actions the data does not support
+- [[Model Exploitation]] (related to) — Both arise when the model is queried off-distribution
+- [[Compounding Error]] (enables) — Shift causes errors to snowball over a trajectory
+- [[Imitation Learning]] (related to) — Behavior cloning ignores it
+- [[Offline Reinforcement Learning]] (related to) — Primary setting where it bites
+- [[DAgger]] (related to) — Mitigates it with more expert labels
+- [[PPO]] (related to) — Mitigates it with clipping
 - [[Overfitting]] (related to) — Both overfitting and distribution shift cause poor test performance; they have different causes
 - [[Covariate Shift]] (is a) — Covariate shift is one of the three main types of distribution shift
 - [[Concept Shift]] (is a) — Concept shift is the most severe form — the mapping from input to label changes
-- [[Replay Buffer]] (related to) — Replay buffer is the source of the state distribution mismatch
-- [[Off-Policy Actor-Critic]] (related to) — Off-policy actor-critic must accept this mismatch for the value and policy updates
-- [[Imitation Learning]] (related to) — BC suffers from covariate shift because errors move the agent off the training distribution
-- [[DAgger]] (related to) — DAgger addresses distribution shift by collecting data on the learner's own state distribution

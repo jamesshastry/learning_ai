@@ -1,30 +1,26 @@
 ---
-aliases: ["gateway", "containment layer", "guardrails", "guardrail", "AI firewall"]
-tags: [guardrails, ai-safety, agent-infrastructure, trustworthy-ai, safety, patient-safety, runtime-protection, agent-security]
+aliases: ["Guard Models", "guardrails"]
+tags: [defense, guardrails, safety, trustworthy-ai, patient-safety]
 type: concept
-first_seen: agentic-ai-summit-2026/41
+first_seen: cs329z/17
 sources:
-  - course: agentic-ai-summit-2026
-    lecture: "41"
-    timestamps: ["10:56", "16:49", "22:42"]
+  - course: cs329z
+    lecture: "17"
+    timestamps: []
   - course: agentic-ai-summit-2026
     lecture: "93"
     timestamps: ["08:22"]
-  - course: agentic-ai-summit-2026
-    lecture: "97"
-    timestamps: ["05:43"]
 ---
 # Input and Output Guardrails
 
-Application-side controls that mediate what an agent can reach — a gateway an agent must pass through to talk to the outside world, plus classifiers, ACLs, and human-in-the-loop checkpoints on key decisions. Panelists argued these belong to whoever ships the application, not to the model parameters.
+Filtering agent inputs and outputs with guard models such as Llama Guard, plus data filtering and auditing of the agent's decisions. The lecture warns that these are brittle against adaptive attackers and should be paired with design-level defenses.
 
 ## Key Points from Sources
 
-- **agentic-ai-summit-2026 Lecture 41**
+- **cs329z Lecture 17**
 - **agentic-ai-summit-2026 Lecture 93**
-- **agentic-ai-summit-2026 Lecture 97**
 
 ## Related Concepts
 
-- [[Agent Harness]] (component of) — containment is how a harness is made safe in production
-- [[Fundamental Protection]] (contrasts with) — Guardrails wrap the deployed system; fundamental protection changes the model itself.
+- [[Adaptive Attacks]] (contrasts with) — Adaptive attacks break many filters
+- [[Chain-of-Thought Monitoring]] (related to) — Runtime monitoring companion

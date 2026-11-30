@@ -1,5 +1,5 @@
 ---
-aliases: ["Language Agent", "language agent"]
+aliases: ["Language Agent", "language agent", "Language Agents"]
 tags: [agents, theory, reasoning, language-agents, coding-agents, agentic-ai]
 type: concept
 first_seen: llm-agents-f24/02

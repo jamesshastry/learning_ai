@@ -1,5 +1,5 @@
 ---
-aliases: ["stability of a scheme", "numerical stability", "stable schemes", "stability", "stability properties", "stable scheme"]
+aliases: ["stability of a scheme", "numerical stability", "stable schemes", "stability", "stability properties", "stable scheme", "Stability of Stepping Schemes", "Time-Stepping Stability"]
 tags: [stability-region, time-stepping, stability, scheme-selection, numerical-methods]
 type: concept
 first_seen: scientific-computing/36

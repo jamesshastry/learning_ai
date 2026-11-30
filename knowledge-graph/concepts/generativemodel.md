@@ -23,5 +23,5 @@ A model that learns a probability distribution p(x) over high-dimensional data a
 - [[Generative Adversarial Network]] (subtypes)
 - [[Diffusion Models]] (subtypes)
 - [[normalizing_flow]] (subtypes)
-- [[stochastic_policy]] (used as)
-- [[World Model]] (used as)
+- [[Stochastic Policy]] (used as)
+- [[Dynamics Model]] (used as)

@@ -1,5 +1,5 @@
 ---
-aliases: ["long horizon process", "long-horizon task"]
+aliases: ["long horizon process"]
 tags: [enterprise-automation, long-horizon-tasks, workflow]
 type: concept
 first_seen: agentic-ai-summit-2026/46

@@ -1,5 +1,5 @@
 ---
-aliases: ["spectra", "eigenvalues and eigenfunctions", "spectrum of an operator", "eigenvalues and eigenvectors of L"]
+aliases: ["spectra", "eigenvalues and eigenfunctions", "spectrum of an operator", "eigenvalues and eigenvectors of L", "Operator Spectra"]
 tags: [spectra, eigenvalue-problem, eigenvalue-problems, spectral-methods]
 type: concept
 first_seen: scientific-computing/42

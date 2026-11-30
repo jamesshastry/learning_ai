@@ -1,5 +1,5 @@
 ---
-aliases: ["pay-per-resolution", "success-based pricing", "outcome pricing", "usage and outcome based pricing"]
+aliases: ["pay-per-resolution", "success-based pricing", "outcome pricing", "usage and outcome based pricing", "Outcome-Based Pricing"]
 tags: [business-model, deployment, enterprise, enterprise-ai, pricing]
 type: concept
 first_seen: cs294-agentic-f25/09

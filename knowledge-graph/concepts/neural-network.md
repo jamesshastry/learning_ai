@@ -1,5 +1,5 @@
 ---
-aliases: ["Artificial Neural Network", "ANN", "DNN", "Multilayer Perceptron", "MLP", "Deep Neural Network", "neural net", "deep network"]
+aliases: ["Artificial Neural Network", "ANN", "DNN", "Multilayer Perceptron", "MLP", "Deep Neural Network", "neural net", "deep network", "Neural Networks"]
 tags: [architecture, deep-learning, neural-networks, curve-fitting]
 type: concept
 first_seen: MIT15.773/01

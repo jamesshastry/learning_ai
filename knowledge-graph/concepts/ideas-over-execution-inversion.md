@@ -18,4 +18,4 @@ The reversal of the maxim that ideas are cheap and execution is everything. Beca
 
 ## Related Concepts
 
-- [[Auto Research]] (component of) — describes how the model's research process differs procedurally from a human's
+- [[End-to-End LLM Research]] (component of) — describes how the model's research process differs procedurally from a human's

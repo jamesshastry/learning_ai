@@ -1,5 +1,5 @@
 ---
-aliases: ["frame stacking", "observation stacking", "history horizon", "observation window", "history conditioning"]
+aliases: ["frame stacking", "observation stacking", "history horizon", "observation window", "history conditioning", "observation_history"]
 tags: [history, temporal, input, partial-observability, robot-learning, policy]
 type: concept
 first_seen: cs4756/19

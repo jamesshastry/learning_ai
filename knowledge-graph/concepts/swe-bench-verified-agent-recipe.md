@@ -18,5 +18,5 @@ One of three demonstration recipes built on the environment service: a software-
 
 ## Related Concepts
 
-- [[RL Environment]] (instance of) — built on top of the environment service to demonstrate its effectiveness
+- [[Reinforcement Learning Environment]] (instance of) — built on top of the environment service to demonstrate its effectiveness
 - [[Internalization]] (benchmark for) — evidence that harness capability can be distilled into a small model

@@ -1,9 +1,12 @@
 ---
-aliases: ["Shannon entropy", "policy entropy", "differential entropy", "entropy of a random variable", "entropy approximation"]
-tags: [exploration, information-theory, entropy]
+aliases: ["Shannon Entropy", "Shannon entropy", "policy entropy", "differential entropy", "entropy of a random variable", "entropy approximation"]
+tags: [information-theory, compression, exploration, entropy]
 type: concept
-first_seen: cs4756/10
+first_seen: cs312/17
 sources:
+  - course: cs312
+    lecture: "17"
+    timestamps: []
   - course: cs4756
     lecture: "10"
     timestamps: []
@@ -17,11 +20,14 @@ The average amount of information (uncertainty) conveyed by a random variable: H
 
 ## Key Points from Sources
 
+- **cs312 Lecture 17**
 - **cs4756 Lecture 10**
 - **scientific-computing Lecture 92**
 
 ## Related Concepts
 
+- [[Shannon Source Coding Theorem]] (part of) — Entropy is the lower bound in the theorem
+- [[Cross-Entropy Loss]] (contrasts with) — Cross-entropy is always at least entropy
 - [[Entropy-Regularized RL]] (used in) — Policy entropy is added as a bonus reward in the entropy-regularized objective
 - [[Soft Actor-Critic]] (used in) — SAC maximizes a weighted combination of reward and policy entropy
 - [[Non-Gaussianity]] (related to) — An entropy approximation serves as the objective for maximizing non-Gaussianity.

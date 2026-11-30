@@ -1,6 +1,6 @@
 ---
-aliases: ["RLVR", "verifiable rewards", "reinforcement learning with verifiable rewards", "non-verifiable RL", "verifiable reward signal", "verifiable task", "clean reward signal"]
-tags: [reasoning, rl, post-training, reinforcement-learning, training, theory, rlhf, evaluation, coding-agents, reward-design]
+aliases: ["RLVR", "verifiable rewards", "outcome-reward RL", "ORM RL", "RL gym", "reinforcement learning with verifiable rewards", "non-verifiable RL", "verifiable reward signal", "verifiable task", "clean reward signal", "Verifiable RL", "Verifiable Reward"]
+tags: [reasoning, rl, post-training, reinforcement-learning, online-rl, llm-reasoning, policy-gradients, verification, training, verifiable, theory, rlhf, evaluation, coding-agents, reward-design]
 type: concept
 first_seen: cme295/03
 sources:
@@ -10,6 +10,18 @@ sources:
   - course: cme295
     lecture: "04"
     timestamps: ["11:10", "11:57"]
+  - course: cs224r
+    lecture: "10"
+    timestamps: ["01:02:00", "01:02:57", "01:05:41"]
+  - course: cs329a
+    lecture: "06"
+    timestamps: ["07:20", "10:46", "1:05:44"]
+  - course: cs329z
+    lecture: "02"
+    timestamps: ["46:49", "47:05", "47:12"]
+  - course: cs329z
+    lecture: "14"
+    timestamps: ["16:40", "18:46"]
   - course: cs336
     lecture: "16"
     timestamps: ["15:00"]
@@ -40,6 +52,10 @@ RL for reasoning where the reward is computed by checking the final answer (math
 
 - **cme295 Lecture 03**
 - **cme295 Lecture 04**
+- **cs224r Lecture 10**
+- **cs329a Lecture 06**
+- **cs329z Lecture 02**
+- **cs329z Lecture 14**
 - **cs336 Lecture 16**
 - **cs336 Lecture 16**
 - **llm-agents-sp25 Lecture 02**
@@ -51,8 +67,15 @@ RL for reasoning where the reward is computed by checking the final answer (math
 ## Related Concepts
 
 - [[Group Relative Policy Optimization]] (uses) — GRPO is the popular optimizer for RLVR
-- [[Chain of Thought]] (related to) — Trains the model to produce reasoning chains unprompted
+- [[Chain-of-Thought Prompting]] (related to) — Trains the model to produce reasoning chains unprompted
 - [[RLHF]] (contrasts with) — RLHF uses a learned Bradley-Terry reward model for subjective quality
+- [[Policy Gradients]] (uses) — REINFORCE-style update with a 0/1 reward
+- [[Group Relative Policy Optimization]] (related to) — A common optimizer for this setting
+- [[Process Advantage Verifier]] (contrasts with) — Dense advantage rewards outperform pure outcome rewards
+- [[Verifier]] (uses) — Verifiers or ensembles supply the reward
+- [[Train-Time Scaling]] (enables) — Verifiability closes the loop
+- [[Bug Injection Task Synthesis]] (enables) — Test-suite rewards make synthetic bug environments trainable
+- [[Verifiable vs. Judgment Tasks]] (uses) — Requires an objective checker
 - [[Transformer Architecture]] (related to) — Foundational concept in modern LLM development
 - [[Reliability Gap]] (component of) — careless non-verifiable RL raises approval while degrading factual accuracy
 - [[Personal AI]] (contrasts with) — the personal AI domain lacks the clean verifiable signal coding enjoys

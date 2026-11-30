@@ -1,5 +1,5 @@
 ---
-aliases: ["oneway wave equation", "advection equation", "one-way wave equation", "hyperbolic wave system", "advection"]
+aliases: ["oneway wave equation", "advection equation", "one-way wave equation", "hyperbolic wave system", "advection", "Wave Equation"]
 tags: [pde, one-way-wave-equation, wave-equation, hyperbolic, stability, advection]
 type: concept
 first_seen: scientific-computing/50

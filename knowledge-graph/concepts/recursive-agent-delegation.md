@@ -1,5 +1,5 @@
 ---
-aliases: ["agent spawning", "sub-agent spawning", "agent trees"]
+aliases: ["agent spawning", "sub-agent spawning", "agent trees", "Self-Spawned Sub-Agents"]
 tags: [agent-topology, scaling, long-horizon-tasks, multi-agent, delegation, agent-governance]
 type: concept
 first_seen: agentic-ai-summit-2026/103

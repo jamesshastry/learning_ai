@@ -23,4 +23,4 @@ Stanford's comprehensive, transparent benchmark framework for evaluating foundat
 ## Related Concepts
 
 - [[Transformer Architecture]] (related to) — Foundational concept in modern LLM development
-- [[Open Weight Models]] (requires) — Comprehensive evaluation benefits from open access to models.
+- [[Open Source AI]] (requires) — Comprehensive evaluation benefits from open access to models.

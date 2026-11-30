@@ -1,5 +1,5 @@
 ---
-aliases: ["stability", "error propagation", "global error", "local error", "cumulative error", "global truncation error"]
+aliases: ["stability", "error propagation", "global error", "local error", "cumulative error", "global truncation error", "Local Truncation Error"]
 tags: [stability, error-analysis, truncation-error]
 type: concept
 first_seen: scientific-computing/34

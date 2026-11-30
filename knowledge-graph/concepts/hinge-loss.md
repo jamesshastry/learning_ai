@@ -18,4 +18,4 @@ A smooth surrogate loss defined as h(z) = max(0, 1 - z) that replaces the discre
 
 ## Related Concepts
 
-- [[Objective Function]] (contrasts with) — It is a continuous alternative to the discrete +1-per-mistake loss.
+- [[Loss Function]] (contrasts with) — It is a continuous alternative to the discrete +1-per-mistake loss.

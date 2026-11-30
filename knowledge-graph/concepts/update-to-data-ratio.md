@@ -19,4 +19,4 @@ The ratio of gradient update steps to environment data collection steps: UTD = N
 ## Related Concepts
 
 - [[Replay Buffer]] (related to) — High UTD is only possible because replay buffers store past transitions for reuse
-- [[Deep Q-Network]] (related to) — UTD ratio governs how aggressively the Q-network is trained relative to data collection
+- [[Q-Learning]] (related to) — UTD ratio governs how aggressively the Q-network is trained relative to data collection

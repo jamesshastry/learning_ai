@@ -1,5 +1,5 @@
 ---
-aliases: ["measurement matrix", "observation operator", "H", "Phi", "Φ"]
+aliases: ["measurement matrix", "observation operator", "H", "Phi", "Φ", "Sampling Matrix"]
 tags: [measurement-model, sampling, observation-operator, measurements]
 type: concept
 first_seen: scientific-computing/112

@@ -1,9 +1,12 @@
 ---
-aliases: ["Linear Model", "Affine Classifier"]
-tags: [supervised-learning, classification]
+aliases: ["linear classification", "Linear Model", "Affine Classifier"]
+tags: [machine-learning, classification, supervised-learning]
 type: concept
-first_seen: cs4756/04
+first_seen: cs221/03
 sources:
+  - course: cs221
+    lecture: "03"
+    timestamps: ["00:10", "09:12", "11:41"]
   - course: cs4756
     lecture: "04"
     timestamps: []
@@ -14,9 +17,13 @@ A parametric model f(x, W) = Wx + b that maps an input vector x to class scores 
 
 ## Key Points from Sources
 
+- **cs221 Lecture 03**
 - **cs4756 Lecture 04**
 
 ## Related Concepts
 
-- [[Binary Cross-Entropy]] (related to) — Cross-entropy loss is used to train linear classifiers for classification
+- [[Hypothesis Class]] (example of) — The set of all (weight, bias) predictors is the hypothesis class
+- [[Decision Boundary]] (uses) — The predictor is summarized by its linear boundary
+- [[Logit]] (uses) — The prediction is the sign of the logit
+- [[Cross-Entropy Loss]] (related to) — Cross-entropy loss is used to train linear classifiers for classification
 - [[Neural Network]] (contrasts with) — Neural networks extend linear classifiers by stacking non-linear transformations

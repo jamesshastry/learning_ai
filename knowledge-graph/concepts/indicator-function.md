@@ -24,4 +24,4 @@ A quantity evaluated at each data point that takes the sign of w·x + b and maps
 
 - [[Lagrange Polynomial Coefficients]] (part of) — Forms the L(n,k) coefficients that make the Lagrange polynomial pass through each point.
 - [[Separating Hyperplane]] (composes) — It applies the sign of the hyperplane equation to produce a class label.
-- [[Objective Function]] (prerequisite for) — Its predicted labels are compared against true labels to compute the loss.
+- [[Loss Function]] (prerequisite for) — Its predicted labels are compared against true labels to compute the loss.

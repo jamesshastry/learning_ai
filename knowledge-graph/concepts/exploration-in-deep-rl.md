@@ -1,12 +1,12 @@
 ---
-aliases: ["ε-Greedy", "Epsilon-Greedy Policy", "exploration strategy", "epsilon-greedy", "noise-based exploration", "entropy exploration"]
-tags: [reinforcement-learning, exploration, fundamentals]
+aliases: ["exploration strategy", "epsilon-greedy", "noise-based exploration", "entropy exploration"]
+tags: [reinforcement-learning, exploration, llm, robotics, fundamentals]
 type: concept
-first_seen: cs4756/07
+first_seen: cs224r/14
 sources:
-  - course: cs4756
-    lecture: "07"
-    timestamps: []
+  - course: cs224r
+    lecture: "14"
+    timestamps: ["32:13", "33:57", "34:49"]
   - course: cs4756
     lecture: "10"
     timestamps: []
@@ -17,12 +17,12 @@ Strategies for ensuring an RL agent tries sufficiently diverse actions to discov
 
 ## Key Points from Sources
 
-- **cs4756 Lecture 07**
+- **cs224r Lecture 14**
 - **cs4756 Lecture 10**
 
 ## Related Concepts
 
-- [[Policy]] (is a) — Epsilon-greedy is the canonical exploration policy for discrete Q-learning
-- [[Softmax Exploration]] (contrasts with) — Softmax provides a smooth probability distribution; ε-greedy is binary
+- [[Sparse Reward]] (related to) — Sparse rewards are what make from-scratch exploration intractable
+- [[Reward Shaping]] (uses) — Shaped rewards guide exploration where feasible
 - [[Entropy-Regularized RL]] (related to) — Entropy maximization is the principled exploration mechanism in SAC
 - [[DDPG]] (related to) — DDPG requires external noise injection because its policy is deterministic

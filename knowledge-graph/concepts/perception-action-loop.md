@@ -1,5 +1,5 @@
 ---
-aliases: ["agent loop", "perception-action loop", "sense-act loop", "perception-action cycle", "control loop", "looped goal"]
+aliases: ["agent loop", "perception-action loop", "sense-act loop", "perception-action cycle", "control loop", "looped goal", "Agent-Environment Loop", "Agentic Loop", "Goal-Directed Loop"]
 tags: [agents, architecture, theory, autonomy, control, sensing, robotics, perception, robot-learning, agentic-ai, llm, tool-use, agent-orchestration, loops]
 type: concept
 first_seen: cmu-agents-f26/01

@@ -1,5 +1,5 @@
 ---
-aliases: ["CFL condition", "Courant-Friedrichs-Lewy number", "lambda", "CFL number", "Courant-Friedrichs-Lewy condition", "stability condition", "CFL conditioning"]
+aliases: ["CFL condition", "Courant-Friedrichs-Lewy number", "lambda", "CFL number", "Courant-Friedrichs-Lewy condition", "stability condition", "CFL conditioning", "CFL Stability of Schemes"]
 tags: [stability, cfl-condition, cfl-stability, numerical-methods, time-stepping, finite-difference, numerical-stiffness]
 type: concept
 first_seen: scientific-computing/50

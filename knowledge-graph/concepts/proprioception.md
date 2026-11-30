@@ -1,9 +1,12 @@
 ---
 aliases: ["robot configuration", "proprioceptive state", "robot state"]
-tags: [proprioception, state, multimodal, input]
+tags: [robotics, sensing, proprioception, state, multimodal, input]
 type: concept
-first_seen: cs4756/19
+first_seen: cs224r/17
 sources:
+  - course: cs224r
+    lecture: "17"
+    timestamps: ["15:00", "39:36", "39:49"]
   - course: cs4756
     lecture: "19"
     timestamps: []
@@ -14,9 +17,12 @@ Internal state information about the robot itself, such as joint angles and end-
 
 ## Key Points from Sources
 
+- **cs224r Lecture 17**
 - **cs4756 Lecture 19**
 
 ## Related Concepts
 
+- [[Adaptation Module]] (component of) — Its input signal
+- [[In-Hand Object Rotation]] (enables) — Used as contact detection
 - [[Feature Tiling]] (related to) — Proprioception vectors are tiled into spatial feature maps to fuse with images
 - [[Policy Distillation]] (related to) — A student policy may rely on proprioceptive history to imitate a state-based teacher

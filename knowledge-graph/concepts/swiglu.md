@@ -1,9 +1,12 @@
 ---
 aliases: ["Swish-Gated Linear Unit"]
-tags: [architecture]
+tags: [architecture, mlp]
 type: concept
-first_seen: cs336/03
+first_seen: cs312/02
 sources:
+  - course: cs312
+    lecture: "02"
+    timestamps: []
   - course: cs336
     lecture: "03"
     timestamps: ["23:34", "25:00"]
@@ -14,9 +17,11 @@ A gated activation function that multiplies the Swish activation (x * sigmoid(x)
 
 ## Key Points from Sources
 
+- **cs312 Lecture 02**
 - **cs336 Lecture 03**
 
 ## Related Concepts
 
+- [[Self-Attention]] (contrasts with) — Mixes features within a token, not across positions
 - [[GeGLU]] (contrasts with) — GeGLU uses GELU activation instead of Swish in the gating mechanism
 - [[ReLU]] (contrasts with) — SwiGLU consistently outperforms ungated ReLU in controlled experiments

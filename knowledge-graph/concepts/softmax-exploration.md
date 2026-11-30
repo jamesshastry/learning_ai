@@ -1,9 +1,12 @@
 ---
-aliases: ["Boltzmann Exploration", "Temperature-Based Exploration"]
-tags: [reinforcement-learning, exploration]
+aliases: ["Boltzmann exploration", "Boltzmann Exploration", "Temperature-Based Exploration"]
+tags: [exploration, reinforcement-learning]
 type: concept
-first_seen: cs4756/07
+first_seen: cs224r/06
 sources:
+  - course: cs224r
+    lecture: "06"
+    timestamps: ["32:04", "32:28"]
   - course: cs4756
     lecture: "07"
     timestamps: []
@@ -14,9 +17,10 @@ An exploration strategy for discrete action spaces where action probabilities ar
 
 ## Key Points from Sources
 
+- **cs224r Lecture 06**
 - **cs4756 Lecture 07**
 
 ## Related Concepts
 
-- [[Exploration in Deep RL]] (contrasts with) — Epsilon-greedy is a hard switch; softmax provides a smooth distribution over actions
-- [[Policy]] (is a) — Softmax exploration is an alternative behavior policy for Q-learning
+- [[Epsilon-Greedy Exploration]] (contrasts with) — Q-weighted rather than uniform random exploration
+- [[Behavior Policy]] (is a) — Softmax exploration is an alternative behavior policy for Q-learning

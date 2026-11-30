@@ -1,5 +1,5 @@
 ---
-aliases: ["Inference Phase Separation", "disaggregated LLM serving", "prefill-decode split", "prefill/decode disaggregation", "disaggregated serving", "PD disaggregation", "EPD"]
+aliases: ["Inference Phase Separation", "disaggregated LLM serving", "prefill-decode split", "prefill/decode disaggregation", "disaggregated serving", "PD disaggregation", "EPD", "Prefill Disaggregation"]
 tags: [architecture, optimization, compute, llm-serving, inference-architecture, disaggregation, serving-architecture, kv-cache, distributed-inference, deployment, parallelism, scaling]
 type: concept
 first_seen: mse435/02

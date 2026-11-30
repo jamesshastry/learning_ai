@@ -1,12 +1,15 @@
 ---
 aliases: ["long-context degradation"]
-tags: [context-window, long-context, evaluation]
+tags: [context-window, long-context, evaluation, context-engineering]
 type: concept
 first_seen: cme295/02
 sources:
   - course: cme295
     lecture: "02"
     timestamps: ["01:38:43", "01:39:45"]
+  - course: cs329z
+    lecture: "02"
+    timestamps: ["01:11:36", "01:12:15", "01:12:39"]
 ---
 # Context Rot
 
@@ -15,7 +18,10 @@ The degradation of an LLM's ability to retrieve and use information as the conte
 ## Key Points from Sources
 
 - **cme295 Lecture 02**
+- **cs329z Lecture 02**
 
 ## Related Concepts
 
 - [[Needle in a Haystack Test]] (uses) — the retrieval test that exposes context rot
+- [[Context Engineering]] (prerequisite for) — Motivates trimming and structuring context
+- [[Linear Attention]] (related to) — Both involve long-context retrieval limits

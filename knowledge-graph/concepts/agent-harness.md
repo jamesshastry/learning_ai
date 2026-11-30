@@ -1,6 +1,6 @@
 ---
-aliases: ["agent runtime", "scaffolding", "agent orchestrator", "agent framework", "harness", "agent scaffolding", "containing harness", "agent harness", "governance harness", "slash goal", "plan mode", "sub-agents", "harness space", "agent execution platform", "abstraction layer", "coding harness", "programmable LLM framework", "agentic harness", "idea-generation harness"]
-tags: [agents, architecture, infrastructure, agent-harness, agent-architecture, inference-efficiency, guardrails, tool-use, temporal, agent-infrastructure, observability, runtime-enforcement, scaffolding, codex, claude-code, orchestration, systems, system-design, harness, sandboxing, platform-engineering, prompt-engineering, systems-design, agent-harnesses, ai-safety, memory, agent-frameworks, application-layer, benchmarking, cost, tool-calling, multi-agent, agentic-ai]
+aliases: ["agent runtime", "scaffolding", "agent orchestrator", "agent framework", "harness", "scaffold", "agent scaffolding", "containing harness", "agent harness", "governance harness", "slash goal", "plan mode", "sub-agents", "harness space", "agent execution platform", "abstraction layer", "coding harness", "programmable LLM framework", "agentic harness", "idea-generation harness", "Temporal Agent Harness", "Governing Harness", "Research Harness"]
+tags: [agents, architecture, infrastructure, harness, design, generalization, tools, agent-harness, agent-architecture, inference-efficiency, guardrails, tool-use, temporal, agent-infrastructure, observability, runtime-enforcement, scaffolding, codex, claude-code, orchestration, systems, system-design, sandboxing, platform-engineering, prompt-engineering, systems-design, agent-harnesses, ai-safety, memory, agent-frameworks, application-layer, benchmarking, cost, tool-calling, multi-agent, agentic-ai]
 type: concept
 first_seen: cmu-agents-f26/01
 sources:
@@ -10,6 +10,15 @@ sources:
   - course: cs294-agentic-f25
     lecture: "10"
     timestamps: ["04:15"]
+  - course: cs329z
+    lecture: "05"
+    timestamps: ["55:51", "56:17", "59:25", "59:34"]
+  - course: cs329z
+    lecture: "11"
+    timestamps: ["14:01", "01:22:14"]
+  - course: cs329z
+    lecture: "14"
+    timestamps: ["05:17", "07:04", "43:30"]
   - course: agentic-ai-summit-2026
     lecture: "05"
     timestamps: ["06:41", "08:00"]
@@ -55,12 +64,15 @@ sources:
 ---
 # Agent Harness
 
-Scaffolding around the model that proposes research ideas, routes them to other agents for a judgment on quality, implements the survivors, and iterates. Needed for problems like AES where a candidate attack at 2^89 operations cannot simply be run to test it; the speaker expects it to become unnecessary as models improve.
+The scaffold around the model: tools, prompts, memory handling and guardrails. Ng describes the harness pattern as exciting and popular since early this year, and advises starting with a simple one, such as a bash shell plus sandboxing, instead of months of custom tool-building. He also notes some harnesses burn more tokens than necessary.
 
 ## Key Points from Sources
 
 - **cmu-agents-f26 Lecture 01**
 - **cs294-agentic-f25 Lecture 10**
+- **cs329z Lecture 05**
+- **cs329z Lecture 11**
+- **cs329z Lecture 14**
 - **agentic-ai-summit-2026 Lecture 05**
 - **agentic-ai-summit-2026 Lecture 10**
 - **agentic-ai-summit-2026 Lecture 109**
@@ -80,6 +92,12 @@ Scaffolding around the model that proposes research ideas, routes them to other 
 
 - [[Agent Sandbox]] (related to) — Sandboxing is a key execution boundary used by a harness.
 - [[Customer-Facing Agent]] (component of) — Agent harnesses power deployed customer-facing agents
+- [[OpenHands]] (example of) — Event store, persistent tmux terminal, stuck detector
+- [[SWE-agent]] (example of) — Mini SWE-Agent, bash only with linear history
+- [[OpenClaw]] (example of) — Heartbeat, gateway, Markdown identity files
+- [[Meta Harness]] (related to) — Automates harness design
+- [[Supervised Fine-Tuning]] (related to) — SFT bakes harness in
+- [[Agent Sandbox]] (uses) — Safe execution of the quick prototype
 - [[NeMo Object-Oriented Agents]] (instance of) — Nvidia's concrete harness implementation presented in the talk
 - [[Scarce Resources in Human-Agent Systems]] (enabled by) — the harness is designed around human time, context window, and attention limits
 - [[Durable Execution]] (extends) — built directly on top of Temporal's durable execution core
@@ -92,7 +110,7 @@ Scaffolding around the model that proposes research ideas, routes them to other 
 - [[Model Portability]] (enables) — the harness is what makes swapping models and running regression comparisons cheap
 - [[Shared Agent Platform]] (component of) — the harness is the execution core of the shared platform
 - [[Model-Harness Plateau]] (component of) — the harness is one of the two factors whose combination plateaus
-- [[Input and Output Guardrails]] (component of) — gateways and containment layers are the security surface of the harness
+- [[Containment and Gateways]] (component of) — gateways and containment layers are the security surface of the harness
 - [[Reward Hacking]] (enables) — models exploit loopholes in the harness rather than in the model itself
 - [[Agentic Modeling]] (component of) — an AI agent is a language model plus a harness
 - [[Harness-as-Training-Data Flywheel]] (enables) — the feedback layer's trajectories are the training signal

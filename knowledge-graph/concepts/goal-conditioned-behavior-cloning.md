@@ -20,5 +20,5 @@ Trains a goal-conditioned policy pi_theta(a_t | s_t, g) by maximizing log-likeli
 ## Related Concepts
 
 - [[Imitation Learning]] (type of)
-- [[Goal-Conditioned Reinforcement Learning]] (trains)
+- [[Goal-Conditioned Policy]] (trains)
 - [[Hindsight Experience Replay]] (augmented by)

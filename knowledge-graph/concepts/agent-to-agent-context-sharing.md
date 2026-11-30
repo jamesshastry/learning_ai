@@ -1,9 +1,12 @@
 ---
-aliases: ["A2A", "agent commerce protocol", "inter-agent communication", "agent interoperability"]
-tags: [agent-protocols, mcp, interoperability, agentic-commerce, multi-agent, protocols, enterprise]
+aliases: ["A2A", "A2A Protocol", "agent commerce protocol", "inter-agent communication", "agent interoperability", "Agent2Agent Protocol", "Agent-to-Agent Protocol"]
+tags: [multi-agent, protocols, communication, agent-protocols, mcp, interoperability, agentic-commerce, enterprise]
 type: concept
-first_seen: agentic-ai-summit-2026/07
+first_seen: cs329z/08
 sources:
+  - course: cs329z
+    lecture: "08"
+    timestamps: ["52:13", "52:55", "53:40", "54:45"]
   - course: agentic-ai-summit-2026
     lecture: "07"
     timestamps: ["17:52", "18:09"]
@@ -17,9 +20,12 @@ The problem of getting heterogeneous agents — a ServiceNow agent, a Salesforce
 
 ## Key Points from Sources
 
+- **cs329z Lecture 08**
 - **agentic-ai-summit-2026 Lecture 07**
 - **agentic-ai-summit-2026 Lecture 45**
 
 ## Related Concepts
 
+- [[Model Context Protocol]] (contrasts with) — MCP links agents to tools and data, A2A links agents to agents
+- [[Multi-Agent System]] (component of) — Standard communication layer
 - [[Agentic Harness]] (component of) — inter-agent messaging is part of the harness layer around the model

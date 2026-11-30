@@ -1,5 +1,5 @@
 ---
-aliases: ["sparsity parameter", "regularization parameter", "sparsity-promotion parameter"]
+aliases: ["sparsity parameter", "regularization parameter", "sparsity-promotion parameter", "Regularization Hyperparameter"]
 tags: [lasso, hyperparameter, hyperparameter-tuning, sparse-matrix]
 type: concept
 first_seen: scientific-computing/22

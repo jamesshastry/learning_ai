@@ -1,5 +1,5 @@
 ---
-aliases: ["Euler formula", "oiler scheme", "forward Euler", "oiler stepping", "explicit Euler", "oiler method", "euler step"]
+aliases: ["Euler formula", "oiler scheme", "forward Euler", "oiler stepping", "explicit Euler", "oiler method", "euler step", "Euler Scheme"]
 tags: [euler-method, time-stepping, euler, stability]
 type: concept
 first_seen: scientific-computing/34

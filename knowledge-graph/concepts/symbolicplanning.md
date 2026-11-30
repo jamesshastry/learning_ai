@@ -1,5 +1,5 @@
 ---
-aliases: ["motion planning", "task planning", "robot planning", "PDDL planning", "classical planning"]
+aliases: ["motion planning", "task planning", "robot planning", "PDDL planning", "classical planning", "Planning"]
 tags: [planning, motion-planning, pipeline, symbolic-AI, task-decomposition, TAMP]
 type: concept
 first_seen: cs4756/02

@@ -1,5 +1,5 @@
 ---
-aliases: ["domain agent", "domain-specific agent", "persona prompt agent"]
+aliases: ["domain agent", "domain-specific agent", "persona prompt agent", "Persona-Scoped Agent"]
 tags: [agent-architecture, domain-specialization, prompting, personas]
 type: concept
 first_seen: agentic-ai-summit-2026/132

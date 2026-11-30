@@ -1,5 +1,5 @@
 ---
-aliases: ["general-purpose optimizer"]
+aliases: ["general-purpose optimizer", "AlphaEvolve"]
 tags: [optimization, ai-for-science, applications, feedback-signals, black-box-optimization]
 type: concept
 first_seen: agentic-ai-summit-2026/04

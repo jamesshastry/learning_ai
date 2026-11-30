@@ -1,5 +1,5 @@
 ---
-aliases: ["transformer-based policy"]
+aliases: ["transformer-based policy", "transformer_policy"]
 tags: [robot-learning, deep-learning, transformers, policy, transformer, POMDP]
 type: concept
 first_seen: cs4756/02

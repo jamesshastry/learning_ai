@@ -18,6 +18,6 @@ A nonparametric Bayesian approach to dynamics learning where the transition func
 
 ## Related Concepts
 
-- [[World Model]] (part of) — GP is one family of dynamics model
+- [[Dynamics Model]] (part of) — GP is one family of dynamics model
 - [[Probabilistic Ensemble Dynamics]] (contrasts with) — Ensembles scale better; GPs have principled uncertainty but are O(n^3)
 - [[Epistemic Uncertainty]] (enables) — GPs naturally provide calibrated predictive uncertainty

@@ -1,5 +1,5 @@
 ---
-aliases: ["handoff", "agents as tools", "classifier router"]
+aliases: []
 tags: [multi-agent, architecture-patterns, orchestration]
 type: concept
 first_seen: agentic-ai-summit-2026/148

@@ -1,5 +1,5 @@
 ---
-aliases: ["autoregressive decoding", "causal generation", "autoregressive paradigm", "sequential decoding", "AR LLM"]
+aliases: ["autoregressive decoding", "causal generation", "autoregressive paradigm", "sequential decoding", "AR LLM", "Autoregressive Generation"]
 tags: [transformer, generation, sequence-modeling, autoregressive, inference-efficiency, llm-architecture]
 type: concept
 first_seen: cs4756/25

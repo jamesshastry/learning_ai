@@ -1,5 +1,5 @@
 ---
-aliases: ["image denoising", "noise removal", "PDE denoising", "band-pass filtering"]
+aliases: ["image denoising", "noise removal", "PDE denoising", "band-pass filtering", "Denoising"]
 tags: [denoising, image-processing, image-denoising]
 type: concept
 first_seen: scientific-computing/74

@@ -1,5 +1,5 @@
 ---
-aliases: ["center difference", "central difference scheme", "central difference", "second-order center difference", "finite difference scheme", "centered difference"]
+aliases: ["center difference", "central difference scheme", "central difference", "second-order center difference", "finite difference scheme", "centered difference", "Center-Difference Formula", "Center Difference Formula"]
 tags: [central-difference, finite-differences, center-difference, spatial-discretization, finite-difference, discretization]
 type: concept
 first_seen: scientific-computing/15

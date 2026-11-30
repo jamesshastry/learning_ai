@@ -1,9 +1,12 @@
 ---
 aliases: ["skill discovery", "DIAYN", "diversity is all you need"]
-tags: [skill-discovery, unsupervised-learning, intrinsic-motivation, hierarchical-rl]
+tags: [skills, exploration, reinforcement-learning, skill-discovery, unsupervised-learning, intrinsic-motivation, hierarchical-rl]
 type: concept
-first_seen: cs4756/26
+first_seen: cs224r/15
 sources:
+  - course: cs224r
+    lecture: "15"
+    timestamps: ["01:08:17", "01:08:58"]
   - course: cs4756
     lecture: "26"
     timestamps: []
@@ -15,10 +18,12 @@ Learning a library of diverse, controllable skills without any task reward, befo
 
 ## Key Points from Sources
 
+- **cs224r Lecture 15**
 - **cs4756 Lecture 26**
 
 ## Related Concepts
 
+- [[hierarchical_reinforcement_learning]] (enables) — Provides skills for the low level without supervision
 - [[skill_modularity]] (related to)
 - [[hierarchical_decision_making]] (related to)
 - [[diayn_objective]] (related to)

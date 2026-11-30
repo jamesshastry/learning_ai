@@ -1,5 +1,5 @@
 ---
-aliases: ["labels", "training labels", "training data labels"]
+aliases: ["labels", "training labels", "training data labels", "Labeled Data"]
 tags: [labeled-data, supervised-learning, training-labels]
 type: concept
 first_seen: scientific-computing/93

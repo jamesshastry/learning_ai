@@ -19,4 +19,4 @@ Principled rule for assigning task indices: share the same index if only p(o_t) 
 
 ## Related Concepts
 
-- [[Task Index]] (applies to)
+- [[Task Identifier]] (applies to)

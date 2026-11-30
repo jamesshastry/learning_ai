@@ -1,5 +1,5 @@
 ---
-aliases: ["DMD", "optimized DMD", "bagging optimized DMD", "BOP-DMD", "opt DMD", "bagging"]
+aliases: ["DMD", "optimized DMD", "bagging optimized DMD", "BOP-DMD", "opt DMD", "bagging", "Dynamic Mode Decomposition (DMD)"]
 tags: [dynamic-mode-decomposition, regression, ensemble-methods, spatiotemporal-modes, optimized-dmd, bop-dmd, dmd, nonlinear-dynamics]
 type: concept
 first_seen: scientific-computing/109

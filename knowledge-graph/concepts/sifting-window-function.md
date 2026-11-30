@@ -1,5 +1,5 @@
 ---
-aliases: ["Gabor window", "window function g", "sliding window"]
+aliases: ["Gabor window", "window function g", "sliding window", "Gaussian Window"]
 tags: [gabor-transform, windowed-transform, gaussian-window]
 type: concept
 first_seen: scientific-computing/70

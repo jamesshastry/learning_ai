@@ -38,7 +38,7 @@ Parameter-efficient fine-tuning that writes each weight as W = W0 + BA, where W0
 - [[QLoRA]] (prerequisite for) — QLoRA combines LoRA with quantization for even greater memory efficiency
 - [[Supervised Fine-Tuning]] (component of) — Reduces the compute cost of SFT
 - [[Low-Rank Decomposition]] (uses) — Update lives in a low-rank subspace
-- [[Distillation]] (complementary) — LoRA fine-tunes existing models; distillation creates smaller models from larger ones.
+- [[Model Distillation]] (complementary) — LoRA fine-tunes existing models; distillation creates smaller models from larger ones.
 - [[Grounding with Search]] (alternative to) — Fine-tuning improves model knowledge; grounding provides external knowledge.
 - [[Transfer Learning]] (instance of) — One of the architectures people are playing with for model updating.
 - [[Customization Ladder]] (component of) — the second of three escalating customization options

@@ -1,5 +1,5 @@
 ---
-aliases: ["logic structures", "if and for", "flowchart", "flow structure", "nested loops"]
+aliases: ["logic structures", "if and for", "flowchart", "flow structure", "nested loops", "Logic Structure"]
 tags: [logic, control-flow, logic-structure, flowchart]
 type: concept
 first_seen: scientific-computing/03

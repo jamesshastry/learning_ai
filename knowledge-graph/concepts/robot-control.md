@@ -1,5 +1,5 @@
 ---
-aliases: ["robotic control", "motion control", "policy", "robot control", "motor control", "feedback control"]
+aliases: ["robotic control", "motion control", "policy", "robot control", "motor control", "feedback control", "Control"]
 tags: [control, policy, decision-making, feedback, pipeline]
 type: concept
 first_seen: cs4756/01

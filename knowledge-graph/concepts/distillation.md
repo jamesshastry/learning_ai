@@ -1,12 +1,12 @@
 ---
-aliases: ["Knowledge Distillation", "Teacher-Student", "knowledge distillation", "teacher-student training", "teacher-student distillation"]
-tags: [training, optimization, enterprise, distillation, teacher-student, inference-cost, latency, model-compression]
+aliases: ["sequence knowledge distillation", "knowledge distillation", "teacher-student training", "teacher-student distillation"]
+tags: [distillation, data-efficiency, training, teacher-student, inference-cost, latency, model-compression]
 type: concept
-first_seen: llm-agents-f24/04
+first_seen: cs312/16
 sources:
-  - course: llm-agents-f24
-    lecture: "04"
-    timestamps: ["44:28", "45:29", "47:12"]
+  - course: cs312
+    lecture: "16"
+    timestamps: []
   - course: agentic-ai-summit-2026
     lecture: "19"
     timestamps: ["05:05", "06:23"]
@@ -20,13 +20,14 @@ Transferring capability from a teacher into a student model. Chen frames most of
 
 ## Key Points from Sources
 
-- **llm-agents-f24 Lecture 04**
+- **cs312 Lecture 16**
 - **agentic-ai-summit-2026 Lecture 19**
 - **own-your-intelligence-2026 Lecture 04**
 
 ## Related Concepts
 
-- [[LoRA Fine-Tuning]] (complementary) — Distillation creates smaller models; LoRA adapts existing models.
+- [[Model Ensembling]] (uses) — Compresses an ensemble into a single model
+- [[Synthetic Data]] (uses) — Student trains on teacher samples
 - [[Synthetic Data]] (contrasts with) — RL, distillation, and synthetic data are alternative routes to the same improvement
 - [[Post-training Scaling Law]] (component of) — a primary mechanism for improving models after pre-training
 - [[Unit Economics of Post-Training]] (enables) — the primary lever behind 5-10x cost reduction

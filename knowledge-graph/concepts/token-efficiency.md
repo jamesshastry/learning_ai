@@ -1,5 +1,5 @@
 ---
-aliases: ["performance per token", "outcome per dollar", "model maxing", "ensemble portfolio", "portfolio construction", "token economics", "token efficiency", "context junk reduction", "less token usage", "token cost reduction"]
+aliases: ["performance per token", "outcome per dollar", "model maxing", "ensemble portfolio", "portfolio construction", "token economics", "token efficiency", "context junk reduction", "less token usage", "token cost reduction", "Model Portfolio", "Tokenomics", "Token Maximizing"]
 tags: [cost-efficiency, unit-economics, production-agents, ensembling, model-routing, tokenomics, ai-infrastructure, efficiency-metrics, context-engineering, efficiency, deep-research, post-training, cost]
 type: concept
 first_seen: agentic-ai-summit-2026/118

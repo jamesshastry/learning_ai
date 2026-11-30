@@ -1,9 +1,12 @@
 ---
 aliases: ["HER"]
-tags: [goal-conditioned, data-augmentation, hindsight, reinforcement-learning]
+tags: [goal-conditioned, exploration, data-augmentation, hindsight, reinforcement-learning]
 type: concept
-first_seen: cs4756/23
+first_seen: cs224r/12
 sources:
+  - course: cs224r
+    lecture: "12"
+    timestamps: ["01:10:00"]
   - course: cs4756
     lecture: "23"
     timestamps: []
@@ -15,10 +18,13 @@ Data augmentation for goal-conditioned learning. Key idea: a failed episode for 
 
 ## Key Points from Sources
 
+- **cs224r Lecture 12**
 - **cs4756 Lecture 23**
 
 ## Related Concepts
 
+- [[Goal-Conditioned Reinforcement Learning]] (uses) — Applies to goal-reaching tasks
+- [[Sparse Reward]] (related to) — Alleviates the sparse-reward exploration problem
 - [[Goal-Conditioned Behavior Cloning]] (augments)
 - [[Goal-Conditioned Reinforcement Learning]] (augments)
 - [[Goal-Conditioned Exploration]] (related)

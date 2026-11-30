@@ -1,5 +1,5 @@
 ---
-aliases: ["metadata readiness", "semantic layer", "semantic map", "ontology layer", "business-technology map", "semantic data layer"]
+aliases: ["metadata readiness", "semantic layer", "semantic map", "ontology layer", "business-technology map", "semantic data layer", "Semantic Knowledge Graph"]
 tags: [metadata, semantics, data-quality, retrieval, data-integration, semantic-search, semantic-layer, ontology, data-discovery, multi-agent-systems, knowledge-graph, domain-knowledge, healthcare-ai, grounding]
 type: concept
 first_seen: agentic-ai-summit-2026/159

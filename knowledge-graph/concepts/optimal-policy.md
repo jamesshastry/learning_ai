@@ -19,4 +19,4 @@ The policy that maximizes expected return: pi* = argmax_pi J(pi). Finding the op
 ## Related Concepts
 
 - [[Policy]] (related to) — The optimal policy is the best element of the policy space.
-- [[Cumulative Reward]] (prerequisite for) — The optimal policy is defined with respect to maximizing expected return J(pi).
+- [[Discounted Return]] (prerequisite for) — The optimal policy is defined with respect to maximizing expected return J(pi).

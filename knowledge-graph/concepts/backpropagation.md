@@ -1,12 +1,15 @@
 ---
-aliases: ["Backprop", "Reverse-Mode Automatic Differentiation", "Back-propagation", "back prop", "chain rule"]
-tags: [training, optimization, theory, fundamentals, backpropagation, gradient-descent]
+aliases: ["Backprop", "backprop", "reverse-mode backpropagation", "Reverse-Mode Automatic Differentiation", "Back-propagation", "back prop", "chain rule"]
+tags: [training, optimization, backpropagation, algorithm, autodiff, theory, fundamentals, gradient-descent]
 type: concept
 first_seen: MIT15.773/02
 sources:
   - course: MIT15.773
     lecture: "02"
     timestamps: ["56:52", "57:14"]
+  - course: cs221
+    lecture: "02"
+    timestamps: ["50:36", "53:03", "54:08"]
   - course: cs4756
     lecture: "04"
     timestamps: []
@@ -24,6 +27,7 @@ An algorithm for computing gradients of a scalar loss L with respect to all para
 ## Key Points from Sources
 
 - **MIT15.773 Lecture 02**
+- **cs221 Lecture 02**
 - **cs4756 Lecture 04**
 - **mit-6s191 Lecture 01**
 - **scientific-computing Lecture 29**
@@ -32,7 +36,8 @@ An algorithm for computing gradients of a scalar loss L with respect to all para
 
 - [[Gradient Descent]] (enables) — Backprop provides the gradients that gradient descent needs
 - [[GPU]] (related to) — Backprop's matrix operations are accelerated by GPU hardware
-- [[Chain Rule]] (uses) — Backpropagation is a systematic application of the chain rule through computational graphs
+- [[Topological Sort]] (uses) — Orders the forward and backward passes
+- [[Chain Rule]] (uses) — Local backward steps apply the chain rule
 - [[Neural Network]] (related to) — Backpropagation is the standard algorithm for training neural networks
 - [[PyTorch]] (related to) — PyTorch autograd implements backpropagation automatically via dynamic computational graphs
 - [[Gradient Descent]] (prerequisite for) — Supplies the gradients that gradient descent uses to update weights.

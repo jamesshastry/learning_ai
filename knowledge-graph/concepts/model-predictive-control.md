@@ -1,9 +1,12 @@
 ---
-aliases: ["MPC", "receding horizon control", "Receding Horizon Control", "cross-entropy method", "CEM"]
-tags: [algorithm, model-based, control, model-predictive-control, planning, model-based-rl, decision-making]
+aliases: ["MPC", "receding-horizon control", "receding horizon control", "Receding Horizon Control", "cross-entropy method", "CEM"]
+tags: [control, planning, algorithm, model-based, model-predictive-control, model-based-rl, decision-making]
 type: concept
-first_seen: cs4756/01
+first_seen: cs224r/11
 sources:
+  - course: cs224r
+    lecture: "11"
+    timestamps: ["54:41", "55:30", "56:42"]
   - course: cs4756
     lecture: "01"
     timestamps: []
@@ -20,12 +23,15 @@ A model-based control strategy that repeatedly plans over a planning horizon H_p
 
 ## Key Points from Sources
 
+- **cs224r Lecture 11**
 - **cs4756 Lecture 01**
 - **cs4756 Lecture 11**
 - **cs4756 Lecture 20**
 
 ## Related Concepts
 
+- [[Warm-Starting Plans]] (uses) — Reduces replanning cost
+- [[Model-Based Planning]] (part of) — Closed-loop form of planning
 - [[Reinforcement Learning]] (related to) — MPC is a model-based approach to the same sequential decision making problem as RL
 - [[World Model]] (prerequisite for) — MPC requires a dynamics model, which dynamics learning provides
 - [[Trajectory Optimization]] (part of) — MPC applies trajectory optimization repeatedly in a receding-horizon loop, solving a new optimization at each step.

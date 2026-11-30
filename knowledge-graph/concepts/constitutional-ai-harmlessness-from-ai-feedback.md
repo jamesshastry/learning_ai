@@ -21,15 +21,42 @@ Constitutional AI: Harmlessness from AI Feedback (2022, arXiv). Seminal paper in
 - [[InstructGPT]] (related to) — referenced in paper
 - [[Scaling Laws]] (related to) — referenced in paper
 - [[GPT-3 API]] (related to) — referenced in paper
-- [[RLHF]] (related to) — shared tags: alignment
-- [[Supervised Fine-Tuning]] (related to) — shared tags: alignment
-- [[Reward Model]] (related to) — shared tags: alignment
+- [[RLHF]] (related to) — shared tags: alignment, rlhf
+- [[Supervised Fine-Tuning]] (related to) — shared tags: alignment, rlhf
+- [[Reward Model]] (related to) — shared tags: alignment, rlhf
 - [[Reward Hacking]] (related to) — shared tags: alignment
-- [[DPO]] (related to) — shared tags: alignment
+- [[DPO]] (related to) — shared tags: alignment, rlhf
 - [[Reinforcement Learning with Verifiable Rewards]] (related to) — shared tags: rlhf
 - [[PPO]] (related to) — shared tags: rlhf
+- [[KL Divergence]] (related to) — shared tags: rlhf
 - [[Preference Feedback Flywheel]] (related to) — name overlap
-- [[Constitutional AI]] (related to) — name overlap
+- [[Alignment]] (related to) — shared tags: alignment
+- [[Horizontal Scaling (Best-of-N)]] (related to) — shared tags: rlhf
+- [[Post-Training]] (related to) — shared tags: alignment
+- [[Pluralism]] (related to) — shared tags: alignment
+- [[Scalable Oversight]] (related to) — shared tags: alignment
+- [[Preference-Based Reward Learning]] (related to) — shared tags: rlhf
+- [[RLAIF]] (related to) — shared tags: alignment
+- [[Reward Model Over-Optimization]] (related to) — shared tags: alignment
+- [[AI Sycophancy]] (related to) — shared tags: alignment
+- [[Constitutional AI]] (related to) — shared tags: alignment
+- [[Meta-Exploration for Student Program Feedback]] (related to) — name overlap
+- [[Confidence Calibration and Abstention]] (related to) — shared tags: rlhf
+- [[Closed-Form KL-Regularized Optimal Policy]] (related to) — shared tags: rlhf
+- [[Nash Learning from Human Feedback]] (related to) — name overlap
+- [[Paperclip Maximizer]] (related to) — shared tags: alignment
+- [[Intent Alignment]] (related to) — shared tags: alignment
+- [[Revealed Preferences]] (related to) — shared tags: alignment
+- [[Best-Interest Alignment]] (related to) — shared tags: alignment
+- [[Autonomy and Paternalism]] (related to) — shared tags: alignment
+- [[Moral Alignment]] (related to) — shared tags: alignment
+- [[Common-Sense Morality]] (related to) — shared tags: alignment
+- [[Chatbot Personalization Case Study]] (related to) — shared tags: alignment
+- [[CompleteP]] (related to) — shared tags: alignment
+- [[Execution Feedback]] (related to) — name overlap
+- [[Self-Critique and Revision]] (related to) — shared tags: alignment
+- [[Helpfulness-Harmlessness Pareto Frontier]] (related to) — shared tags: alignment
+- [[Eco-Feedback]] (related to) — name overlap
 - [[Neutronics-Thermal Hydraulics Feedback Loop]] (related to) — name overlap
 - [[Online Learning Feedback Loop]] (related to) — name overlap
 - [[Memory Lifecycle Feedback Loop]] (related to) — name overlap

@@ -1,5 +1,5 @@
 ---
-aliases: ["MHA", "multi-head attention", "ensemble of attention heads"]
+aliases: ["MHA", "multi-head attention", "ensemble of attention heads", "multi_head_attention"]
 tags: [architecture, attention, transformer, multi-head-attention, ensembles, transformers]
 type: concept
 first_seen: MIT15.773/07

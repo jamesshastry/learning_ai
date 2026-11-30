@@ -1,5 +1,5 @@
 ---
-aliases: ["eigenvalue equation", "A X = Lambda X", "eigenvalue", "eigenfunction", "igen value", "eigenvalue problem", "eigenfunction problem", "eig", "eigen value problem", "L v = lambda v", "eigenvalue decomposition", "eigenvectors", "eigenfunction expansion", "eigenvalues and eigenfunctions", "igen value problem", "eigenvector problem"]
+aliases: ["eigenvalue equation", "A X = Lambda X", "eigenvalue", "eigenfunction", "igen value", "eigenvalue problem", "eigenfunction problem", "eig", "eigen value problem", "L v = lambda v", "eigenvalue decomposition", "eigenvectors", "eigenfunction expansion", "eigenvalues and eigenfunctions", "igen value problem", "eigenvector problem", "Eigenvalue Problem (Ax = lambda x)"]
 tags: [eigenvalues, linear-algebra, eigenvalue-problem, schrodinger-equation, spectra, pdes, separation-of-variables]
 type: concept
 first_seen: scientific-computing/12

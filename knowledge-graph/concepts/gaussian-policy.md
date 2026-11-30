@@ -1,9 +1,12 @@
 ---
-aliases: ["Continuous Action Policy", "Diagonal Gaussian Policy"]
-tags: [policy-gradient, continuous-control]
+aliases: ["Gaussian policy class", "Continuous Action Policy", "Diagonal Gaussian Policy"]
+tags: [policy-class, continuous-actions, policy-gradient, continuous-control]
 type: concept
-first_seen: cs4756/09
+first_seen: cs234/05
 sources:
+  - course: cs234
+    lecture: "05"
+    timestamps: ["30:46", "52:16"]
   - course: cs4756
     lecture: "09"
     timestamps: []
@@ -14,9 +17,12 @@ A policy for continuous action spaces parameterized as a Gaussian distribution: 
 
 ## Key Points from Sources
 
+- **cs234 Lecture 05**
 - **cs4756 Lecture 09**
 
 ## Related Concepts
 
+- [[Score Function]] (uses) — Closed-form score function
+- [[Stochastic Policy]] (example of) — A stochastic policy class for continuous actions
 - [[Reparameterization Trick]] (related to) — The reparameterization trick enables differentiable sampling from the Gaussian policy
 - [[REINFORCE]] (related to) — Gaussian policy is a common parameterization for continuous-action REINFORCE

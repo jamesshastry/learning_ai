@@ -1,5 +1,5 @@
 ---
-aliases: ["temporal action abstraction", "action sequence prediction", "Action Chunking with Transformers", "action chunking"]
+aliases: ["temporal action abstraction", "action sequence prediction", "Action Chunking with Transformers", "action chunking", "ACT"]
 tags: [robot-learning, action-generation, temporal-abstraction, imitation-learning, transformer, manipulation, CVAE]
 type: concept
 first_seen: cs4756/24

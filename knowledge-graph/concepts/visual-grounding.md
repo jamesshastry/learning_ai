@@ -1,5 +1,5 @@
 ---
-aliases: ["visual grounding", "screen grounding"]
+aliases: ["visual grounding", "screen grounding", "GUI Grounding"]
 tags: [computer-use, multimodal, perception, theory]
 type: concept
 first_seen: cmu-agents-f26/07

@@ -1,5 +1,5 @@
 ---
-aliases: ["least square fit", "least-squares regression", "line fit", "least squares line fit", "least squares regression", "Y = Theta c", "curve fit", "least square error", "curve fitting"]
+aliases: ["least square fit", "least-squares regression", "line fit", "least squares line fit", "least squares regression", "Y = Theta c", "curve fit", "least square error", "curve fitting", "Least-Squares Fit", "Regression Ax = b", "Least Squares Curve Fitting"]
 tags: [least-squares, regression, curve-fitting, data-fitting, linear-algebra, optimization]
 type: concept
 first_seen: scientific-computing/19
@@ -44,5 +44,5 @@ A model-fitting objective that minimizes the sum of squared errors between a mod
 - [[Nonlinear Fitting]] (related to) — Nonlinear fits also minimize least-squares error via optimization.
 - [[Candidate Function Library]] (related to) — Theta, the candidate library, is the matrix A in the system.
 - [[L1 Norm Minimization]] (related to) — Solved while minimizing the L1 norm of c to promote sparsity.
-- [[Objective Function]] (example of) — The least-square error is the objective function being minimized.
+- [[Loss Function]] (example of) — The least-square error is the objective function being minimized.
 - [[Fitness Score]] (related to) — The least-square error serves as the fitness score for each guess.

@@ -1,5 +1,5 @@
 ---
-aliases: ["Trajectory Planning", "Open-Loop Planning"]
+aliases: []
 tags: [planning, trajectory-optimization, model-based-rl]
 type: concept
 first_seen: cs4756/11

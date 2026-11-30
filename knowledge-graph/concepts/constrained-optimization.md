@@ -1,5 +1,5 @@
 ---
-aliases: ["Lagrangian", "constrained optimization", "constraints", "constraint optimization", "SVM optimization", "non-smooth optimization"]
+aliases: ["Lagrangian", "constrained optimization", "constraints", "constraint optimization", "SVM optimization", "non-smooth optimization", "Lagrange Multiplier Constrained Optimization"]
 tags: [optimization, lagrange-multipliers, calculus-of-variations, constraints, support-vector-machines]
 type: concept
 first_seen: scientific-computing/104
@@ -33,7 +33,7 @@ The device used to impose unit-length modes: maximize ⟨u, ψ⟩ with the added
 - [[Continuous Formulation of POD]] (component of) — enforces the orthonormality constraint on the modes
 - [[Correlation Operator R]] (enables) — differentiating the Lagrangian yields the integral eigenvalue problem for R
 - [[Optimization]] (contrasts with) — Adds variable restrictions absent in unconstrained optimization.
-- [[Objective Function]] (composes) — Combines an objective function with one or more constraints.
+- [[Loss Function]] (composes) — Combines an objective function with one or more constraints.
 - [[Linear Programming]] (related to) — Linear programming is a special linear case of constrained optimization.
 - [[Support Vector Machine]] (part of) — Solving this optimization is how an SVM is trained.
 - [[Hinge Loss]] (related to) — Hinge loss smooths the otherwise non-smooth objective.

@@ -1,5 +1,5 @@
 ---
-aliases: ["Agent Last Exam", "ALE", "Agents Last Exam"]
+aliases: ["Agent Last Exam", "ALE", "Agents Last Exam", "Agents' Last Exam"]
 tags: [benchmarks, agentic-ai, long-horizon-tasks, economic-value, agent-evaluation, economic-tasks, occupational-taxonomy]
 type: concept
 first_seen: agentic-ai-summit-2026/02

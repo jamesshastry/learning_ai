@@ -1,5 +1,5 @@
 ---
-aliases: ["meshgrid", "discretization", "XY domain", "domain discretization", "spatial discretization", "grid discretization"]
+aliases: ["meshgrid", "discretization", "XY domain", "domain discretization", "spatial discretization", "grid discretization", "Mesh Grid"]
 tags: [matplotlib, 3d-plotting, numpy, data, discretization, boundary-value-problems, numerical-methods]
 type: concept
 first_seen: scientific-computing/31

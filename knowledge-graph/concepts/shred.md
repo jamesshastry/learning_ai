@@ -1,5 +1,5 @@
 ---
-aliases: ["SHRED", "shallow recurrent decoder", "parametric shallow recurrent decoder", "compressive shallow recurrent decoder", "sensing with recurrent decoder", "shallow recurrent decoder network", "SHallow REcurrent Decoder"]
+aliases: ["SHRED", "shallow recurrent decoder", "parametric shallow recurrent decoder", "compressive shallow recurrent decoder", "sensing with recurrent decoder", "shallow recurrent decoder network", "SHallow REcurrent Decoder", "Parametric SHRED", "Compressive SHRED"]
 tags: [shred, parametric-pdes, lstm, state-reconstruction, pod, state-estimation, sequence-models, reduced-order-modeling, sparse-sensing, neural-networks]
 type: concept
 first_seen: scientific-computing/106

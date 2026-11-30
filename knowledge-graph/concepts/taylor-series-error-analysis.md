@@ -1,5 +1,5 @@
 ---
-aliases: ["order of accuracy", "discretization error", "Taylor expansion error", "second-order", "fourth-order", "step size DX"]
+aliases: ["order of accuracy", "discretization error", "Taylor expansion error", "second-order", "fourth-order", "step size DX", "Truncation Error"]
 tags: [truncation-error, accuracy, taylor-series-error, numerical-integration, step-size]
 type: concept
 first_seen: scientific-computing/15
@@ -30,4 +30,4 @@ The error from discarding higher-order Taylor series terms in a finite differenc
 - [[Round-off Error]] (contrasts with) — Truncation shrinks with Δt while roundoff grows, together giving an optimal Δt.
 - [[Trapezoidal Rule]] (related to) — Shows the trapezoid rule's error is H-squared accurate.
 - [[Simpson's Rule]] (related to) — Shows Simpson's rule's error is H-to-the-fourth accurate.
-- [[Finite Difference Approximation]] (related to) — Choosing DX and formula order controls differentiation error.
+- [[Finite Difference Method]] (related to) — Choosing DX and formula order controls differentiation error.

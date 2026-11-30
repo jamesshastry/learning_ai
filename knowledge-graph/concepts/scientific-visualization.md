@@ -1,5 +1,5 @@
 ---
-aliases: ["visual communication", "data visualization"]
+aliases: ["visual communication"]
 tags: [visualization]
 type: concept
 first_seen: scientific-computing/31

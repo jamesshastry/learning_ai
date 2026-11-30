@@ -1,9 +1,12 @@
 ---
-aliases: ["tool-output injection", "tool injection", "skill injection", "indirect prompt injection"]
-tags: [security, prompt-injection, tool-use, attack-vector, mcp]
+aliases: ["tool-output injection", "tool injection", "skill injection", "indirect prompt injection", "Environment Injection"]
+tags: [attack, security, agents, prompt-injection, tool-use, attack-vector, mcp]
 type: concept
-first_seen: agentic-ai-summit-2026/125
+first_seen: cs329z/17
 sources:
+  - course: cs329z
+    lecture: "17"
+    timestamps: []
   - course: agentic-ai-summit-2026
     lecture: "125"
     timestamps: ["02:43"]
@@ -13,14 +16,18 @@ sources:
 ---
 # Indirect Prompt Injection
 
-Attack class in which the external environment an agent reads carries adversarial instructions: visible planted website reviews, invisible form content, SQL injection through databases, or compromised MCP tools reached when the agent leaves its sandbox.
+Instructions embedded in content the agent retrieves rather than typed by the user, shown by Greshake et al. redirecting Bing Chat toward data exfiltration. Entry points covered include web pages (EIA, up to 70% PII theft on GPT-4V agents), visual pop-ups (90%+ clicks by GPT-4o GUI agents), tool results (AgentDojo), and poisoned knowledge bases.
 
 ## Key Points from Sources
 
+- **cs329z Lecture 17**
 - **agentic-ai-summit-2026 Lecture 125**
 - **agentic-ai-summit-2026 Lecture 97**
 
 ## Related Concepts
 
+- [[Prompt Injection]] (example of) — Injection through untrusted retrieved content
+- [[Knowledge Base Poisoning]] (related to) — Poisoned retrieval is one entry channel
+- [[Model Context Protocol]] (related to) — GitHub MCP exploit injected via an issue
 - [[Unauthorized Tool Invocation]] (enables) — injected instructions can drive an agent to call tools outside its sanctioned scope
 - [[Agentic Red Teaming]] (enables) — It is a primary strategy the red teaming agent deploys.

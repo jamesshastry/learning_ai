@@ -1,5 +1,5 @@
 ---
-aliases: ["predictor corrector", "MacCormack scheme", "McCormic scheme"]
+aliases: ["predictor corrector", "MacCormack scheme", "McCormic scheme", "Predictor-Corrector Scheme"]
 tags: [predictor-corrector, time-stepping, implicit-schemes]
 type: concept
 first_seen: scientific-computing/35

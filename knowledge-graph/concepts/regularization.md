@@ -1,5 +1,5 @@
 ---
-aliases: ["L2 Regularization", "Weight Decay", "Ridge Regression"]
+aliases: []
 tags: [training, optimization]
 type: concept
 first_seen: cs4756/04
@@ -19,4 +19,4 @@ An additive penalty R(W) on model parameters that prevents overfitting by constr
 ## Related Concepts
 
 - [[Overfitting]] (contrasts with) — Regularization is the primary tool for preventing overfitting
-- [[Binary Cross-Entropy]] (related to) — Regularization is added to the data loss to form the total training objective
+- [[Cross-Entropy Loss]] (related to) — Regularization is added to the data loss to form the total training objective

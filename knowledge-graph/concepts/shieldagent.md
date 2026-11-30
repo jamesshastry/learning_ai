@@ -18,4 +18,4 @@ Protection approach that extracts concrete rules from regulatory principles and 
 
 ## Related Concepts
 
-- [[Input and Output Guardrails]] (instance of) — ShieldAgent is a concrete certified guardrail system.
+- [[Containment and Gateways]] (instance of) — ShieldAgent is a concrete certified guardrail system.

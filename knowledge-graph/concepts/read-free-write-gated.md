@@ -1,5 +1,5 @@
 ---
-aliases: ["reads are free writes are gated", "human in the loop approvals", "human-in-the-loop approval"]
+aliases: ["reads are free writes are gated", "human in the loop approvals", "human-in-the-loop approval", "Human Sign-Off"]
 tags: [human-in-the-loop, governance, agent-safety, reliability, enterprise-ai]
 type: concept
 first_seen: agentic-ai-summit-2026/130

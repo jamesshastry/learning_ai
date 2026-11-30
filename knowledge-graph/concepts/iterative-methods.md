@@ -1,5 +1,5 @@
 ---
-aliases: ["Iteration", "Iteration Method", "iteration schemes", "iterative solvers", "iteration scheme", "iterative method", "GMRES", "BiCGSTAB"]
+aliases: ["Iteration", "Iteration Method", "iteration schemes", "iterative solvers", "iteration scheme", "iterative method", "GMRES", "BiCGSTAB", "Iterative Solver"]
 tags: [iteration, numerical-methods, iterative-methods, ax-equals-b, iterative-solvers, linear-algebra, gmres]
 type: concept
 first_seen: scientific-computing/04

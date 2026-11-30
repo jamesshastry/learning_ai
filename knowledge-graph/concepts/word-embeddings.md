@@ -1,5 +1,5 @@
 ---
-aliases: ["Dense Word Vectors", "Word Representations", "word vector", "vector embedding", "embedding space"]
+aliases: ["Dense Word Vectors", "Word Representations", "word vector", "vector embedding", "embedding space", "Word Embedding"]
 tags: [architecture, theory, word-embeddings, vector-spaces, representation-learning]
 type: concept
 first_seen: MIT15.773/06

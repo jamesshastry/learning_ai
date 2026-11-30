@@ -1,9 +1,15 @@
 ---
-aliases: ["POMDP", "fog of war", "incomplete information", "partial observability", "partially observable MDP", "partially observable Markov decision process"]
-tags: [agents, challenges, decision-making, pomdp, partial-observability, robot-learning, formalism, theory, RL, POMDP]
+aliases: ["POMDP", "partially observed Markov decision process", "fog of war", "incomplete information", "partial observability", "partially observable MDP", "partially observable Markov decision process", "Partial Observability in Agents"]
+tags: [reinforcement-learning, formalism, mdp, partial-observability, agents, challenges, decision-making, pomdp, robot-learning, theory, RL, POMDP]
 type: concept
-first_seen: cs294-agentic-f25/10
+first_seen: cs224r/01
 sources:
+  - course: cs224r
+    lecture: "01"
+    timestamps: ["52:18", "22:33", "35:28"]
+  - course: cs234
+    lecture: "01"
+    timestamps: ["01:05:06", "01:05:18", "01:05:49"]
   - course: cs294-agentic-f25
     lecture: "10"
     timestamps: ["07:47"]
@@ -23,6 +29,8 @@ A sequential decision-making formalism defined by the tuple M = <S, Omega, A, P,
 
 ## Key Points from Sources
 
+- **cs224r Lecture 01**
+- **cs234 Lecture 01**
 - **cs294-agentic-f25 Lecture 10**
 - **cs4756 Lecture 03**
 - **cs4756 Lecture 19**
@@ -30,8 +38,11 @@ A sequential decision-making formalism defined by the tuple M = <S, Omega, A, P,
 
 ## Related Concepts
 
+- [[State vs Observation]] (uses) — The distinction defines the setting
+- [[Markov Decision Process]] (contrasts with) — Full state is available in an MDP
+- [[Markov Assumption]] (contrasts with) — observation need not be Markov state
+- [[Markov Decision Process]] (related to) — generalizes MDPs
 - [[AlphaStar]] (challenge for) — StarCraft's fog of war was a key partial observability challenge
-- [[Markov Decision Process]] (related to) — A POMDP is a generalization of an MDP where the state is not fully observable.
 - [[Markov Assumption]] (related to) — The POMDP state satisfies the Markov assumption; the observation does not.
 - [[Contextual Markov Decision Process]] (contrasts with) — In a Contextual MDP the context c_t is observed; in a POMDP the full state is hidden.
 - [[History-Dependent Policy]] (prerequisite for) — Partial observability is what makes the optimal policy depend on history

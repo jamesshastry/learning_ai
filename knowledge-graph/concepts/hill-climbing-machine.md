@@ -18,6 +18,6 @@ The practice of turning a company's software or multi-tenant SaaS into a system 
 
 ## Related Concepts
 
-- [[RL Environment and Private Evals]] (composes) — RL environments and private evals are the core constructs a hill climbing machine operates on.
+- [[Reinforcement Learning Environment]] (composes) — RL environments and private evals are the core constructs a hill climbing machine operates on.
 - [[Token Capital]] (related to) — Hill climbing on a company's own traces is how token capital compounds.
 - [[Frontier Ecosystem]] (part of) — The hill climbing machine is the mechanism that lets each company participate in the frontier ecosystem.

@@ -1,5 +1,5 @@
 ---
-aliases: ["token consumption metric", "context stuffing", "token maxing", "value maximization", "ROI maxing"]
+aliases: ["token consumption metric", "context stuffing", "token maxing", "value maximization", "ROI maxing", "Value Maxing", "Token Maxing vs ROI Maxing"]
 tags: [metrics, adoption, roi, anti-pattern, token-efficiency, retrieval, benchmarks, enterprise-adoption, cost-optimization, ai-cost, developer-productivity, decision-making]
 type: concept
 first_seen: agentic-ai-summit-2026/34

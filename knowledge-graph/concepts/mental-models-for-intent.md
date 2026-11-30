@@ -1,5 +1,5 @@
 ---
-aliases: ["mental models", "intent loops"]
+aliases: ["intent loops"]
 tags: [mental-models, attribution, alignment, steerability]
 type: concept
 first_seen: agentic-ai-summit-2026/79

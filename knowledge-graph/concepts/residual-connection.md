@@ -1,6 +1,6 @@
 ---
-aliases: ["Skip Connections", "skip connection", "residual connections", "residual block", "ResNet block", "shortcut connection", "residual link"]
-tags: [architecture, optimization, residual-connection, resnet, skip-connection, deep-learning, transformer, training-stability]
+aliases: ["Skip Connections", "skip connection", "residual connections", "highway network", "Skip Connection", "shortcut connection", "residual block", "ResNet block", "residual link", "residual_connection"]
+tags: [architecture, optimization, deep-learning, training, stability, depth, gradient-flow, residual-connection, resnet, skip-connection, transformer, training-stability]
 type: concept
 first_seen: MIT15.773/07
 sources:
@@ -10,6 +10,21 @@ sources:
   - course: cme295
     lecture: "01"
     timestamps: ["01:22:26", "01:23:26"]
+  - course: cs221
+    lecture: "04"
+    timestamps: ["55:26", "56:40", "57:11", "57:30"]
+  - course: cs312
+    lecture: "01"
+    timestamps: ["57:03", "01:01:58", "01:06:46"]
+  - course: cs312
+    lecture: "02"
+    timestamps: []
+  - course: cs312
+    lecture: "11"
+    timestamps: []
+  - course: cs312
+    lecture: "13"
+    timestamps: []
   - course: cs4756
     lecture: "16"
     timestamps: []
@@ -25,6 +40,11 @@ A network design pattern that directly adds the input of a block to its output: 
 
 - **MIT15.773 Lecture 07**
 - **cme295 Lecture 01**
+- **cs221 Lecture 04**
+- **cs312 Lecture 01**
+- **cs312 Lecture 02**
+- **cs312 Lecture 11**
+- **cs312 Lecture 13**
 - **cs4756 Lecture 16**
 - **cs4756 Lecture 25**
 
@@ -32,6 +52,15 @@ A network design pattern that directly adds the input of a block to its output: 
 
 - [[Transformer Architecture]] (part of) — Residual connections wrap every sub-layer in the transformer
 - [[Layer Normalization]] (related to) — Layer normalization is applied after each residual connection
+- [[Exploding and Vanishing Gradient Problem]] (contrasts with) — Mitigates vanishing gradients
+- [[Backpropagation]] (related to) — Provides an additive path for the chain rule
+- [[Pre-Norm]] (related to) — Both are stability components of the default block
+- [[Architecture Ablation]] (example of) — Removal ablation shows how essential it is
+- [[Residual Stream]] (composes) — The stream is the accumulated sum along the identity path
+- [[Signal Propagation Theory]] (related to) — Theory explains why a clean identity keeps signal stable
+- [[Residual Branch Scaling]] (related to) — Branch scalars keep the block near identity at init
+- [[Unraveled View of Residual Networks]] (related to) — Explains why later layers contribute less and grow larger
+- [[Residual Stream Norm Growth]] (enables) — Accumulation across layers raises the stream norm
 - [[Convolutional Neural Network]] (part of) — Residual connections are the defining feature of ResNet-style CNN architectures
 - [[Convolution]] (related to) — Residual blocks are composed of conv-BN-ReLU sequences with skip connections
 - [[transformer_block]] (used in)

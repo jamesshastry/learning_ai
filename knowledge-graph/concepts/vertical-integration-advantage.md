@@ -1,9 +1,12 @@
 ---
 aliases: ["Full-Stack Integration"]
-tags: [theory, business, economics]
+tags: [distribution, strategy, theory, business, economics]
 type: concept
-first_seen: mse435/01
+first_seen: cs221/19
 sources:
+  - course: cs221
+    lecture: "19"
+    timestamps: ["33:45", "34:14"]
   - course: mse435
     lecture: "01"
     timestamps: ["22:48", "23:00", "23:30"]
@@ -14,9 +17,11 @@ Historical pattern where the biggest winners of each technology supercycle were 
 
 ## Key Points from Sources
 
+- **cs221 Lecture 19**
 - **mse435 Lecture 01**
 
 ## Related Concepts
 
+- [[Open vs Closed Model Distribution]] (contrasts with) — Open weights give up some control
 - [[Supercycle Comparison]] (part of) — Vertical integration was the winning strategy in prior supercycles.
 - [[AI Value Chain Triangle]] (related to) — A vertically integrated AI winner could dominate multiple layers of the triangle.

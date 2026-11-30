@@ -1,9 +1,12 @@
 ---
 aliases: ["regulatory capture", "AI safety hyperbole"]
-tags: [ai-policy, open-source, incentives]
+tags: [policy, safety, ai-policy, open-source, incentives]
 type: concept
-first_seen: agentic-ai-summit-2026/28
+first_seen: cs329z/14
 sources:
+  - course: cs329z
+    lecture: "14"
+    timestamps: ["48:07", "48:15"]
   - course: agentic-ai-summit-2026
     lecture: "28"
     timestamps: ["02:37", "15:00"]
@@ -14,8 +17,10 @@ The pattern Ng describes of incumbent model providers making misleading, hyperbo
 
 ## Key Points from Sources
 
+- **cs329z Lecture 14**
 - **agentic-ai-summit-2026 Lecture 28**
 
 ## Related Concepts
 
+- [[Open Weight Models]] (related to) — Target of such regulation
 - [[Open Weight Models]] (contrasts with) — the capture narrative targets open weights as unsafe; Ng argues the opposite

@@ -18,4 +18,4 @@ A base LLM given the additional ability to call tools, memory, or retrieval so t
 
 ## Related Concepts
 
-- [[Temporal Workflow]] (component of) — It is the first and simplest workflow construction.
+- [[Agentic Workflow]] (component of) — It is the first and simplest workflow construction.

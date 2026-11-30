@@ -1,5 +1,5 @@
 ---
-aliases: ["orthogonal vectors", "orthonormal basis", "orthogonality conditions", "orthogonal functions", "orthonormal coordinate system", "orthogonal basis", "orthogonality", "inner product condition", "orthonormality"]
+aliases: ["orthogonal vectors", "orthonormal basis", "orthogonality conditions", "orthogonal functions", "orthonormal coordinate system", "orthogonal basis", "orthogonality", "inner product condition", "orthonormality", "Orthogonality Condition"]
 tags: [orthogonality, projection, linear-algebra, fourier-series, orthonormal-basis, basis]
 type: concept
 first_seen: scientific-computing/07

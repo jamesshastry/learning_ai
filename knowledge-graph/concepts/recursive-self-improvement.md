@@ -1,15 +1,12 @@
 ---
-aliases: ["Flywheel Takeoff", "self-play training", "recursive self-improvement", "RSI", "intelligence explosion", "foom", "recursive self improvement", "self-improving AI"]
-tags: [theory, scaling, strategy, training, game-theory, multi-agent, ai-safety, capability-growth, governance, frontier-models, recursive-self-improvement, ai-capabilities, agi, optimization, superintelligence, agents, ai-research-automation, ai-progress, timelines, capability-acceleration, frontier-ai, frontier-research]
+aliases: ["Flywheel Takeoff", "RSI", "intelligence explosion", "foom", "recursive self improvement", "recursive self-improvement", "self-improving AI", "Recursive Self-Improving Superintelligence"]
+tags: [theory, scaling, strategy, ai-safety, capability-growth, governance, frontier-models, recursive-self-improvement, ai-capabilities, agi, optimization, superintelligence, agents, ai-research-automation, ai-progress, timelines, capability-acceleration, frontier-ai, frontier-research]
 type: concept
 first_seen: cs153/11
 sources:
   - course: cs153
     lecture: "11"
     timestamps: ["36:27", "36:33", "37:07"]
-  - course: cs294-agentic-f25
-    lecture: "06"
-    timestamps: ["09:51"]
   - course: agentic-ai-summit-2026
     lecture: "02"
     timestamps: ["07:21"]
@@ -42,7 +39,6 @@ AI systems improving the algorithms, training, and systems that produce their su
 ## Key Points from Sources
 
 - **cs153 Lecture 11**
-- **cs294-agentic-f25 Lecture 06**
 - **agentic-ai-summit-2026 Lecture 02**
 - **agentic-ai-summit-2026 Lecture 08**
 - **agentic-ai-summit-2026 Lecture 112**
@@ -56,7 +52,6 @@ AI systems improving the algorithms, training, and systems that produce their su
 
 - [[Preference Feedback Flywheel]] (enables) — Recursive self-improvement is the asymptotic state of compounding context feedback loops.
 - [[Verifiability Thesis]] (prerequisite for) — Self-improvement requires verifiable domains to maintain reliable capability gains.
-- [[Minimax Equilibrium]] (converges to) — Sound self-play provably reaches equilibrium in 2p0s games
 - [[Software Engineering Autonomy Levels]] (enabled by) — full SDLC autonomy is the practical path toward AI building AI
 - [[Pacing the Frontier]] (contrasts with) — concern about RSI acceleration is what motivated the letter
 - [[Self-Improvement]] (extends) — RSI is SI plus the ability to modify the harness and the model itself

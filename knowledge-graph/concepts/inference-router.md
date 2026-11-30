@@ -1,5 +1,5 @@
 ---
-aliases: ["model router", "LLM router", "routing intelligence to capability"]
+aliases: ["model router", "LLM router", "routing intelligence to capability", "Model Routers"]
 tags: [model-routing, llm-serving, inference-cost, routing, model-selection, cost, inference]
 type: concept
 first_seen: agentic-ai-summit-2026/152

@@ -28,11 +28,18 @@ ImageNet Classification with Deep Convolutional Neural Networks (2012, NeurIPS 2
 - [[ImageNet]] (related to) — name overlap
 - [[Transformer Architecture]] (related to) — shared tags: deep-learning
 - [[Residual Connection]] (related to) — shared tags: deep-learning
-- [[End-to-End Robot Learning]] (related to) — shared tags: deep-learning
+- [[Layer Normalization]] (related to) — shared tags: deep-learning
+- [[Computation Graph]] (related to) — shared tags: deep-learning
+- [[PyTorch]] (related to) — shared tags: deep-learning
+- [[Feature Map]] (related to) — shared tags: computer-vision
+- [[Exploding and Vanishing Gradient Problem]] (related to) — shared tags: deep-learning
+- [[Xavier Initialization]] (related to) — shared tags: deep-learning
 - [[Diffusion Policy]] (related to) — shared tags: deep-learning
-- [[Transformer Policy]] (related to) — shared tags: deep-learning
 - [[Target Network]] (related to) — shared tags: deep-learning
 - [[Deep Q-Network]] (related to) — shared tags: deep-learning
+- [[Deep Learning Alchemy]] (related to) — shared tags: deep-learning
+- [[End-to-End Robot Learning]] (related to) — shared tags: deep-learning
+- [[Transformer Policy]] (related to) — shared tags: deep-learning
 - [[Scene-to-Real Gap]] (related to) — shared tags: computer-vision
 - [[Pinhole Camera Model]] (related to) — shared tags: computer-vision
 - [[Perspective Projection]] (related to) — shared tags: computer-vision
@@ -45,7 +52,6 @@ ImageNet Classification with Deep Convolutional Neural Networks (2012, NeurIPS 2
 - [[Set Abstraction]] (related to) — shared tags: deep-learning
 - [[Symmetric Function]] (related to) — shared tags: deep-learning
 - [[3D Reconstruction]] (related to) — shared tags: computer-vision
-- [[Feature Map]] (related to) — shared tags: computer-vision
 - [[Semantic Segmentation]] (related to) — shared tags: computer-vision
 - [[R-CNN]] (related to) — shared tags: computer-vision
 - [[Hierarchical Multiscale Time Stepper]] (related to) — shared tags: deep-learning

@@ -1,5 +1,5 @@
 ---
-aliases: ["Vaswani et al. 2017", "Attention Is All You Need", "original transformer paper"]
+aliases: ["Vaswani et al. 2017", "Attention Is All You Need", "original transformer paper", "vaswani2017"]
 tags: [theory, reference, transformer, NLP]
 type: concept
 first_seen: MIT15.773/07

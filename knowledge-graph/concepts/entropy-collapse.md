@@ -7,6 +7,9 @@ sources:
   - course: cs294-agentic-f25
     lecture: "03"
     timestamps: ["57:13", "59:03"]
+  - course: cs329a
+    lecture: "06"
+    timestamps: ["53:36", "55:16", "1:00:38"]
   - course: agentic-ai-summit-2026
     lecture: "88"
     timestamps: ["10:33"]
@@ -18,10 +21,13 @@ The progressive loss of policy entropy over an RL run. Entropy measures the dive
 ## Key Points from Sources
 
 - **cs294-agentic-f25 Lecture 03**
+- **cs329a Lecture 06**
 - **agentic-ai-summit-2026 Lecture 88**
 
 ## Related Concepts
 
 - [[On-Policy Reinforcement Learning]] (mitigated by) — On-policy training helps maintain higher entropy
 - [[DAPO]] (mitigated by) — Decoupled clipping thresholds encourage exploration
+- [[Clip-Higher]] (related to) — Asymmetric clipping keeps entropy stable
+- [[Group Relative Policy Optimization]] (related to) — Naive GRPO at scale exhibited collapse
 - [[Staleness]] (contrasts with) — both are stability-linked limits on how far an RL run can be pushed

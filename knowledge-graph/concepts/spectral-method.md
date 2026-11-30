@@ -1,5 +1,5 @@
 ---
-aliases: ["spectral method", "global basis methods", "spectral methods", "spectral technique", "spectral representation", "spectral discretization"]
+aliases: ["spectral method", "global basis methods", "spectral methods", "spectral technique", "spectral representation", "spectral discretization", "Spectral Method Implementation"]
 tags: [spectral-methods, pde, fft, accuracy, chebyshev, derivatives]
 type: concept
 first_seen: scientific-computing/55
@@ -39,7 +39,7 @@ Numerical methods that solve ordinary and partial differential equations by tran
 ## Related Concepts
 
 - [[Fourier Transform]] (composes) — The Fourier transform is the primary (workhorse) spectral basis used here.
-- [[Finite Difference Approximation]] (contrasts with) — Uses global modes instead of local discretization.
+- [[Finite Difference Method]] (contrasts with) — Uses global modes instead of local discretization.
 - [[Fast Fourier Transform]] (composes) — The FFT is the core engine that makes the spectral method efficient.
 - [[Fourier Transform]] (related to) — The Fourier transform is a common basis expansion for spectral methods.
 - [[Chebyshev Differentiation Matrix]] (related to) — Chebyshev differentiation is a spectral method for bounded domains.

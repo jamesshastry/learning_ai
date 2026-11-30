@@ -22,5 +22,5 @@ A metric measuring the percentage of theoretical peak FLOPs consumed during mode
 
 ## Related Concepts
 
-- [[Tokens Per Watt]] (contrasts with) — MFU measures compute utilization; tokens per watt measures useful output per energy unit.
+- [[Intelligence per Watt]] (contrasts with) — MFU measures compute utilization; tokens per watt measures useful output per energy unit.
 - [[Arithmetic Intensity]] (related to) — Low arithmetic intensity operations reduce overall MFU

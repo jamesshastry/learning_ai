@@ -1,5 +1,5 @@
 ---
-aliases: ["shaped reward", "potential-based shaping", "distance reward", "auxiliary reward", "shaped reward function", "potential-based reward shaping", "sparse vs dense rewards"]
+aliases: ["shaped reward", "potential-based shaping", "distance reward", "auxiliary reward", "shaped reward function", "potential-based reward shaping", "sparse vs dense rewards", "Dense Reward"]
 tags: [reward, reward-design, robot-learning, dense, rl, shaping, technique, model-based, theory]
 type: concept
 first_seen: cs4756/03
@@ -30,7 +30,7 @@ Modifying the reward to speed learning: R'(s,a,s') = R(s,a,s') + F(s,a,s'), trad
 
 ## Related Concepts
 
-- [[Reward Structure]] (related to) — Reward shaping produces the R component of an MDP.
+- [[Reward Function]] (related to) — Reward shaping produces the R component of an MDP.
 - [[Sparse Reward]] (contrasts with) — Shaping is used to create dense rewards that supplement or replace sparse rewards.
 - [[Potential-Based Reward Shaping]] (related to) — Distance improvement d(s,g)-d(s',g) is a potential-based shaping function
 - [[Sparse Reward]] (related to) — Shaping is often used to densify sparse rewards

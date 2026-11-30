@@ -1,22 +1,28 @@
 ---
 aliases: ["Nash equilibrium", "game-theoretic equilibrium"]
-tags: [game-theory, multi-agent, strategy]
+tags: [games, game-theory, multi-agent, strategy]
 type: concept
-first_seen: cs294-agentic-f25/06
+first_seen: cs234/14
 sources:
+  - course: cs234
+    lecture: "14"
+    timestamps: ["38:33", "48:57", "57:48"]
   - course: cs294-agentic-f25
     lecture: "06"
     timestamps: ["03:54", "04:46"]
 ---
 # Minimax Equilibrium
 
-A set of strategies where no player can improve by unilaterally deviating. In two-player zero-sum games, playing minimax guarantees not losing in expectation. Opponents' mistakes become profit.
+The optimal-play solution of a two-player zero-sum game, where each player alternately maximizes its own value. In AlphaZero the search tree alternates between maximizing for each player using the same network, and the hope is that self-play converges toward it.
 
 ## Key Points from Sources
 
+- **cs234 Lecture 14**
 - **cs294-agentic-f25 Lecture 06**
 
 ## Related Concepts
 
+- [[Two-Player Zero-Sum Game]] (related to) — The setting where the solution applies
+- [[Self-Play]] (related to) — Self-play is hoped to converge toward minimax play
 - [[Exploitability]] (measured by) — Exploitability = 0 means the strategy is a minimax equilibrium
-- [[Recursive Self-Improvement]] (converges to) — Sound self-play converges to minimax equilibrium in 2p0s games
+- [[Self-Play]] (converges to) — Sound self-play converges to minimax equilibrium in 2p0s games

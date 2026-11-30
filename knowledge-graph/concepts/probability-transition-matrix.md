@@ -18,5 +18,5 @@ An N-by-N matrix P whose entries give the probability of moving from each state 
 
 ## Related Concepts
 
-- [[Markov Assumption]] (part of) — Encodes all pairwise transition probabilities of the Markov model.
+- [[Markov Process]] (part of) — Encodes all pairwise transition probabilities of the Markov model.
 - [[Value Function]] (prerequisite for) — The value function is computed by weighting future state values with these transition probabilities.

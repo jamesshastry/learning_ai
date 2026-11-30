@@ -24,5 +24,5 @@ The computational approximation of derivatives of functions or acquired data usi
 
 - [[Finite Difference Approximation]] (composes) — Finite difference schemes are the primary method for numerical differentiation.
 - [[Derivative as a Limit]] (prerequisite for) — Numerical schemes approximate the analytic limit definition of the derivative.
-- [[Finite Difference Approximation]] (related to) — Finite differences are the naive approach that fails on noisy data.
+- [[Finite Difference Method]] (related to) — Finite differences are the naive approach that fails on noisy data.
 - [[Savitzky-Golay Filtering]] (related to) — Smoothing-based methods are used to produce better derivative estimates.

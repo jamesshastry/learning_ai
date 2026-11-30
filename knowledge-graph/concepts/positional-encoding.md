@@ -1,5 +1,5 @@
 ---
-aliases: ["Positional Embedding", "Sinusoidal Encoding", "position embedding", "sinusoidal position embedding", "position embeddings", "absolute position embedding", "positional embedding", "positional encoder"]
+aliases: ["Positional Embedding", "Sinusoidal Encoding", "position embedding", "sinusoidal position embedding", "position embeddings", "absolute position embedding", "positional embedding", "positional encoder", "positional_encoding"]
 tags: [architecture, theory, position, transformer, positional-encoding, sequence-models]
 type: concept
 first_seen: MIT15.773/07

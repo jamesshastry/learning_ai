@@ -1,6 +1,6 @@
 ---
 aliases: ["agent failure analysis", "ReAct loop debugging", "agent evals"]
-tags: [agents, evaluation, tool-calling, context-engineering, training]
+tags: [agents, evaluation, tool-calling, context-engineering, training, agent-evaluation, methodology]
 type: concept
 first_seen: cme295/07
 sources:
@@ -10,6 +10,9 @@ sources:
   - course: cmu-agents-f26
     lecture: "01"
     timestamps: ["17:19", "55:31", "58:45"]
+  - course: cs329z
+    lecture: "10"
+    timestamps: ["26:01", "27:36", "56:30"]
 ---
 # Agent Evaluation
 
@@ -19,6 +22,7 @@ Diagnosing agent quality by inspecting each ReAct step: tool-call prediction (no
 
 - **cme295 Lecture 07**
 - **cmu-agents-f26 Lecture 01**
+- **cs329z Lecture 10**
 
 ## Related Concepts
 
@@ -26,3 +30,5 @@ Diagnosing agent quality by inspecting each ReAct step: tool-call prediction (no
 - [[Context Engineering]] (related to) — Trimming tool output and managing context fixes many failures
 - [[AI Task Time Horizon]] (related to) — Aggregate proxy for how well ReAct loops perform over long tasks
 - [[Perception-Action Loop]] (related to) — Evaluation scores the outcome or trajectory produced by the loop.
+- [[Harbor]] (uses)
+- [[Verifier]] (composes)

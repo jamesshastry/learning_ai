@@ -1,9 +1,12 @@
 ---
-aliases: ["Reparameterization", "Location-Scale Transform", "reparameterization gradient", "pathwise gradient estimator", "reparameterization", "path-wise gradient estimator"]
-tags: [policy-gradient, continuous-control, training, gradient-estimation, stochastic-policy, variational, VAE, differentiable-sampling, generative-models]
+aliases: ["pathwise gradient estimator", "Reparameterization", "Location-Scale Transform", "reparameterization gradient", "reparameterization", "path-wise gradient estimator", "reparameterization_trick"]
+tags: [reinforcement-learning, gradient-estimation, policy-gradient, continuous-control, training, stochastic-policy, variational, VAE, differentiable-sampling, generative-models]
 type: concept
-first_seen: cs4756/09
+first_seen: cs224r/05
 sources:
+  - course: cs224r
+    lecture: "05"
+    timestamps: ["1:06:58"]
   - course: cs4756
     lecture: "09"
     timestamps: []
@@ -23,6 +26,7 @@ A technique to compute low-variance gradients through stochastic sampling by exp
 
 ## Key Points from Sources
 
+- **cs224r Lecture 05**
 - **cs4756 Lecture 09**
 - **cs4756 Lecture 10**
 - **cs4756 Lecture 24**
@@ -30,6 +34,7 @@ A technique to compute low-variance gradients through stochastic sampling by exp
 
 ## Related Concepts
 
+- [[Soft Actor-Critic]] (component of) — Practical SAC detail
 - [[Gaussian Policy]] (related to) — The Gaussian policy uses the reparameterization trick for differentiable action sampling
 - [[Soft Actor-Critic]] (used in) — SAC uses reparameterization to train the stochastic actor via critic gradients
 - [[DDPG]] (related to) — DDPG uses a deterministic policy to sidestep this problem entirely; SAC uses reparam instead

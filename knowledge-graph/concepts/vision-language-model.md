@@ -1,5 +1,5 @@
 ---
-aliases: ["VLM", "vision language models"]
+aliases: ["VLM", "vision language models", "Vision Language Model"]
 tags: [architecture, vision-language-models, multimodal, perception]
 type: concept
 first_seen: cs336/17

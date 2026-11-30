@@ -1,5 +1,5 @@
 ---
-aliases: ["AI Agent System", "Autonomous Agents", "Agentic Systems", "Continuous Computing", "autonomous agents", "self-directed AI"]
+aliases: ["AI Agent System", "Autonomous Agents", "Agentic Systems", "Continuous Computing", "autonomous agents", "self-directed AI", "Agentic System", "Autonomous AI"]
 tags: [architecture, application, agents, infrastructure, autonomous-agents, agentic-ai, banking]
 type: concept
 first_seen: cs153/03
@@ -30,5 +30,5 @@ The end-state stage, which Shafiq expects to define 2028 onward, where AI decide
 - [[Closed-Loop System (AI-Native Company)]] (part of) — Agentic systems operate within a closed-loop framework.
 - [[Self-Healing Systems]] (prerequisite for) — Agentic systems, with their feedback loops, enable self-healing.
 - [[Vera Rubin Architecture]] (related to) — Vera Rubin GPU generation is designed specifically for agentic computing workloads.
-- [[Model–Chip Co-Design]] (prerequisite for) — Agentic systems require co-design of storage, CPU latency, and GPU interconnects.
+- [[Participatory Design]] (prerequisite for) — Agentic systems require co-design of storage, CPU latency, and GPU interconnects.
 - [[AI as a Teammate]] (extends) — Removes the human from the triggering and prioritization loop.

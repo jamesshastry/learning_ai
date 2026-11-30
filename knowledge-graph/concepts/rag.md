@@ -1,6 +1,6 @@
 ---
 aliases: ["Retrieval Augmented Generation", "Retrieval-Augmented Generation"]
-tags: [architecture, application, retrieval, agents, prompting, applications]
+tags: [architecture, application, retrieval, agents, prompting, applications, rag, grounding]
 type: concept
 first_seen: MIT15.773/09
 sources:
@@ -13,16 +13,24 @@ sources:
   - course: cs294-agentic-f25
     lecture: "02"
     timestamps: ["01:04:36"]
+  - course: cs329a
+    lecture: "08"
+    timestamps: ["48:32", "48:58", "49:36"]
+  - course: cs329z
+    lecture: "03"
+    timestamps: ["07:47", "11:14", "13:08", "20:00"]
 ---
 # RAG
 
-Retrieve, augment, generate. Compare the query against a chunked, embedded knowledge base to fetch relevant documents, add them to the prompt (usually marked with special tags), and generate the answer from the augmented prompt. It addresses the knowledge cutoff without the size, quality, and cost problems of putting everything in the context.
+A pipeline in which a retriever p(z|x) returns top-K passages for a query and a generator p(y|x,z) writes the answer conditioned on them, marginalizing over passages. Facts are updated by editing the index rather than the weights, and the model can cite its sources. In the original formulation the retriever and generator are trained jointly while the document index is frozen.
 
 ## Key Points from Sources
 
 - **MIT15.773 Lecture 09**
 - **cme295 Lecture 06**
 - **cs294-agentic-f25 Lecture 02**
+- **cs329a Lecture 08**
+- **cs329z Lecture 03**
 
 ## Related Concepts
 
@@ -33,3 +41,7 @@ Retrieve, augment, generate. Compare the query against a chunked, embedded knowl
 - [[Vector Database]] (uses) — Stores chunk embeddings for candidate retrieval
 - [[Memory Systems (Agentic Systems)]] (enables) — RAG over past conversations is one way to implement long-term memory
 - [[Agentic AI]] (evolved into) — RAG has become implicit infrastructure within agentic systems
+- [[Agentic RAG]] (contrasts with) — Single up-front retrieval vs on-demand retrieval
+- [[Chunking]] (uses) — Retrieval units are chunks with embeddings
+- [[Dense Passage Retrieval]] (uses) — Original RAG retriever is DPR with BERT encoders
+- [[Agentic RAG]] (prerequisite for) — Agentic variants make retrieval a decision inside the loop

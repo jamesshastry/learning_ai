@@ -1,5 +1,5 @@
 ---
-aliases: ["top down teaching", "distillation and SFT", "top-down processing"]
+aliases: ["top down teaching", "distillation and SFT", "top-down processing", "Top-Down Training"]
 tags: [training, reinforcement-learning, pedagogy, distillation, sft, chain-of-thought]
 type: concept
 first_seen: agentic-ai-summit-2026/37
@@ -22,4 +22,4 @@ Teaching models with human-structured explanation and demonstration — distilla
 
 ## Related Concepts
 
-- [[Chain of Thought]] (enabled by) — Chain of thought is the mechanism by which top-down explanation reaches the model.
+- [[Chain-of-Thought Prompting]] (enabled by) — Chain of thought is the mechanism by which top-down explanation reaches the model.

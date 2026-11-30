@@ -1,5 +1,5 @@
 ---
-aliases: ["k", "spatial frequencies", "k-space", "k vectors", "kx ky", "butterfly ordering", "wave-number space"]
+aliases: ["k", "spatial frequencies", "k-space", "k vectors", "kx ky", "butterfly ordering", "wave-number space", "Wave Number"]
 tags: [fourier-transform, frequency, wave-numbers, fft]
 type: concept
 first_seen: scientific-computing/55

@@ -1,5 +1,5 @@
 ---
-aliases: ["takens embedding theorem", "takens embedding", "tokens embedding", "time-delay embedding"]
+aliases: ["takens embedding theorem", "takens embedding", "tokens embedding", "time-delay embedding", "Takens' Theorem"]
 tags: [takens-theorem, nonlinear-dynamics, takens-embedding, state-reconstruction]
 type: concept
 first_seen: scientific-computing/84

@@ -1,5 +1,5 @@
 ---
-aliases: ["boundary values", "zero boundary conditions", "no-flux", "periodic boundary conditions", "BCs", "boundary conditions", "no flux", "complex boundary conditions"]
+aliases: ["boundary values", "zero boundary conditions", "no-flux", "periodic boundary conditions", "BCs", "boundary conditions", "no flux", "complex boundary conditions", "No-Flux Boundary Conditions", "Mixed Boundary Conditions"]
 tags: [boundary-value-problems, discretization, boundary-conditions, differentiation-matrix, spectral-methods, chebyshev, pde]
 type: concept
 first_seen: scientific-computing/40

@@ -18,4 +18,4 @@ The training algorithm for RNNs that extends standard backpropagation across seq
 
 ## Related Concepts
 
-- [[Vanishing Exploding Gradient]] (causes) — Repeated multiplication by small weight values causes gradient signal to decay.
+- [[Vanishing Gradient Problem]] (causes) — Repeated multiplication by small weight values causes gradient signal to decay.

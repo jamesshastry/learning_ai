@@ -1,12 +1,18 @@
 ---
-aliases: ["RNN", "recurrent neural network", "recurrent network", "recurrent neural net", "LSTM", "GRU"]
-tags: [architecture, sequence-modeling, RNN, recurrent-neural-networks, sequence-models, latent-space]
+aliases: ["RNN", "vanilla RNN", "recurrent neural network", "recurrent network", "recurrent neural net", "LSTM", "GRU"]
+tags: [architecture, sequence-modeling, rnn, sequence-models, recurrence, stability, RNN, recurrent-neural-networks, latent-space]
 type: concept
 first_seen: cme295/01
 sources:
   - course: cme295
     lecture: "01"
     timestamps: ["48:49", "51:11", "54:31"]
+  - course: cs312
+    lecture: "12"
+    timestamps: []
+  - course: cs312
+    lecture: "13"
+    timestamps: []
   - course: cs4756
     lecture: "25"
     timestamps: []
@@ -24,15 +30,22 @@ A sequence model that processes tokens one at a time while maintaining a hidden 
 ## Key Points from Sources
 
 - **cme295 Lecture 01**
+- **cs312 Lecture 12**
+- **cs312 Lecture 13**
 - **cs4756 Lecture 25**
 - **mit-6s191 Lecture 02**
 - **scientific-computing Lecture 114**
 
 ## Related Concepts
 
-- [[Vanishing Exploding Gradient]] (related to) — Root cause of RNNs' long-range dependency issue
+- [[Vanishing Gradient Problem]] (related to) — Root cause of RNNs' long-range dependency issue
 - [[Attention Mechanism]] (contrasts with) — Attention adds direct connections instead of relying on one hidden state
-- [[Vanishing Exploding Gradient]] (suffers from)
+- [[Exploding and Vanishing Gradient Problem]] (related to) — Product of Jacobians across time diverges exponentially
+- [[LSTM]] (prerequisite for) — Gated fix for the RNN's propagation problem
+- [[Gated Recurrent Unit]] (contrasts with) — GRU preserves context and gradients better
+- [[RoPE]] (contrasts with) — Positional encoding helps Transformers, not RNNs
+- [[Vanishing Gradient Problem]] (suffers from)
+- [[exploding_gradient]] (suffers from)
 - [[limited_parallelism]] (suffers from)
 - [[Transformer Architecture]] (alternative to)
 - [[attention_complexity_table]] (comparison)

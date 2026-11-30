@@ -1,9 +1,12 @@
 ---
 aliases: ["lifelong learning", "sequential task learning", "Online Learning", "Production Learning Loop", "continuous learning", "continual training", "in-loop model updates"]
-tags: [continual-learning, catastrophic-forgetting, transfer-learning, training, application, theory, agents, learning-algorithms, open-problem, long-horizon]
+tags: [continual-learning, memory, open-problems, catastrophic-forgetting, transfer-learning, training, application, theory, agents, learning-algorithms, open-problem, long-horizon]
 type: concept
-first_seen: cs4756/22
+first_seen: cs329a/20
 sources:
+  - course: cs329a
+    lecture: "20"
+    timestamps: ["53:19", "54:27", "01:00:19", "01:03:30"]
   - course: cs4756
     lecture: "22"
     timestamps: []
@@ -23,6 +26,7 @@ The emerging capability for AI models to learn from production interactions with
 
 ## Key Points from Sources
 
+- **cs329a Lecture 20**
 - **cs4756 Lecture 22**
 - **mse435 Lecture 06**
 - **agentic-ai-summit-2026 Lecture 113**
@@ -30,6 +34,8 @@ The emerging capability for AI models to learn from production interactions with
 
 ## Related Concepts
 
+- [[Synthetic Data Flywheel]] (related to) — The flywheel is an offline approximation of learning from experience
+- [[In-Context Learning]] (contrasts with) — Long context offers a no-weight-update route to continual learning
 - [[Catastrophic Forgetting]] (part of) — Catastrophic forgetting is the primary failure mode that continual learning methods address.
 - [[Transfer Learning]] (related to) — Continual learning is the sequential multi-task variant of transfer learning.
 - [[Multi-Task Learning]] (contrasts with) — Multi-task learning sees all data simultaneously; continual learning sees it incrementally.

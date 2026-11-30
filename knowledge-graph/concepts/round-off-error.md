@@ -1,5 +1,5 @@
 ---
-aliases: ["numerical roundoff", "floating-point error", "finite precision error"]
+aliases: ["numerical roundoff", "floating-point error", "finite precision error", "Roundoff Error"]
 tags: [roundoff-error, precision, round-off-error, error-analysis]
 type: concept
 first_seen: scientific-computing/15

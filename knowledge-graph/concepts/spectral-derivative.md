@@ -1,5 +1,5 @@
 ---
-aliases: ["Fourier-domain differentiation", "spectral derivatives", "FFT derivative", "Fourier differentiation", "multiply by ik", "i*kx", "i*ky"]
+aliases: ["Fourier-domain differentiation", "spectral derivatives", "FFT derivative", "Fourier differentiation", "multiply by ik", "i*kx", "i*ky", "Spectral Differentiation"]
 tags: [spectral-methods, derivative-property, spectral-derivatives, fft]
 type: concept
 first_seen: scientific-computing/46
@@ -30,4 +30,4 @@ A method for computing the nth derivative by multiplying the transformed data by
 - [[Fast Fourier Transform]] (example of) — It uses the FFT and its inverse to differentiate.
 - [[Wave Number Scaling]] (prerequisite for) — The wave numbers k must be scaled by 2*pi/L before forming derivatives.
 - [[Wave Numbers]] (composes) — Uses the rescaled, reordered wave numbers as multipliers.
-- [[Finite Difference Approximation]] (contrasts with) — Replaces finite-difference approximations with exact spectral multiplication.
+- [[Finite Difference Method]] (contrasts with) — Replaces finite-difference approximations with exact spectral multiplication.

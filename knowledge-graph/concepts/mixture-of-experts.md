@@ -1,6 +1,6 @@
 ---
-aliases: ["MoE", "sparse MoE", "sparse models", "sparse mixture of experts", "Sparse Mixture of Experts", "sparse gating"]
-tags: [architecture, efficiency, moe, optimization, distributed-training, mixture-of-experts, model-architecture, sparse-gating]
+aliases: ["MoE", "sparse MoE", "sparse models", "Sparse Mixture of Experts", "sparse mixture of experts", "sparse gating"]
+tags: [architecture, efficiency, moe, scaling, capacity, data-efficiency, overfitting, optimization, distributed-training, mixture-of-experts, model-architecture, sparse-gating]
 type: concept
 first_seen: cme295/02
 sources:
@@ -10,6 +10,18 @@ sources:
   - course: cs294-agentic-f25
     lecture: "02"
     timestamps: ["16:04"]
+  - course: cs312
+    lecture: "14"
+    timestamps: []
+  - course: cs312
+    lecture: "15"
+    timestamps: []
+  - course: cs312
+    lecture: "17"
+    timestamps: []
+  - course: cs312
+    lecture: "18"
+    timestamps: []
   - course: cs336
     lecture: "04"
     timestamps: ["34:25", "35:31"]
@@ -28,6 +40,10 @@ A layer made of multiple expert networks and a learned gate (router) that decide
 
 - **cme295 Lecture 02**
 - **cs294-agentic-f25 Lecture 02**
+- **cs312 Lecture 14**
+- **cs312 Lecture 15**
+- **cs312 Lecture 17**
+- **cs312 Lecture 18**
 - **cs336 Lecture 04**
 - **mit-6s191 Lecture 09**
 - **agentic-ai-summit-2026 Lecture 70**
@@ -36,7 +52,12 @@ A layer made of multiple expert networks and a learned gate (router) that decide
 
 - [[Load Balancing Loss]] (uses) — needed to prevent routing collapse during training
 - [[Shared Experts]] (composes) — modern MoEs add always-on shared experts alongside routed ones
-- [[Test-Time Scaling]] (complementary to) — MoE improves training efficiency; test-time scaling improves inference quality
+- [[Inference-Time Compute Scaling]] (complementary to) — MoE improves training efficiency; test-time scaling improves inference quality
+- [[Expressivity]] (related to) — Adds parameters at constant compute
+- [[Frozen and Random Routing]] (related to) — router ablations
+- [[Layer Looping]] (contrasts with) — Opposite use of runtime and description length
+- [[Data-Constrained Training]] (related to) — MoE without regularization overfits in this regime
+- [[Overfitting]] (related to) — More experts means more capacity to overfit
 - [[Expert Collapse]] (contrasts with) — MoE training must prevent expert collapse via load balancing
 - [[Expert Parallelism]] (enables) — MoE provides natural sharding axis for distributed training
 - [[Tensor Parallelism]] (related to) — Expert parallelism is a form of tensor parallelism specialized for MoE layers.

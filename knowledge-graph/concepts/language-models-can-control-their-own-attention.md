@@ -45,18 +45,37 @@ Language Models Can Control Their Own Attention (2026, arXiv). Seminal paper in 
 - [[Centralized Control Shared Economics]] (related to) — name overlap
 - [[Emotional Expressivity Control]] (related to) — name overlap
 - [[Test-Time Compute]] (related to) — shared tags: chain-of-thought
+- [[Control Variates]] (related to) — name overlap
+- [[Autoregressive Language Model as Bayesian Network]] (related to) — name overlap
+- [[Language Model]] (related to) — name overlap
+- [[Autoregressive Language Modeling]] (related to) — name overlap
+- [[N-gram Language Model]] (related to) — name overlap
+- [[Vision-Language-Action Model]] (related to) — name overlap
+- [[Open-Loop Control]] (related to) — name overlap
+- [[Model Predictive Control]] (related to) — name overlap
+- [[Language-Conditioned Behavior Cloning]] (related to) — name overlap
+- [[Chain-of-Thought Policy]] (related to) — shared tags: chain-of-thought
+- [[Monte Carlo Control]] (related to) — name overlap
+- [[Attention Residuals]] (related to) — name overlap
+- [[Attention Sink]] (related to) — shared tags: long-context
+- [[Sigmoid Attention]] (related to) — name overlap
+- [[Hybrid Attention Models]] (related to) — shared tags: long-context
+- [[Attention Rank Bottleneck]] (related to) — name overlap
+- [[Language Agent Tree Search]] (related to) — name overlap
+- [[Recursive Language Models]] (related to) — shared tags: long-context
+- [[Lost in the Middle]] (related to) — shared tags: long-context
 - [[DeepSeek Sparse Attention]] (related to) — name overlap
 - [[Vision-Language Model]] (related to) — name overlap
+- [[Pattern Language]] (related to) — name overlap
+- [[Covert Stereotypes in Language Models]] (related to) — name overlap
+- [[Domain-Specific Language]] (related to) — name overlap
+- [[Spatial Control Problem in Text-to-Image Generation]] (related to) — name overlap
 - [[High-Dimensional Control]] (related to) — name overlap
 - [[Robot Control]] (related to) — name overlap
-- [[Model Predictive Control]] (related to) — name overlap
-- [[Open-Loop Control]] (related to) — name overlap
 - [[Closed-Loop Control]] (related to) — name overlap
 - [[Language-Conditioned Reward]] (related to) — name overlap
 - [[Visuomotor Control Pipeline]] (related to) — name overlap
-- [[Vision-Language-Action Model]] (related to) — name overlap
 - [[Language-Conditioned Policy]] (related to) — name overlap
-- [[Language-Conditioned Behavior Cloning]] (related to) — name overlap
 - [[Language-Conditioned Reinforcement Learning]] (related to) — name overlap
 - [[attention_matrix]] (related to) — name overlap
 - [[autoregressive_generation]] (related to) — shared tags: inference-efficiency
@@ -96,7 +115,6 @@ Language Models Can Control Their Own Attention (2026, arXiv). Seminal paper in 
 - [[Interception-Based Agent Control]] (related to) — name overlap
 - [[Feasible Action for Optimal Control]] (related to) — name overlap
 - [[Decode Context Parallelism]] (related to) — shared tags: kv-cache
-- [[Hybrid Attention Models]] (related to) — shared tags: long-context
 - [[Dynamic KV Cache Partitioning]] (related to) — shared tags: kv-cache
 - [[KV Connector]] (related to) — shared tags: long-context, kv-cache
 - [[Chunked Pipeline Parallelism]] (related to) — shared tags: long-context

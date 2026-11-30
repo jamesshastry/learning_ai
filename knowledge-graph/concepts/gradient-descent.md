@@ -1,12 +1,21 @@
 ---
 aliases: ["GD", "Batch Gradient Descent", "Full-Batch Gradient Descent", "Optimization", "steepest descent", "gradient descent", "walking downhill", "gradient-based methods", "derivative methods", "gradient descent algorithm", "grading descent", "gradient descent optimization", "large-scale optimization", "Adam optimizer", "nonlinear optimization"]
-tags: [optimization, training, gradient-descent, derivative-based, gradients]
+tags: [optimization, training, algorithm, basics, gradient-descent, derivative-based, gradients]
 type: concept
 first_seen: MIT15.773/02
 sources:
   - course: MIT15.773
     lecture: "02"
     timestamps: ["40:17", "41:40"]
+  - course: cs221
+    lecture: "02"
+    timestamps: ["01:07:19", "01:08:35", "01:09:14", "01:10:55"]
+  - course: cs221
+    lecture: "03"
+    timestamps: ["26:23", "28:04", "50:52"]
+  - course: cs312
+    lecture: "09"
+    timestamps: []
   - course: cs4756
     lecture: "04"
     timestamps: []
@@ -43,11 +52,14 @@ sources:
 ---
 # Gradient Descent
 
-An iterative optimization algorithm that updates parameters W in the direction of the negative gradient of the loss: W := W - eta * grad_W L(W). The learning rate eta controls step size. Full-batch GD computes the true gradient over all N training examples per update, which is exact but expensive. In practice replaced by SGD or minibatch SGD.
+An iterative local optimization method that repeatedly computes the gradient of the training loss and updates the parameters opposite to it, scaled by the learning rate. On the lecture's three-point dataset it moves $(0,1)$ to about $(0.24,1.09)$ and lowers the loss each step. It is guaranteed to converge only for convex functions, which deep learning objectives are not.
 
 ## Key Points from Sources
 
 - **MIT15.773 Lecture 02**
+- **cs221 Lecture 02**
+- **cs221 Lecture 03**
+- **cs312 Lecture 09**
 - **cs4756 Lecture 04**
 - **mit-6s191 Lecture 01**
 - **scientific-computing Lecture 11**
@@ -64,6 +76,12 @@ An iterative optimization algorithm that updates parameters W in the direction o
 
 - [[Stochastic Gradient Descent]] (related to) — SGD is a more practical variant that uses mini-batches
 - [[Learning Rate]] (related to) — Learning rate controls the step size in gradient descent
+- [[Learning Rate]] (uses) — Step size
+- [[Gradient]] (uses) — Direction of update
+- [[Backpropagation]] (uses) — Gradients for neural networks come from backprop
+- [[Binary Cross-Entropy]] (uses) — Minimizes the logistic loss
+- [[Zero-One Loss]] (contrasts with) — Gets zero gradient on it
+- [[Edge of Stability]] (prerequisite for) — Full-batch GD exhibits EoS
 - [[Stochastic Gradient Descent]] (contrasts with) — SGD approximates the full gradient using a minibatch, trading accuracy for speed
 - [[Saddle Point]] (related to) — Gradient descent can stall at saddle points where the gradient is near zero
 - [[Backpropagation]] (depends on) — Gradient descent requires backpropagation to compute gradients.
@@ -80,6 +98,6 @@ An iterative optimization algorithm that updates parameters W in the direction o
 - [[Learning Rate]] (composes) — Multiplies the gradient by a step size to set how far each iteration moves.
 - [[Newton-Raphson Iteration]] (related to) — Both take a step along the derivative direction to converge on a solution.
 - [[Genetic Algorithm]] (contrasts with) — Unlike a genetic algorithm, it uses the gradient of the objective landscape.
-- [[Objective Function]] (related to) — Used to minimize the objective function during training.
+- [[Loss Function]] (related to) — Used to minimize the objective function during training.
 - [[Training Procedure]] (part of) — Provides the mechanism for updating parameters in training.
 - [[Hyperparameters]] (related to) — Its learning rate and epoch count are tunable hyperparameters.

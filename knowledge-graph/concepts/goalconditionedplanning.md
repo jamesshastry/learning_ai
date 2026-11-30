@@ -20,5 +20,5 @@ Given a learned goal-conditioned low-level policy π_L(a|s,g), the high-level pl
 ## Related Concepts
 
 - [[hierarchical_decision_making]] (related to)
-- [[Goal-Conditioned Reinforcement Learning]] (related to)
+- [[Goal-Conditioned Policy]] (related to)
 - [[feasibility_model]] (related to)

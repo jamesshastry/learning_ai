@@ -1,5 +1,5 @@
 ---
-aliases: ["Actor", "Policy Network", "actor", "template"]
+aliases: ["Actor", "Policy Network", "actor", "template", "Actor Network"]
 tags: [actor-critic, policy-gradient, agent-infrastructure, sandboxing, abstraction]
 type: concept
 first_seen: cs4756/09

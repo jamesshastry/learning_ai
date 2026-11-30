@@ -1,5 +1,5 @@
 ---
-aliases: ["RMS error", "root mean square error"]
+aliases: ["RMS error", "root mean square error", "Least-Squares Error"]
 tags: [rms-error, error-metrics, least-squares, error]
 type: concept
 first_seen: scientific-computing/19

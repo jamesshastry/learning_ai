@@ -1,5 +1,5 @@
 ---
-aliases: ["B B transpose", "A*A", "AA*", "correlation matrix", "C_X", "XX transpose"]
+aliases: ["B B transpose", "A*A", "AA*", "correlation matrix", "C_X", "XX transpose", "Correlation Matrices"]
 tags: [correlation-matrix, inner-product, svd, covariance-matrix, linear-algebra, statistics]
 type: concept
 first_seen: scientific-computing/13

@@ -1,5 +1,5 @@
 ---
-aliases: ["SVD", "truncated SVD", "singular value decay", "Sigma matrix", "energy content", "singular value spectrum", "reduced SVD", "full SVD", "singular value decomposition", "low-rank reconstruction", "rank-n approximation", "U Sigma V star", "eigh", "svd", "numpy linalg", "U-sigma-V", "rank-r approximation", "low-rank subspace", "reduced-order modeling", "singular values", "modes", "PCA", "DMD", "pod", "dmd", "dynamic mode decomposition", "U sigma V"]
+aliases: ["SVD", "truncated SVD", "singular value decay", "Sigma matrix", "energy content", "singular value spectrum", "reduced SVD", "full SVD", "singular value decomposition", "low-rank reconstruction", "rank-n approximation", "U Sigma V star", "eigh", "svd", "numpy linalg", "U-sigma-V", "rank-r approximation", "low-rank subspace", "reduced-order modeling", "singular values", "modes", "PCA", "DMD", "pod", "dmd", "dynamic mode decomposition", "U sigma V", "Low-Rank Approximation", "np.linalg.eigh and np.linalg.svd", "SVD/POD/DMD Decomposition"]
 tags: [singular-value-decomposition, low-rank-subspace, reduced-order-modeling, svd, rank-truncation, variance, low-rank-approximation, linear-algebra, singular-value-spectrum, pod, matrix-factorization, diagonalization, numpy, python, low-rank, separation-of-variables, state-reconstruction]
 type: concept
 first_seen: scientific-computing/102

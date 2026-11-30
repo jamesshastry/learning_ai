@@ -1,5 +1,5 @@
 ---
-aliases: ["runge-kutta", "RK schemes", "Runge-Kutta", "fourth-order Runge-Kutta", "ODE45"]
+aliases: ["runge-kutta", "RK schemes", "Runge-Kutta", "fourth-order Runge-Kutta", "ODE45", "Runge-Kutta Scheme"]
 tags: [time-stepping, derivative-approximation, runge-kutta, ode-solvers]
 type: concept
 first_seen: scientific-computing/35

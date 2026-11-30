@@ -1,9 +1,15 @@
 ---
-aliases: ["Off-Policy AC"]
-tags: [off-policy, actor-critic, algorithms]
+aliases: ["off-policy actor critic", "Off-Policy AC"]
+tags: [reinforcement-learning, off-policy, actor-critic, algorithms]
 type: concept
-first_seen: cs4756/09
+first_seen: cs224r/04
 sources:
+  - course: cs224r
+    lecture: "04"
+    timestamps: ["02:21"]
+  - course: cs224r
+    lecture: "05"
+    timestamps: ["06:08", "46:49"]
   - course: cs4756
     lecture: "09"
     timestamps: []
@@ -14,10 +20,18 @@ An actor-critic variant that stores transitions in a replay buffer and reuses th
 
 ## Key Points from Sources
 
+- **cs224r Lecture 04**
+- **cs224r Lecture 05**
 - **cs4756 Lecture 09**
 
 ## Related Concepts
 
+- [[Replay Buffer]] (uses) — Stores past transitions for minibatch updates
+- [[Importance Sampling Ratio]] (uses) — Used in the multiple-step version
+- [[Soft Actor-Critic]] (prerequisite for) — SAC is a practical instance
+- [[PPO]] (composes) — Less off-policy end of the spectrum (one batch, many steps)
+- [[Soft Actor-Critic]] (composes) — More off-policy end (replay buffer)
+- [[Actor-Critic]] (related to) — Extends the on-policy actor-critic of the previous lecture
 - [[Replay Buffer]] (related to) — Off-policy actor-critic uses a replay buffer to reuse past transitions
 - [[Actor-Critic]] (contrasts with) — On-policy actor-critic discards data after each update; off-policy reuses it
-- [[Distribution Shift]] (related to) — Buffered states do not follow current pi_theta; accepted as wider state coverage
+- [[Covariate Shift]] (related to) — Buffered states do not follow current pi_theta; accepted as wider state coverage

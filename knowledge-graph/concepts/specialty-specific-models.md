@@ -1,5 +1,5 @@
 ---
-aliases: ["model customization", "domain-specific models", "fine-tuning and RL", "small-scale domain models"]
+aliases: ["model customization", "domain-specific models", "fine-tuning and RL", "small-scale domain models", "Specialized Intelligence"]
 tags: [fine-tuning, inference-cost, model-customization, domain-specific-models, small-models, clinical-nlp]
 type: concept
 first_seen: agentic-ai-summit-2026/41

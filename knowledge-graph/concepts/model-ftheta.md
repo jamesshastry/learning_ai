@@ -19,4 +19,4 @@ A function f, chosen by the modeler, that maps input data to output data; its pa
 ## Related Concepts
 
 - [[Input-Output Map]] (example of) — The model realizes the mapping from input data to output data.
-- [[Objective Function]] (related to) — Its parameters theta are tuned to minimize the objective function.
+- [[Loss Function]] (related to) — Its parameters theta are tuned to minimize the objective function.

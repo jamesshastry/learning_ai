@@ -18,5 +18,5 @@ The problem of solving a linear system Ax = b whose matrix A is extremely large,
 
 ## Related Concepts
 
-- [[Finite Difference Approximation]] (related to) — The large system is produced by discretizing the governing PDE on a grid.
+- [[Finite Difference Method]] (related to) — The large system is produced by discretizing the governing PDE on a grid.
 - [[Iterative Methods]] (related to) — Iterative solvers are used to solve this system efficiently at scale.

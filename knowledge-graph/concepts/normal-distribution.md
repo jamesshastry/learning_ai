@@ -1,5 +1,5 @@
 ---
-aliases: ["normal distributions", "product of Gaussians", "Gaussian distribution", "Gaussian", "normal"]
+aliases: ["normal distributions", "product of Gaussians", "Gaussian distribution", "Gaussian", "normal", "Gaussian Assumption"]
 tags: [gaussian, statistical-modeling, log-likelihood, variance, distributions, statistics]
 type: concept
 first_seen: scientific-computing/111

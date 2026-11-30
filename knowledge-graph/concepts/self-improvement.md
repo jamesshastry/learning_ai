@@ -1,9 +1,12 @@
 ---
-aliases: ["SI"]
-tags: [agents, autonomy, optimization]
+aliases: ["self-improving AI", "SI"]
+tags: [self-improvement, rl, agents, autonomy, optimization]
 type: concept
-first_seen: agentic-ai-summit-2026/17
+first_seen: cs329a/01
 sources:
+  - course: cs329a
+    lecture: "01"
+    timestamps: ["29:03", "30:07", "49:41"]
   - course: agentic-ai-summit-2026
     lecture: "17"
     timestamps: ["03:40", "04:01"]
@@ -14,4 +17,10 @@ An agent regime with little user interactivity: the user supplies a specificatio
 
 ## Key Points from Sources
 
+- **cs329a Lecture 01**
 - **agentic-ai-summit-2026 Lecture 17**
+
+## Related Concepts
+
+- [[Test-Time Compute]] (uses) — Source of synthetic training data
+- [[Generator-Verifier Gap]] (related to) — Limited by availability of reliable feedback

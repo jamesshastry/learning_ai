@@ -18,4 +18,4 @@ The property that optimal hyperparameters at small scale are either identical to
 
 ## Related Concepts
 
-- [[muP]] (related to) — muP is a parametrization specifically designed to enable HP transfer
+- [[Maximal Update Parametrization]] (related to) — muP is a parametrization specifically designed to enable HP transfer

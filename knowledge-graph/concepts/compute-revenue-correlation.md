@@ -1,5 +1,5 @@
 ---
-aliases: ["Dollar In Dollar Out", "Compute-Revenue Correlation", "Revenue Lagging Indicator"]
+aliases: ["Dollar In Dollar Out", "Compute-Revenue Correlation", "Revenue Lagging Indicator", "Revenue as Compute Proxy"]
 tags: [economics, scaling, compute, business]
 type: concept
 first_seen: cs153/11

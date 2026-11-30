@@ -1,5 +1,5 @@
 ---
-aliases: ["projection matrix", "M matrix", "camera projection matrix", "camera intrinsics", "camera extrinsics", "camera matrix", "projection ambiguity"]
+aliases: ["projection matrix", "M matrix", "camera projection matrix", "camera intrinsics", "camera extrinsics", "camera matrix", "projection ambiguity", "Camera Model"]
 tags: [camera-models, projective-geometry, computer-vision, perception, vision, geometry]
 type: concept
 first_seen: cs4756/15

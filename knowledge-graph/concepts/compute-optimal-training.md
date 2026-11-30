@@ -1,5 +1,5 @@
 ---
-aliases: ["Chinchilla scaling", "compute-optimal scaling", "chinchilla scaling", "compute-optimal training", "Chinchilla scaling laws", "Hoffmann scaling laws", "Chinchilla-optimal", "compute efficiency"]
+aliases: ["Chinchilla scaling", "compute-optimal scaling", "chinchilla scaling", "compute-optimal training", "Chinchilla scaling laws", "Hoffmann scaling laws", "Chinchilla-optimal", "compute efficiency", "Chinchilla Optimal"]
 tags: [scaling, training, compute, optimization, theory]
 type: concept
 first_seen: cme295/02

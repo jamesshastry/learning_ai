@@ -1,12 +1,15 @@
 ---
-aliases: ["CUA", "GUI agent", "Desktop Agent", "Screen-Based Agent", "computer use agent", "computer use", "UI agent", "computer-use agents", "screen-native agents", "computer use model", "browser use agent"]
-tags: [agents, computer-use, multimodal, application, architecture, deployment, gui-agents, automotive-ai, computer-use-agents, ui-automation, browser-agents, automation, browser-automation]
+aliases: ["CUA", "GUI agent", "Desktop Agent", "Screen-Based Agent", "computer use agent", "computer use", "UI agent", "computer-use agents", "screen-native agents", "computer use model", "browser use agent", "Computer-Use Agent"]
+tags: [agents, computer-use, multimodal, agent-data, application, architecture, deployment, gui-agents, automotive-ai, computer-use-agents, ui-automation, browser-agents, automation, browser-automation]
 type: concept
 first_seen: cmu-agents-f26/07
 sources:
   - course: cmu-agents-f26
     lecture: "07"
     timestamps: ["02:00", "05:02"]
+  - course: cs329z
+    lecture: "11"
+    timestamps: ["33:46", "35:17"]
   - course: llm-agents-f24
     lecture: "11"
     timestamps: ["25:00", "30:00"]
@@ -33,6 +36,7 @@ An agent that operates software through its user interface rather than an API �
 ## Key Points from Sources
 
 - **cmu-agents-f26 Lecture 07**
+- **cs329z Lecture 11**
 - **llm-agents-f24 Lecture 11**
 - **agentic-ai-summit-2026 Lecture 128**
 - **agentic-ai-summit-2026 Lecture 148**
@@ -43,6 +47,8 @@ An agent that operates software through its user interface rather than an API �
 ## Related Concepts
 
 - [[Visual Grounding]] (prerequisite for) — Reliable interaction requires locating intended controls in the observation.
+- [[Human Demonstration Recording]] (uses) — OpenCUA's recording tool
+- [[Inverse Dynamics Model]] (uses) — Used to label screen videos with actions
 - [[Agent-Computer Interface]] (alternative to) — Computer use agents use visual interfaces rather than command-line ACIs.
 - [[Capability Overlap]] (instance of) — the GUI agent can duplicate other agents' capabilities via the screen
 - [[Long-Horizon Enterprise Workflow]] (enables) — needed because APIs are limited or absent for many steps in these processes

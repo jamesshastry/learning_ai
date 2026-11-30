@@ -18,5 +18,5 @@ An adaptation of the 1950s anti-groupthink Delphi technique: human and AI each d
 
 ## Related Concepts
 
-- [[Mindful Friction]] (instance of) — a concrete cognitive forcing function realizing mindful friction
+- [[Cognitive Forcing Function]] (instance of) — a concrete cognitive forcing function realizing mindful friction
 - [[AI Sycophancy]] (contrasts with) — independent generation stops the human from handing the model an idea to validate

@@ -23,46 +23,112 @@ Direct Preference Optimization: Your Language Model is Secretly a Reward Model (
 - [[Transfer Learning]] (related to) — shared tags: fine-tuning
 - [[Masked Language Modeling]] (related to) — name overlap
 - [[Large Language Model]] (related to) — name overlap
-- [[RLHF]] (related to) — shared tags: alignment
+- [[RLHF]] (related to) — shared tags: alignment, rlhf
 - [[LoRA Fine-Tuning]] (related to) — shared tags: fine-tuning
-- [[Supervised Fine-Tuning]] (related to) — shared tags: alignment
-- [[Reward Model]] (related to) — shared tags: alignment
+- [[Catastrophic Forgetting]] (related to) — shared tags: fine-tuning
+- [[Supervised Fine-Tuning]] (related to) — shared tags: alignment, rlhf, fine-tuning
+- [[Reward Model]] (related to) — shared tags: alignment, rlhf
 - [[Reward Hacking]] (related to) — shared tags: alignment
-- [[DPO]] (related to) — shared tags: alignment
+- [[DPO]] (related to) — shared tags: alignment, rlhf, preference-optimization
 - [[Reinforcement Learning with Verifiable Rewards]] (related to) — shared tags: rlhf
 - [[PPO]] (related to) — shared tags: rlhf
+- [[KL Divergence]] (related to) — shared tags: rlhf
 - [[Long-Horizon Progress Reward]] (related to) — name overlap
 - [[Reward-Filtered Distillation]] (related to) — name overlap
 - [[Reward Baseline]] (related to) — name overlap
 - [[Reward-to-Go]] (related to) — name overlap
 - [[Preference Feedback Flywheel]] (related to) — name overlap
-- [[Vision-Language Model]] (related to) — name overlap
-- [[Reward Structure]] (related to) — name overlap
-- [[Reward Shaping]] (related to) — name overlap
+- [[Alignment]] (related to) — shared tags: alignment
+- [[Horizontal Scaling (Best-of-N)]] (related to) — shared tags: rlhf
+- [[Autoregressive Language Model as Bayesian Network]] (related to) — name overlap
+- [[Rejection Sampling]] (related to) — shared tags: fine-tuning
+- [[Language Model]] (related to) — name overlap
+- [[Autoregressive Language Modeling]] (related to) — name overlap
+- [[N-gram Language Model]] (related to) — name overlap
+- [[Post-Training]] (related to) — shared tags: alignment
+- [[Pluralism]] (related to) — shared tags: alignment
+- [[Scalable Oversight]] (related to) — shared tags: alignment
+- [[Reward Function]] (related to) — name overlap
 - [[Sparse Reward]] (related to) — name overlap
-- [[Cumulative Reward]] (related to) — name overlap
+- [[Vision-Language-Action Model]] (related to) — name overlap
+- [[Reward Learning]] (related to) — name overlap
+- [[Success Classifier Reward]] (related to) — name overlap
+- [[Adversarial Reward Classifier]] (related to) — name overlap
+- [[Preference-Based Reward Learning]] (related to) — shared tags: rlhf
+- [[RLAIF]] (related to) — shared tags: alignment
+- [[Reward Model Over-Optimization]] (related to) — shared tags: alignment
+- [[AI Sycophancy]] (related to) — shared tags: alignment, preference-optimization
+- [[Step-Level DPO]] (related to) — shared tags: preference-optimization
+- [[Process Reward Model]] (related to) — name overlap
+- [[Information Gain Reward]] (related to) — name overlap
+- [[Language-Conditioned Behavior Cloning]] (related to) — name overlap
+- [[Locomotion Reward Design]] (related to) — name overlap
+- [[Non-Verifiable Reward Domains]] (related to) — name overlap
+- [[Confidence Calibration and Abstention]] (related to) — shared tags: rlhf
+- [[Markov Reward Process]] (related to) — name overlap
+- [[Reward Ambiguity]] (related to) — name overlap
+- [[Closed-Form KL-Regularized Optimal Policy]] (related to) — shared tags: rlhf
+- [[DPO Implicit Reward]] (related to) — shared tags: dpo
+- [[Reward-KL Frontier]] (related to) — name overlap
+- [[Length Bias in Preference Optimization]] (related to) — shared tags: dpo
+- [[Nash Learning from Human Feedback]] (related to) — shared tags: preference-optimization
+- [[Reward Density]] (related to) — name overlap
+- [[Paperclip Maximizer]] (related to) — shared tags: alignment
+- [[Intent Alignment]] (related to) — shared tags: alignment
+- [[Revealed Preferences]] (related to) — shared tags: alignment
+- [[Best-Interest Alignment]] (related to) — shared tags: alignment
+- [[Autonomy and Paternalism]] (related to) — shared tags: alignment
+- [[Moral Alignment]] (related to) — shared tags: alignment
+- [[Common-Sense Morality]] (related to) — shared tags: alignment
+- [[Chatbot Personalization Case Study]] (related to) — shared tags: alignment
+- [[CompleteP]] (related to) — shared tags: alignment
+- [[Weight Averaging]] (related to) — shared tags: fine-tuning
+- [[Model Soups]] (related to) — shared tags: fine-tuning
+- [[Task Arithmetic]] (related to) — shared tags: fine-tuning
+- [[Effective Data Transferred]] (related to) — shared tags: fine-tuning
+- [[Rewarming Learning Rate]] (related to) — shared tags: fine-tuning
+- [[Out-of-Distribution Generalization]] (related to) — shared tags: fine-tuning
+- [[Pre-training Initialization Mismatch]] (related to) — shared tags: fine-tuning
+- [[Outcome Reward Model]] (related to) — name overlap
+- [[Self-Critique and Revision]] (related to) — shared tags: alignment
+- [[Helpfulness-Harmlessness Pareto Frontier]] (related to) — shared tags: alignment
+- [[Language Agent Tree Search]] (related to) — name overlap
+- [[Step-Level Process Reward]] (related to) — name overlap
+- [[Self-Taught Reasoner]] (related to) — shared tags: fine-tuning
+- [[GOLD Regularized Fine-Tuning]] (related to) — shared tags: fine-tuning
+- [[Multi-Agent Fine-Tuning]] (related to) — shared tags: fine-tuning
+- [[Learnability Reward]] (related to) — name overlap
+- [[Toolformer]] (related to) — shared tags: fine-tuning
+- [[Gorilla]] (related to) — shared tags: fine-tuning
+- [[Recursive Language Models]] (related to) — name overlap
+- [[Retrieval-Aware Training]] (related to) — shared tags: fine-tuning
+- [[Parametric vs Context Memory]] (related to) — shared tags: fine-tuning
+- [[Vision-Language Model]] (related to) — name overlap
+- [[Direct Manipulation]] (related to) — name overlap
+- [[Pattern Language]] (related to) — name overlap
+- [[Covert Stereotypes in Language Models]] (related to) — name overlap
+- [[Domain-Specific Language]] (related to) — name overlap
+- [[Reward Shaping]] (related to) — name overlap
 - [[Potential-Based Reward Shaping]] (related to) — name overlap
 - [[Multi-Stage Reward]] (related to) — name overlap
-- [[Success Classifier Reward]] (related to) — name overlap
 - [[Linear Reward Function IRL]] (related to) — name overlap
 - [[Keypoint-Based Reward]] (related to) — name overlap
 - [[Language-Conditioned Reward]] (related to) — name overlap
-- [[Vision-Language-Action Model]] (related to) — name overlap
 - [[Goal-Reaching Reward]] (related to) — name overlap
 - [[Language-Conditioned Policy]] (related to) — name overlap
-- [[Language-Conditioned Behavior Cloning]] (related to) — name overlap
 - [[Language-Conditioned Reinforcement Learning]] (related to) — name overlap
 - [[task_planning_language_space]] (related to) — name overlap
-- [[Process Reward Model]] (related to) — name overlap
 - [[Self-Rewarding Language Models]] (related to) — name overlap
 - [[Iterative Reasoning Preference Optimization]] (related to) — name overlap
 - [[Thought Preference Optimization]] (related to) — name overlap
 - [[On-Policy Preference Data]] (related to) — name overlap
+- [[Reward Structure]] (related to) — name overlap
 - [[Selective Refinement]] (related to) — shared tags: fine-tuning
 - [[Additive Refinement]] (related to) — shared tags: fine-tuning
 - [[Value, Key, and Query Matrices]] (related to) — shared tags: fine-tuning
 - [[Human Performance Evaluation]] (related to) — shared tags: fine-tuning
 - [[Direct Solve]] (related to) — name overlap
+- [[Cumulative Reward]] (related to) — name overlap
 - [[Three-Way Update Loop]] (related to) — shared tags: fine-tuning
 - [[Scalar Reward Model]] (related to) — name overlap
 - [[Controlled Decoding]] (related to) — shared tags: alignment

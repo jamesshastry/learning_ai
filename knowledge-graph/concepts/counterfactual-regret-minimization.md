@@ -18,4 +18,4 @@ Algorithm for finding Nash equilibria in imperfect-information games like poker.
 
 ## Related Concepts
 
-- [[Recursive Self-Improvement]] (enables in) — CFR enables sound self-play in imperfect-information games
+- [[Self-Play]] (enables in) — CFR enables sound self-play in imperfect-information games

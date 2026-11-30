@@ -1,5 +1,5 @@
 ---
-aliases: ["Feature Extraction", "Representation Engineering", "RepE"]
+aliases: ["Feature Extraction", "Representation Engineering", "RepE", "Feature Engineering"]
 tags: [data, safety, architecture, theory]
 type: concept
 first_seen: MIT15.773/01

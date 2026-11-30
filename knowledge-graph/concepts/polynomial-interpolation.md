@@ -1,5 +1,5 @@
 ---
-aliases: ["line fit", "quadratic fit", "np.polyfit", "polynomial fitting", "polynomial fit", "polyfit command", "linear fit", "polyfit", "polynomial interpolation"]
+aliases: ["line fit", "quadratic fit", "np.polyfit", "polynomial fitting", "polynomial fit", "polyfit command", "linear fit", "polyfit", "polynomial interpolation", "Polynomial Approximation"]
 tags: [polynomial-fit, linear-system, polynomial-interpolation, curve-fitting, polyfit, data-fitting, regression, polynomial-approximation, spectral-methods]
 type: concept
 first_seen: scientific-computing/19

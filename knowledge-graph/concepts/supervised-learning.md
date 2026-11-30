@@ -1,9 +1,12 @@
 ---
 aliases: ["supervised", "supervised learning algorithms", "supervised learning task"]
-tags: [machine-learning, supervised-learning, classification]
+tags: [machine-learning, foundations, supervised-learning, classification]
 type: concept
-first_seen: scientific-computing/28
+first_seen: cs221/02
 sources:
+  - course: cs221
+    lecture: "02"
+    timestamps: ["56:39", "57:53", "58:39"]
   - course: scientific-computing
     lecture: "28"
     timestamps: ["06:48", "09:04"]
@@ -19,10 +22,11 @@ sources:
 ---
 # Supervised Learning
 
-A machine learning approach in which both the data and its labels are provided, so the known label information is exploited to build classification models directly from the data.
+Learning from training data made of (input, output) pairs that demonstrate the task, such as hours studied and exam score. A learning algorithm maps the training data to a predictor, a function from inputs to outputs. Three design choices define it: hypothesis class, loss function and optimization algorithm.
 
 ## Key Points from Sources
 
+- **cs221 Lecture 02**
 - **scientific-computing Lecture 28**
 - **scientific-computing Lecture 93**
 - **scientific-computing Lecture 95**
@@ -30,6 +34,9 @@ A machine learning approach in which both the data and its labels are provided, 
 
 ## Related Concepts
 
+- [[Hypothesis Class]] (composes) — First design choice
+- [[Loss Function]] (composes) — Second design choice
+- [[Gradient Descent]] (uses) — Typical optimization algorithm
 - [[Unsupervised Learning]] (contrasts with) — Supervised uses labeled data whereas unsupervised must discover labels.
 - [[Training Labels]] (prerequisite for) — Requires a labeled training set to learn from.
 - [[Classification]] (related to) — Trains a classifier that assigns labels to new inputs.

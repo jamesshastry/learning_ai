@@ -1,5 +1,5 @@
 ---
-aliases: ["normalization", "min-max scaler", "normalize solution"]
+aliases: ["normalization", "min-max scaler", "normalize solution", "Data Scaling"]
 tags: [preprocessing, training, normalization, eigenvalue-problem]
 type: concept
 first_seen: scientific-computing/30

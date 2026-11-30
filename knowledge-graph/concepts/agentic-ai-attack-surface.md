@@ -1,5 +1,5 @@
 ---
-aliases: ["attack surface", "vulnerability surface", "Agent Attack Surface", "agent attack surface", "flexibility-attack surface tradeoff"]
+aliases: ["attack surface", "vulnerability surface", "Agent Attack Surface", "agent attack surface", "flexibility-attack surface tradeoff", "Agentic Attack Surface"]
 tags: [security, agents, risk, safety, architecture, agent-security, threat-modeling, design-space]
 type: concept
 first_seen: cs294-agentic-f25/12

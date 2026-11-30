@@ -1,5 +1,5 @@
 ---
-aliases: ["Training Epoch", "epochs", "hyperparameter tuning", "learning rate", "batch size", "optimizer"]
+aliases: ["Training Epoch", "epochs", "hyperparameter tuning", "learning rate", "batch size", "optimizer", "Epoch"]
 tags: [training, hyperparameters]
 type: concept
 first_seen: MIT15.773/03

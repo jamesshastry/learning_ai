@@ -18,4 +18,4 @@ A framework where two AI agents argue opposing positions while a human judge eva
 
 ## Related Concepts
 
-- [[Recursive Self-Improvement]] (application of) — Debate applies adversarial self-play dynamics to improve AI outputs
+- [[Self-Play]] (application of) — Debate applies adversarial self-play dynamics to improve AI outputs

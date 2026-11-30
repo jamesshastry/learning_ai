@@ -1,5 +1,5 @@
 ---
-aliases: ["digital image", "RGB image", "pixel array", "RGB array", "image tensor"]
+aliases: ["digital image", "RGB image", "pixel array", "RGB array", "image tensor", "Image"]
 tags: [computer-vision, digital-imaging, representation, image-representation, pixel, colorspace, rgb, greyscale]
 type: concept
 first_seen: cs4756/15

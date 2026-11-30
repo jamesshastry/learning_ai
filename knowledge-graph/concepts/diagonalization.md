@@ -1,5 +1,5 @@
 ---
-aliases: ["A S = S Lambda", "eigendecomposition", "eigenvalue/eigenvector decomposition", "diagonalization", "diagonal coordinate system", "eigenvalues and eigenvectors", "S Lambda S transpose", "coordinate transformation", "projection into eigenspace"]
+aliases: ["A S = S Lambda", "eigendecomposition", "eigenvalue/eigenvector decomposition", "diagonalization", "diagonal coordinate system", "eigenvalues and eigenvectors", "S Lambda S transpose", "coordinate transformation", "projection into eigenspace", "Eigenvalue Decomposition", "Eigenvector Decomposition"]
 tags: [diagonalization, linear-algebra, eigendecomposition, eigenvalues, eigenvectors, coordinate-transformation]
 type: concept
 first_seen: scientific-computing/12

@@ -1,9 +1,15 @@
 ---
-aliases: ["simulation to reality", "sim2real", "sim-to-real transfer", "distribution shift adaptation", "transductive transfer learning", "Reality Gap", "Domain Randomization", "zero-shot sim-to-real", "simulation transfer"]
-tags: [robotics, training, methodology, domain-adaptation, sim-to-real, distribution-shift, transfer-learning, simulation]
+aliases: ["sim2real", "simulation to reality", "sim-to-real transfer", "distribution shift adaptation", "transductive transfer learning", "Reality Gap", "Domain Randomization", "zero-shot sim-to-real", "simulation transfer", "Domain Adaptation"]
+tags: [robotics, reinforcement-learning, sim-to-real, training, methodology, domain-adaptation, distribution-shift, transfer-learning, simulation]
 type: concept
-first_seen: cs294-agentic-f25/11
+first_seen: cs224r/05
 sources:
+  - course: cs224r
+    lecture: "05"
+    timestamps: ["1:08:30", "1:08:56"]
+  - course: cs224r
+    lecture: "17"
+    timestamps: ["06:34", "06:45", "42:47"]
   - course: cs294-agentic-f25
     lecture: "11"
     timestamps: ["18:00"]
@@ -26,6 +32,8 @@ A form of transfer learning where source domain D_S (e.g., simulation) has label
 
 ## Key Points from Sources
 
+- **cs224r Lecture 05**
+- **cs224r Lecture 17**
 - **cs294-agentic-f25 Lecture 11**
 - **cs4756 Lecture 22**
 - **cs4756 Lecture 22**
@@ -34,6 +42,9 @@ A form of transfer learning where source domain D_S (e.g., simulation) has label
 
 ## Related Concepts
 
+- [[PPO]] (uses) — Stable algorithm of choice in simulation
+- [[Domain Randomization]] (uses) — Randomization is the basic transfer mechanism
+- [[Rapid Motor Adaptation]] (enables) — Online adaptation closes the remaining gap
 - [[SLAC]] (enabled by) — SLAC provides a framework for efficient sim-to-real transfer
 - [[Transfer Learning]] (part of) — Domain adaptation is transfer learning with target domain data available at train time.
 - [[Adversarial Domain Classifier (DANN)]] (enables) — DANN is the canonical feature-alignment algorithm for unsupervised domain adaptation.

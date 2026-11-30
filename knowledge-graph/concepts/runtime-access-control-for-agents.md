@@ -1,5 +1,5 @@
 ---
-aliases: ["agent access control", "per-user data entitlement", "runtime access control"]
+aliases: ["agent access control", "per-user data entitlement", "runtime access control", "Data Governance for Agents"]
 tags: [governance, access-control, data-security, enterprise-ai, agent-security, runtime-enforcement]
 type: concept
 first_seen: agentic-ai-summit-2026/34
@@ -22,5 +22,5 @@ Enforcing that an agent exposes only the data each requester is entitled to see 
 
 ## Related Concepts
 
-- [[Fixed-Size Evaluation Sets]] (component of) — accuracy guardrails and access controls together constitute enterprise trust
+- [[Agentic Evaluation]] (component of) — accuracy guardrails and access controls together constitute enterprise trust
 - [[Just-for-Task Runtime Access]] (enabled by) — Just-for-task provisioning is the specific discipline AgntID uses to implement runtime access control.

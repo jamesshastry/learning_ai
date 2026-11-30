@@ -1,5 +1,5 @@
 ---
-aliases: ["FFT boundary conditions", "DST", "DCT", "cosine transform", "discrete cosine basis"]
+aliases: ["FFT boundary conditions", "DST", "DCT", "cosine transform", "discrete cosine basis", "Spectral Boundary Conditions"]
 tags: [boundary-conditions, spectral-methods, discrete-cosine-transform, basis]
 type: concept
 first_seen: scientific-computing/55

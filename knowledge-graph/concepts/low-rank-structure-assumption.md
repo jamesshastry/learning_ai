@@ -1,5 +1,5 @@
 ---
-aliases: ["low-rank matrix", "low-rank piece", "low-rank assumption", "low rank structure"]
+aliases: ["low-rank matrix", "low-rank piece", "low-rank assumption", "low rank structure", "Low-Rank Structure"]
 tags: [low-rank, svd, low-rank-approximation, big-data]
 type: concept
 first_seen: scientific-computing/82

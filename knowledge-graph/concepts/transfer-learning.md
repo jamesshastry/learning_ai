@@ -1,5 +1,5 @@
 ---
-aliases: ["Pretrained Models", "Transfer Learning", "Model Adaptation", "network transfer learning", "fine-tuning", "pretrain-and-finetune", "knowledge transfer", "refinement", "fine tuning", "RL loop", "refinement tuning"]
+aliases: ["Pretrained Models", "Transfer Learning", "Model Adaptation", "network transfer learning", "fine-tuning", "pretrain-and-finetune", "knowledge transfer", "refinement", "fine tuning", "RL loop", "refinement tuning", "Reinforcement Learning Loop"]
 tags: [training, application, optimization, transfer-learning, good-practice, supervised-learning, robotics, fine-tuning, deep-learning, foundation-models, large-language-models, reinforcement-learning, agentic-ai]
 type: concept
 first_seen: MIT15.773/04

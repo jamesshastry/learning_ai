@@ -18,5 +18,5 @@ NVIDIA's near-frontier open language model designed to be fine-tuned for any lan
 
 ## Related Concepts
 
-- [[Open Weight Models]] (part of) — Nemotron is one of NVIDIA's key open foundation models for language.
+- [[Open Source AI]] (part of) — Nemotron is one of NVIDIA's key open foundation models for language.
 - [[BioNemo]] (related to) — Both are domain-specific open foundation models created by NVIDIA.

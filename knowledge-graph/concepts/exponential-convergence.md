@@ -1,5 +1,5 @@
 ---
-aliases: ["spectral accuracy", "spectral vs finite-difference convergence"]
+aliases: ["spectral accuracy", "spectral vs finite-difference convergence", "Exponential Accuracy"]
 tags: [accuracy, spectral-methods]
 type: concept
 first_seen: scientific-computing/55
@@ -23,5 +23,5 @@ The property of Fourier-based spectral methods of having error smaller than any 
 ## Related Concepts
 
 - [[Spectral Method]] (related to) — A defining advantage of spectral methods over finite differences.
-- [[Finite Difference Approximation]] (contrasts with) — Finite-difference error scales as a power of the step (e.g., delta t squared).
+- [[Finite Difference Method]] (contrasts with) — Finite-difference error scales as a power of the step (e.g., delta t squared).
 - [[Matrix Eigenvalue Problem]] (related to) — The spectral matrix formulation delivers exponential accuracy cheaply.

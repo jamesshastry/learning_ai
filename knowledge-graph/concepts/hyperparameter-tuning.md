@@ -1,21 +1,29 @@
 ---
 aliases: ["layer sizing"]
-tags: [neural-networks, hyperparameters]
+tags: [experimental-methodology, optimization, hyperparameters, neural-networks]
 type: concept
-first_seen: scientific-computing/29
+first_seen: cs312/03
 sources:
+  - course: cs312
+    lecture: "03"
+    timestamps: ["05:35", "08:02", "14:27", "15:24", "24:21"]
   - course: scientific-computing
     lecture: "29"
     timestamps: ["05:31"]
 ---
 # Hyperparameter Tuning
 
-The practice of choosing the number and size of layers by experimentation and cross-validation, since these are not known ahead of time.
+Choosing the settings that are not learned from data (optimizer, learning rate, architecture choices, batch size) so that comparisons are fair. The lecture argues it is intellectually boring but empirically decisive, and that learning rate is the one to tune if you can tune only one. Search is feasible only because good defaults exist and most hyperparameters decouple.
 
 ## Key Points from Sources
 
+- **cs312 Lecture 03**
 - **scientific-computing Lecture 29**
 
 ## Related Concepts
 
+- [[Hyperparameter Attribution Problem]] (related to) — Tuning the baseline is what makes outcomes attributable to your idea
+- [[Learning Rate and Batch Size Surface]] (uses) — The StepFun study is the worked example of a tuning investigation
+- [[Vmap Hyperparameter Batching]] (enables) — Makes large grids over small models cheap
+- [[Learning Rate]] (uses) — The single most important hyperparameter
 - [[Neural Network]] (related to) — Determines the architecture of the network before and during training.

@@ -18,5 +18,5 @@ The process of specifying an objective function, choosing a model relating input
 
 ## Related Concepts
 
-- [[Objective Function]] (composes) — The procedure begins by specifying the objective function.
+- [[Loss Function]] (composes) — The procedure begins by specifying the objective function.
 - [[Gradient Descent]] (composes) — Parameters are updated by minimizing the loss via gradient descent.

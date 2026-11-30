@@ -1,5 +1,5 @@
 ---
-aliases: ["Newton-Raphson", "Newton's Method", "Newton Iteration", "Newton's method", "Newton method"]
+aliases: ["Newton-Raphson", "Newton's Method", "Newton Iteration", "Newton's method", "Newton method", "Newton-Raphson Method"]
 tags: [newton-raphson, root-finding, optimization, calculus]
 type: concept
 first_seen: scientific-computing/04

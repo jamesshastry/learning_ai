@@ -1,9 +1,12 @@
 ---
 aliases: ["Calculus Chain Rule", "Composite Function Differentiation"]
-tags: [theory, mathematics]
+tags: [calculus, backpropagation, theory, mathematics]
 type: concept
-first_seen: cs4756/04
+first_seen: cs221/02
 sources:
+  - course: cs221
+    lecture: "02"
+    timestamps: ["42:15", "54:00"]
   - course: cs4756
     lecture: "04"
     timestamps: []
@@ -14,8 +17,11 @@ A calculus rule for differentiating composite functions: if z = f(y) and y = g(x
 
 ## Key Points from Sources
 
+- **cs221 Lecture 02**
 - **cs4756 Lecture 04**
 
 ## Related Concepts
 
+- [[Backpropagation]] (prerequisite for) — Backward methods apply the chain rule locally at each node
+- [[Computation Graph]] (related to) — Graph structure makes the chain rule visual
 - [[Backpropagation]] (enables) — Backpropagation is a direct application of the chain rule through a computational graph

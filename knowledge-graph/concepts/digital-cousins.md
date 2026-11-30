@@ -1,5 +1,5 @@
 ---
-aliases: ["digital cousin", "virtual twin", "environment variations"]
+aliases: ["digital cousin", "virtual twin", "environment variations", "Digital Twin"]
 tags: [simulation, sim-to-real, 3d-reconstruction, data-augmentation, world-models]
 type: concept
 first_seen: cs4756/14

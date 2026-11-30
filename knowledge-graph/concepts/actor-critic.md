@@ -1,9 +1,24 @@
 ---
-aliases: ["Actor-Critic", "Actor-Critic Method", "A2C", "Advantage Actor-Critic", "off-policy actor-critic", "Soft Actor-Critic", "SAC"]
-tags: [algorithm, reinforcement-learning, actor-critic, policy-gradient, algorithms, model-free, decision-making]
+aliases: ["Actor-Critic Methods", "actor critic methods", "actor-critic algorithm", "actor-critic methods", "Actor-Critic", "Actor-Critic Method", "A2C", "Advantage Actor-Critic", "off-policy actor-critic", "Soft Actor-Critic", "SAC"]
+tags: [reinforcement-learning, policy-gradient, value-based, policy-gradients, value-function-approximation, value-function, algorithm, actor-critic, algorithms, model-free, decision-making]
 type: concept
-first_seen: cs4756/06
+first_seen: cs221/09
 sources:
+  - course: cs221
+    lecture: "09"
+    timestamps: ["1:11:33", "1:12:01"]
+  - course: cs224r
+    lecture: "03"
+    timestamps: ["41:28", "1:02:26"]
+  - course: cs224r
+    lecture: "04"
+    timestamps: ["00:36", "26:09", "01:01:53"]
+  - course: cs234
+    lecture: "06"
+    timestamps: ["16:28", "17:05", "18:12"]
+  - course: cs234
+    lecture: "07"
+    timestamps: ["43:01", "43:20"]
   - course: cs4756
     lecture: "06"
     timestamps: []
@@ -20,14 +35,27 @@ A family combining a policy-gradient actor with a learned value critic. The off-
 
 ## Key Points from Sources
 
+- **cs221 Lecture 09**
+- **cs224r Lecture 03**
+- **cs224r Lecture 04**
+- **cs234 Lecture 06**
+- **cs234 Lecture 07**
 - **cs4756 Lecture 06**
 - **cs4756 Lecture 09**
 - **cs4756 Lecture 20**
 
 ## Related Concepts
 
+- [[Bootstrapping in RL]] (uses) — bootstrapped critic
+- [[Policy Gradients]] (related to) — extension with a value estimate
+- [[Policy Gradients]] (uses) — Builds on the policy gradient estimator
+- [[Policy Gradients]] (contrasts with) — Policy gradients use observed returns directly; actor-critic uses a learned estimate
+- [[Advantage Function]] (uses) — The critic's output is turned into the advantage that weights log-likelihoods
+- [[PPO]] (prerequisite for) — Actor-critic is the basis for PPO
+- [[Policy Gradients]] (part of) — Plugs a critic into the policy gradient
+- [[Bootstrapped Value Targets]] (uses) — Critic reduces variance by bootstrapping
+- [[Generalized Advantage Estimation]] (uses) — The critic supplies V for the advantage
 - [[RL Algorithm Anatomy]] (part of) — Actor-critic fits V or Q (estimate return) and uses it for gradient-based improvement
-- [[Policy Gradients]] (related to) — Actor-critic augments policy gradients with a learned value function as the critic
 - [[Q-Function]] (related to) — The critic fits Q^pi for the current policy, which the actor uses to improve
 - [[REINFORCE]] (contrasts with) — REINFORCE uses MC returns (unbiased, high variance); actor-critic uses critic (biased, low variance)
 - [[Advantage Function]] (related to) — The actor is updated using the advantage estimate from the critic

@@ -22,4 +22,4 @@ The unknowns x1 through xn (extended with slack variables) whose values are chos
 
 ## Related Concepts
 
-- [[Objective Function]] (part of) — They are the arguments of the objective function f(x).
+- [[Loss Function]] (part of) — They are the arguments of the objective function f(x).

@@ -27,7 +27,7 @@ Batch Normalization: Accelerating Deep Network Training by Reducing Internal Cov
 - [[Transfer Learning]] (related to) — shared tags: deep-learning
 - [[Transformer Architecture]] (related to) — shared tags: deep-learning
 - [[Residual Connection]] (related to) — shared tags: deep-learning
-- [[Layer Normalization]] (related to) — shared tags: normalization
+- [[Layer Normalization]] (related to) — shared tags: normalization, deep-learning
 - [[Pre-training]] (related to) — name overlap
 - [[Label Smoothing]] (related to) — shared tags: regularization
 - [[Compute-Optimal Training]] (related to) — name overlap
@@ -40,28 +40,70 @@ Batch Normalization: Accelerating Deep Network Training by Reducing Internal Cov
 - [[Code Model Mid-Training]] (related to) — name overlap
 - [[Reinforced Self-Training]] (related to) — name overlap
 - [[AI Workload Reliability Shift]] (related to) — name overlap
-- [[Multi-Turn Agentic Training]] (related to) — name overlap
-- [[Population-Based Training]] (related to) — name overlap
-- [[Mixed Precision Training]] (related to) — name overlap
-- [[Critical Batch Size]] (related to) — name overlap
-- [[Training Data Composition]] (related to) — name overlap
-- [[Multimodal Pre-Training]] (related to) — name overlap
-- [[End-to-End Robot Learning]] (related to) — shared tags: deep-learning
+- [[Computation Graph]] (related to) — shared tags: deep-learning
+- [[PyTorch]] (related to) — shared tags: deep-learning
+- [[Exploding and Vanishing Gradient Problem]] (related to) — shared tags: deep-learning
+- [[Xavier Initialization]] (related to) — shared tags: deep-learning
+- [[Laplace Smoothing]] (related to) — shared tags: regularization
+- [[Post-Training]] (related to) — name overlap
+- [[Decentralized Training]] (related to) — name overlap
 - [[Diffusion Policy]] (related to) — shared tags: deep-learning
-- [[Transformer Policy]] (related to) — shared tags: deep-learning
-- [[Distribution Shift]] (related to) — name overlap
 - [[Covariate Shift]] (related to) — name overlap
-- [[Concept Shift]] (related to) — name overlap
-- [[Training Loop]] (related to) — name overlap
 - [[Target Network]] (related to) — shared tags: deep-learning
 - [[Deep Q-Network]] (related to) — shared tags: deep-learning
+- [[Distribution Shift]] (related to) — name overlap
+- [[Conservative Q-Learning]] (related to) — shared tags: regularization
+- [[Variational Information Bottleneck]] (related to) — shared tags: regularization
+- [[Batch Online Reinforcement Learning]] (related to) — name overlap
+- [[Batch Policy Evaluation]] (related to) — name overlap
+- [[Counterfactual Reasoning from Batch Data]] (related to) — name overlap
+- [[Safe Batch Policy Improvement]] (related to) — name overlap
+- [[Batch Bandit with Delayed Outcomes]] (related to) — name overlap
+- [[Multi-Turn Agentic Training]] (related to) — name overlap
+- [[Population-Based Training]] (related to) — name overlap
+- [[Deep Learning Alchemy]] (related to) — shared tags: deep-learning
+- [[Weight Decay]] (related to) — shared tags: regularization
+- [[Learning Rate and Batch Size Surface]] (related to) — name overlap
+- [[Training Randomness Sources]] (related to) — name overlap
+- [[Chaotic Training Dynamics]] (related to) — name overlap
+- [[Training Loss Jitter]] (related to) — name overlap
+- [[Batch Size Jitter Scaling]] (related to) — name overlap
+- [[Scale-Invariant Weights]] (related to) — shared tags: normalization
+- [[Critical Batch Size]] (related to) — name overlap
+- [[Scale Invariance]] (related to) — shared tags: normalization
+- [[Weight Norm Equilibrium]] (related to) — shared tags: normalization
+- [[Hyperball Optimizer]] (related to) — shared tags: normalization
+- [[Large-Batch Hyperparameter Scaling]] (related to) — name overlap
+- [[Weight Decay and Sharpness]] (related to) — shared tags: normalization
+- [[Curse of Depth]] (related to) — shared tags: normalization
+- [[Batch Normalization]] (related to) — shared tags: normalization
+- [[Pre-LN vs Post-LN]] (related to) — shared tags: normalization
+- [[Post-Norm]] (related to) — shared tags: normalization
+- [[Data-Constrained Training]] (related to) — name overlap
+- [[Ridge Regression]] (related to) — shared tags: regularization
+- [[Regularized Parameter Scaling]] (related to) — shared tags: regularization
+- [[Model Ensembling]] (related to) — shared tags: regularization
+- [[Dropout]] (related to) — shared tags: regularization
+- [[Minimum Description Length]] (related to) — shared tags: regularization
+- [[Stochastic Depth]] (related to) — shared tags: regularization
+- [[Regularization Non-Composition]] (related to) — shared tags: regularization
+- [[Pre-training Initialization Mismatch]] (related to) — name overlap
+- [[Retrieval-Aware Training]] (related to) — name overlap
+- [[Negative-Aware Training]] (related to) — name overlap
+- [[Mixed Precision Training]] (related to) — name overlap
+- [[Training Data Composition]] (related to) — name overlap
+- [[Multimodal Pre-Training]] (related to) — name overlap
+- [[Internal Validity]] (related to) — name overlap
+- [[End-to-End Robot Learning]] (related to) — shared tags: deep-learning
+- [[Transformer Policy]] (related to) — shared tags: deep-learning
+- [[Concept Shift]] (related to) — name overlap
+- [[Training Loop]] (related to) — name overlap
 - [[PointNet++]] (related to) — shared tags: deep-learning
 - [[Set Abstraction]] (related to) — shared tags: deep-learning
 - [[Symmetric Function]] (related to) — shared tags: deep-learning
 - [[Search-Augmented Training]] (related to) — name overlap
 - [[Tulu 3 Post-Training Recipe]] (related to) — name overlap
 - [[Data Mixing for Post-Training]] (related to) — name overlap
-- [[Dropout]] (related to) — shared tags: regularization
 - [[Training vs Inference Split]] (related to) — name overlap
 - [[Post-training Scaling Law]] (related to) — name overlap
 - [[Pre-Training Data Wall]] (related to) — name overlap

@@ -25,6 +25,6 @@ An off-policy actor-critic algorithm for continuous action spaces. Maintains a d
 - [[Target Network]] (uses) — Maintains target actor and target critic updated by polyak averaging
 - [[Soft Actor-Critic]] (predecessor of) — SAC replaces DDPG's deterministic policy with a stochastic entropy-regularized one
 - [[Double Q-Learning]] (builds on) — DDPG uses target networks in the same spirit as Double Q-learning
-- [[Deep Q-Network]] (related to) — DDPG replaces the max over actions in Q-learning with a differentiable deterministic actor
+- [[Q-Learning]] (related to) — DDPG replaces the max over actions in Q-learning with a differentiable deterministic actor
 - [[Actor-Critic]] (example of) — DDPG is a deterministic instance of the actor-critic family
 - [[Target Network]] (composes) — DDPG maintains Polyak-averaged target networks for both actor and critic

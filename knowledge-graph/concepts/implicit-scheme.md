@@ -1,5 +1,5 @@
 ---
-aliases: ["implicit formulation", "implicit method", "implicit Euler", "implicit scheme", "implicit schemes", "predictor-corrector schemes"]
+aliases: ["implicit formulation", "implicit method", "implicit Euler", "implicit scheme", "implicit schemes", "predictor-corrector schemes", "Backward Euler"]
 tags: [implicit-schemes, stability, time-stepping, numerical-methods]
 type: concept
 first_seen: scientific-computing/35

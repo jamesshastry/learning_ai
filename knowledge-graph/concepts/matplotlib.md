@@ -1,5 +1,5 @@
 ---
-aliases: ["plt", "matplotlib", "pyplot", "plot library", "mplot3d", "matplotlib library"]
+aliases: ["plt", "matplotlib", "pyplot", "plot library", "mplot3d", "matplotlib library", "Matplotlib pyplot"]
 tags: [plotting, matplotlib, python]
 type: concept
 first_seen: scientific-computing/06

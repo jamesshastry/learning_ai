@@ -1,5 +1,5 @@
 ---
-aliases: ["fast poison solver", "FFT Poisson solver", "fft solver", "fourier poisson solver"]
+aliases: ["fast poison solver", "FFT Poisson solver", "fft solver", "fourier poisson solver", "FFT Fast Poisson Solver"]
 tags: [poisson-solvers, scientific-computing, fast-poisson-solver, fft, poisson-equation]
 type: concept
 first_seen: scientific-computing/45

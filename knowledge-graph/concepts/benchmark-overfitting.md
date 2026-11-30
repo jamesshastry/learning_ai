@@ -1,12 +1,15 @@
 ---
-aliases: ["benchmaxxing", "benchmark gaming", "strong on benchmark", "falls apart out of distribution"]
-tags: [benchmarks, evaluation, contamination, overfitting, evals, generalization, post-training]
+aliases: ["benchmaxxing", "benchmark gaming", "Bench-Maxxing", "Benchmark Maxxing", "strong on benchmark", "falls apart out of distribution"]
+tags: [benchmarks, evaluation, contamination, goodhart, post-training, overfitting, evals, generalization]
 type: concept
 first_seen: cme295/07
 sources:
   - course: cme295
     lecture: "07"
     timestamps: ["01:24:33", "01:26:14", "01:27:55"]
+  - course: cs329z
+    lecture: "13"
+    timestamps: ["29:41", "30:14", "31:46", "32:44"]
   - course: own-your-intelligence-2026
     lecture: "05"
     timestamps: ["22:26"]
@@ -18,6 +21,7 @@ Derogatory "benchmaxxing": models optimized for benchmark numbers rather than re
 ## Key Points from Sources
 
 - **cme295 Lecture 07**
+- **cs329z Lecture 13**
 - **own-your-intelligence-2026 Lecture 05**
 
 ## Related Concepts

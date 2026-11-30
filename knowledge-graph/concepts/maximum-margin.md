@@ -1,5 +1,5 @@
 ---
-aliases: ["margin", "maximum-margin classifier", "largest margin"]
+aliases: ["maximum-margin classifier", "largest margin"]
 tags: [maximum-margin, optimization]
 type: concept
 first_seen: scientific-computing/97
@@ -19,4 +19,4 @@ The training objective of an SVM: choose the hyperplane that produces the broade
 ## Related Concepts
 
 - [[Separating Hyperplane]] (part of) — The maximum margin criterion selects which separating hyperplane to use.
-- [[Objective Function]] (related to) — Maximizing the margin is achieved by minimizing the misclassification loss.
+- [[Loss Function]] (related to) — Maximizing the margin is achieved by minimizing the misclassification loss.

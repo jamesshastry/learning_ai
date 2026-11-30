@@ -1,5 +1,5 @@
 ---
-aliases: ["delta-t advance", "frame loop", "time stepping map", "timestepping", "time stepping scheme", "numerical integrator", "stencil", "time-stepping scheme", "time stepping", "marching forward in time"]
+aliases: ["delta-t advance", "frame loop", "time stepping map", "timestepping", "time stepping scheme", "numerical integrator", "stencil", "time-stepping scheme", "time stepping", "marching forward in time", "Time Stepper", "Method of Lines"]
 tags: [simulation, animations, time-stepping, numerical-methods, ode-solvers, time-steppers, finite-difference, method-of-lines, pde-solvers]
 type: concept
 first_seen: scientific-computing/33

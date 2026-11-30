@@ -18,4 +18,4 @@ Six pathways through which LLM outputs can serve as attack vectors: (1) user-fac
 
 ## Related Concepts
 
-- [[Hybrid Agent System]] (vulnerability of) — Each output pathway represents a distinct attack chain in hybrid systems
+- [[Compound AI Systems]] (vulnerability of) — Each output pathway represents a distinct attack chain in hybrid systems

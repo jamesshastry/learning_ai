@@ -22,28 +22,86 @@ Language Models are Few-Shot Learners (2020, NeurIPS 2020). Seminal paper in lan
 - [[Scaling Laws]] (related to) — referenced in paper
 - [[InstructGPT]] (related to) — referenced in paper
 - [[Attention Is All You Need]] (related to) — referenced in paper
-- [[Chain of Thought]] (related to) — referenced in paper
+- [[Chain-of-Thought Prompting]] (related to) — referenced in paper
+- [[Weight Initialization]] (related to) — shared tags: scaling
 - [[Tokenization]] (related to) — shared tags: language-models
-- [[Masked Language Modeling]] (related to) — name overlap
-- [[Large Language Model]] (related to) — name overlap
+- [[Pre-training]] (related to) — shared tags: language-models
+- [[Masked Language Modeling]] (related to) — shared tags: language-models
+- [[Large Language Model]] (related to) — shared tags: language-models
+- [[In-Context Learning]] (related to) — shared tags: language-models
+- [[RLHF]] (related to) — shared tags: language-models
+- [[Byte Pair Encoding]] (related to) — shared tags: language-models
 - [[Compute-Optimal Training]] (related to) — shared tags: scaling
+- [[Mixture of Experts]] (related to) — shared tags: scaling
+- [[Reward Model]] (related to) — shared tags: language-models
+- [[Value Function]] (related to) — shared tags: scaling
+- [[DAPO]] (related to) — shared tags: scaling
 - [[Preference Feedback Flywheel]] (related to) — shared tags: scaling
 - [[Forward-Deployed Revenue Model]] (related to) — shared tags: scaling
 - [[Compute-Revenue Correlation]] (related to) — shared tags: scaling
 - [[Recursive Self-Improvement]] (related to) — shared tags: scaling
-- [[Bitter Lesson]] (related to) — shared tags: scaling
-- [[Test-Time Compute]] (related to) — shared tags: scaling
-- [[Vision-Language Model]] (related to) — name overlap
-- [[Data Flywheel]] (related to) — shared tags: scaling
+- [[Foundation Model]] (related to) — shared tags: language-models
 - [[Trajectory]] (related to) — shared tags: language-models
-- [[Language-Conditioned Reward]] (related to) — name overlap
+- [[Test-Time Compute]] (related to) — shared tags: language-models, scaling
+- [[Verifier]] (related to) — shared tags: language-models
+- [[Bitter Lesson]] (related to) — shared tags: scaling
+- [[Autoregressive Language Model as Bayesian Network]] (related to) — shared tags: language-models
+- [[Hidden Markov Model]] (related to) — shared tags: language-models
+- [[Language Model]] (related to) — shared tags: language-models
+- [[Next-Token Prediction]] (related to) — shared tags: language-models
+- [[Autoregressive Language Modeling]] (related to) — shared tags: language-models
+- [[N-gram Language Model]] (related to) — shared tags: language-models
+- [[Multi-Task Learning]] (related to) — shared tags: language-models
+- [[Post-Training]] (related to) — shared tags: language-models
+- [[Jailbreak Attacks]] (related to) — shared tags: language-models
+- [[Open Weight Models]] (related to) — shared tags: language-models
+- [[Memorization vs Extraction]] (related to) — shared tags: language-models
+- [[Perplexity]] (related to) — shared tags: language-models
+- [[Emergent Abilities]] (related to) — shared tags: language-models, scaling
+- [[Diffusion Policy]] (related to) — shared tags: scaling
 - [[Vision-Language-Action Model]] (related to) — name overlap
-- [[Language-Conditioned Policy]] (related to) — name overlap
+- [[RLAIF]] (related to) — shared tags: language-models
+- [[Data Scaling Analysis]] (related to) — shared tags: scaling
 - [[Language-Conditioned Behavior Cloning]] (related to) — name overlap
+- [[Batch Online Reinforcement Learning]] (related to) — shared tags: scaling
+- [[Hallucination]] (related to) — shared tags: language-models
+- [[Autoregressive Factorization]] (related to) — shared tags: language-models
+- [[Learning Rate and Batch Size Surface]] (related to) — shared tags: scaling
+- [[Scaling Ladder]] (related to) — shared tags: scaling
+- [[Power Law]] (related to) — shared tags: scaling
+- [[Joint Data-Model Scaling Law]] (related to) — shared tags: scaling
+- [[Scaling Law Pitfalls]] (related to) — shared tags: scaling
+- [[Scaling Ladder Extrapolation]] (related to) — shared tags: scaling
+- [[Critical Batch Size]] (related to) — shared tags: scaling
+- [[Maximal Update Parametrization]] (related to) — shared tags: scaling
+- [[ABC Parametrization]] (related to) — shared tags: scaling
+- [[Leading-Order Scaling Analysis]] (related to) — shared tags: scaling
+- [[Learning Rate Transfer]] (related to) — shared tags: scaling
+- [[Large-Batch Hyperparameter Scaling]] (related to) — shared tags: scaling
+- [[Depth-Width Tradeoff]] (related to) — shared tags: scaling
+- [[Data-Constrained Training]] (related to) — shared tags: scaling
+- [[Coverage Scaling Law]] (related to) — shared tags: scaling
+- [[Long Tail of Hard Problems]] (related to) — shared tags: scaling
+- [[Parallel vs Sequential Test-Time Scaling]] (related to) — shared tags: scaling
+- [[Compute-Optimal Test-Time Scaling]] (related to) — shared tags: scaling
+- [[Language Agent Tree Search]] (related to) — name overlap
+- [[Train-Time Scaling]] (related to) — shared tags: scaling
+- [[METR Task-Length Doubling]] (related to) — shared tags: scaling
+- [[Inference-Time Compute Scaling]] (related to) — shared tags: scaling
+- [[Recursive Language Models]] (related to) — name overlap
+- [[Less Is More for Agents]] (related to) — shared tags: scaling
+- [[Scale vs Selection]] (related to) — shared tags: scaling
+- [[Environment Diversity Scaling]] (related to) — shared tags: scaling
+- [[Vision-Language Model]] (related to) — name overlap
+- [[Pattern Language]] (related to) — name overlap
+- [[Covert Stereotypes in Language Models]] (related to) — shared tags: language-models
+- [[Domain-Specific Language]] (related to) — name overlap
+- [[Data Flywheel]] (related to) — shared tags: scaling
+- [[Language-Conditioned Reward]] (related to) — name overlap
+- [[Language-Conditioned Policy]] (related to) — name overlap
 - [[Language-Conditioned Reinforcement Learning]] (related to) — name overlap
 - [[task_planning_language_space]] (related to) — name overlap
 - [[Self-Rewarding Language Models]] (related to) — name overlap
-- [[Emergent Abilities]] (related to) — shared tags: scaling
 - [[Prefill-Decode Disaggregation]] (related to) — shared tags: scaling
 - [[Contextual Meaning]] (related to) — shared tags: language-models
 - [[Next-Word Prediction]] (related to) — shared tags: language-models

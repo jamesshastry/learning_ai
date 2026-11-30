@@ -1,5 +1,5 @@
 ---
-aliases: ["pseudospectral filtering", "spectral filtering", "frequency filter", "band pass filter", "frequency filtering"]
+aliases: ["pseudospectral filtering", "spectral filtering", "frequency filter", "band pass filter", "frequency filtering", "Band-Pass Filtering"]
 tags: [pseudo-spectral, numerical-stiffness, spectral-filtering, frequency-domain, band-pass-filter, signal-processing]
 type: concept
 first_seen: scientific-computing/58

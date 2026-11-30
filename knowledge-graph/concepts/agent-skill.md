@@ -1,6 +1,6 @@
 ---
-aliases: ["skills", "skill package", "procedural memory", "Runbooks (AI)", "Agent Skills"]
-tags: [agents, coding-agents, memory, tools, architecture, application, infrastructure]
+aliases: ["skills", "skill package", "procedural memory", "Runbooks (AI)", "Agent Skills", "SKILL.md", "Skill Files", "Skills (Agentic Systems)"]
+tags: [agents, coding-agents, memory, tools, architecture, application, infrastructure, agent-memory, procedural-memory, filesystem]
 type: concept
 first_seen: cme295/06
 sources:
@@ -13,6 +13,9 @@ sources:
   - course: cs153
     lecture: "03"
     timestamps: ["00:00", "18:56", "20:05", "21:11", "24:53", "30:23"]
+  - course: cs329z
+    lecture: "07"
+    timestamps: ["41:22", "42:49", "43:58"]
 ---
 # Agent Skill
 
@@ -23,6 +26,7 @@ A folder containing a recipe for a workflow you repeat: a prompt plus any script
 - **cme295 Lecture 06**
 - **cmu-agents-f26 Lecture 04**
 - **cs153 Lecture 03**
+- **cs329z Lecture 07**
 
 ## Related Concepts
 
@@ -31,3 +35,5 @@ A folder containing a recipe for a workflow you repeat: a prompt plus any script
 - [[Agentic Computing]] (part of) — Skills are fundamental building blocks of agentic systems.
 - [[Automation]] (enables) — Skills enable automation of complex workflows through agents.
 - [[Skillify]] (prerequisite for) — Skills are created and refined through the skillify process.
+- [[Procedural Memory]] (example of) — skills as procedural memory
+- [[Memory Systems (Agentic Systems)]] (part of) — filesystem-based memory

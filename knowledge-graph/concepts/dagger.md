@@ -1,9 +1,21 @@
 ---
-aliases: ["Dataset Aggregation", "DAGGER"]
-tags: [algorithm, imitation-learning, model-free]
+aliases: ["dataset aggregation", "Dataset Aggregation", "DAGGER"]
+tags: [imitation-learning, interventions, robotics, interactive, algorithm, model-free]
 type: concept
-first_seen: cs4756/20
+first_seen: cs224r/02
 sources:
+  - course: cs224r
+    lecture: "02"
+    timestamps: ["58:45", "01:00:48", "01:02:12"]
+  - course: cs224r
+    lecture: "17"
+    timestamps: ["12:38", "28:17"]
+  - course: cs234
+    lecture: "07"
+    timestamps: ["01:00:00", "01:01:43", "01:03:00"]
+  - course: cs234
+    lecture: "08"
+    timestamps: ["02:41", "08:09", "57:15"]
   - course: cs4756
     lecture: "20"
     timestamps: []
@@ -14,9 +26,18 @@ An iterative imitation learning algorithm that fixes behavior cloning's distribu
 
 ## Key Points from Sources
 
+- **cs224r Lecture 02**
+- **cs224r Lecture 17**
+- **cs234 Lecture 07**
+- **cs234 Lecture 08**
 - **cs4756 Lecture 20**
 
 ## Related Concepts
 
-- [[Imitation Learning]] (contrasts with) — DAgger improves on BC by aggregating expert-labeled data from learner rollouts
-- [[Distribution Shift]] (related to) — DAgger directly targets the covariate shift that BC suffers from
+- [[Compounding Error]] (related to) — Fixes the drift problem
+- [[Human-Gated DAgger]] (related to) — More practical variant
+- [[Imitation Learning]] (part of) — Interactive imitation algorithm
+- [[Distribution Shift]] (related to) — Student on-policy rollouts fix the train-test mismatch
+- [[Imitation Learning]] (uses) — Retrains by behavior cloning on aggregated data
+- [[Compounding Error]] (contrasts with) — Avoids it via on-policy relabeling
+- [[Imitation Learning]] (contrasts with) — needs ongoing expert queries

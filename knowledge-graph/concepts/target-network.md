@@ -1,9 +1,18 @@
 ---
-aliases: ["Frozen Target", "Target Q-Network", "target value network", "target Q-network", "polyak averaging", "Polyak averaging", "soft target update"]
-tags: [reinforcement-learning, deep-learning, training, q-learning, stability, off-policy, technique, model-free]
+aliases: ["frozen target network", "target Q-network", "Fixed Q-Targets", "Frozen Target", "Target Q-Network", "target value network", "polyak averaging", "Polyak averaging", "soft target update"]
+tags: [reinforcement-learning, stability, deep-rl, deep-learning, training, q-learning, off-policy, technique, model-free]
 type: concept
-first_seen: cs4756/07
+first_seen: cs224r/06
 sources:
+  - course: cs224r
+    lecture: "06"
+    timestamps: ["41:18", "42:35"]
+  - course: cs224r
+    lecture: "T1"
+    timestamps: ["34:16", "34:29", "37:00"]
+  - course: cs234
+    lecture: "04"
+    timestamps: ["01:09:08", "01:13:35"]
   - course: cs4756
     lecture: "07"
     timestamps: []
@@ -20,16 +29,22 @@ A stabilization technique for bootstrapped value learning. A separate target net
 
 ## Key Points from Sources
 
+- **cs224r Lecture 06**
+- **cs224r Lecture T1**
+- **cs234 Lecture 04**
 - **cs4756 Lecture 07**
 - **cs4756 Lecture 10**
 - **cs4756 Lecture 20**
 
 ## Related Concepts
 
+- [[Deep Q-Network]] (component of) — Target network plus Q-learning defines DQN
+- [[Double Q-Learning]] (enables) — Gives the second network used for evaluation
+- [[Polyak Averaging]] (uses) — Soft update variant
 - [[Fitted Q-Value Iteration]] (used in) — FQI treats y_i as constant, which is the target network concept
-- [[DQN]] (used in) — DQN introduced the periodic-sync target network as a key stabilization trick
+- [[Deep Q-Network]] (used in) — DQN introduced the periodic-sync target network as a key stabilization trick
 - [[Double Q-Learning]] (used with) — Target network provides the evaluation network in modern Double Q-learning
 - [[DDPG]] (used in) — DDPG maintains target actor and target critic, both updated by polyak averaging
 - [[Soft Actor-Critic]] (used in) — SAC maintains a target critic (two in the multi-critic version) for stable targets
-- [[Deep Q-Network]] (related to) — Target networks stabilize Q-learning's bootstrap targets
+- [[Q-Learning]] (related to) — Target networks stabilize Q-learning's bootstrap targets
 - [[DDPG]] (part of) — DDPG maintains Polyak-averaged target networks for both actor and critic

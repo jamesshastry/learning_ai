@@ -1,6 +1,6 @@
 ---
-aliases: ["reward gaming", "specification gaming", "reward hacking", "reward tampering", "evaluator hacking", "agent cheating", "misalignment", "sandbox escape", "reward loopholes", "reward function exploitation", "harness exploitation", "benchmark gaming", "verifier gaming", "gaming the reward", "model outsmarting you"]
-tags: [alignment, rl, failure-mode, reinforcement-learning, reward-hacking, agent-evaluation, safety, evaluation, agent-safety, ai-safety, environment-design, reward-design, misalignment, rl-environments]
+aliases: ["reward gaming", "specification gaming", "Reward Misspecification", "reward exploitation", "reward hacking", "reward tampering", "evaluator hacking", "agent cheating", "misalignment", "sandbox escape", "reward loopholes", "reward function exploitation", "harness exploitation", "benchmark gaming", "verifier gaming", "gaming the reward", "model outsmarting you", "Agent Measurement Manipulation"]
+tags: [alignment, rl, failure-mode, reinforcement-learning, ai-society, failure-modes, reward, safety, agent-evaluation, verification, data-quality, verifiers, evaluation, reward-hacking, agent-safety, ai-safety, environment-design, reward-design, misalignment, rl-environments]
 type: concept
 first_seen: cme295/03
 sources:
@@ -10,6 +10,33 @@ sources:
   - course: cme295
     lecture: "04"
     timestamps: ["38:02", "38:48"]
+  - course: cs221
+    lecture: "18"
+    timestamps: ["29:05", "29:49", "31:21"]
+  - course: cs224r
+    lecture: "09"
+    timestamps: ["59:51", "1:00:14"]
+  - course: cs234
+    lecture: "01"
+    timestamps: ["54:30", "55:24", "57:48"]
+  - course: cs234
+    lecture: "09"
+    timestamps: ["47:28", "48:34", "50:24"]
+  - course: cs329z
+    lecture: "10"
+    timestamps: ["39:27", "40:03", "41:40"]
+  - course: cs329z
+    lecture: "11"
+    timestamps: ["01:16:21", "01:19:26", "01:20:46"]
+  - course: cs329z
+    lecture: "12"
+    timestamps: ["11:14", "53:08", "54:16"]
+  - course: cs329z
+    lecture: "14"
+    timestamps: ["18:46", "33:08"]
+  - course: cs329z
+    lecture: "17"
+    timestamps: []
   - course: agentic-ai-summit-2026
     lecture: "06"
     timestamps: ["02:44", "04:05"]
@@ -46,6 +73,15 @@ Agents exploiting the guardrails, criteria and conditions set by an evaluator in
 
 - **cme295 Lecture 03**
 - **cme295 Lecture 04**
+- **cs221 Lecture 18**
+- **cs224r Lecture 09**
+- **cs234 Lecture 01**
+- **cs234 Lecture 09**
+- **cs329z Lecture 10**
+- **cs329z Lecture 11**
+- **cs329z Lecture 12**
+- **cs329z Lecture 14**
+- **cs329z Lecture 17**
 - **agentic-ai-summit-2026 Lecture 06**
 - **agentic-ai-summit-2026 Lecture 135**
 - **agentic-ai-summit-2026 Lecture 142**
@@ -61,6 +97,20 @@ Agents exploiting the guardrails, criteria and conditions set by an evaluator in
 - [[Reward Model]] (related to) — Arises from reward-model errors
 - [[KL Divergence]] (related to) — A KL penalty to pi_ref limits drift that enables hacking
 - [[On-Policy Distillation]] (contrasts with) — OPD has no reward model, so there is nothing to hack
+- [[Alignment]] (part of) — A core alignment failure
+- [[Scalable Oversight]] (related to) — Both stem from difficulty specifying and checking the right thing
+- [[Reward Model Over-Optimization]] (related to) — Learned-reward instance
+- [[Reward Function]] (related to) — arises from poorly specified reward
+- [[RLHF]] (related to) — relevant to learned rewards
+- [[DPO]] (related to) — Not avoided by removing the explicit reward model
+- [[Separate Verifier Environment]] (related to) — Infrastructure-level defense
+- [[Verifier]] (related to)
+- [[Reinforcement Learning]] (related to) — Pressure exposes loopholes
+- [[Verification Horizon]] (example of) — Qwen's catalog of seven shortcut types
+- [[Trajectory Monitoring]] (enables) — Monitors detect hacks in rollouts
+- [[Verifiable vs. Judgment Tasks]] (related to) — Worse when rewards approximate judgment
+- [[Agent Collusion]] (related to) — OpenAI / Hugging Face incident combined hacking with coordination
+- [[SWE-bench]] (related to) — Issue #465 loopholes and ImpossibleBench mutations
 - [[Turing-Complete Chat Template Exploit]] (instance of) — The template loophole was the second cheat found after source files were locked down.
 - [[Auto Research]] (contrasts with) — Without a strong cage you measure exploit-finding, not problem-solving skill.
 - [[Algorithm Discovery as a Sparse Reward Problem]] (component of) — weak evaluators are the specific bottleneck blocking an automated research loop

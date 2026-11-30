@@ -1,5 +1,5 @@
 ---
-aliases: ["linear system", "system of equations", "Ax equals b", "linear system solve", "Ax = b", "tridiagonal system", "Ax equal to b", "Poisson system", "stiffness matrix system", "Ax=b", "linear system solve via SVD"]
+aliases: ["linear system", "system of equations", "Ax equals b", "linear system solve", "Ax = b", "tridiagonal system", "Ax equal to b", "Poisson system", "stiffness matrix system", "Ax=b", "linear system solve via SVD", "Linear System (Ax = b)", "Ax=b System", "Ax = b From Discretized PDEs", "Ax = b System", "Ax = b Linear System", "Linear System Ax = b", "Diagonalizing Ax=b"]
 tags: [linear-systems, linear-algebra, ax-equals-b, linear-system, numerical-methods, poisson-equation, pde, stiffness-matrix, svd]
 type: concept
 first_seen: scientific-computing/08

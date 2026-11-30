@@ -1,5 +1,5 @@
 ---
-aliases: ["KV cache offloading", "hierarchical KV cache", "hybrid KV cache"]
+aliases: ["KV cache offloading", "hierarchical KV cache", "hybrid KV cache", "HiCache"]
 tags: [kv-cache, agents, long-context, memory-hierarchy, prefix-caching, cost-optimization]
 type: concept
 first_seen: agentic-ai-summit-2026/85

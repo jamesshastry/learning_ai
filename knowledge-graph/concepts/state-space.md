@@ -1,5 +1,5 @@
 ---
-aliases: ["S", "state", "state space"]
+aliases: ["S", "state", "state space", "Environment"]
 tags: [mdp, state, sufficient-statistic, agent-environment, reinforcement-learning]
 type: concept
 first_seen: cs4756/03

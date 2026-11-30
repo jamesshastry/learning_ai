@@ -1,5 +1,5 @@
 ---
-aliases: ["QKV", "Q-K-V Projections", "queries keys values", "W_Q W_K W_V", "QKV projections", "Q K V"]
+aliases: ["QKV", "Q-K-V Projections", "queries keys values", "W_Q W_K W_V", "QKV projections", "Q K V", "Query-Key-Value", "query_key_value"]
 tags: [architecture, attention, linear-algebra, transformer, attention-mechanism, matrices, word-association]
 type: concept
 first_seen: MIT15.773/07

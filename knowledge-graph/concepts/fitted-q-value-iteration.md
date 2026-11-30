@@ -1,9 +1,12 @@
 ---
-aliases: ["FQI", "Fitted Q-Iteration"]
-tags: [reinforcement-learning, off-policy]
+aliases: ["fitted Q iteration", "FQI", "Fitted Q-Iteration"]
+tags: [reinforcement-learning, dynamic-programming, off-policy]
 type: concept
-first_seen: cs4756/07
+first_seen: cs224r/T1
 sources:
+  - course: cs224r
+    lecture: "T1"
+    timestamps: ["04:47", "05:15", "08:46", "10:25"]
   - course: cs4756
     lecture: "07"
     timestamps: []
@@ -14,11 +17,14 @@ A batch offline RL algorithm that approximates Q-value iteration using a fixed d
 
 ## Key Points from Sources
 
+- **cs224r Lecture T1**
 - **cs4756 Lecture 07**
 
 ## Related Concepts
 
-- [[Deep Q-Network]] (related to) — Q-learning is online FQI with SGD updates
+- [[Bellman Optimality Equation]] (uses) — The fixed point it iterates toward
+- [[Q-Learning]] (prerequisite for) — Q-learning replaces the exact expectation with samples and a network
+- [[Q-Learning]] (related to) — Q-learning is online FQI with SGD updates
 - [[Target Network]] (uses) — The y_i computation uses a frozen target network to stabilize training
 - [[Replay Buffer]] (uses) — FQI stores transitions in a dataset (replay buffer) for regression
-- [[On-Policy Learning]] (is a) — FQI is off-policy because transitions are independent of the behavior policy
+- [[Off-Policy Learning]] (is a) — FQI is off-policy because transitions are independent of the behavior policy

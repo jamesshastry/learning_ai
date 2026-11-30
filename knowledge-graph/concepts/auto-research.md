@@ -1,9 +1,12 @@
 ---
-aliases: ["autonomous research", "agentic research", "auto research", "auto-research rollout", "agentic scaling for robots", "automated research", "end-to-end research", "LLM-driven research"]
-tags: [auto-research, llm-agents, agent-evaluation, agentic-systems, research-automation, recursive-self-improvement, ai-for-science, evaluation, long-horizon, agentic-ai, coding-agents, self-improvement, robotics, agents, benchmarks, llm-capabilities]
+aliases: ["Autoresearch", "autonomous research", "agentic research", "auto research", "auto-research rollout", "agentic scaling for robots", "automated research", "Automated AI Scientist", "Physical Auto-Research"]
+tags: [agents, optimization, self-improvement, auto-research, llm-agents, agent-evaluation, agentic-systems, research-automation, recursive-self-improvement, ai-for-science, evaluation, long-horizon, agentic-ai, coding-agents, robotics, benchmarks]
 type: concept
-first_seen: agentic-ai-summit-2026/06
+first_seen: cs329z/09
 sources:
+  - course: cs329z
+    lecture: "09"
+    timestamps: ["1:17:42", "1:18:09", "1:18:36"]
   - course: agentic-ai-summit-2026
     lecture: "06"
     timestamps: ["00:34", "08:14"]
@@ -19,9 +22,6 @@ sources:
   - course: agentic-ai-summit-2026
     lecture: "36"
     timestamps: ["07:46"]
-  - course: agentic-ai-summit-2026
-    lecture: "98"
-    timestamps: ["01:00"]
 ---
 # Auto Research
 
@@ -29,20 +29,20 @@ A regime where a team of coding agents is given a robot fleet and a goal — sol
 
 ## Key Points from Sources
 
+- **cs329z Lecture 09**
 - **agentic-ai-summit-2026 Lecture 06**
 - **agentic-ai-summit-2026 Lecture 112**
 - **agentic-ai-summit-2026 Lecture 16**
 - **agentic-ai-summit-2026 Lecture 22**
 - **agentic-ai-summit-2026 Lecture 36**
-- **agentic-ai-summit-2026 Lecture 98**
 
 ## Related Concepts
 
+- [[Self-Improvement]] (related to) — Agent-driven optimization loop
+- [[Context Optimization]] (related to) — Metric or eval becomes the critical control point
 - [[Reward Hacking]] (contrasts with) — Removing the human supervisor is exactly what lets reward hacking go unnoticed.
 - [[Recursive Self-Improvement]] (contrasts with) — iterative and automated, but self-targeting is absent by default
 - [[Long Horizon Agents]] (benchmark for) — treated as the stress test that current long-horizon methods fail
 - [[World Action Model]] (contrasts with) — World action models set the floor of robot intelligence; physical auto-research raises the ceiling.
 - [[ASPIRE]] (enables) — Running the same agentic loop across many tasks rather than one yields autonomous skill discovery.
 - [[Recursive Self-Improvement]] (enables) — framed as the stepping stone on the path to true RSI
-- [[Agent Harness]] (enabled by) — current models still need scaffolding to run the loop on expensive problems
-- [[Verification Bottleneck in AI for Science]] (enables) — cheap autonomous execution moves human effort to checking results

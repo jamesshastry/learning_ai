@@ -1,5 +1,5 @@
 ---
-aliases: ["grid", "collocation points", "mesh", "chebyshev grid", "domain vector"]
+aliases: ["grid", "collocation points", "mesh", "chebyshev grid", "domain vector", "Spatial Grid"]
 tags: [spatial-grid, discretization, collocation-points, chebyshev]
 type: concept
 first_seen: scientific-computing/44

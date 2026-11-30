@@ -1,5 +1,5 @@
 ---
-aliases: ["latent code", "latent z", "Latent Variables", "Z", "Bottleneck", "latent representation", "latent variables"]
+aliases: ["latent code", "latent z", "Latent Variables", "Z", "Bottleneck", "latent representation", "latent variables", "latent_variable"]
 tags: [generative-models, representation-learning, representation, latent-space, dimensionality-reduction]
 type: concept
 first_seen: cs4756/24

@@ -1,5 +1,5 @@
 ---
-aliases: ["dot product", "u^T v", "inner product", "spatial inner product", "correlation of vectors"]
+aliases: ["dot product", "u^T v", "inner product", "spatial inner product", "correlation of vectors", "L2 Inner Product"]
 tags: [inner-product, projection, linear-algebra, inner-products, functional-analysis, correlation]
 type: concept
 first_seen: scientific-computing/07

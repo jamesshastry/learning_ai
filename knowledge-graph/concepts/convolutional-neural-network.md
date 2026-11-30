@@ -1,5 +1,5 @@
 ---
-aliases: ["CNN", "ConvNet", "AlexNet", "VGG", "ResNet"]
+aliases: ["CNN", "ConvNet", "AlexNet", "VGG", "ResNet", "Convolutional Neural Networks"]
 tags: [architecture, cnn, deep-learning, alexnet, vgg, resnet, residual-connection, image-classification, computer-vision]
 type: concept
 first_seen: MIT15.773/04

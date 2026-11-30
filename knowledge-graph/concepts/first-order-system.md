@@ -1,5 +1,5 @@
 ---
-aliases: ["system of first order equations", "state variables", "first order system", "state-space form", "system of first order ODEs"]
+aliases: ["system of first order equations", "state variables", "first order system", "state-space form", "system of first order ODEs", "First-Order System Conversion", "First-Order System Reformulation"]
 tags: [first-order-system, differential-equations, numerical-methods]
 type: concept
 first_seen: scientific-computing/34

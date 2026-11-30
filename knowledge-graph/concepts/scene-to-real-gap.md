@@ -1,5 +1,5 @@
 ---
-aliases: ["sim-to-real gap", "reality gap for dynamics", "reality gap for perception", "visual realism gap"]
+aliases: ["sim-to-real gap", "reality gap for dynamics", "reality gap for perception", "visual realism gap", "Reality Gap"]
 tags: [simulation, sim-to-real, reality-gap, domain-adaptation, evaluation, computer-vision]
 type: concept
 first_seen: cs4756/14

@@ -1,5 +1,5 @@
 ---
-aliases: ["context data layer", "context intelligence", "context layer", "knowledge layer"]
+aliases: ["context data layer", "context intelligence", "context layer", "knowledge layer", "Enterprise Knowledge Layer"]
 tags: [context, data-mining, agent-knowledge, context-engineering, agent-infrastructure, middleware, enterprise-ai, architecture, knowledge-graphs]
 type: concept
 first_seen: agentic-ai-summit-2026/150

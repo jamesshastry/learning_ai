@@ -1,5 +1,5 @@
 ---
-aliases: ["Denoising Diffusion", "DDPM", "denoising diffusion probabilistic model", "score-based generative model", "Score-Based Model"]
+aliases: ["Denoising Diffusion", "DDPM", "denoising diffusion probabilistic model", "score-based generative model", "Score-Based Model", "diffusion_model", "Diffusion Model"]
 tags: [architecture, theory, generative-models, diffusion, denoising, DDPM]
 type: concept
 first_seen: MIT15.773/11

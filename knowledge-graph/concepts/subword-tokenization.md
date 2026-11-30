@@ -1,6 +1,6 @@
 ---
-aliases: ["BPE", "Byte Pair Encoding", "subword-level tokenization", "byte-pair encoding"]
-tags: [data, architecture, nlp, preprocessing, tokenization]
+aliases: ["subword-level tokenization"]
+tags: [data, architecture, nlp, preprocessing]
 type: concept
 first_seen: MIT15.773/09
 sources:
@@ -10,12 +10,6 @@ sources:
   - course: cme295
     lecture: "01"
     timestamps: ["25:51", "27:50"]
-  - course: cme295
-    lecture: "01"
-    timestamps: ["28:02", "28:17", "29:24"]
-  - course: cs336
-    lecture: "01"
-    timestamps: ["01:05:07", "01:12:03"]
 ---
 # Subword Tokenization
 
@@ -25,12 +19,9 @@ Tokenization at a granularity between words and characters, learned from a train
 
 - **MIT15.773 Lecture 09**
 - **cme295 Lecture 01**
-- **cme295 Lecture 01**
-- **cs336 Lecture 01**
 
 ## Related Concepts
 
 - [[Large Language Model]] (part of) — BPE tokenization is the standard input processing step for LLMs
 - [[Tokenization]] (part of) — One of three tokenization granularities discussed
-- [[Vocabulary]] (related to) — Merges stop at a target vocabulary size (~200K for modern LLMs)
-- [[Compression Ratio]] (enables) — BPE optimizes compression ratio by creating tokens for frequent byte sequences
+- [[Byte Pair Encoding]] (uses) — BPE is the dominant subword algorithm

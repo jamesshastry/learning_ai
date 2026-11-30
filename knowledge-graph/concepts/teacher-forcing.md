@@ -1,12 +1,15 @@
 ---
 aliases: ["teacher-forcing"]
-tags: [training, objective]
+tags: [training, objective, autoregressive]
 type: concept
 first_seen: cme295/03
 sources:
   - course: cme295
     lecture: "03"
     timestamps: ["07:56", "08:33"]
+  - course: cs312
+    lecture: "02"
+    timestamps: []
 ---
 # Teacher Forcing
 
@@ -15,8 +18,10 @@ Training regime where, regardless of what the model predicts, the ground-truth p
 ## Key Points from Sources
 
 - **cme295 Lecture 03**
+- **cs312 Lecture 02**
 
 ## Related Concepts
 
 - [[On-Policy vs Off-Policy]] (related to) — Teacher-forced training is off-policy; the mismatch motivates on-policy methods
 - [[Pre-training]] (component of) — Standard way pretraining loss is computed
+- [[Next-Token Prediction]] (component of) — Training protocol for it

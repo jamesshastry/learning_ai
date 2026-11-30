@@ -1,9 +1,12 @@
 ---
-aliases: ["Probabilistic Embeddings for Actor-critic RL", "probabilistic meta-RL"]
-tags: [meta-learning, meta-rl, context-based, probabilistic, off-policy]
+aliases: ["Probabilistic Embeddings for Actor-critic RL", "Efficient Off-Policy Meta-Reinforcement Learning via Probabilistic Context Variables", "probabilistic meta-RL"]
+tags: [meta-learning, off-policy, meta-rl, context-based, probabilistic]
 type: concept
-first_seen: cs4756/22
+first_seen: cs224r/13
 sources:
+  - course: cs224r
+    lecture: "13"
+    timestamps: ["49:01", "50:50", "01:03:13"]
   - course: cs4756
     lecture: "22"
     timestamps: []
@@ -16,10 +19,14 @@ This online inference loop improves z estimates as more experience is gathered.
 
 ## Key Points from Sources
 
+- **cs224r Lecture 13**
 - **cs4756 Lecture 22**
 
 ## Related Concepts
 
+- [[Soft Actor-Critic]] (uses) — Off-policy base optimizer
+- [[Deep Sets]] (uses) — Context encoder
+- [[Posterior Sampling]] (uses) — Exploration through sampling z
 - [[In-Context Learning]] (part of) — PEARL is the canonical context-based probabilistic approach to meta-RL.
 - [[MAML]] (contrasts with) — MAML adapts via gradient steps; PEARL adapts via latent context inference (no gradient needed at test time).
 - [[One-Shot Imitation Learning]] (related to) — Both are context-based; one-shot imitation uses demonstration trajectories as context, PEARL uses reward transitions.

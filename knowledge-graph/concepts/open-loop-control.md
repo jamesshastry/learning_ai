@@ -1,9 +1,12 @@
 ---
-aliases: ["Feed-Forward Control"]
+aliases: ["open-loop planning", "Feed-Forward Control"]
 tags: [planning, control]
 type: concept
-first_seen: cs4756/11
+first_seen: cs224r/11
 sources:
+  - course: cs224r
+    lecture: "11"
+    timestamps: ["52:55", "53:45"]
   - course: cs4756
     lecture: "11"
     timestamps: []
@@ -14,9 +17,10 @@ A control strategy that plans the entire action sequence a_{0:T-1} at time t=0 u
 
 ## Key Points from Sources
 
+- **cs224r Lecture 11**
 - **cs4756 Lecture 11**
 
 ## Related Concepts
 
+- [[Model Predictive Control]] (contrasts with) — MPC is the closed-loop alternative
 - [[Closed-Loop Control]] (contrasts with) — Open-loop control never re-observes the state after t=0; closed-loop control re-plans using current state feedback at each step.
-- [[Model Predictive Control]] (contrasts with) — MPC is the closed-loop alternative to open-loop planning; MPC re-plans at every control cycle.

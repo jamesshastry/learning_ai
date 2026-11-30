@@ -1,5 +1,5 @@
 ---
-aliases: ["Scaled Dot-Product Attention", "self attention", "softmax(QK^T/sqrt(d_k))V", "attention formula", "scaled dot-product attention", "self-attention", "attention mechanism", "Intra-Attention"]
+aliases: ["Scaled Dot-Product Attention", "self attention", "softmax(QK^T/sqrt(d_k))V", "attention formula", "scaled dot-product attention", "self-attention", "attention mechanism", "Intra-Attention", "dot_product_attention"]
 tags: [architecture, theory, attention, formula, transformer]
 type: concept
 first_seen: MIT15.773/07

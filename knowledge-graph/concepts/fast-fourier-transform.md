@@ -1,5 +1,5 @@
 ---
-aliases: ["Fourier modes", "FFT", "fast Fourier transform", "spectral solve", "fast for transform", "np.fft.fft", "Cooley-Tukey algorithm", "FFT2", "IFFT2", "Fourier transform", "fast fourier transform", "fft", "ifft", "fftshift"]
+aliases: ["Fourier modes", "FFT", "fast Fourier transform", "spectral solve", "fast for transform", "np.fft.fft", "Cooley-Tukey algorithm", "FFT2", "IFFT2", "Fourier transform", "fast fourier transform", "fft", "ifft", "fftshift", "Fourier Mode Basis", "Fourier Spectral Method", "Fast Fourier Transform (FFT)"]
 tags: [fourier, spectral-methods, fft, basis-functions, spectral-method, fourier-transform, numerical-methods, computational-cost, algorithm]
 type: concept
 first_seen: scientific-computing/101

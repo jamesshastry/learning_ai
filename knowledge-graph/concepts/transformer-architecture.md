@@ -1,5 +1,5 @@
 ---
-aliases: ["Transformer", "Encoder-Decoder Transformer", "transformer model", "Transformer Architecture", "transformer", "transformer head", "attention heads", "attention mechanism"]
+aliases: ["Transformer", "Encoder-Decoder Transformer", "transformer model", "Transformer Architecture", "transformer", "transformer head", "attention heads", "attention mechanism", "Transformer Architecture with Attention"]
 tags: [architecture, transformer, sequence-modeling, transformers, encoder-decoder, deep-learning, attention, large-language-models]
 type: concept
 first_seen: MIT15.773/07

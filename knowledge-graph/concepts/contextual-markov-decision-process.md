@@ -1,5 +1,5 @@
 ---
-aliases: ["Contextual MDP", "CMDP", "constrained MDP"]
+aliases: ["Contextual MDP", "CMDP", "constrained MDP", "Constrained Markov Decision Process"]
 tags: [contextual-mdp, multi-task, context, multi-task-learning, mdp, formalism, reinforcement-learning, constrained-optimization, agent-planning]
 type: concept
 first_seen: cs4756/03

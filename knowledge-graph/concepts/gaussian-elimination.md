@@ -1,5 +1,5 @@
 ---
-aliases: ["gaussian elimination", "elimination algorithm", "Gaussian elimination", "row reduction", "LU decomposition", "direct methods", "direct solver", "backslash", "np.solve"]
+aliases: ["gaussian elimination", "elimination algorithm", "Gaussian elimination", "row reduction", "LU decomposition", "direct methods", "direct solver", "backslash", "np.solve", "Gaussian Elimination and LU Decomposition"]
 tags: [gaussian-elimination, linear-systems, linear-algebra, ax-equals-b, direct-methods, direct-solver]
 type: concept
 first_seen: scientific-computing/08

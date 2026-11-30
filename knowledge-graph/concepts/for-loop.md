@@ -1,5 +1,5 @@
 ---
-aliases: ["for loop structure", "iteration loop", "For Loop", "iterative optimization scheme"]
+aliases: ["for loop structure", "iteration loop", "For Loop", "iterative optimization scheme", "Fixed-Point Iteration"]
 tags: [control-flow, for-loops, python, iteration, fixed-point-iteration, optimization]
 type: concept
 first_seen: scientific-computing/03

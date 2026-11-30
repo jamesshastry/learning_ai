@@ -1,5 +1,5 @@
 ---
-aliases: ["basis expansion", "spectral representation", "separation of variables", "sensory constraint on modal coefficients", "transform", "element basis expansion", "interior and boundary elements", "basis projection", "separation of variable", "time-space separation"]
+aliases: ["basis expansion", "spectral representation", "separation of variables", "sensory constraint on modal coefficients", "transform", "element basis expansion", "interior and boundary elements", "basis projection", "separation of variable", "time-space separation", "Separation of Variables Argument"]
 tags: [spectral-methods, modal-basis, orthonormality, separation-of-variables, parametric-pdes, theory, applied-math, finite-elements, basis, modal-expansion, pdes]
 type: concept
 first_seen: scientific-computing/101

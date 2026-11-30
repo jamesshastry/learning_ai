@@ -1,5 +1,5 @@
 ---
-aliases: ["electromagnetic pollution", "random noise"]
+aliases: ["electromagnetic pollution", "random noise", "Noise"]
 tags: [noise-removal, signal-detection, white-noise, signal-processing]
 type: concept
 first_seen: scientific-computing/68

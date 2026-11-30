@@ -1,5 +1,5 @@
 ---
-aliases: ["grounding", "citation precision and recall", "post-tool-use hook"]
+aliases: ["grounding", "citation precision and recall", "post-tool-use hook", "Grounding Hook"]
 tags: [grounding, evaluation, trustworthiness, observability, agent-harness, claude-agent-sdk]
 type: concept
 first_seen: agentic-ai-summit-2026/153

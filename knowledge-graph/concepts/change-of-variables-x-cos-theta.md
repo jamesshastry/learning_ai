@@ -1,5 +1,5 @@
 ---
-aliases: ["x equals cosine theta", "cosine substitution", "x = cos theta"]
+aliases: ["x equals cosine theta", "cosine substitution", "x = cos theta", "Cosine Mapping"]
 tags: [change-of-variables, chebyshev-polynomials, chebyshev, spectral-methods]
 type: concept
 first_seen: scientific-computing/56

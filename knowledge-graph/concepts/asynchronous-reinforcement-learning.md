@@ -1,5 +1,5 @@
 ---
-aliases: ["async RL", "partial-rollout RL", "asynchronous reinforcement learning"]
+aliases: ["async RL", "partial-rollout RL", "asynchronous reinforcement learning", "Fully Async RL", "Asynchronous RL"]
 tags: [reinforcement-learning, throughput, training-infrastructure, gpu-utilization, async, distributed-training, infrastructure]
 type: concept
 first_seen: agentic-ai-summit-2026/62

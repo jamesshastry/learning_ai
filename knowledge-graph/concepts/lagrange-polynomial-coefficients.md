@@ -1,5 +1,5 @@
 ---
-aliases: ["Lagrange polynomials", "Lagrange coefficient function", "lagrange polynomials", "N_i coefficients", "shape functions"]
+aliases: ["Lagrange polynomials", "Lagrange coefficient function", "lagrange polynomials", "N_i coefficients", "shape functions", "Lagrange Polynomial"]
 tags: [lagrange-polynomials, interpolation]
 type: concept
 first_seen: scientific-computing/20

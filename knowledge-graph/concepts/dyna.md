@@ -18,6 +18,6 @@ An online RL algorithm (Sutton 1990) that integrates model learning with model-f
 
 ## Related Concepts
 
-- [[Short Rollout Model-Based RL]] (related to) — Dyna uses short (often 1-step) model rollouts from buffer states
+- [[Model-Based Policy Optimization]] (related to) — Dyna uses short (often 1-step) model rollouts from buffer states
 - [[Compounding Error]] (related to) — Short rollouts in Dyna limit compounding error
 - [[Backpropagation Through Dynamics]] (contrasts with) — Dyna uses model-free RL on synthetic data; no gradient through dynamics

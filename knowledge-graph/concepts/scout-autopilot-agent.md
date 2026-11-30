@@ -1,5 +1,5 @@
 ---
-aliases: ["Scout", "Enterprise Open Claw", "Autopilot", "Emma Autopilot", "autopilot"]
+aliases: ["Scout", "Enterprise Open Claw", "Autopilot", "Emma Autopilot", "autopilot", "Ema Autopilot"]
 tags: [application, architecture, infrastructure, agentic-harness, no-code-agents, self-improvement]
 type: concept
 first_seen: cs153/12

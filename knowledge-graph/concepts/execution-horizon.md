@@ -1,5 +1,5 @@
 ---
-aliases: ["agent horizon", "task horizon", "H_c", "Execution Horizon"]
+aliases: ["agent horizon", "task horizon", "H_c", "Execution Horizon", "Control Horizon"]
 tags: [agents, evaluation, planning, model-predictive-control]
 type: concept
 first_seen: cmu-agents-f26/05

@@ -1,9 +1,12 @@
 ---
-aliases: ["Generative Adversarial Network", "generative adversarial network", "GAN"]
-tags: [generative-models, GAN, adversarial-training, architecture]
+aliases: ["GAN", "Generative Adversarial Network", "generative adversarial network"]
+tags: [generative-models, adversarial-training, GAN, architecture]
 type: concept
-first_seen: cs4756/24
+first_seen: cs224r/08
 sources:
+  - course: cs224r
+    lecture: "08"
+    timestamps: ["40:06", "42:44", "43:03"]
   - course: cs4756
     lecture: "24"
     timestamps: []
@@ -20,11 +23,13 @@ Strengths: sharp, high-quality samples. Weaknesses: training instability, mode c
 
 ## Key Points from Sources
 
+- **cs224r Lecture 08**
 - **cs4756 Lecture 24**
 - **mit-6s191 Lecture 04**
 
 ## Related Concepts
 
+- [[Adversarial Reward Classifier]] (related to) — Same classifier-versus-generator structure
 - [[VAE]] (compared to)
 - [[Diffusion Models]] (compared to)
 - [[CycleGAN]] (extended by) — CycleGANs extend GANs for unpaired domain-to-domain translation.

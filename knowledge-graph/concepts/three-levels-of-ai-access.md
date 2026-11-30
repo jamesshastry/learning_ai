@@ -18,4 +18,4 @@ A framework categorizing AI access into API access (behavioral measurement only)
 
 ## Related Concepts
 
-- [[Open Weight Models]] (contains) — Open source is the most complete level in the three-tier framework.
+- [[Open Source AI]] (contains) — Open source is the most complete level in the three-tier framework.

@@ -1,5 +1,5 @@
 ---
-aliases: ["agent identity", "agent registry", "agent gateway", "DNS for agents", "agent discovery", "minted agent identity", "agent IAM identity", "enterprise agent governance", "runtime permission checking", "internal agent registry", "agent directory", "agent permission system", "delegation flows", "governance", "enterprise control"]
+aliases: ["agent identity", "agent registry", "agent gateway", "DNS for agents", "agent discovery", "minted agent identity", "agent IAM identity", "enterprise agent governance", "runtime permission checking", "internal agent registry", "agent directory", "agent permission system", "delegation flows", "governance", "enterprise control", "Agent DNS"]
 tags: [agentic-security, identity, governance, discovery, registry, infrastructure, iam, enterprise-ai, agent-governance, operations, security, runtime-authorization, google-cloud, agent-platform, self-service, enterprise-adoption, access-control, delegation, agent-security, ai-governance, enterprise-trust, auditability, permissions]
 type: concept
 first_seen: agentic-ai-summit-2026/04

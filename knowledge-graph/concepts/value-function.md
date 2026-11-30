@@ -1,12 +1,24 @@
 ---
-aliases: ["value model", "critic", "State-Value Function", "V-function", "V^pi", "State Value Function", "Critic", "Value Network", "value function", "Q-value function", "advantage function", "Bellman equations", "expected discounted reward", "V(s)", "V_pi(s)", "value vector", "V", "value functions", "learned value estimate"]
-tags: [reinforcement-learning, theory, value-functions, actor-critic, neural-networks, decision-making, model-free, value-function, credit-assignment, open-problem]
+aliases: ["value model", "critic", "value of a policy", "state value function", "V-function", "State-Value Function", "V^pi", "State Value Function", "Critic", "Value Network", "value function", "Q-value function", "advantage function", "Bellman equations", "expected discounted reward", "V(s)", "V_pi(s)", "value vector", "V", "value functions", "learned value estimate", "Critic Network", "Value and Q Functions"]
+tags: [reinforcement-learning, mdp, evaluation, value, value-estimation, scaling, actor-critic, theory, value-functions, neural-networks, decision-making, model-free, value-function, credit-assignment, open-problem]
 type: concept
 first_seen: cme295/04
 sources:
   - course: cme295
     lecture: "04"
     timestamps: ["44:54", "45:38", "50:00"]
+  - course: cs221
+    lecture: "07"
+    timestamps: ["33:44", "34:09"]
+  - course: cs224r
+    lecture: "01"
+    timestamps: ["48:45", "49:02"]
+  - course: cs224r
+    lecture: "04"
+    timestamps: ["04:35", "08:42", "33:08"]
+  - course: cs224r
+    lecture: "18"
+    timestamps: ["16:17", "16:31", "16:54"]
   - course: cs4756
     lecture: "06"
     timestamps: []
@@ -39,6 +51,10 @@ Core RL quantities. The value function V^π(s) = E[Σ γ^t R(s_t,a_t) | s_0=s, �
 ## Key Points from Sources
 
 - **cme295 Lecture 04**
+- **cs221 Lecture 07**
+- **cs224r Lecture 01**
+- **cs224r Lecture 04**
+- **cs224r Lecture 18**
 - **cs4756 Lecture 06**
 - **cs4756 Lecture 09**
 - **cs4756 Lecture 09**
@@ -52,13 +68,17 @@ Core RL quantities. The value function V^π(s) = E[Σ γ^t R(s_t,a_t) | s_0=s, �
 
 - [[Advantage Function]] (enables) — Naive advantage = V_t - V_{t-1}
 - [[Q-Function]] (related to) — State-value counterpart of the action-value function
+- [[Policy Evaluation]] (related to) — Policy evaluation computes it exactly
+- [[Monte Carlo Policy Evaluation]] (related to) — Monte Carlo estimates it by sampling
+- [[Baseline Subtraction]] (enables) — V serves as the natural baseline
+- [[PPO]] (related to) — PPO uses the value function for variance reduction
+- [[Actor-Critic]] (prerequisite for) — Accuracy matters for direct policy optimization
 - [[Bellman Equation]] (enables) — The value function satisfies the Bellman self-consistency recursion by definition
-- [[Policy Evaluation]] (related to) — Policy evaluation is the algorithm for computing V^pi iteratively
 - [[Advantage Function]] (related to) — Advantage subtracts V^pi from Q^pi to center the policy gradient signal
 - [[Actor Template]] (related to) — The critic provides low-variance advantage estimates to train the actor
 - [[Bootstrapped Estimation]] (related to) — Bootstrapped targets use the critic itself to form next-step estimates
 - [[Markov Decision Process]] (part of) — Value and Q functions are defined over the states and actions of an MDP
-- [[Value Iteration and Policy Iteration]] (prerequisite for) — Both dynamic programming methods rely on the Bellman equations
+- [[Value Iteration]] (prerequisite for) — Both dynamic programming methods rely on the Bellman equations
 - [[Policy Gradients]] (related to) — The advantage function is used to reduce variance in the policy gradient
 - [[Discount Factor]] (composes) — Uses discounting of future reward in its expectation.
 - [[Expected Return]] (related to) — Maximizing expected return is done through the value function.

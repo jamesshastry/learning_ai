@@ -1,5 +1,5 @@
 ---
-aliases: ["robot form factor", "robot body type", "embodiment"]
+aliases: ["robot form factor", "robot body type"]
 tags: [hardware, taxonomy, embodiment]
 type: concept
 first_seen: cs4756/01

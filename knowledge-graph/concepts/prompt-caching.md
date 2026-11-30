@@ -1,5 +1,5 @@
 ---
-aliases: ["cached input", "prompt cache", "prompt caching", "prompt-state reuse"]
+aliases: ["cached input", "prompt cache", "prompt caching", "prompt-state reuse", "Prefix Caching"]
 tags: [inference, cost, prompting, optimization, infrastructure]
 type: concept
 first_seen: cme295/06

@@ -1,5 +1,5 @@
 ---
-aliases: ["operator L", "differential operator"]
+aliases: ["operator L", "differential operator", "Linear Operator"]
 tags: [linear-operators, differential-equations, eigenvalue-problems]
 type: concept
 first_seen: scientific-computing/42

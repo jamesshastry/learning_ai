@@ -24,4 +24,4 @@ An AI system where an LLM is augmented with tools (functions, APIs) that enable 
 
 - [[Safety Drift]] (amplified by) — Agentic systems amplify safety risks because actions have real-world consequences.
 - [[Transfer Learning]] (composes) — The observe-act-reward structure of an agent is reinforcement learning embedded in an LLM.
-- [[Temporal Workflow]] (contrasts with) — Workflows never take actions on or get feedback from the environment.
+- [[Agentic Workflow]] (contrasts with) — Workflows never take actions on or get feedback from the environment.

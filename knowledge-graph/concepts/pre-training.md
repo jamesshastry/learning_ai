@@ -1,6 +1,6 @@
 ---
-aliases: ["SSL", "Pretraining", "pretraining", "LLM pretraining", "next-word prediction", "language modeling"]
-tags: [training, theory, pretraining, transfer-learning, foundation]
+aliases: ["SSL", "Pretraining", "pretraining", "LLM pretraining", "next-word prediction", "language modeling", "Self-Supervised Learning"]
+tags: [training, theory, pretraining, transfer-learning, language-models, foundation, pre-training]
 type: concept
 first_seen: MIT15.773/08
 sources:
@@ -10,9 +10,15 @@ sources:
   - course: cme295
     lecture: "03"
     timestamps: ["03:35", "06:02", "21:18"]
+  - course: cs221
+    lecture: "17"
+    timestamps: ["46:22", "50:19", "51:27"]
   - course: cs294-agentic-f25
     lecture: "01"
     timestamps: ["00:27", "12:00"]
+  - course: cs312
+    lecture: "01"
+    timestamps: ["36:15", "36:23", "37:58"]
 ---
 # Pre-training
 
@@ -22,7 +28,9 @@ The first, most expensive training stage, in which a decoder-only model learns a
 
 - **MIT15.773 Lecture 08**
 - **cme295 Lecture 03**
+- **cs221 Lecture 17**
 - **cs294-agentic-f25 Lecture 01**
+- **cs312 Lecture 01**
 
 ## Related Concepts
 
@@ -31,5 +39,9 @@ The first, most expensive training stage, in which a decoder-only model learns a
 - [[Transfer Learning]] (example of) — One-time pretraining reused across downstream use cases
 - [[Teacher Forcing]] (uses) — Parallel next-token prediction over ground-truth prefixes
 - [[Mid-training]] (prerequisite for) — Midtraining continues from the pretrained checkpoint
+- [[Post-Training]] (prerequisite for) — produces the base model that post-training refines
+- [[In-Context Learning]] (enables) — GPT-3 showed it emerging from pre-training
 - [[Scaling Laws]] (enables) — Pre-training performance follows predictable scaling laws with compute
 - [[Mid-training]] (followed by) — Mid-training continues pre-training on higher-quality curated data
+- [[Validation Loss]] (uses) — The clean metric for judging pre-training
+- [[Scaling Laws]] (uses) — Small runs extrapolate to large compute

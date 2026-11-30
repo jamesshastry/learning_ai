@@ -1,5 +1,5 @@
 ---
-aliases: ["derivative matrix", "discretized derivative operator", "A matrix", "B matrix", "C matrix", "ABC matrices", "matrix A", "differentiation matrix A", "first derivative matrix", "second derivative matrix", "D of N", "D matrix", "CHB", "cheb", "differentiation matrix D", "chebyshev transform", "differentiation matrix", "wavenumber multiplication"]
+aliases: ["derivative matrix", "discretized derivative operator", "A matrix", "B matrix", "C matrix", "ABC matrices", "matrix A", "differentiation matrix A", "first derivative matrix", "second derivative matrix", "D of N", "D matrix", "CHB", "cheb", "differentiation matrix D", "chebyshev transform", "differentiation matrix", "wavenumber multiplication", "Derivative Matrices", "Differentiation in Fourier Space"]
 tags: [differentiation-matrix, finite-differences, finite-difference, matrices, spatial-discretization, discretization, chebyshev, differentiation-matrices, spectral-methods]
 type: concept
 first_seen: scientific-computing/42
@@ -42,7 +42,7 @@ A precomputed banded matrix approximating a spatial derivative on a grid: the fi
 
 ## Related Concepts
 
-- [[Finite Difference Approximation]] (composes) — Built from rise-over-run finite-difference formulas.
+- [[Finite Difference Method]] (composes) — Built from rise-over-run finite-difference formulas.
 - [[Boundary Conditions]] (related to) — The first and last rows are modified to encode the boundary conditions.
 - [[Poisson Equation with Periodic Boundaries]] (related to) — The A matrix is the discretized Laplacian at the heart of the Poisson solve.
 - [[Poisson Bracket]] (prerequisite for) — Accurate B and C matrices are needed to compute the Poisson bracket.

@@ -1,5 +1,5 @@
 ---
-aliases: ["eigenvector direction", "igen vector", "eigenvectors", "igen vectors"]
+aliases: ["eigenvector direction", "igen vector", "eigenvectors", "igen vectors", "Eigenvector"]
 tags: [eigenvectors, linear-algebra, correlation-matrix]
 type: concept
 first_seen: scientific-computing/12

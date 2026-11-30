@@ -1,5 +1,5 @@
 ---
-aliases: ["fourth order Runge-Kutta", "RK4", "brangakata", "runge-kutta fourth order"]
+aliases: ["fourth order Runge-Kutta", "RK4", "brangakata", "runge-kutta fourth order", "Runge-Kutta Method"]
 tags: [runge-kutta, time-stepping]
 type: concept
 first_seen: scientific-computing/34

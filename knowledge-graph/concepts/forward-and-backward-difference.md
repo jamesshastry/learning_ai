@@ -1,5 +1,5 @@
 ---
-aliases: ["forward difference", "backward difference", "one-sided difference", "endpoint formulas", "forward Euler in time"]
+aliases: ["forward difference", "backward difference", "one-sided difference", "endpoint formulas", "forward Euler in time", "Forward Difference Discretization"]
 tags: [forward-backward-difference, boundary-points, finite-differences, endpoints, time-stepping]
 type: concept
 first_seen: scientific-computing/15

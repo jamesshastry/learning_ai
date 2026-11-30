@@ -1,5 +1,5 @@
 ---
-aliases: ["visuomotor policy", "end-to-end policy", "image-to-action policy", "end-to-end visuomotor policy", "multimodal fusion", "transfer learning", "4-DoF grasp detection"]
+aliases: ["visuomotor policy", "end-to-end policy", "image-to-action policy", "end-to-end visuomotor policy", "multimodal fusion", "transfer learning", "4-DoF grasp detection", "Visuomotor Learning"]
 tags: [core-concept, policy, end-to-end, control, perception, vision, transfer-learning]
 type: concept
 first_seen: cs4756/19

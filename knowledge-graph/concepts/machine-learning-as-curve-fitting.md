@@ -19,4 +19,4 @@ The view that machine learning is fundamentally a curve-fitting process: you spe
 ## Related Concepts
 
 - [[Model f(theta)]] (composes) — The chosen curve to be fit is the model f(theta).
-- [[Objective Function]] (composes) — Optimization of the fit is driven by an objective (loss) function.
+- [[Loss Function]] (composes) — Optimization of the fit is driven by an objective (loss) function.

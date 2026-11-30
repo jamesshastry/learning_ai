@@ -1,5 +1,5 @@
 ---
-aliases: ["teleop", "human demonstration", "kinesthetic teaching"]
+aliases: ["teleop"]
 tags: [robot-learning, data-collection, demonstrations]
 type: concept
 first_seen: cs4756/02

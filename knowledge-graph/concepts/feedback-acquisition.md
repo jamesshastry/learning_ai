@@ -1,5 +1,5 @@
 ---
-aliases: ["environmental feedback", "synthetic feedback", "online evaluators", "fine-tuned SLM judges"]
+aliases: ["environmental feedback", "synthetic feedback", "online evaluators", "fine-tuned SLM judges", "Cheap Judge Models"]
 tags: [feedback, ux-design, llm-as-judge, evals, cost, slm]
 type: concept
 first_seen: own-your-intelligence-2026/02

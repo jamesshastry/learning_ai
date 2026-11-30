@@ -1,5 +1,5 @@
 ---
-aliases: ["evaluation agent", "grading agent", "benchmark orchestrator", "automated evals", "continuous evals"]
+aliases: ["evaluation agent", "grading agent", "benchmark orchestrator", "automated evals", "continuous evals", "Green Agent"]
 tags: [evaluation, agents, infrastructure, evals, llm-as-judge, agent-quality, automation]
 type: concept
 first_seen: cs294-agentic-f25/04

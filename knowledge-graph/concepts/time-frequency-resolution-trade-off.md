@@ -1,5 +1,5 @@
 ---
-aliases: ["bin size tradeoff", "resolution tradeoff", "resolution trade-off", "window-size trade-off"]
+aliases: ["bin size tradeoff", "resolution tradeoff", "resolution trade-off", "window-size trade-off", "Time-Frequency Resolution Tradeoff"]
 tags: [time-frequency-analysis, uncertainty-principle, gabor-transform]
 type: concept
 first_seen: scientific-computing/70
