@@ -1,0 +1,719 @@
+[00:00] All right, let's get started.
+[00:07] Great.
+[00:08] So for today, we're planning to finish offline reinforcement learning.
+[00:12] And along the reward learning front, the key goals today are to figure out why is task
+[00:18] specification hard?
+[00:20] Why do naive methods for trying to specify rewards fail?
+[00:25] And what are some methods for learning reward functions from human supervision?
+[00:30] Cool. So to start off with finishing offline reinforcement learning, we talked about this
+[00:37] problem on Wednesday where our goal is to learn a policy from a batch of existing data
+[00:44] without any online data collection. And we assume that the batch of offline data is
+[00:50] collected by some unknown policy that we refer to as the behavior policy or pi beta. And
+[00:56] our goal is to maximize rewards under pi theta. And so we have this challenge of a distribution
+[01:02] shift between this prior policy that collected the data and the policy that we're optimizing.
+[01:10] One of the challenges that comes up if you try to use traditional reinforcement learning algorithms
+[01:15] in this setting is that if, for example, you're trying to optimize a Q function to then improve
+[01:21] your policy, then you might query your Q function on actions that were sampled from your learned
+[01:27] policy and those actions might not be covered in the data and that can cause overestimation
+[01:33] and it can cause your Q function to be inaccurate. We talked about this picture where if we had
+[01:38] randomly initialized some Q function and the data only covers actions along this range for this
+[01:46] given state, then when we try to actually learn a policy that optimizes the Q function, then it will
+[01:54] start to query actions that are over here because they randomly have a higher Q value.
+[02:00] And that's one of the key challenges in offline RL. Now we talked about one algorithm that,
+[02:07] I talked about a couple algorithms, but the main algorithm that we talked about last time was this
+[02:11] IQL algorithm. And IQL addresses the offline URL problem by actually avoiding
+[02:18] avoiding any sort of queries, any sort of function queries beyond the data set actions altogether.
+[02:25] And it did this by actually just learning a value function and a Q function using the states and
+[02:35] actions in the data. Now if you just do that with the normal updates then you'll learn vpi and qpi
+[02:43] for the behavior policy. So you'll learn a value function for the behavior policy and that won't
+[02:47] allow you to improve very much over the behavior policy. And so instead when learning the value
+[02:54] function it uses asymmetric loss to try to to try to learn a value function for a policy that's
+[03:01] better than the behavior policy. And then it learns both a value function and a Q function.
+[03:08] For the Q function, it uses a standard L2 loss. One thing I didn't quite go over with regard to
+[03:14] IQL is why use an asymmetric loss for the value function, but not for the Q function. And one way
+[03:20] to think about that is you can think about when you're taking actions, when you're kind of rolling
+[03:27] out a policy, there's two sources of variability. One is that the different actions that you might
+[03:32] take, and one is given an action, the state that you end up in. And the, if you think about, for
+[03:38] example, the q function after taking an action, and separately, the value function of the state
+[03:48] that comes after that, these might be different. So because you actually, because there's randomness
+[03:55] in the environment, the value function for the next state, maybe it's something like 8 because
+[04:00] maybe you got somewhat unlucky in terms of the next state and it might be less than the Q function
+[04:07] after taking this action. And likewise for these kind of other states and actions,
+[04:14] you might have some variability. So maybe Q of S A2, maybe that's equal to 5 because this is
+[04:22] an action that's worse than a1 whereas perhaps when you actually rolled out a2 in the environment
+[04:30] the subsequent state after taking that action has a true value of maybe a true value of 8.
+[04:40] Maybe you got lucky this time. Maybe this action is really bad in that case then q hat s a3
+[04:49] Maybe it was a very risky action so it has a key value of negative 5.
+[04:55] And then maybe when you actually took that risky action in the environment, maybe it
+[04:59] wasn't quite as bad as what could have happened.
+[05:02] And so in that case, the value for that next state maybe is something like 0 because it
+[05:09] didn't turn out as bad.
+[05:11] And the reason why I'm writing out these different numbers is that we can think about the asymmetric
+[05:15] loss function when learning the value for IQL.
+[05:19] And the first loss function when learning the value is trying to regress to the different Q values.
+[05:25] And we can either learn the average Q value or try to lean towards the larger Q values.
+[05:32] And if we lean towards the larger Q values, that corresponds to actions that are better.
+[05:37] And so that corresponds to a policy that's better than the behavior policy.
+[05:41] Whereas if on the contrary, if we instead use an asymmetric loss function in the Q function,
+[05:47] that the targets for the Q function correspond to the next value.
+[05:51] And if we instead, if we use this L2 loss, we'll just be optimizing for the average value here.
+[05:57] If we instead use an asymmetric loss, then we'd be trying to regress to the future state values that are higher,
+[06:05] which would actually be optimizing for not a better policy, but a more lucky policy.
+[06:11] And that's something that you can't control with your actions.
+[06:14] Yeah, so in the IQL objective, we're actually training both a value function and a Q function.
+[06:20] And the reason for that is because we want to be finding, the goal is to fit V hat pi for a pi that is better than the behavior policy or better than the policy that underlies the data set.
+[06:39] data set. And as we see here, if we do that by regressing to these key values, then we
+[06:48] will pick, we'll lean towards, instead of the average, lean towards the key values that
+[06:53] correspond to better actions. And so that's learning a value function for a policy that's
+[06:58] better, this takes better actions than the behavior policy. Now, we can't just use, it's
+[07:04] useful to have a key function and not just a value function, because the key function
+[07:07] is what helps us figure out which actions are better when we use like advantage-weighted
+[07:14] regression and so forth. And so we also learn a Q function as well, but for that we use
+[07:19] a symmetric loss so that we're not optimizing for being lucky.
+[07:23] Okay. So IQ was one way to learn a policy from an offline dataset. There's also some
+[07:33] other ways to do it. And in particular, we'll talk about one more way, one more algorithm.
+[07:38] And in this case, we're still going to try to estimate the value. We're still going to
+[07:43] actually query actions from our policy. And we want to think about how to discourage overestimation
+[07:50] and discourage the RL algorithm from taking actions that you think might have high Q value
+[07:58] because they're out of distribution.
+[08:02] And so one idea is,
+[08:05] what if we just outside of the data support
+[08:07] try to minimize the key values?
+[08:10] Can we just basically take this part
+[08:12] and try to push down on the key values
+[08:14] that are out of distribution?
+[08:17] And if we did that,
+[08:19] then we would be kind of pessimistic or conservative
+[08:21] with regard to everything that's out of distribution
+[08:24] and not as conservative
+[08:28] when we're actually in the support of the data.
+[08:31] And so we could formulate some loss function that does this.
+[08:38] And what this would look like is you're trying to fit a Q function
+[08:46] and you will have your kind of standard loss for your critic,
+[08:54] for your value function.
+[08:56] I'll call this Lcritic.
+[08:58] Then we could also add a loss function.
+[09:01] This is for we're trying to fit the Q function so maybe that Q function has parameters 5.
+[09:09] Then we could add an additional term that is trying to additionally minimize the key
+[09:16] values on actions that are out of distribution.
+[09:20] So we would try to be minimizing our key values and in particular we want to minimize key
+[09:30] values for our distribution actions and so this would be an expectation over states sampled
+[09:39] from your data set and actions sampled from some other distribution that's not the data
+[09:46] set.
+[09:49] And ideally this distribution would cover the added distribution actions that your policy
+[09:54] might be considering.
+[09:59] This is some...
+[10:00] some other distribution, that distribution would probably be a function of s.
+[10:07] Now if you want to think about which out of distribution actions your policy might be
+[10:11] considering, your policy is going to be considering the out of distribution actions that have high
+[10:16] q value.
+[10:18] And so one kind of initial version that we could do here is we could pick a mu, pick
+[10:28] this distribution such that it has high Q values because our policy will be trying to
+[10:34] take actions that have high Q values.
+[10:37] And so what this would look like is minimizing our critic parameters and choosing a mu such
+[10:48] that it's maximizing the Q values.
+[10:53] So what this will do is it will try to optimize the critic and then minimize the Q values.
+[10:58] values for actions that have high key values. Now this is version one. We're
+[11:10] going to be pushing down on large key values. You can show with this version
+[11:15] that if you have a large enough alpha, if you don't necessarily, you don't have
+[11:22] some sort of weight on this objective, this is going to be a hyperparameter. If
+[11:25] you have a large enough alpha you can show that the critic that you learn from this is going to
+[11:30] be a lower bound on the true Q function. And so then what this would look like is
+[11:39] if you have some kind of plot of your Q functions for a different action, and if your data support
+[11:49] is maybe something like this, something that you might learn is kind of a lower bound
+[11:54] on the true q function where this latter one is going to be q hat.
+[12:04] Now one downside with this is that you might be a little bit too pessimistic
+[12:11] because this is actually going to be pushing down on all q values.
+[12:14] But we know that for the q values, for the actions in the data set,
+[12:18] for the part that's in the support of our data set,
+[12:25] these actions we have more data for.
+[12:28] And so we don't necessarily want to be pushing down on the key values for those actions.
+[12:34] And so what we could do is we could add a term that basically cancels out this term
+[12:39] for the data sets and the actions.
+[12:41] And so what that would do is just, what that would look like is simply
+[12:45] taking this same exact term and subtracting it for states in the data set but also actions in the data set.
+[12:57] So we're going to be maximizing, minimizing the Q values for actions from this distribution
+[13:05] and maximizing for actions in the data set.
+[13:08] And this will hopefully, kind of the goal of this would be to get a Q function that inside the support of the data is not a very good marker, that's inside the support of the data is maybe very accurate.
+[13:21] And then for the things outside the support of the data has low Q values because we know that outside the support of the data, we aren't going to be able to learn an accurate Q function.
+[13:31] Yeah, so the question is, does this affect your ability to generalize outside the support of the data?
+[13:36] So certainly it does. It's going to cause you to be basically more pessimistic outside of the support of the data.
+[13:44] This hyperparameter alpha is going to control how pessimistic you are.
+[13:53] And if you think that you're in a regime where you might be able to generalize better,
+[13:56] then you can choose an alpha that is smaller so that you're using more of the original critic objective and less of this regularization term.
+[14:04] term. The question is, should it be q or q hat? Right, so it should be q hat phi. So this is like
+[14:18] our, this is the q function that we're learning right here. The notation on the side is slightly
+[14:24] different. Sorry for the difference there. So on the slides, we're treating q as the thing that
+[14:29] minimizing. And if we view it instead as like minimizing these parameters, then this is how
+[14:36] we would write it. Yeah, so the question is what is mu? Is it a state policy that's outside the
+[14:42] support? You can think of mu as sort of as a policy. It's not actually the policy that we're
+[14:50] going to be running, but it's essentially going to be something that is trying to seek out
+[14:54] out the key values that have the key values that are the actions that have high key value.
+[15:00] So that if for example, you're over here, you would kind of minimize the key values
+[15:05] there.
+[15:06] And yeah, it's basically something that's trying to seek out large key values, either
+[15:10] in or outside the distribution.
+[15:11] Once it gets inside the distribution, you're then going to be canceling out with this term.
+[15:18] And so then you'll have a more accurate estimate inside the support of the data.
+[15:21] question is does it mop out the Q for the stuff actions outside the support and
+[15:25] yeah that's basically what it's doing. Oh in terms of the question is what does it
+[15:29] mean to maximize mu in terms of the distribution? It basically means that
+[15:32] we're gonna be picking a mu such that that has high Q values. In practice we'll
+[15:39] actually see in a minute we can actually not have to explicitly represent mu for
+[15:44] some choices but we'll talk about that in a second. The question is if our goal
+[15:48] to minimize Q for things outside the training distribution, why not just do normal behavior
+[15:53] coding? So one of the things that's nice about this algorithm is it has the potential to do
+[15:59] better than behavior cloning. So any sort of RL method will be leveraging the reward information
+[16:05] to learn a policy that has high Q values. And so you can actually use this method to do
+[16:09] considerably better than behavior coding. And then we also talked on Wednesday about a method
+[16:15] that can also do better by behavior cloning just by ranking things. Generally methods that try to
+[16:22] train the policy on only the actions in the distribution are generally a valid way to do
+[16:26] offline RL. This is thinking about an alternative way to do it. Okay, so in terms of when we
+[16:37] introduced this last term we're actually no longer guaranteed to have a lower bound on the Q function
+[16:42] for all states and actions, but we're actually guaranteed an expectation to have a lower bound
+[16:49] for all the states in our data set. I'm not going to go through the derivation for this,
+[16:54] but it's a nice, it's kind of a nice property to have that you will get some sort of lower bound
+[17:03] on the true Q function. And it's kind of a, it suggests that it's kind of a reasonable
+[17:11] objective to use. If alpha is zero, it does not hold. Alpha does need to be large enough. I can't
+[17:16] remember the exact conditions on alpha, but you could take a look at the CQL paper for the proof.
+[17:25] Cool. So this is an algorithm called conservative Q-learning.
+[17:29] In terms of the full algorithm, we will optimize this objective using our data set,
+[17:36] and then we'll get a cube function as a result of this. And then after we optimize our Q function,
+[17:45] we can then update our policy and then repeat that process. If your actions are discrete,
+[17:57] then you can just kind of in some ways read out the actions by picking the actions that have
+[18:04] maximum probability. If they're continuous, then you'll need to use some sort of update to
+[18:12] optimize your policy, and you'll be wanting to optimize your policy such that you
+[18:16] are picking actions that have high Q value.
+[18:24] Cool. And then, so we talked about this mu term, and in practice, if we had to construct this mu
+[18:30] term, that would be kind of annoying and it would add a moving part to the algorithm.
+[18:37] And so in terms of thinking what this mu should be, you want to pick a mu that has,
+[18:46] that is going to actually have high key values because that would allow it to push down
+[18:51] kind of erroneously large key values. And when you apply it on things with small key values,
+[18:56] is not really going to have a meaningful effect. But you also don't want to like,
+[19:04] you want it to, you want to be considering actions that are not just like exactly the one
+[19:11] largest Q value. And as written, this mu term might actually collapse to like,
+[19:16] to be very deterministic and just pick like the one action that has the largest Q value.
+[19:21] And so you can think of, in this case, you can think of instead of just maximizing mu,
+[19:29] you can think of adding a regularizer to mu that encourages it to consider a broader set of actions.
+[19:38] And specifically, you can think of that as choosing a mu that's maximizing q,
+[19:43] but also has some entropy to it.
+[19:47] And so if you view this as adding a regularizer, then you could choose a mu that has high entropy,
+[19:55] meaning that it is a broader distribution. And it turns out that if...
+[20:00] So if you, for this equation, if you're trying to choose large q's and choose a distribution
+[20:08] that has wider, like larger entropy, then you can actually write down what this looks
+[20:16] like in closed form.
+[20:17] And in particular, for kind of maximizing q and maximizing entropy, you can show that
+[20:21] the optimal mu is proportional to the exponentiated q values.
+[20:27] We won't go into the derivation for this.
+[20:29] We possibly will post something on Ed after lecture if you're interested.
+[20:34] And then this term turns out to simply come out to a log sum x over your key values without
+[20:44] having to construct an explicit mu.
+[20:49] And so then the final objective is going to look something like the loss function for
+[21:01] the critic plus the log sum exp of Q of S A with an alpha term here minus alpha times
+[21:17] the expected Q values for states and actions in your dataset.
+[21:26] And this means that you don't actually need to construct mu directly.
+[21:32] This was the only term that depended on mu, and we just replaced this with this term right
+[21:37] here.
+[21:38] So if there's a continuous action space, then you'll want to sample test and make this.
+[21:46] Okay, cool.
+[21:48] So for this algorithm called CQL or conservative Q-learning, I figured I'd show one application
+[21:55] of this. Just as an example, we've seen a lot of applications in robotics and talked
+[22:02] about driving and so forth. It turns out that some folks at LinkedIn use this algorithm
+[22:07] to optimize a policy for sending notifications, like email notifications, for example. And
+[22:15] usually when you send notifications, you want to optimize for things like how much people
+[22:20] are clicking on it, because that means that it is something that they're potentially interested
+[22:23] in but also want to minimize the total number of times that you're sending them a notification
+[22:28] so that you're not kind of spamming the user.
+[22:30] You might also care about weekly active users.
+[22:34] And they took the double DQN algorithm.
+[22:38] They also had their existing system, which is the baseline here.
+[22:42] And they also tried applying the CQL terms to a DQN objective.
+[22:49] And they found that when you added CQL using an offline dataset and then ran that policy
+[22:56] in an online A-B test, they were able to get a higher click-through rate, a lower number
+[23:01] of total notifications, and also kind of a slight increase in user usage.
+[23:07] So yeah, this is just one example of a scenario where offline RL and specifically this algorithm
+[23:15] was used in a fairly real-world scenario.
+[23:17] Yeah, so the question is, why do we want to be conservative in the first place?
+[23:22] So this kind of really comes down to the very initial motivation for offline URL, which
+[23:29] is that outside of the support of the data, when you cannot collect online data, you can't
+[23:38] really learn a policy that's far beyond the data.
+[23:43] And one reason to be conservative is specifically trying to be conservative outside the support
+[23:49] of the data.
+[23:51] Because those are the regimes where you don't have the ability to collect more data.
+[23:55] And if you try to learn, if you kind of assume that you can go far beyond the data, then
+[24:01] you might learn an inaccurate Q function and as a result might learn a poor policy.
+[24:06] Okay, so to summarize, online data is expensive.
+[24:14] Using offline data is useful.
+[24:16] A key challenge that comes up in offline URL is overestimation because of the shift between
+[24:21] the policy and the data and the policy that you're learning.
+[24:25] And we talked about a few different approaches for doing this, and the one we talked about
+[24:28] today was to try to explicitly penalize Q-values.
+[24:34] Offline enrollment methods are allowed, are able to improve over imitation learning, including
+[24:39] filtered imitation learning by stitching together good behaviors and leveraging reward
+[24:44] information.
+[24:46] Cool.
+[24:47] So let's shift gears and talk about reward learning.
+[24:53] So in everything that we've talked about so far, well, except for imitation learning,
+[24:58] we've been trying to maximize the sum of rewards.
+[25:02] And there's this question of where do the rewards come from in the first place and where
+[25:06] do we get them?
+[25:09] And some of the very initial use cases of reinforcement learning were with computer
+[25:12] games where you can just use the score of the game as your reward function and then
+[25:18] get a player that plays the game very well.
+[25:22] But in real world scenarios, you often don't get rewards as directly, especially when we're
+[25:28] developing computers to do things.
+[25:30] So if you wanted to develop a robot that could pour water from a pitcher into a cup, it is
+[25:37] fairly complex for a robot to do, although young children are able to do it fairly well.
+[25:42] Humans maybe get some kind of reward when they drink the water and some sort of satisfaction
+[25:47] from that, but robots do not get that kind of satisfaction.
+[25:51] And so if you were to try to get a reward function for this kind of pouring task, then
+[25:57] would need to think about how to represent where the water is. Did you spill any water?
+[26:01] Did the water get into the cup? And so forth. So it's pretty challenging to get a reward
+[26:06] function for that. If you have some notion, some kind of dialogue situation, you're trying
+[26:11] to develop a chat bot, people don't directly tell you that was a reward of one, that was
+[26:15] a reward of 10. And so you need to think about how to get a reward function that's informative
+[26:21] for reinforcement learning. Likewise, in autonomous driving, the real world doesn't just give
+[26:27] reward functions and you need to think about how a number of different factors like the rules of
+[26:33] the road, how comfortable is it for the user, and so forth. So in some cases we can use a proxy
+[26:44] for the true reward and you could have a human giving the rewards like maybe giving like one if
+[26:50] if that was successful, zero otherwise. You might have some proxy in terms of like
+[26:56] things like click-through rate that's a proxy. We don't necessarily care about
+[26:59] humans clicking on things inherently, but it's a proxy for what we might care about.
+[27:07] But even with proxies there's a lot of downsides and it's worth thinking about if there's other
+[27:13] ways to provide supervision to reinforcement learning algorithms.
+[27:16] We've seen one alternative approach so far, which is just to use imitation learning.
+[27:23] And you don't need any reward function if you use imitation learning.
+[27:27] But when you use imitation learning, you're not really thinking about outcomes and optimizing
+[27:30] for a particular outcome. You're just optimizing for mimicking the actions.
+[27:36] You might also have scenarios where it's hard to provide demonstrations or where the expert
+[27:40] has different degrees of freedom that might make it hard to get good demonstration data for imitation.
+[27:46] And so a lot of reward learning is to think about what is the underlying outcome that we want to see?
+[27:53] Like what is the expert trying to achieve? What do humans want?
+[27:57] So people are able to infer rewards. There's a few other examples, lots of fun videos,
+[28:01] where even very small kids are able to figure out what is the reward function, what is the objective,
+[28:08] and be able to even optimize that to help the person.
+[28:13] Okay, so how do we learn rewards? We'll talk about two approaches for doing this. One is
+[28:21] from examples of goals and another one is from human preferences. So one of the simplest
+[28:31] things we could consider doing is try to give examples of what success looks like and then
+[28:39] train a classifier to predict success versus failure.
+[28:43] For example, if we wanted a robot to put a pencil case behind a notebook, we give it
+[28:48] a few examples of what that looks like, give it a few negative examples of scenarios where
+[28:54] it's not behind the notebook, and then train a binary classifier to be able to predict
+[29:00] that the positive examples should be labeled with one, the negative examples should be
+[29:04] labeled with zero.
+[29:07] And then you can use the output of this binary classifier as your reward signal.
+[29:14] So specifically what this would look like is you first collect examples of successful
+[29:17] states, unsuccessful states.
+[29:18] You can think of this as states within some sort of goal set and states outside of that
+[29:23] goal set and then train a binary classifier and then run reinforcement learning with this
+[29:31] classifier.
+[29:34] Does anyone have thoughts on what could go wrong if you took this approach?
+[29:39] Yeah, so one downside with this approach is that it's going to give you a very sparse
+[29:43] reward.
+[29:44] It's just going to tell you, are you kind of within this kind of set of goal states,
+[29:50] or are you outside of it?
+[29:51] And you would need to figure out how to make progress towards that.
+[29:55] Is there any other challenges or any other things that might go wrong?
+[29:58] Yeah, so a second thing that might happen...
+[30:00] is it might learn to fool the classifier, but not actually do the tasks that you're interested in.
+[30:05] And in particular, when you train a classifier, it's trained on some distribution of examples
+[30:12] that you provided, but the policy that you're learning has the ability to visit lots of
+[30:18] different states, including states that are different from the initial dataset.
+[30:24] And in some ways, kind of analogous to some of the challenges we saw in offline RL,
+[30:28] when you're optimizing against this classifier, you can kind of hack it or fool it and find states
+[30:35] where that classifier is inaccurate. And when it's inaccurate, some of the times it might be
+[30:40] optimistic about how to do the task. So the first answer was absolutely correct. It does provide a
+[30:48] sparse signal. But one especially thing that can go extra wrong here is that the RL algorithm will
+[30:54] seek out states that the classifier thinks are good and it might simply find states that the
+[30:58] classifier wasn't trained on and essentially exploiting the classifier's weaknesses.
+[31:08] So can we prevent the algorithm from exploiting the weaknesses?
+[31:12] In some ways it's actually kind of nice that we had we were talking about this at the same time
+[31:17] in which we talked about CQL because we can actually use an approach that's very similar to
+[31:21] CQL for preventing the RL algorithm from exploiting the weaknesses.
+[31:29] And in particular, say that you have some kind of positive goal states over here
+[31:38] where, I don't know, in the pencil case example, maybe this is like where the pencil case should be.
+[31:44] You can also just generally think of it as some abstract space.
+[31:48] And then you also have negative examples over here. Maybe this is a bad place to go to. And then
+[31:57] your classifier, when you train a binary classifier, it will learn kind of some
+[32:02] some sort of decision boundary like this. And then when you train a policy,
+[32:09] when it sees that like the stuff over here is positive and the stuff over here is negative,
+[32:14] maybe we can also specify the direction of our binary classifier, then your R algorithm,
+[32:20] it might learn to kind of go somewhere over here. And maybe some of these states are good,
+[32:30] but maybe also some of these states are not so good. And if we want to avoid exploiting
+[32:38] the classifier, one simple thing that we could do is we could take these states that we visited
+[32:45] with our policy and we could then label them as additional data points for training our classifier.
+[32:58] Now, we don't necessarily, if we don't have a good reward function and we don't want supervision
+[33:02] online, then we don't know exactly what the labels should be. And one thing that we could
+[33:08] do is simply to be conservative. We could label these as negatives and say that all
+[33:16] of these were states that were failures, essentially. And then retrain our classifier. And if we
+[33:25] retrain our classifier, we would then get a classifier that maybe looks like this.
+[33:35] And then maybe our policy visits over here, and then you eventually learn a classifier
+[33:40] that is more accurate around these states.
+[33:46] Is there any...
+[33:47] Okay, so let's walk through what this would look like explicitly.
+[33:50] So we could add states that the RL algorithm visits as negative examples for the classifier.
+[33:56] Specifically, we would collect some initial set of success states and unsuccessful states.
+[34:01] And then we would update our classifier and train it to classify the success states and
+[34:08] the unsuccessful states.
+[34:09] Then we would collect some experience using our policy and update our policy using the
+[34:15] classifier-based reward.
+[34:17] And then we'd add the visited states to our negative examples and then re-update our classifier
+[34:24] using those negative states.
+[34:26] Does anyone have concerns about this algorithm?
+[34:30] The concern there was that you might not learn a very robust classifier and you might over
+[34:35] fit to the positives in your dataset.
+[34:38] particular if you have a small number of positives then the you might learn a decision boundary
+[34:48] that is like very like only contains like each of these positives and doesn't contain the things
+[34:55] right around them and so one thing that you can do for that is to try to regularize your classifier
+[35:01] to try to prevent that overfitting. And even simple, even kind of standard regularizers
+[35:08] could be helpful for that. You can encourage it to be more smooth.
+[35:12] Any other concerns about this algorithm? Yeah, so one of the challenges that can come up with
+[35:18] this algorithm is that you're going to be adding more and more negatives to your dataset.
+[35:23] And one really critical thing here is that if you keep on adding negatives to your dataset
+[35:28] and don't rebalance your data set, then it might just predict negative everywhere.
+[35:33] And so one critical thing here is to balance the data set 50-50 so that the negatives account for
+[35:40] half of the data that you're sampling and the positives account for the other half of the
+[35:43] data that you're sampling. So the question was that at some point your original negatives will
+[35:49] be overwhelmed by the sample negatives and does it make sense to balance them? Certainly you could
+[35:54] do that. It depends on how large your initial negatives are, and so that's something to
+[36:02] consider. One of the things that will happen is that your policy will actually start visiting
+[36:08] the states here, and it might visit even exactly the same states as the positives,
+[36:14] and you're then going to be labeling these as negatives. Now, those labels are incorrect.
+[36:21] like the states are actually kind of true positives.
+[36:26] And this kind of also alludes to the overfitting comment at the beginning.
+[36:30] But it actually turns out that if you balance your data set,
+[36:35] this might actually be OK.
+[36:37] And if you use it like enough regularization
+[36:39] or have a large enough positive and negative data set.
+[36:42] And the reason why this this might be OK is that when you use balancing,
+[36:47] When you use balancing, it will ensure that the half of the data set will be positives.
+[37:00] And even if, let's say that, okay, so we know that 50% of the data set is going to be like
+[37:09] true positives.
+[37:12] And then for the other part of the dataset, some proportion of it will be false negatives
+[37:18] and some proportion of it will be true negatives.
+[37:22] Let's say that we've gotten to the point where for the other 50%, 40% is a false negative,
+[37:31] meaning that it's labeled as a negative but it's actually a positive.
+[37:35] And 10%, including our original negatives, corresponds to true negatives.
+[37:43] Then in this case, as long as we're balancing our dataset, the 4 positive, it won't output
+[37:53] like probability 1 that something is a positive because of all these here, but it's still
+[38:00] going to output a probability that something's positive that's higher than 50% and probably
+[38:10] that's higher than the probability that it is negative. And so yeah, specifically with
+[38:19] balancing, you can always expect that the probability of a true positive under our
+[38:28] classifier, this will always be, if the classifier is training properly, this will always be greater
+[38:36] than 50 percent because as long as this data set is not like, if it's all the way like 50,
+[38:44] like entirely false negatives, then it will be exactly 50 percent. But as long as you have some
+[38:49] true negatives around, including your original set of negatives, then it'll be strictly above
+[38:56] 0.5 and the probability of a true negative will be less than 0.5.
+[39:08] The question is would this be resolved if we use confidence intervals instead of 0 or
+[39:13] 1?
+[39:14] So you can also use this probability as the reward and not threshold it and that is also
+[39:21] fine.
+[39:24] In terms of confidence intervals, that could also potentially be helpful, although I haven't
+[39:29] thought too much about it and you would need a probably a slightly more sophisticated RL
+[39:33] method.
+[39:34] Yeah, so if you're in a scenario where you visit a state that's like very hard to distinguish
+[39:39] between them, then if you have regularization, it's likely to label it as a positive because
+[39:46] the regularization will encourage the function to be smooth.
+[39:49] But it comes down a lot to like how different it is.
+[39:53] Yeah. So the question is, would this be solved if we use a generative adversarial network where the classified...
+[40:00] is that the reward is the discriminator and the generator is the agent. It turns out that
+[40:06] this actually, okay, I don't have, this is like two slides from now, but it turns out that this
+[40:12] actually is exactly a generative adversarial network. So you can think of this classifier
+[40:19] as a discriminator that's trying to discriminate between the positive examples that we gave and
+[40:23] everything that the policy is visiting and the kind of generator in a generative adversarial
+[40:29] network is the policy. You don't necessarily need to know about exactly what generative adversarial
+[40:34] networks or GANs are, but if you do know what they are, this is basically exactly a form of a GAN.
+[40:42] The question is, after we run a directory, are we seeing what the true label is? The answer
+[40:46] to that is no. We're assuming that we don't get any more human supervision other than the initial
+[40:50] training dataset. One other thing that you can do here that makes this a little bit potentially
+[40:57] easier is you could also label some of the data as positives or negatives as well and use that to
+[41:03] continue to update your classifier. And so that's also a very valid approach and there's ways to
+[41:09] label only some of the data so that you don't have to label every single trajectory
+[41:12] that the policy is doing and that could also help stabilize the training.
+[41:17] One example of using this kind of approach in robotics is a paper that took 50 demonstrations.
+[41:29] It used the final states as successes for training the classifier.
+[41:36] It initializes a replay buffer with the demonstrations.
+[41:39] And if you directly imitate the demonstrations, the success rate is around 26%.
+[41:44] because 50 demonstrations is not that much. And even if you collect more, it would be hard to get
+[41:50] to 100% success. And then if instead you use this initialization and run RL with a classifier learned
+[41:59] in this way, then you get a policy that has, in this case, a 62% success rate. Not awesome yet,
+[42:09] but something that's substantially higher than the success rate of imitation learning.
+[42:16] And one thing that we found that we talked about that was also we found in this research is that
+[42:21] it's actually very important to regularize the classifier to help it not overfit to the
+[42:28] to like just the positive, the 50 positive examples that were provided at the beginning.
+[42:32] Okay, and as a side, this is how GANs work. The generative adversarial networks are a form of
+[42:44] generative model. They've often been used for image generation, and the key idea is to train
+[42:50] a classifier between the real examples, like the real positives, and the generated data,
+[42:56] like the states that the policy visits. And you train, you try to train a generator that this,
+[43:03] that this classifier, try to train a generator such that it generates things that the classifier
+[43:08] thinks is real. GANs have been used in a variety of places. Here's some examples of images generated
+[43:16] by a GAN. Here's a cool video of an astronaut dancing on Mars and later walking his dog on
+[43:24] Mars that also uses a generative adversarial network.
+[43:32] Cool. Now as a recap, we talked about trading classifiers. These classifiers can be exploited
+[43:43] when you optimize against them. And the solution is that during the RL process, if we update
+[43:50] the classifier using negatives visited by the policy, then you can avoid it being exploited.
+[44:00] One other thing that didn't quite have, and I wanted to skip today because we don't have
+[44:04] too much time and need to talk about preferences, but you can also actually learn not just goal
+[44:10] classifiers, but you can actually learn full reward functions. If you use all of the states
+[44:16] in the demo as positive examples and all of the states in your policy rollouts as negatives,
+[44:22] then you can actually, you can show that that's actually, we'll be trying to learn a reward
+[44:27] function over state distributions rather than just goal states.
+[44:33] Cool.
+[44:35] On the upside, there's a very practical framework.
+[44:37] Adversarial training, this kind of adding these as negatives, it can be unstable.
+[44:42] There are a variety of regularization tricks.
+[44:44] actually take them just directly from the GAN literature and apply them and that is quite helpful
+[44:51] and then one other big downside here is that this requires examples of what the goal is like what
+[44:57] the desired behavior is and sometimes generating those examples can be challenging or time consuming
+[45:04] Okay, so that's learning from example goals. Now let's talk about learning from preferences.
+[45:15] So, and this is specifically, we're going to talk less about goal classifiers and talk
+[45:22] more about scenarios where we don't just want to reach states within some goal set, but
+[45:27] we actually want to potentially learn good behavior versus bad behavior. And that might
+[45:33] encapsulate something beyond just reaching a good state.
+[45:39] And instead of providing, instead of requiring example demonstrations or example goals, or
+[45:43] in addition to that, we might want to provide feedback on the full rollout.
+[45:51] Now one option that we could do is we could just ask, how good is this trajectory?
+[45:57] So say that you wanted to start at this blue dot and you want to reach the star as efficiently
+[46:04] as possible.
+[46:05] So it's actually kind of hard.
+[46:08] Now another way to frame this question is which trajectory is better?
+[46:13] So who thinks the blue trajectory is better than the pink trajectory?
+[46:18] Okay, everyone thinks the blue.
+[46:19] So that's a much easier question to answer, right?
+[46:22] So these kind of relative preferences are often easier to provide than evaluating absolute
+[46:29] performance of a trajectory.
+[46:31] And this is true for lines in 2D, but it's also true in other use cases, many real world
+[46:39] use cases as well.
+[46:42] So maybe you can use these kinds of preferences to get a reward function.
+[46:49] So say that a human told us that one trajectory was better than another trajectory, then probably
+[47:00] one way to think about what they're saying is that the sum of rewards for the states
+[47:08] in that trajectory, so for the states and actions in the better trajectory, this should
+[47:16] probably be larger than the sum of rewards for the states and actions in the trajectory that was said to be worse.
+[47:28] And I'm using W and L to refer to like the winning trajectory and the losing trajectory.
+[47:36] And maybe we'll write this as the, when we say that the winning trajectory is better than the losing trajectory,
+[47:42] We'll write this with this notation.
+[47:47] So any individual preference label, this kind of binary saying A is better than B,
+[47:55] tells us a little bit of information about the reward.
+[47:58] And from there, we want to figure out how to aggregate a number of these preference labels to learn a reward function.
+[48:09] And so we'll assume that we have some data set of these pairs where we kind of have a pair of trajectories.
+[48:21] We were told which one is the good one and which one is better than the other one.
+[48:28] And we want to be able to use this data set to learn a reward function.
+[48:30] One perhaps simple way to do this is we want to model, we need kind of some way to like
+[48:39] write down an objective for our reward function. Let's also say that our reward function,
+[48:45] let's model it as a neural network. So our reward function will have some parameters,
+[48:50] and then you can think of it as taking as input a state in action and outputting
+[48:58] a scalar reward value.
+[49:04] So if you want to write down an objective for this, one thing we could do, let's say
+[49:10] that this is kind of used similar shorthand to what we've used before.
+[49:14] This is the reward of the trajectory, this expression right here.
+[49:21] And maybe we could say that if we took the reward of the better trajectory and subtracted
+[49:30] the reward of the trajectory that's worse, then we want this quantity to be positive.
+[49:39] So that's one starting point.
+[49:43] And from there, we like to think about probabilities and do maximum likelihood training in machine
+[49:50] learning in general. So we could try to represent the probability that a trajectory is better
+[49:57] than one trajectory is better than another trajectory.
+[50:00] And so what we could do is we could take this, we could pass this into a sigmoid function, which will kind of squash it between 0 and 1, and then represent that as the probability that the winning trajectory is better than the trajectory that was marked as inferior.
+[50:23] And then if we did this, then we could try to maximize the probability under our reward function.
+[50:34] So we could try to then optimize the reward function such that you're maximizing this probability.
+[50:46] So this would be then summed over the trajectory pairs in our dataset.
+[50:56] And so specifically we would take each of the pairs, take the sum of rewards for each of these,
+[51:04] subtract them, take a sigmoid, and then try to maximize that by running gradient descent.
+[51:09] It's also worth mentioning these tau's, you could do it on a full trajectory, but in some scenarios,
+[51:21] if a full trajectory is like driving from Palo Alto to San Francisco or cleaning a kitchen,
+[51:29] then there's many different subcomponents of that. And it might be hard, like there might be some
+[51:33] parts of that trajectory that are better and some parts that are worse. And so you could also do
+[51:37] this on partial trajectories and saying like this part of this trajectory is better than
+[51:41] this part.
+[51:42] So you don't have to do it on full trajectories.
+[51:46] We want to reward such that the reward, the sum of rewards for the better trajectory is
+[51:53] higher than the sum of the rewards for the worst trajectory.
+[51:57] Humans are classifying which trajectory is better.
+[51:59] We want the reward to be discriminative of which trajectory is better.
+[52:05] And so we define this probability that one trajectory is better than another trajectory.
+[52:11] And then with this probability, you can try to maximize the reward parameters such that
+[52:17] this is true.
+[52:18] Yeah, so the question was, the human isn't telling us how much better a trajectory is.
+[52:23] And you could have a scenario where like maybe one trajectory is like this, one trajectory
+[52:29] is like this and then a third trajectory is like I don't know going all the way over here
+[52:36] or something and this objective isn't taking into account the fact that like the preference
+[52:45] of this over this is a smaller preference than the preference of this over this.
+[52:52] When you end up optimizing this objective oftentimes it will actually turn out that it'll assign
+[52:59] something also I guess a couple things here so if you have a lot of data then it will also tell you
+[53:09] that like that like this the solid green one is like better than this one and so you'll you can
+[53:18] actually get like lots of pairwise preferences on them and so because of those pairwise preferences
+[53:24] you'll see like a ranking like this is better than this is better than this this is better than this
+[53:28] And when you do that, that'll force the reward function to assign a much higher reward value
+[53:33] to this one compared to this one.
+[53:35] So it will already do what you want.
+[53:39] You could also, there's a couple other ways to get this information.
+[53:44] Sometimes when you actually ask humans for preferences, sometimes you also just give
+[53:49] them a batch and tell them the rank as well.
+[53:52] And that would make this even more explicit.
+[53:58] So the complete algorithm for what this looks like is you have some data set of trajectories.
+[54:03] You're going to sample batches of K trajectories and then ask a human to rank those K trajectories.
+[54:13] For language models when you do this, so this is actually a very common way to learn reward
+[54:17] functions for language models. And you'll often actually use the same prompt and sample
+[54:23] k responses and then ask them to rank those k responses. And this is useful because these
+[54:30] trajectories all start from some initial point. You can think of this as starting from the
+[54:35] same prompt, but you might have other responses that are starting from a different prompt
+[54:39] over here. And for a different prompt or from a different starting place, it's a lot harder
+[54:44] to talk about like is this black one better than this green one? It got there, maybe it
+[54:50] got here faster, but it also had an easier starting point, right? And so oftentimes we'll
+[54:57] try to sample about constructories that have a similar starting position. Then we will
+[55:04] compute the rewards under our current reward model, essentially do a forward pass and sum
+[55:08] over the states and actions.
+[55:10] And then we can compute the gradient,
+[55:12] do a backward pass using our objective,
+[55:16] where this is for every pair of,
+[55:21] for each pair within the ranking.
+[55:25] So there's kind of k choose two different combinations
+[55:28] of pairs.
+[55:30] And if you have a ranking,
+[55:31] then you'll have a full set of k choose two labels.
+[55:35] Then you can update theta using the computed gradient.
+[55:42] And then you can also repeat this process.
+[55:46] Repeating this just corresponds to doing gradient descent on your objective on a single dataset.
+[55:55] Now one thing that you can also do is you can also do this in the loop of reinforcement
+[56:00] learning.
+[56:01] So you have your samples from your policy, and then you can ask for humans to rank them
+[56:12] and then update your rewards.
+[56:14] And then after you have your updated reward model, then maybe your reward model is more
+[56:21] accurate and maybe you want to be going like here, for example, instead of going here.
+[56:27] And you could then re-update your reward function and then update your policy again, and then
+[56:33] get new rollouts from your policy, ask a human to label those rollouts, re-update your reward
+[56:38] function and repeat.
+[56:40] Okay.
+[56:42] So that's how we can learn from preferences.
+[56:46] There's a few examples of this.
+[56:49] So the first time, or some of the first times people have learned from preferences were
+[56:54] in some simulated settings.
+[56:56] So in this case, if you want to get this simulated thing to do a backflip, it's very hard to
+[57:02] write a reward function for doing a backflip.
+[57:06] And so they used 900 queries.
+[57:09] They asked humans 900 times, like, is this better than this?
+[57:12] They actually did it in the loop of reinforcement learning.
+[57:15] And they got a policy that is able to learn how to do a backflip and in the process also
+[57:21] learn a reward function for a human preferred backflip. Also in driving, it's very hard
+[57:30] to get reward functions. And so there was work that used this kind of approach to learn
+[57:34] things like how much does it matter to have like stay within your lane, keep a certain
+[57:38] speed, collision avoidance, those sorts of things. And you would imagine that like collision
+[57:43] avoidance is like much, much more important than keeping a certain speed, for example.
+[57:49] you can learn a reward function that way.
+[57:52] Cool, and then there's also language models.
+[57:54] So this has been a very popular way
+[57:56] to learn rewards for language models.
+[57:58] And you can have some prompt, like,
+[58:00] how do I cook an omelet?
+[58:01] Then you can sample from your language model
+[58:04] two different responses for that prompt.
+[58:07] Then we ask a person which response is better.
+[58:11] When we're doing training,
+[58:13] we might actually pay people to label our data.
+[58:16] You might have also, if you've interacted with ChatGPT,
+[58:18] Sometimes it might have asked you these sorts of things.
+[58:20] You're providing labels to give OpenAI the ability to learn a reward function that is
+[58:27] better for your preferences.
+[58:31] And then once you have the things that are better, then you can train a reward model
+[58:35] that judges how good a response Y is for a given prompt.
+[58:42] And so then in terms of what the kind of full language model pipeline is, like if you're
+[58:48] wanted to train something like ChatGPT.
+[58:51] First, you'll do some large scale pre-training
+[58:53] on like very, very large mixed quality data
+[59:00] with kind of just predicting the next token.
+[59:02] Then you typically have a second stage,
+[59:04] which is to fine tune on higher quality data.
+[59:08] And in particular after step one,
+[59:12] before you do any kind of supervised fine tuning
+[59:16] or reinforcement learning,
+[59:17] You'll get a language model that knows a lot of things,
+[59:20] but it's not easy to control
+[59:21] or to get it to do what you want it to do.
+[59:23] And it might not like answer questions.
+[59:25] It might not do what you requested.
+[59:26] It might just predict reasonable next tokens
+[59:28] that come after that.
+[59:29] Whereas in supervised fine tuning,
+[59:32] we can generate a higher quality data set
+[59:33] that has like four given prompt.
+[59:35] This is how you should reply.
+[59:37] And so we do some kind of basically imitation learning
+[59:39] on that data set.
+[59:42] And then there's a third step,
+[59:43] which is to use the human feedback
+[59:44] and then kind of fine tune the model
+[59:47] that you got from supervised fine tuning
+[59:49] on higher quality preference data.
+[59:53] And what this third step looks like is first,
+[59:55] you gather the preference data.
+[59:57] There are also actually existing preference data sets
+[59:59] that you can
+[01:00:00] use as well. You don't have to necessarily collect it using your model. Second, you'll train a reward
+[01:00:09] model that is judging how good a response is. And then lastly, you'll do reinforcement learning to
+[01:00:17] maximize that reward function. We will talk more about preference learning on Wednesday next week,
+[01:00:22] but one somewhat common approach is to use PPO to maximize the reward.
+[01:00:29] The question is, is X just the prompt or is it the whole history? Oftentimes it's the whole history.
+[01:00:41] Oftentimes, generally also when you formulate RL problems for language models,
+[01:00:44] you will have, you can model it as a sequential problem, but you can also,
+[01:00:53] there's a way to, a simpler but more crude way to model it, which is to use all the history and
+[01:00:58] just treat the next response as the thing that you're optimizing over. So the question is,
+[01:01:03] how do we go from preference rankings to this probability right here? So in our preferences,
+[01:01:10] we're saying that we might have a ranking, say like A is better than B which is better than C.
+[01:01:16] If we have a ranking of K trajectories, then we can formulate K choose two pairs where,
+[01:01:24] and within each pair we'll have like an A is better than B or B is better than A.
+[01:01:29] We're using tau w to represent the response or the trajectory that was preferred and tau L to
+[01:01:36] to represent the one that was dispreferred.
+[01:01:39] And then we sample one of those pairs, one of those k's
+[01:01:44] choose pairs, and then we plug it into this equation right here.
+[01:01:48] So you're asking what is the sigma function?
+[01:01:51] So the sigma function here, this is a sigmoid.
+[01:01:55] So it is basically a function that
+[01:01:58] squashes the values between 0 and 1.
+[01:02:03] And so it's just a very simple function that I can't remember.
+[01:02:08] I think it looks something like this, where this is one.
+[01:02:14] So yeah, I'm just using sigma.
+[01:02:17] This is sigma right here.
+[01:02:18] So it's just this function right here.
+[01:02:21] Okay.
+[01:02:22] One other thing you can do is instead of using human feedback,
+[01:02:26] you could also have an AI model.
+[01:02:28] You could ask a strong model, like, is this better than this?
+[01:02:31] One thing that I'll note is when you are thinking about what is preferred and dispreferred,
+[01:02:39] there are a variety of different axes in which something might be preferred or dispreferred.
+[01:02:44] And so you could, in some cases, you might be able to ask for certain things that you care about
+[01:02:50] from the model. This is often referred to as reinforcement learning with AI feedback.
+[01:02:55] As one example of a use case, people have used this to try to prevent models from producing
+[01:03:05] kind of harmful content.
+[01:03:08] And so they will feed two responses into the model and ask the model which response is
+[01:03:13] less harmful.
+[01:03:15] One insight here is that critique is often easier than generation.
+[01:03:20] And so this is one of the reasons why you might be able to get a stronger model with
+[01:03:24] AI feedback than otherwise.
+[01:03:28] And there have been some works that show that if you use this kind of feedback, this AI
+[01:03:34] feedback, you can get an improvement in model performance on different axes.
+[01:03:40] Okay.
+[01:03:42] So a summary of reward learning.
+[01:03:46] Rewards cannot be taken for granted.
+[01:03:49] We talked about learning from goals, we talked about learning from human preferences.
+[01:03:54] For goals it's quite practical.
+[01:03:57] Adversarial training can be a little bit tricky to optimize and it requires examples of desired
+[01:04:02] behavior.
+[01:04:03] With preferences, pairwise preferences are really easy to provide.
+[01:04:06] It doesn't require example goals or example demonstrations.
+[01:04:10] It has been deployed at really, really large scales with language models.
+[01:04:15] It may require some supervision in the loop of reinforcement learning.
+[01:04:22] One other thing that I encourage everyone to think about is goals and human preferences.
+[01:04:27] Those are some form of feedback, but there's a lot of other ways that we might be able
+[01:04:31] to provide supervision to agents that are trying to learn.
+[01:04:37] You could even verbally tell it some information like that was good or that was helpful or
+[01:04:43] helpful but kind of mean or something like that. And you can think of other ways of providing
+[01:04:47] supervision and I think that this is an area of research where I think that there's more things
+[01:04:54] that can be done. One other thing that I'll mention is there's also some cool work in the
+[01:04:59] reinforcement learning research landscape where you can potentially have reinforcement learning
+[01:05:05] agents propose their own goals rather than having a human provide a goal. This is often referred to
+[01:05:13] as this area of unsupervised reinforcement learning where a human is not telling the agent
+[01:05:18] what it should do. Instead, the agent should have its own sort of curiosity.
+[01:05:24] One example of this is you can have one agent setting a goal, another agent trying to reach
+[01:05:29] the goal and you can formulate this as a game between these two different agents.
+[01:05:35] And there's some cool work that shows that if you have these two different agents that are trying to
+[01:05:45] play against each other where one is the goal setter, one is trying to reach the goals,
+[01:05:49] you can get some kind of cool behavior as a result.

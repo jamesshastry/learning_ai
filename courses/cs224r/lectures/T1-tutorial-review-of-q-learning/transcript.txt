@@ -1,0 +1,897 @@
+[00:00] My name is Aniket. I'm a TA here for CS224R, and I hope you guys are in the right place
+[00:11] for the Q-learning lecture. So just as a general overview of what we're going to cover, we're
+[00:17] going to start off by just doing a very, very brief overview of MDPs. Hopefully at this
+[00:22] point you guys will be somewhat familiar with the notation. And then we're going to switch
+[00:28] over to talking a little bit about a more controlled or tabular problem. We're going to be
+[00:34] looking at fitted queue iteration as an algorithm and how we can build up from the tabular setting
+[00:39] to learn an effective queue function. And then we're going to move on to parametric queue learning,
+[00:46] looking at the bias and various trade-offs, learning from TD regression versus Monte Carlo
+[00:51] rollouts. And then finally talk a little bit about some of the practical details that go
+[00:56] into learning effective Q functions.
+[00:58] So this includes things like the replay buffer
+[01:00] that we just briefly chatted about,
+[01:02] overestimation, and how to deal with the gradient effects of TD learning.
+[01:08] So an MDP or Markov decision process.
+[01:12] So as you guys have been probably looking at in the last couple of lectures,
+[01:15] we've kind of defined a kind of framework for us to look at RLS,
+[01:21] where we have an agent on the right-hand side
+[01:23] that is interacting with an environment,
+[01:24] and we define this framework of an MDP that's defined by a sort of states and actions,
+[01:30] and also a transition dynamics function, which allows you to go from a certain state,
+[01:36] take a particular action, and go to the next state.
+[01:39] You're also rewarded for a particular state and action that you take,
+[01:43] as well as have different kind of metrics, like the starting state,
+[01:48] which tells you kind of where in the trajectory you're from,
+[01:51] and things like the discount factor and horizon,
+[01:54] which allow you to kind of encourage longer or shorter horizon trajectories
+[01:59] where your horizon is the length of the trajectory.
+[02:03] In this lecture, we'll be talking a little bit about the grid world assignment,
+[02:08] sorry, this grid world problem on the top right,
+[02:10] where we have this little robot that's trying to navigate to kind of this gem on the top right.
+[02:16] And similar to kind of class as we've seen before,
+[02:18] our goal is to maximize the expected return conditioned on a policy that we're trying to
+[02:24] learn, where a policy is simply defined as a set of actions for each state in this tabular environment
+[02:31] that should be taken to reach a particular goal. So in the past couple of lectures, we've been
+[02:38] revisiting, looking at a certain set of objects, which we denote as value functions. So we'll start
+[02:45] off by defining v pi of s, or a value function, that estimates the expected future reward
+[02:51] when you start at a state s and follow your policy pi. We also have this other useful object
+[02:58] called a q function, where the distinction between a value function and a q function
+[03:02] is that now you additionally condition on an action and look at what the expected future
+[03:06] reward looks like when you follow your policy. So both of these quantities are kind of an
+[03:12] estimate of how good either a current state is or a state and a particular
+[03:19] action is to give you kind of guidance for your policy in terms of what actions
+[03:24] I should potentially take. So if we look at for example a sort of trajectories
+[03:29] as seen here your value function which is only condition on the state kind of
+[03:35] estimates from a given state how well if I follow my policy will I do going
+[03:39] going forward.
+[03:41] And a Q function gives you a little bit more information
+[03:43] where you can kind of probe a particular action for,
+[03:46] like an immediate action that you can take,
+[03:50] and consider if I take this action versus another one,
+[03:53] kind of what my value can sort of be.
+[03:56] And a useful relation to sort of know in this case
+[03:58] is that your value function that you've learned on the left
+[04:00] is like an expectation, the Q function
+[04:03] that you'll learn on the right.
+[04:04] Another useful quantity that you might have already seen
+[04:10] is this notion of an advantage,
+[04:12] which kind of estimates how useful it is
+[04:14] to take a particular action A,
+[04:16] then follow the policy at the current time step.
+[04:20] So to kind of understand this, we kind of denote this,
+[04:26] we define the advantage as the difference
+[04:27] between the key value and the value as seen on the bottom.
+[04:34] So to kind of explore how you can learn a Q function,
+[04:39] we're going to go back to this tabular grid world environment that we've been looking at,
+[04:43] and kind of see how we can learn a Q function through dynamic programming.
+[04:47] So in class, you might have seen this Bellman equation as seen on this slide here,
+[04:54] which is defined as the expected reward to go,
+[04:58] where we look at the transition dynamics from a current state
+[05:02] st multiplied by the reward of the current time step
+[05:06] when we take a particular action as well as
+[05:10] added to the max of the q value at the next state.
+[05:15] We can then convert this Bellman equation,
+[05:17] which gives you the optimal q function
+[05:20] into an iterative learning process,
+[05:22] where we are going to define our q function at each time
+[05:26] step as iteratively starting from the q time step
+[05:31] at the previous time step and doing this same maximization
+[05:34] procedure.
+[05:35] So you'll start off with maybe an empty grid world,
+[05:39] which is where your value function or Q function here
+[05:42] is starting off at zeros at all steps.
+[05:45] And then you'll iteratively, starting from your terminal
+[05:48] states, propagate reward from your terminal states
+[05:51] back to all states within your grid world.
+[05:54] So we'll see pictorially how that will happen.
+[05:56] But this is like an iterative process
+[05:58] that allows you to propagate value from any state
+[06:01] to any terminal state to all states within your grid world.
+[06:05] This is kind of the foundation of TD learning,
+[06:09] or Q learning in general, and is how we'll sort of visualize
+[06:13] this in the next couple of slides.
+[06:16] So in this grid world environment
+[06:18] that we're going to look at, we're
+[06:20] going to have, again, this robot that's
+[06:22] in this toy environment where it can have five different actions
+[06:25] that it can take at every step.
+[06:27] It can either stay in this current spot, move left,
+[06:30] move right, move up, or move down.
+[06:33] And we're going to be rewarding it
+[06:36] if it lands in the top right square,
+[06:38] and penalizing it with a negative value
+[06:41] if it lands in the square in the middle up here.
+[06:45] Additionally, we have this notion of a discount factor
+[06:48] to allow us to encourage the robot
+[06:54] to reach the goal state as quickly as it can,
+[06:57] and not do spurious exploration.
+[07:01] So we'll start off with the Q value function defined
+[07:05] as the right here, where for every state,
+[07:08] it's essentially going to be 0, except for the terminal states
+[07:11] on the top right hand side, where for the top right corner,
+[07:15] it is plus 1 because it gets a plus 1 reward when
+[07:19] you terminate there, and negative 1 for this lava square.
+[07:23] And we can then run this propagation for the q value
+[07:29] over multiple iterations.
+[07:31] And what we'll see is that in time step two,
+[07:34] the sort of states very close to the top right
+[07:38] seem to now get q values due to the propagation.
+[07:42] And eventually, over multiple iterations,
+[07:44] we're able to fill up the grid, leading us
+[07:47] to stable convergence over a q function.
+[07:50] So what is the difference between the Bauman equation
+[07:54] and this equation?
+[07:56] Yeah, that's a really good point.
+[07:58] So let me go back to where I defined that.
+[08:01] Sorry.
+[08:03] So the Bauman equation here, as you can see on the top,
+[08:06] has no subscript denoting what iteration
+[08:10] you're updating the policy.
+[08:13] And all it's saying is that for the optimal policy,
+[08:17] this relation will hold.
+[08:19] And then kind of a natural derivation from there is that you can kind of do this iteratively
+[08:26] where you start from your terminal states which already have like a given reward and
+[08:32] you know what that would sort of be and propagate information from that point to then learn
+[08:38] the true Q function at every single time, every single state and action in your state
+[08:44] space.
+[08:46] So this is now going to have a subscript K plus one or K that represents what iteration
+[08:51] you're going to be looking at for each step.
+[08:55] I guess the question or clarification was which one of these is like Monte Carlo or
+[09:02] dynamic programming?
+[09:04] So right now we're going to be looking at a dynamic programming algorithm.
+[09:08] And a quick way to sanity check that or get a heuristic sense of that is that if you see
+[09:13] the queue function on both sides of your update, that will generally be a dynamic programming
+[09:19] style of algorithm. Whereas for a Monte Carlo, you will sort of see strictly only rewards,
+[09:26] at least for the queue learning updates and value function updates.
+[09:31] But right now we're looking at a dynamic programming algorithm, and that is why we
+[09:36] kind of start from these terminal states, as we see here on the right, and we then propagate value
+[09:42] to all states within our grid.
+[09:46] I'll start off by saying that is the state space here
+[09:49] kind of clear?
+[09:50] OK.
+[09:51] And the actions are going up, down, left, right, and stay.
+[09:56] So these are just denoting each of the five.
+[10:00] direction. So the Q value for being at this state and going up is the top value
+[10:06] and going left is the value on the left there.
+[10:10] The initial state of the Q function?
+[10:15] No, it's not something that I've made up. So generally, oh sorry I haven't defined
+[10:25] this here, but q0 is defined as all zeros for all states in your tabular setting. So
+[10:33] you generally typically initialize your q function as zeros. And then q1 is just a single
+[10:37] update using the equation above. And the reason that for these states, the reward is plus
+[10:45] one and minus one is because these are terminal states. And then from any action that you
+[10:50] take out these states will result in the reward.
+[10:55] And then, so this is iteration one.
+[10:58] And from there, we just do the dynamic programming update
+[11:01] as seen on the top.
+[11:02] And we see that the value essentially propagates
+[11:04] from the top state to any other state in our grid world.
+[11:08] All righty.
+[11:09] So in the class, we've been discussing
+[11:15] notation is something that you probably are maybe
+[11:17] getting overwhelmed with.
+[11:19] So I want to maybe clarify a few different quantities
+[11:22] that you might have seen and talk about how
+[11:24] it relates to the current grid worlds that we've been
+[11:26] exploring.
+[11:28] So the top left here, which is v of s,
+[11:32] is going to be the value function that
+[11:34] is unconditional on the actions.
+[11:38] And you can see that for every state,
+[11:39] we assign it a value.
+[11:42] And we see that from the top right corner, which
+[11:45] is the place where you get a reward,
+[11:48] you essentially get a reward of plus 1.
+[11:51] And the discounting of 0.9 then applies for every state
+[11:54] that is far away from it.
+[11:57] So you can see that if you're one step away,
+[11:59] you have a value of 0.9.
+[12:02] If you're two steps, it would be 0.81, so on and so forth,
+[12:05] until you complete the full grid.
+[12:07] Except for the lava state, you get a minus 1 reward
+[12:12] for terminating.
+[12:13] Additionally, there is the q star,
+[12:17] which is the center thing that we were just looking at.
+[12:19] And this is, you can either get this through convergence
+[12:22] of the algorithm that we were just describing,
+[12:25] or you can also calculate it analytically.
+[12:29] Finally, there is the policy,
+[12:31] and the policy is just going to be a deterministic function.
+[12:38] That's primarily because for any MDP,
+[12:42] without any partially observability,
+[12:44] the policy is gonna be a deterministic function
+[12:46] that is defined as strictly the arc max of the Q function.
+[12:50] And as you can see here, it typically
+[12:52] has a path towards the goal.
+[12:55] And it's generally the shortest path for any state
+[12:57] in your grid world.
+[12:59] So these are all the optimal value, Q value, and policies.
+[13:05] So I think for me, looking at this,
+[13:08] I think the policy is pretty much all I need.
+[13:10] So what are the different advantages?
+[13:15] Yeah, that's a good question.
+[13:17] So you're saying that, OK, maybe these things seem really
+[13:21] extra.
+[13:21] I don't need to actually learn them.
+[13:23] If I learn the policy, I'm going to be all good.
+[13:26] That's a great question and probably
+[13:30] worth thinking a little bit about.
+[13:32] So what you can think about is that in this tabular domain,
+[13:35] the way that we've extracted the policy
+[13:38] is just by doing it argmax over a Q function.
+[13:42] So we needed the Q function to help us determine
+[13:45] like what are the values throughout the entire state
+[13:47] space, and you were able to extract the policy from it.
+[13:52] There are also approaches that only utilized policy,
+[13:55] such as policy grading objectives,
+[13:57] which you might have explored in the first couple of classes.
+[14:01] But they do experience some amount of variance issues
+[14:04] in your environment.
+[14:05] We'll talk a little bit about this
+[14:07] when we go to discuss the differences between Monte
+[14:09] Carlo and TD.
+[14:11] But essentially, once your environment
+[14:13] ends up having a lot of variance,
+[14:15] either in terms of the reward or the transition dynamics,
+[14:21] that results in policy gradient methods or Monte Carlo based
+[14:25] methods to suffer a little bit, because there's
+[14:27] very high variance in your environment.
+[14:29] So a QValue function can allow you
+[14:31] to trade off the variance for bias,
+[14:34] and is maybe another way to deal with those specific environment
+[14:38] configurations.
+[14:39] So there are trade-offs to learning each of them,
+[14:41] and certain environment configurations
+[14:44] allow you to learn a Q function better than others.
+[14:47] So those were the optimal value, Q value, and policies.
+[14:52] Additionally, as I discussed before,
+[14:54] there's also a notion of an advantage,
+[14:55] which gives us an estimate of how good a particular action
+[14:59] is relative to the average action in the action
+[15:04] that your policy would essentially take.
+[15:06] So for the optimal policy, the advantage
+[15:09] should always be negative.
+[15:11] And the reason for that is that your policy is the optimal policy,
+[15:16] so there's no action that's better than it.
+[15:18] And you can see this in the grid world on the right,
+[15:21] where there are actions that are in red that go towards the lava
+[15:25] state, for example, that are negative in nature.
+[15:27] And all of the actions that are from the policy
+[15:30] are all going to have zero advantage,
+[15:32] because they're equivalent.
+[15:34] So yes, the advantage is zero for actions
+[15:37] from our current policy.
+[15:38] But for actions that are not from the optimal policy,
+[15:42] they're going to be negative.
+[15:44] So that is why for every action that the optimal policy takes
+[15:47] in the grid world on the top right,
+[15:49] the advantage is going to be zero.
+[15:51] But for all other actions, the advantage will be negative
+[15:54] because they can be worse performing
+[15:56] than the optimal policy.
+[15:57] Because there could be, for example, two actions that
+[15:59] lead to similar values, which I think was an example.
+[16:05] I think in the state on 0, 0.
+[16:12] So you can either go up or to the right from the state,
+[16:15] and the advantage for both of them
+[16:16] will be 0 because they match to the optimal policy.
+[16:20] But the optimal policy is deterministic,
+[16:21] so you'll end up picking one of them as your policy.
+[16:25] So far, we've been looking at the optimal policy,
+[16:29] but what would it look like for your current policy
+[16:31] or suboptimal one?
+[16:34] So here I'm going to show again q star of SA
+[16:38] and pi of A given S and q pi of SA and pi of A given S.
+[16:45] So as you can see, this is not a deterministic policy
+[16:48] on the bottom.
+[16:49] And in many cases, actually does not
+[16:51] lead you to the right set of actions to take,
+[16:57] sometimes even leading to the lava state, for example.
+[17:00] And we can see that here the q function that's associated
+[17:02] with it is also different from the optimal Q function.
+[17:07] So you can learn a critic or Q function
+[17:12] that is conditioned on a policy that tells you
+[17:15] how close am I to the optimal policy
+[17:17] and how can I improve using that.
+[17:19] So if I wanted to learn an actor critic style algorithm,
+[17:22] for example, I could use this critic that's
+[17:25] conditioned on a particular policy
+[17:28] to tell me what are actions that might be better than the ones
+[17:31] that I'm taking and use that to update the policy
+[17:33] to then be like to do one step of improvement.
+[17:38] Q star on the other hand has been converged.
+[17:41] So the optimal policy can no longer
+[17:43] be updated because of that.
+[17:45] This is just to kind of give you a sense of what
+[17:48] the different notation sort of means.
+[17:50] So Q pi just relates to the current policy,
+[17:53] whereas Q star is the optimal one.
+[17:56] If you guys would like to play around with some
+[17:58] of these tabular environments, feel
+[18:00] you feel free to do so through the colab
+[18:02] in the PDF that I shared.
+[18:04] We've been talking a little bit
+[18:05] about these tabular environments,
+[18:08] and it's great to play around with these grid roles
+[18:11] and see how values and stuff propagate,
+[18:13] but would something like this actually scale?
+[18:16] And unfortunately, it doesn't seem to be the case
+[18:19] because a tabular value function,
+[18:21] as your state or action space grows,
+[18:23] will have thousands or millions of rows,
+[18:26] and it will be really hard to learn that.
+[18:28] Additionally, if you instead learn a parametric value function
+[18:32] through like a neural network or something,
+[18:34] you can allow for a kind of generalization
+[18:37] to occur in a better way.
+[18:39] So for example, if you have two states
+[18:41] that are close to each other, either in a semantic sense
+[18:44] or in a literal sense, you would hope
+[18:46] that their Q values are also very similar to each other.
+[18:49] And this is like a property of smoothness
+[18:50] that you would get from the underlying representation
+[18:52] that you've learned.
+[18:54] And what we'll look at next is how
+[18:57] to use regression techniques to learn a value function
+[19:00] with a neural network in both continuous and discrete
+[19:03] environments.
+[19:04] So we'll go back to look at these sort of figures
+[19:07] on the right hand side, where the first figure here
+[19:10] is the value function that is not conditional on state.
+[19:14] And this takes in as input the state
+[19:16] and outputs a scalar, which is v pi of s.
+[19:20] Additionally, there is now two types of Q functions
+[19:23] that you'll look at.
+[19:25] One is a continuous Q function, which takes in both a state
+[19:28] and an action and outputs a scalar,
+[19:32] as well as a discrete value function,
+[19:33] which outputs for a given state a vector for all possible actions
+[19:39] that you essentially have.
+[19:40] To be fair, you could also use the left representation
+[19:43] to learn the discrete Q value.
+[19:46] But generally, it's advisable to do this,
+[19:49] as long as your discrete space is tractable,
+[19:52] because you have the ability to enumerate all actions in your space.
+[19:57] Yeah, so there's a discrete queue function and a
+[20:00] continuous Q function, but for the value function,
+[20:03] it's kind of irrelevant to the action-like space.
+[20:06] So there's only one general parameterization
+[20:08] people use there.
+[20:10] So for the discrete Q function, what you can actually do
+[20:15] is that you can predict the action, sorry,
+[20:17] predict the Q value for all actions in your space.
+[20:21] And then you can choose the particular one
+[20:23] that you'd want to use.
+[20:25] For example, let's say that there are four actions
+[20:27] like in the grid world that we had,
+[20:28] like if you had five actions, you can predict the Q value
+[20:31] for like up, down, left, right, and stay.
+[20:34] Whereas for a continuous space,
+[20:36] it would be like really hard to enumerate all possible actions.
+[20:39] So you generally take that as input instead.
+[20:41] So in a continuous space, you typically condition
+[20:44] on a action and output a scalar.
+[20:49] And when you do like an expectation calculation here,
+[20:53] you typically sample actions from your policy
+[20:55] in order to do so.
+[20:57] We have this robotic policy, and you can see that we are predicting values for it at every single state.
+[21:06] Whereas for a discrete case, you can output a value for each bin and then enumerate over all of them when you take an expectation.
+[21:15] So an advantage of doing the bottom case is that if you're doing an expectation, you can enumerate all actions,
+[21:20] and you'll get an exact estimate of your expectation, whereas on top it's just a sample-based estimate.
+[21:27] All righty, so let's dive a little bit into kind of how to actually do Q learning as a regression problem.
+[21:35] And I'll kind of use the whiteboard on the right here.
+[21:39] So we're going to be working with basically v pi of s, and you can do a similar derivation for q of s as well.
+[21:49] This is adapted from the Sutton and Bartow textbook.
+[21:53] So our value, as we've discussed,
+[21:57] is going to be conditioned on a particular state,
+[22:01] and it can be modeled or it represents
+[22:03] the expected return to go from that particular state.
+[22:08] So we're going to then write it down as an expectation under
+[22:12] our policy pi of the return,
+[22:16] rt conditioned on our state s.
+[22:23] So the return can be now kind of expanded a little bit
+[22:27] to be equivalent to the sum of discounted rewards.
+[22:30] So we're going to quickly do that.
+[22:46] And this here is going to be, sorry,
+[22:55] I need to take into account k here.
+[23:01] Gamma to the k st plus k and a t plus k given st equals s.
+[23:14] So what this is essentially saying is that from our current point
+[23:18] in time, we're going to look at all of the rewards going forward,
+[23:22] discount them by our discount factor,
+[23:24] which is exponentiated according to how many time steps you are
+[23:29] away from our current state, and look
+[23:31] at what the summation of that would essentially be.
+[23:34] This, as you asked about, is the Monte Carlo estimate
+[23:38] of our value function.
+[23:41] and it's denoted as a sum.
+[23:45] So we can do now some algebra to convert this
+[23:48] into a one-step TD estimate.
+[23:51] And the way that we're going to do that
+[23:52] is we're going to take this reward out of the summation
+[23:57] here and kind of use it to go back to the value function
+[24:01] definition that we'd had above.
+[24:04] So the first thing that I'll do is that I'll remove R of STAT
+[24:10] when k equals 0, and then also apply the discounting here.
+[24:17] We're going to keep the summation again from k equals 0
+[24:20] to infinity.
+[24:21] And now we're going to have one step of,
+[24:28] we're going to have the summation again.
+[24:40] OK.
+[24:47] So this part on the right hand side
+[24:50] is just going to be an expansion.
+[24:53] Sorry.
+[24:53] This line here is just an expansion of the line above.
+[24:56] We've just done some algebra so we can get it into a form
+[24:59] similar to the MC definition that we have written above.
+[25:04] And what you kind of notice here is
+[25:06] that this looks a lot like a value function.
+[25:09] But now, instead of at the current state,
+[25:11] it is going to be at the next state.
+[25:13] So we can now write this as sort of the following.
+[25:23] P of st plus 1 given st equals s.
+[25:32] And by doing so, we have now arrived at our td function.
+[25:39] So you might be asking, what is the difference
+[25:42] between doing a Monte Carlo value estimate
+[25:46] versus doing a TD estimate?
+[25:48] And the main distinction here is that we're
+[25:52] going to be representing the Monte Carlo estimate
+[25:56] as the discounted sum of returns over our entire trajectory.
+[26:00] So this is going to have no bias.
+[26:03] But instead here, when we look at the TD estimate,
+[26:06] we're going to actually substitute our value function
+[26:08] back in.
+[26:09] And this is going to introduce some amount of bias,
+[26:11] because our value function here can be inaccurate.
+[26:15] But it will reduce our variance, because we're
+[26:17] going to reduce the horizon of our trajectory.
+[26:19] So we're going from a horizon of each, which
+[26:22] can be very, very large for a lot of problems,
+[26:24] to just the horizon of 1.
+[26:26] And this will reduce our variance significantly
+[26:28] over the horizon.
+[26:31] So that is the TD learning estimate
+[26:34] that we've described here.
+[26:37] So notice here that k equals 0.
+[26:41] So if I break up the summation into,
+[26:48] let me just add this as a step below.
+[26:54] So if I look at the case where k equals 0,
+[26:57] it's going to be r of st plus at plus the summation
+[27:05] from k equals 1 to infinity of gamma to the k r of st plus k.
+[27:22] At plus k, all given st equals s.
+[27:30] So that is how we remove that term.
+[27:32] And you can just do some minor algebra
+[27:34] to convert it from this step to the one on top.
+[27:37] So I'm going to quickly erase this,
+[27:39] because I also want to talk about what an n-step return looks
+[27:41] like.
+[27:44] So right now, what we did is that we only expanded this once.
+[27:48] But we can also do this expansion n times.
+[27:51] And what this will allow us to do
+[27:53] is to trade off between the bias and the variance.
+[27:57] So the bias comes, again, from the value function
+[28:00] parameterization.
+[28:01] And the variance comes from the horizon
+[28:03] of your trajectory, essentially.
+[28:05] Because as your reward function might be noisy
+[28:09] or your transition dynamics might be noisy,
+[28:12] you introduce a little bit of variance
+[28:13] amongst all of the trajectories that you roll out.
+[28:16] So let's look at what that would sort of be.
+[28:21] I'm just going to quickly grab my iPad
+[28:22] so I don't make a notation mistake.
+[28:30] .
+[28:59] So basically what we've done here
+[29:00] is that we've done k steps of rolling out
+[29:04] using the same expansion that we did for one step.
+[29:07] And now our value function is discounted by k steps
+[29:12] instead of one step.
+[29:14] And we are now turning off between the Monte Carlo
+[29:18] rollout, which is going to be the full discounted sum
+[29:22] of rewards, as well as this value function estimate
+[29:25] that we do, allowing us to effectively trade off
+[29:27] between TD and Monte Carlo.
+[29:32] So let's take a look at how this would look
+[29:34] in a visualization.
+[29:37] So I'll put both of these up on the slides
+[29:38] so we can compare one by one.
+[29:41] But if you look at the left-hand side,
+[29:43] like what we're essentially doing
+[29:44] is that from a particular state,
+[29:46] we're gonna let our policy roll out
+[29:48] until it reaches a terminal state.
+[29:51] And we're gonna collect multiple of these rollouts
+[29:53] to do essentially an update
+[29:55] by collecting these rollouts,
+[29:56] averaging the reward amongst them to the reward to go
+[30:00] amongst them to calculate this value function estimate.
+[30:02] And that can have a lot of variance
+[30:04] because at every action, you introduce
+[30:07] this amount of noise from your transition dynamics
+[30:09] function or the reward.
+[30:12] In contrast with this TD backup,
+[30:14] we're only going to do one step of unrolling.
+[30:17] But we're going to then use the value function estimate
+[30:20] at the next state to then reduce the variance of our estimate.
+[30:25] But again, because our value function can be inaccurate,
+[30:28] that leads to potential issues with bias.
+[30:32] And both of these have some amount of trade-off.
+[30:35] Yeah, so for tabular settings, both of these approaches
+[30:38] should converge to the same resulting equation.
+[30:42] But when you go beyond that, they
+[30:44] don't seem to converge to the same thing.
+[30:50] And again, we're looking at the end step returns here as well,
+[30:54] where we're going to allow the TD target
+[30:56] to look n steps in the future before being applied.
+[30:59] So we could then trade off between the bias and variance
+[31:02] here.
+[31:06] And yeah, you can look at this table
+[31:08] here to kind of look at what the trade off of each of these
+[31:11] would be, where the bootstrap depth of TD
+[31:14] is going to be one step.
+[31:15] For n steps, it's going to be n.
+[31:17] And for Monte Carlo, it's going to be the full episode.
+[31:20] The bias for something like TD is going to be high,
+[31:24] whereas for n steps, it's going to be somewhere
+[31:25] in the middle depending on how large your K is.
+[31:28] And for Monte Carlo, you're not going to have any bias at all.
+[31:31] And then the variance would be sort of the reverse of this,
+[31:34] where TD has lower variance with n-stops return
+[31:38] being somewhere again in the middle,
+[31:40] and Monte Carlo having high variance.
+[31:43] Again, this also depends heavily on the environment
+[31:45] that you're in.
+[31:46] So for example, in language, Monte Carlo rollouts
+[31:49] are actually the way that a lot of people do things,
+[31:51] because in many cases, your environment dynamics
+[31:53] are almost perfect, and your reward signal,
+[31:56] especially in domains like math or code reasoning,
+[31:58] are going to be perfect as well.
+[32:00] So you don't have to worry about things like variance
+[32:02] of your dynamics.
+[32:04] But if you go to things like maybe agentic domains
+[32:06] or robotic domains, a lot of these factors
+[32:08] come back into play.
+[32:10] One other thing that dynamic programming gives you
+[32:13] is this notion of stitching.
+[32:15] And if we look at this maze environment
+[32:18] on the left-hand side, you can kind of see an example
+[32:21] of why this might be powerful.
+[32:23] So let's say that we've collected through our policy
+[32:26] two different trajectories, one that goes from A to B
+[32:30] and another that goes from C to D.
+[32:33] Through this one step of dynamic programming,
+[32:36] what you will see is that you can actually
+[32:38] find the optimal path from A to D because of the fact
+[32:42] that at every step you're looking like one step before it.
+[32:46] And you can kind of stitch these trajectories together
+[32:49] to form what the optimal path would be to the goal.
+[32:52] So this kind of allows you to get better coverage
+[32:55] of your space and allows these algorithms
+[32:57] to potentially be somewhat more efficient.
+[33:01] Any questions about this?
+[33:08] Okay, if not, then let's talk a little bit more
+[33:13] about some of the practical design details
+[33:15] that are needed to sort of get key learning
+[33:17] to sort of stabilize.
+[33:20] The first thing that we'll quickly talk about
+[33:22] is this notion of a semi-gradient or target network.
+[33:26] And we're now going to look back at our Q value estimate
+[33:30] that we've been looking at so far,
+[33:31] where we define it as the reward at the current time
+[33:34] step plus the discounted Q value at the next time step,
+[33:39] where we look at the max over all actions.
+[33:44] So one thing that what you'll see here
+[33:46] is that the Q function on the left
+[33:48] is going to be the same as the Q function on the right.
+[33:51] But this will make optimization very difficult,
+[33:54] especially if you propagate gradients through it.
+[33:57] So one kind of trick that people do use
+[34:00] is this notion of a semi-gradient,
+[34:02] which allows you to sort of freeze your target network
+[34:05] or not pass any gradients to it
+[34:06] to make optimization a little bit more stable.
+[34:10] And that's defined as this equation,
+[34:12] the second equation that I defined here.
+[34:16] Additionally, to further make things a little bit more stable,
+[34:19] people add in this notion of a target network,
+[34:22] which delays the updates of the right-hand side
+[34:25] to allow your Q function to regress to a more stable target.
+[34:29] And there are two types of updates
+[34:31] that people kind of use in this space.
+[34:33] One is this notion of a hard target update,
+[34:36] where at a fixed frequency, you allow the model
+[34:39] to essentially update to the most recent model
+[34:42] that you've used.
+[34:43] Additionally, you can also use this notion
+[34:45] of a soft target update or kind of an EMA
+[34:48] or poly-act style averaging technique,
+[34:50] which allows you to smoothly interpolate
+[34:52] between sort of the Q functions that you've seen so far
+[34:55] with a decay parameter.
+[34:57] In practice, people, I think, try to use the one on the right.
+[35:01] The both of them kind of empirically
+[35:02] have been seen to work somewhat well.
+[35:05] And the reason that you kind of want to do this
+[35:07] is that you want to make sure that when you're doing
+[35:09] some amount of regression, your value function
+[35:12] is a really stable target to kind of like approach.
+[35:16] And some of these things, like removing the gradient
+[35:19] on the right-hand side, as well as introducing a target network,
+[35:23] makes the learning problem a lot easier.
+[35:26] There are things that you'd have to consider
+[35:28] in terms of how frequently you update your target network
+[35:30] and things like that.
+[35:32] But for most cases, people have stabilized this
+[35:36] as a hyperparameter to around 0.99, for example,
+[35:39] for the poly-eca averaging.
+[35:42] Typically, when you're learning a Q function,
+[35:46] you would learn this through a regression style of technique,
+[35:49] which would look something like this.
+[35:51] So I'm just going to, again, do the value function update
+[35:57] to match what we have there.
+[36:12] So on this side here, this is going to basically
+[36:22] be our loss quantity.
+[36:28] This is essentially just for a single sample estimate
+[36:30] what our loss would be.
+[36:32] And basically, we have a learned network
+[36:34] on both sides of our MSE, which will be very unstable to basically
+[36:38] learn from.
+[36:39] What a stop gradient essentially does
+[36:41] is that it prevents you from passing gradients
+[36:43] to the right-hand side.
+[36:45] So your target is going to be fixed when you can't pass any
+[36:47] gradients to it, but you can pass gradients
+[36:49] through your network on the left-hand side.
+[36:52] So in this case, when you do the semi-gradient trick,
+[36:56] it's going to keep the same set of parameters
+[36:58] but not pass gradients through it.
+[37:00] But the target network is in a completely different set
+[37:02] of parameters that is independent of the parameters
+[37:05] that you've learned.
+[37:06] And you then update them through this poly-ac averaging,
+[37:10] which I was showing here.
+[37:13] So you have these sets of weights, W prime.
+[37:16] And W is maybe the weights of your current network.
+[37:20] And every so often for a hard target update,
+[37:22] you would update them.
+[37:24] Or for your Poliak averaging, you would update them
+[37:27] at every step, but with this soft ratio averaging.
+[37:31] This one here?
+[37:34] Yes, so this would be exactly the term
+[37:36] that we were looking at here as our target.
+[37:40] So this is our, OK, let me be a little bit more precise.
+[37:45] So let's say we have a target value, which
+[37:48] looks as our reward at our current time step,
+[37:53] plus the discounted value at our next time step.
+[38:00] So this is kind of the one step TD approach
+[38:03] that we're taking there.
+[38:05] And then our loss would look something like this.
+[38:09] It's our value at our current time step minus y
+[38:14] as an MSE stall loss.
+[38:17] So this is what the right hand side represents.
+[38:19] This is like the TDE loss here.
+[38:25] All righty.
+[38:26] So we're not done yet in terms of how
+[38:28] to fix the gradients or making this a little bit more stable,
+[38:31] unfortunately.
+[38:32] There are a few other types of techniques people
+[38:33] have used to kind of make this converge a little bit better.
+[38:38] The first is gradient clipping, which you might have seen
+[38:40] in things when you've trained networks in the past,
+[38:43] where if you have a gradient that's too large, which
+[38:46] unfortunately comes a lot of the time when you do updates
+[38:48] like TD, you want to clip them a little bit
+[38:50] to allow you to approach the, to do optimization
+[38:53] a little bit more stably.
+[38:55] And here you can see kind of in this lost landscape,
+[38:58] for example, on the left, if you don't do gradient clipping,
+[39:00] you kind of go around the optimal parameter space.
+[39:05] Whereas if you do some integrating clipping,
+[39:07] you can kind of smoothly approach it.
+[39:10] Additionally, you can use objectives other than MSC
+[39:14] to kind of make this a little bit better.
+[39:16] And one standard thing people have used
+[39:18] is this notion of a Huber loss, which
+[39:20] is like an interpolation between an L1 and L2 loss,
+[39:25] where it allows you to not be affected by outliers
+[39:29] through the L1 loss, which is this one in green.
+[39:33] But then when you get close to the right answer
+[39:38] or the right value, you allow for an L2 loss
+[39:42] to kind of kick in and get you closer and closer
+[39:45] to the target value.
+[39:47] So this is the interpolation that you're essentially doing
+[39:49] by this.
+[39:51] There are other things that people have done,
+[39:53] but these are some standard things
+[39:54] that people have found to help with learning value functions.
+[39:58] Okay, now let's get to...
+[40:00] replay buffers.
+[40:01] So one thing that you might have seen in lecture
+[40:05] either today or last week
+[40:06] was this notion of a replay buffer,
+[40:08] which is a memory structure that you can use
+[40:10] to store past experiences
+[40:12] that have been seen by an agent.
+[40:14] And the way that we like parameterized this
+[40:16] is kind of in this buffer like format right here
+[40:19] where we have these tuples of state, action,
+[40:22] rewards, and next states.
+[40:24] And we store them individually as transitions
+[40:27] instead of trajectories as a whole.
+[40:30] And the reason that we want to do it that way is that it allows us to like break down the temporal correlations of our data set
+[40:38] and also allows to prevent recency bias.
+[40:42] So there are two things that kind of come into play.
+[40:45] So the temporal correlations come from the fact that at every time step we sample transitions rather than trajectories.
+[40:52] And this can be across trajectories as well.
+[40:55] So I can sample any set of indices across my entire data set, and they can be from trajectories
+[41:01] one through n, which are the max number of trajectories I have in the data set.
+[41:07] Additionally, by having this buffer of past trajectories that I've visited, I can avoid
+[41:12] recency bias by making sure that I don't overfit to my current policy, because one thing
+[41:18] that QFUNCTIONS benefit from is having a lot of coverage in the space, and this allows
+[41:23] you to not narrow down the distribution by your current policy.
+[41:29] All of these kind of lead to better sample efficiency when you want to learn Q functions
+[41:34] and it allows the agent to kind of reuse this experience in an effective way.
+[41:38] Yeah, this is just going to denote that your replay buffer can sometimes have a max size
+[41:43] depending on kind of how much capacity you have.
+[41:47] Typically this is not a concern, but if you do, you might want to either re-weigh or throw
+[41:52] out parts of your buffer as needed.
+[41:55] I think people have explored both RNN and even transformer-based architectures.
+[42:00] There are works like Decision Transformer, for example, that do conditioning on long
+[42:05] horizons to predict both actions and values and things like that.
+[42:09] And they all have different amounts of trade-offs.
+[42:12] For learning critics or Q functions, it's definitely very feasible to do so.
+[42:17] For policies in language, for example, we do this by default.
+[42:21] But in other places like robotics where you might have temporal correlations in your data,
+[42:27] learning with history might be actually a more nuanced topic and can actually lead to
+[42:31] more design decisions needing to be made to do this more carefully.
+[42:35] But yeah, it's definitely an interesting area to consider of like, how can I keep in history
+[42:40] like all of the states and actions that I've seen so far?
+[42:43] Or maybe even from previous trials and things like that.
+[42:46] I now want to quickly chat about Q-learning over estimation.
+[42:51] So this is going to follow a derivation from using function approximation from RL.
+[42:57] And again, we're going to look at again the Q-learning as like Bellman or TD backup as
+[43:06] seen on the top.
+[43:08] And one thing that you might notice here is that we have this like max operation on the
+[43:12] right hand side.
+[43:15] And what happens essentially if we have some noise in our Q function when we try to learn
+[43:20] it in this way?
+[43:22] And this is what we're basically going to look at.
+[43:25] So essentially when we are like parameterizing this Q function as a neural network, there
+[43:30] can be noise in the estimation that we kind of incur.
+[43:34] And we're going to denote our Q function currently as approximate, which is like the learned
+[43:41] and parametrization.
+[43:43] And qTarget here is the optimal q function
+[43:45] or the true underlying q function.
+[43:48] And we're now also going to introduce this y parameter
+[43:52] here that denotes some amount of noise that
+[43:54] might be present due to things like modeling errors.
+[43:59] And what we'll see is that if there
+[44:02] is noise on the right-hand side when
+[44:04] we're trying to predict the target,
+[44:06] this actually transfers pretty badly to the left-hand side.
+[44:10] So what we're actually looking at here on the left hand side
+[44:13] is what would the q values look like after one step of iteration?
+[44:19] And how does that differ from the true target value?
+[44:22] So q approx of s prime a hat is going to be basically
+[44:27] what we see on the right hand side there.
+[44:31] And q target is what the true value would be.
+[44:35] And what we're going to see here is
+[44:37] that if we kind of define even a noise that is a zero mean,
+[44:42] like eventually the noise on the left-hand side,
+[44:45] which is going to be after one step of update,
+[44:47] will have like a positive mean, leading to our Q values
+[44:50] to be sort of overestimated.
+[44:52] So this results in us having to kind of deal
+[44:54] with this overestimation issue when we're trying
+[44:56] to lure our critics.
+[44:59] I think one thing that I mentioned here
+[45:00] is that we're going to do a maximization over actions.
+[45:07] There could be issues, for example, with sampling as well.
+[45:13] Actually, I don't think that's necessarily the case,
+[45:16] because your true target value over all actions
+[45:21] might be actually higher in that case
+[45:24] than if you only look at a subset of your total actions.
+[45:29] So in that case, then this property
+[45:31] would not necessarily be an issue.
+[45:34] I think the main concern actually just
+[45:36] comes from modeling errors.
+[45:37] Because in some cases, you might actually
+[45:39] overestimate your Q value on the right.
+[45:41] And once you do multiple rounds of dynamic programming,
+[45:44] this error will sort of propagate
+[45:45] through your entire state space and will kind of compound,
+[45:50] essentially.
+[45:51] Let me clarify a little bit.
+[45:53] What I mean here by an error or an overestimation
+[45:56] is actually in the Q function and not in the actions
+[45:59] that were taken.
+[46:00] Let's assume that we can enumerate all actions
+[46:02] where in the discrete space that we're working in.
+[46:06] and we look at the value for each of them.
+[46:08] What the failure case I'm describing here
+[46:10] is what the difference is between the Q function
+[46:14] that we're learning versus the true or optimal Q function,
+[46:18] or Q star.
+[46:19] And what can happen is that your Q function can
+[46:22] be incorrectly modeled.
+[46:24] Maybe due to some noise, it's higher than what
+[46:26] the true target actually is.
+[46:28] And what I'm saying is that even if that noise has zero mean,
+[46:31] when you do these dynamic programming updates,
+[46:34] it propagates to the left-hand side
+[46:36] and allows you to essentially get non-zero mean noise
+[46:40] that's being added due to this max operation.
+[46:43] And this essentially propagates through your entire
+[46:45] state space and makes your Q value sort of blow up,
+[46:48] resulting in this sort of overestimation.
+[46:51] Actually, I was gonna go through this a little bit later,
+[46:53] but we can talk about it now.
+[46:54] So imagine that this is our state space.
+[46:57] Sorry, there are a lot of columns in this figure.
+[47:01] And we can look at each step,
+[47:02] what the value estimate sort of looks like.
+[47:06] What I am showing in the second column here
+[47:09] is the difference in the estimate and the max value
+[47:14] the Q function can essentially have.
+[47:15] So you can look at the left-hand side
+[47:17] and it's essentially telling you what the max at the next time
+[47:19] step could essentially be.
+[47:21] And the third here kind of shows what the difference is
+[47:25] between the true value and the value that we want to learn.
+[47:29] And if you look at this red figure,
+[47:32] which is typical Q-learning style algorithms,
+[47:35] we can see that there's a huge error bar just because
+[47:38] of the fact that we're overestimating
+[47:40] what the true value can be and we're
+[47:42] propagating that through all of the states.
+[47:45] I'll talk about how we essentially fix this.
+[47:47] And one approach that people have taken
+[47:49] is this notion of critic ensembling,
+[47:52] where we want to estimate the epistemic uncertainty
+[47:56] of our Q function using an ensemble of networks.
+[48:00] And we can then use all of these ensemble of networks
+[48:04] and minimize over the ensemble to kind of get
+[48:07] an underestimate of what the key value should essentially be.
+[48:11] The reason that this sort of works
+[48:12] is that you can imagine that when you initialize your network,
+[48:15] they are initialized in different ways.
+[48:17] And kind of the errors that they will get across states
+[48:19] is also going to be very different.
+[48:21] So you can kind of reduce the uncertainty
+[48:24] or remove these modeling errors by ensembling
+[48:27] and then doing something like a min reduction over all of them.
+[48:30] And this has been shown to be effective in works like double-queue learning, which I'll
+[48:35] show in the next slide, as well as things like offline RL, which we'll talk about later,
+[48:40] where essentially you can kind of increase your ensemble size quite a lot.
+[48:45] And the distribution shift is actually mitigated because of like ensembling pretty heavily
+[48:49] and learning an underestimation of what the queue value should essentially be, removing
+[48:54] you from like getting an overestimation due to things like noise.
+[48:59] So the figure that I described essentially goes through exactly this, and this is from
+[49:05] the double Q-learning paper.
+[49:07] And what we see is that in the figure on the right, despite the red one, red curve here,
+[49:13] which is like standard Q-learning, having very large errors, just having an ensemble
+[49:17] size of two or doing double Q-learning allows you to kind of mitigate a lot of these overestimation
+[49:22] errors for Q-learning.
+[49:23] That makes things a lot more stable.
+[49:26] So for online Q-learning algorithms,
+[49:28] you can get away with just doing two.
+[49:30] And for most intents and purposes,
+[49:32] that works really well and beyond that kind of saturates.
+[49:35] But you can definitely try to increase that for things
+[49:37] like offline reinforcement learning,
+[49:39] where kind of the problem setting that you're
+[49:41] looking at there is that you have a static data set
+[49:43] that you're sort of working with.
+[49:45] And any errors that happen because you
+[49:47] leave the support of your current state or action
+[49:49] distribution allows your model to propagate
+[49:52] these errors even more.
+[49:54] So there, I think, being very careful
+[49:56] but the distribution that you're in kind of matters a lot.
+[49:58] And you can...
+[50:00] increase the ensemble size for approaches like EDAC or SACN, for example, that do this.
+[50:05] There are ways that have been looking at this in the context of language for reward modeling,
+[50:10] because in reward modeling, you're kind of going to face similar effects with maybe overestimation
+[50:15] potentially, and that reduces performance. So there have been papers that have come out that
+[50:19] just do things like LoRa or make sure that you share the network for a large portion of your
+[50:24] network. You share a lot of the layers of your network and have linear adapters or something
+[50:29] beyond that. And those are like parameter efficient ways to kind of learn something like this.

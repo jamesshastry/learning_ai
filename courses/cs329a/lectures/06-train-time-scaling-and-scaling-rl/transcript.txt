@@ -1,0 +1,1148 @@
+[00:00] Welcome everyone to sixth lecture for CS3 to 9A.
+[00:09] We'll today cover train time scaling or scaling RL.
+[00:13] So far we have gone through several topics related to test time scaling,
+[00:18] feedback using tools and code, and then also robust verification.
+[00:24] Today we will see how we can close the loop to improve the models even further.
+[00:30] Okay, so today's lecture, we will actually cover three papers.
+[00:34] The first paper will cover how can you boost the reasoning capabilities of the models with putting rationales in problems.
+[00:44] This paper is called Star. It was actually done by an author at Stanford.
+[00:50] The second paper we will cover is DeepSeq Math, which talks about mathematical reasoning and how that can be boosted in language models.
+[00:58] And then the third paper is more focused on reinforcement learning and how when you have to do reasoning with long reasoning chains, how can you stabilize that kind of reinforcement learning algorithms.
+[01:09] So to ground a lot of the, to motivate a lot of the papers that we'll present today, if you look at a benchmark called AMI.
+[01:20] So AMI is a benchmark which is on mathematical problems, which tests for mathematical reasoning.
+[01:28] It's very similar to say, it's more complex mathematical reasoning problems than say what was in a math benchmarks.
+[01:36] We used math benchmarks earlier this year, and then that one is already saturated and contaminated in most of the models.
+[01:44] Basically, most of the models have been trained on it, so we had to change the benchmark.
+[01:48] So this is AME 2024 and AME 2025, the benchmark that you use in homework one.
+[01:54] It's a recent benchmark that has mathematical reasoning problems.
+[01:59] And if you were to evaluate GPD 3.5, which is a 175 billion parameter model, you will get, or that's what it's believed to be, you'll get almost 5% accuracy.
+[02:10] But if you were to take DeepSeq math, which was using train time scaling on a 7B model, it gets 51.7% accuracy.
+[02:20] And with additional tricks, it's able to even get 60% accuracy.
+[02:24] And if you apply the third paper that I will talk about called DAPO on the QUINT32B model, you are able to get 50% accuracy.
+[02:35] So in the prior work or in the first lecture, we were saying that as we scale the number of parameters in the model, that's when the model capabilities go up, the model accuracy on benchmarks go up.
+[02:50] But what we are seeing in this particular slide is that you can achieve a pretty high performance on reasoning benchmarks with smaller models.
+[02:57] So how did these smaller models get really performant? How did they get really high accuracy?
+[03:02] So that's something that we will kind of explore in this particular lecture.
+[03:07] And some of the tricks that are being used to achieve this are called train time scaling.
+[03:14] So typically, if you try to do reinforcement learning on reasoning, it will not work well.
+[03:18] And a lot of the times, the reason it doesn't work well is because the implementation details are hard to get right.
+[03:25] So the key insights that we will study today are that if you have a model, earlier you were just training it on Internet.
+[03:34] So pre-training, the technique of model training was training the model on Internet.
+[03:40] If you allow the model to learn from their own outputs by filtering cleverly, you can improve the models even further.
+[03:46] hence the class is called self-improving AI agents
+[03:49] algorithm class.
+[03:51] And then the amount of compute you invest
+[03:54] in training the model on its own outputs
+[03:56] can substitute for the model parameters.
+[03:59] This also parallels some of the earlier efforts
+[04:01] where the amount of compute used in training
+[04:04] smaller models, if you could increase the amount of data,
+[04:07] has been shown to help improve certain benchmarks.
+[04:11] And then the third point is that when you're doing
+[04:13] reinforcement learning as opposed to supervised learning,
+[04:15] you have to really be careful about details of the implementation
+[04:19] because as you scale up those algorithms,
+[04:23] the small fixes can be extremely important.
+[04:25] So the three paradigms that I'm talking about here are pre-training,
+[04:29] which is basically you're training the model on Internet
+[04:32] that we have talked about in the first lecture,
+[04:35] and we're not covering that much in detail.
+[04:38] And then the next technique would be that fine-tuning,
+[04:41] which is how you get your chatbots,
+[04:42] where you're basically perhaps fine-tuning
+[04:44] or doing reinforcement learning with human feedback or RLAIF on preference data from humans.
+[04:51] And then the test time scaling, which was some of the techniques that were covered in previous lectures,
+[04:56] those are more techniques where you're basically doing some sort of, say, majority voting or inference time sampling
+[05:02] and then combining the outputs from how you sample from the model.
+[05:07] For example, in homework one, you are evaluating majority voting.
+[05:11] then you are evaluating some other techniques that combine and evaluate the errors in what the model is producing
+[05:18] and then using that to improve the model.
+[05:21] So test time scaling is mostly inference-based techniques.
+[05:24] Now, if you take what the model output filter after applying this test time scaling
+[05:29] and then use that to find even further, that's roughly what train time scaling is.
+[05:34] So if you take nothing away from this entire lecture, but you just remember this loop,
+[05:38] then you kind of have learned the basics of what train time scaling does.
+[05:43] Questions?
+[05:46] How do you know what is the good balance to distribute your compute
+[05:51] into train time scaling versus test time scaling?
+[05:54] Is there a flat ROI curve that you reach at certain point after investing in train time?
+[06:01] Great question.
+[06:04] Let's hold that question until the third paper.
+[06:08] Cool. But definitely ask that question again.
+[06:13] So roughly what happened last year was that what the reasoning model,
+[06:19] this is a graph on O1 and O1's accuracy on Amy.
+[06:23] It's pass at one accuracy on the y-axis,
+[06:26] and then the amount of compute on x-axis and train time is shown on the x-axis
+[06:31] on left graph and test time compute is shown on the x-axis on the right-hand plot.
+[06:37] So what is happening here is that as we are increasing the test time compute that we have already seen, the pass at one accuracy should go up.
+[06:44] So this is a log linear plot.
+[06:46] And so more inference time compute, better pass at one accuracy.
+[06:51] But what they're also showing is that if you can increase the train time compute, then you can also improve pass at one accuracy.
+[06:56] So what Owen showed for Amy benchmark was that by increasing both the train time compute and the test time compute, you are able to improve the accuracy on the benchmark.
+[07:09] And so it allows you for basically a circular loop where you can generate model outputs and then feed them back to improve the model on this particular benchmark.
+[07:19] Now, why does this work?
+[07:20] So math is a domain in which there is verifiability.
+[07:23] So we had a whole lecture on robust verification.
+[07:25] So you have the ability to know which outputs are correct and which ones are not correct.
+[07:30] So you have some ability to actually choose the correct outputs that can then feed into train time scaling.
+[07:35] So this works better in domains where there is verifiability.
+[07:40] So typically, why does reasoning start to help?
+[07:44] So this is a repeat of some of the slides, but I think it's very important to remind folks that all the reasoning models in O-Series
+[07:52] or Gemini Flash thinking or the equivalence in other frontier labs,
+[07:57] the basically reasoning allows us to solve for difficult problems
+[08:00] because when you're solving a difficult problem,
+[08:02] you will not just spit out the output.
+[08:04] Even in chain of thought and math problems,
+[08:06] when you were asking the model to think step by step,
+[08:08] it allowed a certain amount of tokens to be dedicated
+[08:11] to spelling out the reasoning in step by step process.
+[08:15] So thinking models use a chain of thought
+[08:17] where when they're attempting to solve the problem
+[08:19] and what these tokens might get dedicated to
+[08:22] is you will see patterns like problem analysis
+[08:24] where they might actually try to understand
+[08:26] what the problem is describing.
+[08:28] Task decomposition, I'll show you an example of this,
+[08:31] but where they try to decompose the task into subtasks.
+[08:36] Self-evaluation, they might actually try to look at the answer
+[08:40] and then be like, okay, this is not looking correct.
+[08:43] So they might actually choose to backtrack
+[08:46] and recognize their own mistakes
+[08:48] and then backtrack to a previous step
+[08:50] where they redo the problem.
+[08:52] and they might try some kind of different approaches.
+[08:57] So it's like some more parallel search
+[08:59] where they might actually try multiple approaches
+[09:01] at the same time instead of if the current one
+[09:03] is not leading to a solution.
+[09:05] So it needs to have some sense of whether
+[09:07] it's the correct solution or not.
+[09:08] So here are some examples from actually
+[09:13] earlier version of the model in 01 series.
+[09:16] So here the user is requesting a batch script
+[09:19] where it wants to understand,
+[09:22] it's requesting a bash script
+[09:23] that will represent a string with this format
+[09:26] and print out the transpose in the same format.
+[09:28] So it's taking a matrix and printing the transpose.
+[09:32] And what you see in the output
+[09:36] is that the model first tries to understand
+[09:38] what the user is asking in terms of input and output formats
+[09:42] before it tries to solve the problem.
+[09:43] So that's more of a problem analysis kind of pattern.
+[09:47] Another example for the same problem,
+[09:49] you see is that it tries to decompose the problem.
+[09:52] So it will actually, once it understood the problem,
+[09:54] it's saying that the approach should involve,
+[09:57] maybe I should parse the input string,
+[09:58] then build a matrix.
+[10:00] transpose the matrix and then output the matrix in the same format.
+[10:03] So it's making it into multiple steps.
+[10:05] While for this particular problem, this might be an overkill,
+[10:08] but in more complex problems, this might be a better way to solve the problem
+[10:12] because you've decomposed the problem into smaller steps.
+[10:15] And then self-correction.
+[10:17] So this is a different problem from chemistry
+[10:19] where it's asking pH of some solution on a chemical.
+[10:24] And the model starts to compute the pH value,
+[10:28] but then it suddenly has this notion of weight.
+[10:32] The correct formula is different,
+[10:33] so it basically goes and changes the formula that it was going to use.
+[10:37] So even though it's pulling from the knowledge that the model already has,
+[10:40] it's actually correcting itself, so it has the capability of self-correction.
+[10:46] And how does this help the model?
+[10:48] So as I was trying to explain before,
+[10:50] in domains where you have verification like computer programming
+[10:53] or data analysis or mathematical calculation,
+[10:57] the win rate over GPT-40, which was not a thinking model, you'll see that it's greater than 50%.
+[11:03] So certain domains benefit way more from the strain time scaling kind of techniques, as opposed
+[11:10] to if you look at personal writing or editing text, there is not as much improvement in terms
+[11:15] of win rate. Win rate means like if you were to give humans output from GPT-40 versus thinking
+[11:20] models, personal writing and editing text may not see as much gains, but domains which have
+[11:25] the ability to verify and close the loop, see more gains.
+[11:30] Questions?
+[11:55] So in this particular case, the test-time performance actually is better than the training-time performance.
+[12:03] So in this particular plot, it does look like that?
+[12:07] But there's kind of...
+[12:09] There is no intuition around these things as to like one should be better than the other, I think.
+[12:13] I mean, this is one instantiation of where things were, and I just wanted to show you the curve.
+[12:19] curve.
+[12:25] I copied the plot.
+[12:31] So their graphs are not always right, as you might know from their latest release.
+[12:39] Okay, so let's go back to the fundamentals, right?
+[12:42] So what is it that we're trying to answer?
+[12:43] I think the fundamental question we're trying to answer is that in test time compute, you
+[12:47] basically, if you go back to this plot,
+[12:50] test time compute is very cheap
+[12:51] for someone to put,
+[12:53] because you've trained a model,
+[12:55] and then you can go and do multiple inferences,
+[12:57] and if one of the answers is correct,
+[12:59] and you have a good verifier on your end,
+[13:01] then you can basically scale compute infinitely.
+[13:04] In fact, I think next Friday,
+[13:06] I'll go through some papers,
+[13:08] including alpha code, for example,
+[13:10] and what you'll find there is that
+[13:12] if you can basically make your search infinite
+[13:15] in some ways,
+[13:16] then in test time, you basically have a solution that will be correct.
+[13:19] Because from test time scaling, we do know that there is a correct solution
+[13:23] if you repeatedly sample, right?
+[13:26] Train time scaling, the challenge will be that you have to scale it correctly,
+[13:30] which we'll cover in this lecture.
+[13:32] And then the second bit is that there's a certain amount of this
+[13:34] closed feedback loop has to have enough successes
+[13:37] for the train time scaling to work well.
+[13:40] So you will see that in the papers that I'll present now.
+[13:44] So there's a caveat to what you're saying.
+[14:10] Test time compute works well in benchmarks where the verifiability is robust.
+[14:18] Otherwise, you do need to get the model to start to reason better
+[14:21] and you need some verification loops.
+[14:24] So both serve their...
+[14:27] I mean, this is something we'll discuss in the lecture, but both serve their goals.
+[14:30] So if you prefetch what I'll present by the end of the lecture,
+[14:34] when you look at a pre-trained model,
+[14:36] What it is good at is it has a certain level of capability in, say, solving mathematical problems and solving reasoning problems and reasoning about finance or legal or whatever based on whatever domains it has seen already data in.
+[14:50] But then in inference time, you're basically getting it to reason over multiple of these traces and then picking one.
+[14:56] If you know and have a good way to verify the solutions, then you can pick one of the solutions.
+[15:02] That's like saying I'm going to throw spaghetti at the wall and I know where it should land.
+[15:06] Otherwise, with train time scaling, you can teach the model and boost the pass at one accuracy so that there's more likelihood that it will emit the correct output.
+[15:16] But you still need verification of the loop.
+[15:20] More questions?
+[15:24] Yes.
+[15:24] So when you're trying to make a model to be able to solve difficult problems better, does it have any regression on solving simpler problems?
+[15:34] evidence of how we put that one.
+[15:37] That one also needs to read.
+[15:38] Let's keep those questions. I like
+[15:40] all the questions,
+[15:42] but we need to get to the first
+[15:44] paper, and then we can ask that one.
+[15:48] Typically, there shouldn't be a regression on
+[15:50] solving
+[15:50] easy problems if you're
+[15:54] solving difficult problems, unless you basically go
+[15:56] into reasoning chains that are
+[15:58] completely broken
+[16:00] in some ways, so repetitive reasoning chains,
+[16:02] which is called as overthinking.
+[16:07] So let's cover the first paper first
+[16:11] where we are basically teaching the model how to reason.
+[16:14] So we are boosting the reasoning capability of the model
+[16:17] with reasoning chains.
+[16:20] So let's take a look at how we can do that.
+[16:24] So we already covered this earlier
+[16:27] and we showed this in the first lecture.
+[16:30] So chain of thought in large language models
+[16:32] provides both interpretability and if you ask the model to show its work step by step,
+[16:37] then provides boost mathematical reasoning.
+[16:40] And we saw several benchmarks, common sense reasoning and so on.
+[16:43] So we want to basically get the model to have strong step by step reasoning capabilities
+[16:48] along solving any problem.
+[16:52] What is challenging with existing approaches, if you were to like try to get this in existing
+[16:56] approaches, so no internet scale data has really reasoning steps most of the time.
+[17:00] There are very few internet sources that have the large-scale reasoning steps.
+[17:04] And then if you try to manually annotate reasoning steps, that's very expensive because you literally need humans to annotate those reasoning steps.
+[17:12] And if you try to automate this process of generating reasoning based on known solution patterns, then that also works only in very, very specific domains.
+[17:22] And then if you try to few-shot prompt, few-shot prompting means like if you give it a few examples of like here's a problem, here is a reasoning chain, here is an answer, then that still underperforms models that can be fine-tuned on just larger data sets.
+[17:37] So basically, a small amount of reasoning examples don't quite cut it, and you can just have a larger data set without reasoning chains.
+[17:46] So the key insight that STAR has is very simple.
+[17:51] First thing, this is a very simple example.
+[17:55] It will start with a small number of examples that has reasoning steps.
+[17:59] It will generate solutions to, say, 10K problems.
+[18:02] 10K is a representative number.
+[18:05] And then it will only keep the ones that have correct answers,
+[18:08] but it will generate these problems with rationale.
+[18:11] And it can fine-tune on those, and it can repeat.
+[18:13] So it can repeat this loop.
+[18:14] So what's new here compared to what we were doing in test time scaling
+[18:18] is it's only keeping the ones that have correct answers.
+[18:21] Now, why did it not produce correct answers on the other ones,
+[18:24] and what can we do with those particular set of examples?
+[18:27] So that's the other interesting bit.
+[18:29] So in certain problems where it could not solve the problem,
+[18:32] the model got stuck.
+[18:33] So what we want to do is we basically,
+[18:36] if we just fine-tune on the correct examples,
+[18:38] the model is not able to learn how to solve new problems.
+[18:42] Let me cover this slide, and then we can come back.
+[18:45] So there is basically no signal.
+[18:47] So what we do is we give the model the answer
+[18:50] and ask it to explain backwards.
+[18:51] So it's almost like I have this question.
+[18:54] I asked the model to produce the answer,
+[18:56] but now the model did not produce the correct answer.
+[18:58] So I give the model the answer
+[18:59] and then I ask you to produce the rationale.
+[19:01] So for example, the answer is 42, the human says,
+[19:04] and then the model generates the reasoning.
+[19:06] And then you can fine tune the model on,
+[19:09] again, the problem, rationale, and the answer,
+[19:12] but don't show it the hint as if it was solved directly.
+[19:15] So this helps you expand the training set
+[19:18] to include more difficult problems.
+[19:19] now. So basically it allows you to bootstrap the reasoning capabilities and not just say limited to
+[19:27] easy problems that the model could solve earlier, but like now you can bootstrap it iteratively.
+[19:32] So you basically generate reasoning attempts. You learn from successful reasoning paths where the
+[19:37] quality of the reasoning paths is entirely based on things being correct. And for failed attempts,
+[19:43] you're basically rationalizing them by saying, okay, here is a hint, please generate the rationale.
+[19:48] and then you're using these generated rationales as the training data.
+[19:52] So that's basically the algorithm that they use in STAR.
+[19:54] It's very bare bones and you can almost call it an off-policy reinforcement.
+[20:00] learning technique. It's a very bare bones way of producing reasoning techniques in a model.
+[20:07] And the assumption that is being made in this particular case is that how do you know something
+[20:12] is a good rationale? They're assuming that if the model output is correct, which in math
+[20:16] they found that that was generally true, the correctness of the final output is a proxy for
+[20:22] the reasoning quality. So they're filtering incorrect answers. Basically, they're assuming
+[20:26] that that will be filtering out
+[20:29] lower quality reasoning chains,
+[20:30] but there might be scenarios
+[20:32] where they're not learning
+[20:34] from incorrect reasoning chains as a result,
+[20:37] but they get higher quality training data.
+[20:39] And then the second bit is that
+[20:40] they assume that the language model
+[20:43] can generate valid reasoning paths
+[20:45] when it's given the answer as a hint.
+[20:47] So it kind of assumes that
+[20:48] if I show the model the answer
+[20:50] and then ask it to show its work,
+[20:52] it will be able to do so.
+[20:53] And then finally,
+[20:54] there is some amount of assumption that the initial language model is strong enough to
+[20:59] bootstrap from few short examples. So if the class of problems is way outside the capability
+[21:04] of the initial language model, then it will not make much progress on this. And this is where
+[21:10] the iterative aspect starts to become important. I was seeing a couple of hands, so let's take
+[21:15] them one by one. Yeah, I was just wondering, so do they start with like a math data set that has
+[21:22] like the correct answer and just doesn't have reasoning right like that's how they know what
+[21:26] the correct answer is yes okay because i was like how do they know the correct answer yeah
+[21:31] everyone's starting with a benchmark basically yes yes is there filtering that happens for step
+[21:37] three uh like are we worried that we didn't like the correct solution and then there's like issues
+[21:43] in the reasoning just to like get to this so they actually don't filter in step three but there are
+[21:48] follow-on papers that do filter in step three.
+[21:51] I mean, you can do some sort of process reward model
+[21:54] on top of the reasoning chains
+[21:55] and then say which of the steps make sense
+[21:57] or which of the steps don't make sense.
+[21:59] But this particular paper was one of the first.
+[22:01] I mean, one of the attempts of this class
+[22:04] is to show you papers as they evolved
+[22:05] as opposed to, like, what's the latest paper here.
+[22:10] But yes, you can...
+[22:11] That might be another project idea of, like,
+[22:14] how do you evaluate the quality of the reasoning chains
+[22:16] if you don't want to depend on just the final outcome
+[22:18] as the proxy for correctness.
+[22:23] Yes?
+[22:39] That's a great question.
+[22:40] So as I told you in step four,
+[22:44] the assumption is being made that the benchmark
+[22:47] on which this is being done is essentially where the problem is not too difficult.
+[22:53] It is within range, or some subset of the problems are within range of the language model.
+[23:00] And typically you can...
+[23:03] So that is an assumption that is made.
+[23:06] And then when you do iteratively, the model might get better at a certain point
+[23:09] that it can start handling these other problems.
+[23:13] I know another question I have is in step three.
+[23:15] So in the now case, like, very early we should just think of negative sum, basically means
+[23:22] that you, or whatever is that direction.
+[23:24] So I'm just wondering, is there possibilities that you know from the step two you know what's
+[23:29] right, and in the step three you know what doesn't mean?
+[23:32] Like, you just use the step two as positive, step three, I think, what would you?
+[23:38] So, so, so that's a great point.
+[23:42] great point. Let's come back to that one. So I think what I'll show you by the end of the lecture
+[23:46] is that learning from negative examples has not been nailed. Learning from positive examples has
+[23:52] been, like if you have any non-zero reward, then you have an ability to close the RL loop,
+[23:56] which is not happening, close the reinforcement learning loop, which is not happening yet in this
+[24:01] particular set of examples. So you do need to be able to close the loop in some way.
+[24:07] So if you have negative examples, there are some papers that I've tried to learn from it,
+[24:12] but that's not something we'll cover today.
+[24:16] Yes?
+[24:17] I have a similar question, like how can you verify the quality of the generated retinels
+[24:24] on this field of AMS after giving the things?
+[24:27] Since the pneumonia already had the answer,
+[24:30] but it might generate an incorrect reasoning that leads to the test.
+[24:37] So that's a great problem.
+[24:39] So you're saying that in step two it might, or in step three, it might generate wrong rationales is what you're saying?
+[24:46] Then it will learn wrong reasoning from correct attempts.
+[24:51] Yes, that will be a problem.
+[24:53] In this particular case, they don't have any further filtering on top of rationales.
+[25:00] So there will be no way to help climb in that case.
+[25:04] You can have humans look at the reasoning chains.
+[25:06] It could be tedious, yes.
+[25:13] Okay, so going through this in a little bit more rigorous detail.
+[25:17] So you start with a prompt data set where you have the questions, the rationales, and the answers.
+[25:22] This prompt data set will be small and compared to the amount of data that we want to train on.
+[25:28] For example, this is the multiple choice questions.
+[25:32] Where do you put your grapes just before checking out?
+[25:34] there is a rationale, and then the correct answer is, for example, B, which is grocery cart.
+[25:39] Now, you have a training data set, which is quite large, of examples that have questions and answers.
+[25:45] This would be, say, if you have a benchmark, you might have a trained subset of the benchmark and a
+[25:50] test subset of the benchmark. And what vanilla star will do is it will start with this rationale
+[25:55] data set and training data set. So it will first few short prompt the model with the rationales
+[26:00] in the rationale dataset, and then it will get the model to produce the rationales and the correct
+[26:07] output. And then, so this is on the training dataset. So now it's few-shot prompting, but it's
+[26:12] supplying problems, questions from the training dataset, and it's checking if the answers are
+[26:18] correct by the language model. And it will collect these set of rationales that it can use,
+[26:24] and then it can fine-tune the language model on these correct solutions.
+[26:28] if you have rationalization, which is what star does,
+[26:33] if the answer is incorrect, what you will do is you will add hint.
+[26:37] So you'll be saying, okay, here is the correct answer.
+[26:40] And you will essentially generate the rationale by looking at this hint.
+[26:44] And then you will use that to add to that data set of rationales
+[26:49] that led to the correct answer.
+[26:50] And then you can fine-tune on top of that language model.
+[26:53] And so you basically have these two sets of rationales
+[26:57] that then you can fine-tune on top of this language model,
+[27:00] and you can do this process iteratively.
+[27:01] So you don't do it just once.
+[27:03] You fine-tune it.
+[27:04] Now the language model perhaps is able to produce better reasoning chains.
+[27:07] So now you can, again, start with your training data set,
+[27:10] and whatever was not correct, you can redo this process.
+[27:14] So their experiments were on a small model,
+[27:17] which is an open source of GPT-3,
+[27:19] a six-billion-parameter model called GPT-J.
+[27:22] They had a pretty small warm-up,
+[27:24] and then they kept a constant learning rate,
+[27:26] and then they basically had certain number of iterations of the outer loop,
+[27:30] and then they increased the inner loop,
+[27:33] the number of steps in the inner loop on each step.
+[27:35] So one of the comments the paper makes is that
+[27:38] they want to have a slower start in the training time,
+[27:42] and then they want to slowly increase
+[27:44] the number of things that are happening in the inner loop.
+[27:48] The data sets that they tried this on was GSM8K.
+[27:51] So GSM 8K is just math problems that you have seen where you're basically asking,
+[27:58] this is a grade school math problem, there are about 9K samples.
+[28:01] Then common sense QA, common sense QA is essentially problems that you would see on,
+[28:07] say, related to day-to-day stuff.
+[28:09] So you will have these multiple choice questions and then you have these answers
+[28:12] and there's rationalization that looks like this.
+[28:14] And then arithmetic problems, which basically was some sort of an addition problem
+[28:18] on multi-digit addition.
+[28:21] So they generated, the last one was synthetic data, where they randomly, like they generated
+[28:27] some of these things themselves.
+[28:30] So in terms of results, some of the results that stood out in this paper was that just
+[28:36] compared to, say, supervised fine-tuning on, say, math benchmark, they could boost with
+[28:41] this star approach to 51.7, but they only used like 70 to 87 percent of the data in
+[28:47] terms of like, so they had to throw out a whole bunch of data that did not have correct
+[28:51] solutions. And other challenge is that it's not really true RL. So if you basically do
+[28:58] multiple iterations of this, it starts to plateau after a while. So I mean, RL has its own set of
+[29:05] challenges, but here it also starts to plateau. So you have to really pay attention to how many
+[29:11] iterations you can do. And there's some amount of tweaking there that you have to do.
+[29:14] The other interesting set of results here were that this was on common sense reasoning.
+[29:21] So they actually looked at, this was a question that several folks asked here.
+[29:27] They actually tried to see the rationales for common sense QA.
+[29:30] They showed it to human readers and they asked human readers to see how likely they are to prefer the rationales from star versus like, just like otherwise.
+[29:42] So, star generated rationales versus the few-shot rationales in the rationale data set.
+[29:49] They compared those, and what they found was that generally the qualitative analysis showed that their rationales were pretty reasonable.
+[29:58] Now, common sense QA, as you remember, is a...
+[30:00] natural language, like it's tackling daily problems here. So as a result of that, these
+[30:07] seemed, the rationalism, pretty reasonable. And then the other aspect that they noticed
+[30:12] was that star in general requires, like if you use direct fine tuning, you basically
+[30:17] do get a certain level of accuracy, but star with rationalization gets that accuracy, but
+[30:22] it does not require that, like it requires much less data compared to what you would
+[30:27] need for fine tuning. So rationalization helps you get to an accuracy without using like, so 86%
+[30:34] of the data is used, but you can basically get to the depth set accuracy of 72.5% compared to like
+[30:41] using a lot of training data. So this was a very small model. So this was first science of life
+[30:46] that was shown for reasoning. In terms of mathematical reasoning, this was an interesting
+[30:51] one on GSM 8K. What they found was that the use of rationalization actually did not improve
+[30:56] performance. So like star by itself was not helping in this particular case. So what you see is that
+[31:02] you have GPDJ, like basically it improves of the baselines, but it's basically not helping too much.
+[31:10] If you directly do fine tuning on good data, then you can actually improve it similarly.
+[31:17] So one of the reasons that is the case is the number of calculation steps that were used
+[31:21] by the model themselves. If you force the model to use chain of thought versus you provide these
+[31:26] rationalization steps is actually pretty similar.
+[31:29] So in some ways, it was not helping if the problem is too simple.
+[31:34] Like the whole notion of like getting the model to reason if the model,
+[31:38] if the problem is too simple was basically not helping.
+[31:40] So GSM-8K for GPT-4O was very much within capability.
+[31:44] So similarly for GPT-J, so there was not much improvement here relative to,
+[31:50] but it did show that direct fine-tuned versus star with rationalization,
+[31:53] you still had some gains.
+[31:56] Okay, so some takeaways here are that the whole notion of rationalization conditions on the fact that you have an answer,
+[32:04] and then you can essentially figure out what rationales would be good.
+[32:09] And the outputs without rationalization are examples where the model is already quite confident,
+[32:15] but then the model is not yet, if you can look at the answer,
+[32:19] then in certain cases it might actually do a better job producing the rationale.
+[32:23] And if you do few-shot prompting, you can basically really help the model in how it should produce rationale.
+[32:32] But the style of rationale might actually influence the model in certain ways.
+[32:37] So you do have to, like prompt engineering, in this particular case, might bias the model in certain ways.
+[32:43] So effectively, there are certain challenges.
+[32:46] One challenge is that the rationalization, the quality, has a certain amount of effects.
+[32:51] And the second bit is that if you're few-shot prompting,
+[32:54] then you are biased by how the rationales were formatted
+[32:57] in your few-shot prompts.
+[32:59] And that might affect what kind of rationales
+[33:02] the model would produce and what you're training on.
+[33:06] So overall, I think this kind of gives us a sense of just that
+[33:10] in the model space, if you basically bootstrap the model
+[33:14] to generate rationales, you can get high sample efficiency
+[33:17] while not having to get humans to generate
+[33:19] these reasoning chains.
+[33:21] And you can apply it to many problems, like you can apply it to symbolic problems, natural language, mathematical reasoning.
+[33:27] Some of the challenges that are there in this overall technique is that you don't have a very good evaluation for rationales for most tasks
+[33:36] because you basically have to have a human evaluate them or you need some sort of a process reward model to evaluate them.
+[33:42] There might be true negatives and false positives, so you're just filtering based on correct answers.
+[33:48] so you might have some invalid steps in between which might cause problems. Yes?
+[33:53] So this method is useful for front-end models, right? Because if you want to find a small
+[34:04] language model, you can just use a front-end model to generate these training models, right?
+[34:11] Oh, I don't know how to answer that question. So you don't have to rely on a small model to
+[34:18] to generate you this new additional data automatically.
+[34:22] You can just use a big model and you can train new stuff.
+[34:26] But I'm wondering the main benefit,
+[34:29] I mean, you are actually getting training out from nothing.
+[34:34] All this shows when you are training something,
+[34:37] which is basically the fault.
+[34:40] Yes.
+[34:41] So the goal for a lot of the work that we're discussing
+[34:44] is the ability to, I mean,
+[34:47] we're showing the solutions on small models,
+[34:50] but at the end of the day,
+[34:52] what we want to be able to do is take the model,
+[34:55] take its outputs,
+[34:56] and then use that to improve the model.
+[34:58] You can always take a more powerful model
+[35:00] and use its outputs,
+[35:01] and that's like distillation process.
+[35:05] Yeah, that's clear.
+[35:06] I mean, the theory.
+[35:08] Yes.
+[35:09] It's clear, but when it comes to practical applications.
+[35:12] Yes.
+[35:12] So I will use this method
+[35:15] when I'm in the internet open, I'm going to take the next one trillion part meter model,
+[35:24] and I need additional data view of what I have on the internet.
+[35:29] That's a fair point. Or you want to basically improve the model on a certain set of capabilities
+[35:36] that they actually don't have, they won't produce good model outcomes on.
+[35:40] So what I mean is that if I want to improve the F1, myself, for 7 billion, then I wouldn't
+[35:52] use this because I get high quality data from this generation.
+[35:58] Yes.
+[35:59] We are not covering this relation, but that's a fair point.
+[36:02] Okay, thank you.
+[36:03] Just one.
+[36:04] No, that's a fair point that you can use one of the frontier models in digital things,
+[36:09] but this is more an attempt to build it from scratch
+[36:12] and for you folks to understand what might that take.
+[36:16] Yes.
+[36:19] I'm curious why this isn't like full-fledged RL.
+[36:22] And also...
+[36:24] You're leaving me to my next slide.
+[36:26] Okay, great.
+[36:27] And also, I'm also curious,
+[36:31] so when you would decide to make the choice
+[36:34] to post-train with SFT versus RL,
+[36:36] if there's any different implications
+[36:38] of how much data or Q is needed.
+[36:42] Hold that question until the end.
+[36:45] But I'm covering that.
+[36:47] That's part of the lecture.
+[36:50] So just to cover,
+[36:53] so in star, you basically were just using
+[36:55] the correct output,
+[36:57] which is like a proxy for a verifier
+[36:59] where you already know the answer.
+[37:01] If you basically also add a verifier
+[37:04] in that whole loop,
+[37:05] then that would be called VSTAR.
+[37:07] So there was a paper that basically had a generator
+[37:09] and a verifier training in a loop.
+[37:12] And then QUIETSTAR was essentially adding an internal thinking.
+[37:15] So what it was doing was essentially,
+[37:17] instead of having reasoning steps be in the language space,
+[37:21] it was actually putting reasoning steps in the latent space with MLPs.
+[37:27] So why have them in English when you can have the model thinking internally?
+[37:31] So before I move further, actually there have been a lot of questions,
+[37:37] so I'll only pick one of these questions, but let's look at question two.
+[37:43] What bounds the performance of STAR as an approach?
+[37:52] You can talk to someone for a minute, and then let's chat as a class.
+[38:01] Let's come on back as a class.
+[38:04] So what performance, like what bounds the performance of star as a technique?
+[38:08] Any chances for that?
+[38:18] I'm seeing no hands, you guys are talking.
+[38:21] All answers are welcome.
+[38:26] Yes.
+[38:27] Yes?
+[38:27] I think this is kind of a silly answer.
+[38:29] We were thinking there are some logical steps that are more
+[38:34] complex than others.
+[38:35] And you wouldn't expect star to be able to make any logical
+[38:38] leaps that are not in its training data set.
+[38:41] Like the rationalization should all kind of be of the same
+[38:45] model as what it was trained on.
+[38:47] Just this allows it to get more rationalization data.
+[38:52] OK.
+[38:53] OK.
+[38:53] So it will not make.
+[38:55] I mean, we'll basically not have a logical leap into, say, new domains
+[38:59] that will have figured out new things is what you're saying.
+[39:01] Okay.
+[39:04] Any other takers?
+[39:05] Yeah.
+[39:07] I'm just going to say,
+[39:08] I'm absolutely,
+[39:11] you can't believe I'm going to apply so
+[39:12] carefully to help the model to do, like,
+[39:16] the organization because, like,
+[39:18] what is really bad at, like, creating new logistic,
+[39:22] originally, don't introduce wrong samples
+[39:25] into the training and the program.
+[39:30] Say that loudly, what you're saying.
+[39:32] Yeah, so we just think like this performance is
+[39:35] in-depth in the fung made by the
+[39:38] five models people need to do reasoning because...
+[39:41] I see.
+[39:42] Yeah, because...
+[39:43] If the model can't reason and even give in the hints,
+[39:45] that's also not going to work out
+[39:47] because the rationalization won't show up.
+[39:49] Yeah, it's the wrong sandbox into that.
+[39:52] that opens the question
+[39:55] what leads to reasoning
+[39:56] in the base model
+[40:00] I think some answers make it inherently easier to rationalize than others.
+[40:06] For example, if the final answer is like 225, you probably know that at some point there's
+[40:10] like the multiplication of 15 and 15 or something similar to that.
+[40:13] But maybe some other numbers are not as straightforward.
+[40:16] And I also think that if there's a lot of problems that you don't know the answer to
+[40:21] and that forces you to rationalize, you probably need more data so that you can form more generalized
+[40:26] reasoning to backtrack.
+[40:27] Okay.
+[40:28] That is in the right direction.
+[40:32] Yes.
+[40:35] Okay.
+[40:36] I think all of these answers are fairly valid,
+[40:38] but I think this is worth keeping in the back of your mind
+[40:40] as you move into RL because a lot of the magic
+[40:43] in this particular domain is like,
+[40:45] what can the base model do
+[40:46] as we're building on top of that?
+[40:51] So we'll come back to that.
+[40:53] Okay, so the second paper that we'll cover
+[40:55] is DeepSeq Math
+[40:56] that will focus on mathematical reasoning.
+[41:00] And it will actually use a form of RL that it proposed
+[41:03] that has become quite popular.
+[41:05] So we already looked at this graph earlier
+[41:07] where we were basically showing that in math domain,
+[41:09] if you do train time scaling, you can do much better.
+[41:12] And, okay, so what this slide is showing is that
+[41:17] if you look at the performance,
+[41:19] so this is an earlier benchmark than Amy.
+[41:21] It's actually a simpler benchmark than Amy.
+[41:23] It's called math benchmark.
+[41:24] and you're basically looking at top at one accuracy.
+[41:28] So if you look at the date of the benchmark,
+[41:29] you'll see that as the model size is increased,
+[41:31] typically the accuracy on this benchmark has gone up.
+[41:35] But then suddenly when DeepSeq Math came out,
+[41:37] a 7B model was doing really well.
+[41:39] And the main leap that they made
+[41:41] was that they were able to do the reinforcement learning part
+[41:44] in the train time scaling loop correctly.
+[41:47] So we will see what led to that innovation.
+[41:51] So the first thing that they got right
+[41:53] was that typically when you try to improve on math,
+[41:56] and this was something that was done on top of Palm as a paper,
+[41:59] Palm model, there was this paper called Minerva,
+[42:03] which improved Palm model on STEM.
+[42:05] And what they did was they trained on a lot of science and math data,
+[42:09] typically like archive data.
+[42:11] What DeepSeek did was it was like,
+[42:13] okay, actually training on archive papers is not the trick.
+[42:16] They actually trained on common crawl web pages,
+[42:19] but they started with a DeepSeek coder model.
+[42:21] So they said that if you start with a model that has already been improved on code reasoning,
+[42:28] then it will actually do better.
+[42:29] And then they did a really good job at curating from content from common crawl pages on math.
+[42:37] And they found that often archived papers in some ways don't have adequate amount of math content
+[42:43] that would give us coverage.
+[42:45] So OpenWebMath, by curating that and mining it, they were able to actually,
+[42:51] and getting better coverage across math domains.
+[42:54] They were actually able to get much larger yield in number of tokens.
+[42:58] And that was their first exercise in priming the model before they take it to RL.
+[43:05] So this was related to one of the comments that were made
+[43:07] that if the model is not strong in a certain domain,
+[43:09] you do have to improve its capability in that domain.
+[43:12] So this is that step.
+[43:14] So they basically got coverage across a lot of math domains,
+[43:17] showed a lot of high-quality data in math,
+[43:19] and they started from a code pre-trained model.
+[43:23] And so they actually showed that archive training
+[43:26] was actually not really helping,
+[43:28] but code to math significantly helped
+[43:30] because it allowed the model to reason better,
+[43:33] do tool use better.
+[43:34] This was actually the first time that this was shown
+[43:37] that if you start from a coding-based model,
+[43:40] you could do better.
+[43:41] And then the other thing that they showed
+[43:43] was that curation of data really helped
+[43:46] in this particular case.
+[43:47] Now, the second step that they did was, okay, now that you have this, like you've trained the model on math using supervised fine tuning, what do you do next? So they actually scale up their RL. Now, the typical RL algorithm that has been used in RL for human feedback, even with verifiers, is called PPO. So you have to keep your policy and your new policy. So you basically, this ends up being a memory problem if you try to do it on larger models.
+[44:15] a 7B model is fine, but if you try to scale up RL, you have to keep multiple policy models,
+[44:21] and then you also have to learn a critic model and a reward model. So typically in the RL loop,
+[44:25] you have an old policy, a new policy that you're learning. You have a critic that's basically
+[44:31] giving feedback, and then you have a reward model that's assigning the rewards. So keeping all four
+[44:36] of the copies of models starts to become challenging. So what they did was they proposed
+[44:40] a new technique called GRPO, where instead of having a critic or a value function estimate
+[44:46] things, they basically use some sort of a generalized advantage estimation that I'll
+[44:52] show you in the next slide. And then you only have three copies of the model. So now the PPO,
+[44:58] which needed a lot more memory, instead of that, GRPO essentially could use just a group for the
+[45:03] baseline. And the way that works is that for each question, you sample a lot of the answers.
+[45:10] And then you score them and you normalize the reward.
+[45:14] So this is the score that you gave for each of the answers using the reward model.
+[45:18] And then you normalize the reward as reward minus mean of rewards divided by standard deviation.
+[45:22] And then this becomes your advantage, basically.
+[45:24] So typically, if you look at the way DPO works or all of those techniques work, you're basically going to compare the rewards.
+[45:33] So by doing a reward minus mean of rewards divided by standard deviation, you're effectively providing a comparative technique across rewards.
+[45:40] And the reason this made sense was because reward models are going to essentially be trained on
+[45:49] comparisons anyway. So by providing the grip context, you can save memory and now you can
+[45:53] start scaling up RL. And your advantage function in this particular case is essentially, so I didn't
+[45:59] add the full formula because I just wanted you guys to have intuition. You could just like take
+[46:03] the reward, subtract the average reward, and then divide that by the spread of rewards, and you can
+[46:08] get an estimate of the advantage. And on math, they were able to go from 46.8 to 51.7. And this
+[46:14] was actually the first open source model at 7B scale that crossed like 50% without having a critic.
+[46:20] This is a much earlier paper, but then this gives you a sense of the technique that they used.
+[46:25] And further what they showed was that if you look at different variants of RL, effectively what you
+[46:31] are changing is either the data source. So I showed you how they curated their data. And then
+[46:36] you're deciding how to compute the gradients.
+[46:39] The gradient depends on gradient coefficient
+[46:41] and the probability of the output given the question.
+[46:45] So the gradient coefficient computation changes
+[46:47] in different algorithms.
+[46:48] So their estimate of gradient coefficient
+[46:50] was coming from this group estimator, group baseline,
+[46:54] which worked well for a single step problem
+[46:57] where you're just trying to get the answer.
+[47:00] So if you compare approaches like star,
+[47:03] where you basically are just generating things once.
+[47:06] And if you get correct,
+[47:09] you basically get a reward of one if it's correct
+[47:11] and zero if it's wrong.
+[47:13] Or if you do online rejection fine-tuning,
+[47:16] you are still generating things online,
+[47:19] but you only get a reward of one if it's correct
+[47:21] and zero if it's wrong.
+[47:22] So you basically reject anything that is incorrect.
+[47:25] GRPO is generating rewards online with the reward model,
+[47:29] but it's basically getting an advantage function
+[47:31] because you're doing multiple samples, and then you're giving them a score.
+[47:35] And then the advantage for that score comes from this group baseline
+[47:40] by computing the mean and then dividing it by the spread of rewards.
+[47:44] So now you can ask me the question that you were asking me earlier
+[47:47] about the difficulty of the problems.
+[47:50] On the difficulty of the problem,
+[47:53] that I make regression on simpler questions.
+[47:56] Yes, yes.
+[47:57] So I'm curious if you are updating the model
+[48:04] with fine tuning for difficult questions.
+[48:07] You are essentially updating all the weights.
+[48:09] So isn't that going to potentially, theoretically,
+[48:12] have any regression on simpler questions or other benchmarks?
+[48:16] So this is the table I wanted to show you.
+[48:18] So effectively, if you're basically
+[48:21] trying to close the loop, what you're trying to figure out
+[48:23] is how much reward you are giving.
+[48:25] So simple problems effectively might equate to,
+[48:29] you're gonna get a reward of one anyways,
+[48:30] and you're never getting a reward of zero.
+[48:33] And with GRPO, you're getting some form
+[48:36] of a distribution of rewards that I was showing here.
+[48:39] So if you don't have any distribution and rewards,
+[48:42] then so effectively what you want is some form
+[48:45] of a distribution of rewards
+[48:46] across the set of problems you are showing.
+[48:49] If there is not a distribution of rewards,
+[48:50] there's nothing for the model to learn.
+[48:52] Like if all the rewards are zero or all the rewards are one,
+[48:55] then basically the normalization doesn't work.
+[48:59] Does that make sense?
+[49:00] Yes, but the shortcoming of this particular method
+[49:07] will be solved in the next paper.
+[49:09] But this reward is specific to this one particular feature
+[49:15] that we're trying to train
+[49:16] and not the basic overall holistic benchmark
+[49:20] that we trained for the previous model report.
+[49:22] So, I mean, it's basically taking problems and then computing answers, right?
+[49:29] If across the model you basically are showing problems that are all very hard,
+[49:34] then the model has no capacity to learn because it will basically have no reward at any point.
+[49:41] It needs some hill climbing signal, right?
+[49:45] I'm not showing you a formula. I'm intuitively explaining it to you.
+[49:49] Yes.
+[49:50] Yeah, actually, I just want to comment on that piece quickly.
+[49:53] I think my interpretation of action and exclusion to that
+[49:57] in taking the original paper is like...
+[50:00] That's why there's a KL divergence term.
+[50:02] So essentially it's like, it is a valid concern, I think,
+[50:05] because it's like, if we're updating the weights,
+[50:06] we could probably straight move far.
+[50:08] And maybe we can get really good answering
+[50:10] with these benchmarks.
+[50:12] If we've got the level to be really optimized
+[50:14] on all these simple benchmarks that are here,
+[50:15] then we're straight away.
+[50:16] So I think in addition to the normalized rewards,
+[50:19] we also have some KL divergence
+[50:21] that will be in policy applications.
+[50:23] OK, that's a fair interpretation.
+[50:26] That you add KL divergence and then you don't
+[50:28] from what it could already solve.
+[50:31] Okay.
+[50:32] Yeah, I was interpreting it more along the lines of like,
+[50:35] how do you have good distribution of problems
+[50:37] so that the model has the right hill climbing signal?
+[50:40] But I think what you're saying is that
+[50:41] if the model could already solve something,
+[50:43] then KL Diversion solves that part of the problem.
+[50:46] Okay, thank you.
+[50:47] I'll just have a question.
+[50:49] So if you were trying to post-stream
+[50:52] so that it has like a new feature,
+[50:54] do you really have to update all the weights?
+[50:56] or... No, I don't think so.
+[50:58] There are some more recent works that I've shown.
+[51:01] There are some blog posts that have been
+[51:03] recently shown that you
+[51:05] can do with LoRa updates
+[51:07] and so on.
+[51:09] So I do think that
+[51:11] either KL Divergence or some subset
+[51:13] of features could solve that problem.
+[51:15] I think the
+[51:16] reason this is interesting is that
+[51:19] you want
+[51:20] perhaps that these
+[51:23] kind of techniques allow you to improve the model
+[51:25] overall.
+[51:26] Yeah. More questions?
+[51:30] I have a question.
+[51:32] The other two measures have a complete, you know,
+[51:34] an animal, right?
+[51:36] But there is zero and one, but for this one you have a score.
+[51:38] How do you come up with a clean score?
+[51:40] How do you come up with a clean score?
+[51:42] A clean score.
+[51:44] Oh, because you train a reward model, right?
+[51:46] I mean, you can also have zeros and ones there,
+[51:50] and then you can average things, but...
+[51:52] So what I was showing you, you are training a reward model that is basically going to give you a score for that feedback.
+[52:06] Yeah.
+[52:07] If you only use 0 and 1, that can be a proxy, but then you can do some averaging.
+[52:17] Okay.
+[52:17] So what this roughly tells you is that if you do basically the online reinforcement learning loop and your sample from the current model, that beats what we were doing earlier.
+[52:29] We were in star approach. So overall, what they showed was that you can improve the majority of the like if they had 32 tries, it was improving the majority at K.
+[52:40] But it was actually not improving pass at K. So if if you were basically looking and plotting pass at K.
+[52:46] say one is correct if you sample 32 times, then that was not what was improving in their paper.
+[52:52] What was improving was that majority of the solutions become correct.
+[52:56] That's what was improving in this particular paper. So the model actually became more
+[53:01] consistent, not fundamentally smarter, was what they showed.
+[53:06] Now we'll cover the last paper called DAPO, which is basically going to fix some of the problems
+[53:13] with respect to reasoning on harder problems.
+[53:16] So if you naively scale up GRPO
+[53:19] and want to do this on even a QUEN32B model,
+[53:22] which is very easily accessible,
+[53:25] and you would get 30% on AMI benchmark.
+[53:27] And here I will show you a lot of technical terms,
+[53:30] but I will try to explain to you intuitively
+[53:32] some of the challenges in just doing this on QUEN32B
+[53:36] ends up being like the entropy of the model collapses,
+[53:38] the model can become too confident,
+[53:40] the training can become unstable,
+[53:42] and the response length, the model output length,
+[53:45] can become uncontrollable, like it can explode uncontrollably.
+[53:49] But DeepSeq did get 47% on AMI.
+[53:51] Like the DeepSeq R1 paper did get 47%.
+[53:54] So DAPO, as a published piece of work,
+[53:57] tries to make explicit what were the techniques in RL
+[54:02] that were not covered in, say, GRPO.
+[54:05] So some of the techniques that they talk about
+[54:07] is that in PPO you have to do...
+[54:10] So you're basically trying to do some sort of exploration in your standard PPO algorithm.
+[54:15] And the standard PPO clipping treats the increasing and the decreasing on that very similar.
+[54:23] So basically, if you have a low probability token, it can only hill climb so much.
+[54:29] And then the high probability token can also get clipped.
+[54:32] So the exploration can collapse.
+[54:34] So basically, the clipping function in the PPO algorithm needs to be asymmetric.
+[54:39] and that will allow bigger increases.
+[54:41] So that was the first thing that DAPO found.
+[54:45] In terms of graphs, what that roughly meant was that
+[54:48] if you did clipping, then your accuracy was much better.
+[54:52] And if you could allow clipping higher,
+[54:55] if you could allow asymmetric clipping,
+[54:57] the purple plot shows you that you could achieve much higher accuracy
+[55:00] and your entropy on the right side stayed more stable
+[55:03] and did not collapse.
+[55:04] While if you did have, did I invert that?
+[55:08] So this is higher accuracy and then the entropy is looking nicer.
+[55:11] And then if you did not do asymmetric clipping, then your entropy has collapsed.
+[55:16] So entropy is a proxy for how much exploration is possible in the model.
+[55:21] A second very interesting technique which actually relates to what we were talking about earlier
+[55:26] was something called dynamic sampling.
+[55:30] So what I showed you for GRPO was that, okay, you go and sample 64 solutions
+[55:35] and then you come up with a distribution on them
+[55:38] and then you take a group baseline.
+[55:40] What Dapo said was, okay, well, how about we oversample?
+[55:44] How about we don't just use 64 samples?
+[55:47] How about we oversample?
+[55:48] And then what we want is that we will filter out things
+[55:50] that have zeros and zero reward and one reward
+[55:53] so that what we want is basically a nice distribution
+[55:56] so that most of the solutions have some sort of a signal.
+[56:01] So they filter out all correct and all wrong groups
+[56:04] and they keep only some subset between 0 and 64.
+[56:09] So they're basically doing dynamic sampling
+[56:11] because they don't want to waste their gradient.
+[56:14] Your advantage should not be 0.
+[56:16] Like if you're basically,
+[56:18] your rewards are all correct or all wrong,
+[56:20] then those groups are filtered out
+[56:21] and you essentially want to keep only those groups
+[56:25] that have some signal.
+[56:27] So this maintains an effective batch size
+[56:29] because in RL, if you have effective batch size
+[56:32] for propagating the gradients
+[56:34] because you're not computing gradients from all correct and all wrong anyways.
+[56:38] Questions?
+[56:46] Yes, for a question, yes.
+[56:48] So you have a batch of questions when you are training
+[56:52] and then you're filtering out questions.
+[56:56] Yeah.
+[56:57] It seems 64 examples is quite small.
+[57:01] I'm wondering if it's because there's a very limited amount of Amy questions out there and whether that was enough.
+[57:09] So this is more an exemplar here.
+[57:13] You can choose how many samples you pick, but at the end of the day, this is mostly to showcase what was possible from their paper.
+[57:22] So Amy, yeah, this will be benchmark specific and the difficulty of the benchmark and the capability of the base model.
+[57:31] I think the third bit that is worth noting is that the reasoning chains have a certain amount of length.
+[57:39] That matters.
+[57:40] So if you are basically doing a sample level loss,
+[57:44] sample level means that for each question-answer pair,
+[57:47] that sequence you're computing a loss,
+[57:49] then each answer is basically counted globally.
+[57:51] So in certain cases, if you have a very long garbage answer in the model output,
+[57:57] then that basically gets the same weight as a short, good answer.
+[58:00] So they effectively suggest that you should have some sort of effectively length penalty,
+[58:05] which should put better, like they want to shape based on the length.
+[58:11] So they put a token-based loss as opposed to putting a sample level loss, and that gave them some gain.
+[58:17] And in particular, what they were controlling for is both the entropy and the mean response length.
+[58:22] So effectively, if they didn't have a token level loss, they were noticing that the entropy was growing
+[58:26] and the response length was also not looking like it was growing uncontrollably.
+[58:32] So they wanted to shape that better by putting some form of a penalty there.
+[58:37] So they put token level loss for that.
+[58:41] And then finally, there are certain cases in which the model encounters a hard problem.
+[58:49] So it basically gets truncated at the end because it was thinking,
+[58:55] and it was basically producing model outputs.
+[58:57] And these truncated reasoning chains can generate a lot of noise.
+[59:01] So they basically put a gradual penalty in the tokens to deal with that,
+[59:06] and that allowed the training to become stable instead of adding noise.
+[59:10] So effectively, the generation entropy, instead of becoming unstable,
+[59:16] once the model was learning to generate, like, really,
+[59:19] like, the model as it progresses starts to generate longer and longer
+[59:23] reasoning chains and that can get truncated and that can cause problems. So there are a couple
+[59:28] of different ways in which different papers have tried to tackle this. One is that either they
+[59:32] increase the context length over RL loop to handle that. In this particular case, they are basically
+[59:37] putting this penalty function so that they can handle this part. So overall, what this showed was
+[59:44] that when you started with GRPO on this AME benchmark, if you put overlong filtering, you went
+[59:51] from 30 to 36 on the QAN 32B model.
+[59:54] If you did asymmetric clipping, you could go to 38.
+[59:58] With soft overlong punishment, you
+[01:00:00] could go to 41, and then with token level loss, you go to 42. And then if you do dynamic sampling,
+[01:00:05] where you're basically doing a better distribution of rewards across the batch, you have a better
+[01:00:11] signal propagation, you basically got to 50, which was even better than what DeepSeq R1
+[01:00:16] distilled down to QUEN32B had done. So they could actually hill climb on the QUEN32B themselves
+[01:00:22] and get to a pretty strong score here. So some of the learnings from this paper was that
+[01:00:29] the loss function by itself was not a reasonable enough proxy when you're learning in RL. You have
+[01:00:34] to look at the response length, you have to look at the entropy and keep it so that it's not too
+[01:00:38] low, but it's not too high either. And then the percentage of samples that have a full accuracy
+[01:00:44] of one tells you how much you need to sample. So that's all three are important principles in
+[01:00:50] learning in RL. And some of the challenges that you might have to look out for is that if your
+[01:00:56] response length in the model outputs is exploding, then you have to control the loss there,
+[01:01:01] you have to control the entropy, and then if you're not seeing improvement after a certain
+[01:01:06] number of steps, then your reward model actually might be saturated. So effectively what this is
+[01:01:12] saying is that the optimization in the RL loop is harder. So if I were to answer the question
+[01:01:18] that was brought up earlier of like SFT versus RL, RL does provide you in the domains where
+[01:01:24] whether you do have a strong reward signal,
+[01:01:26] it does provide you the ability to hill climb
+[01:01:28] with fewer number of examples,
+[01:01:30] but it does take a lot of work to get it right.
+[01:01:33] Well, supervised fine tuning oftentimes,
+[01:01:35] if you do have access to a lot of high quality data,
+[01:01:37] is faster way to just improve the model performance
+[01:01:40] in certain cases, but it doesn't bring reasoning trace,
+[01:01:43] reasoning capabilities or boost them in certain ways.
+[01:01:49] So if you want to compare the three different techniques
+[01:01:52] that we talked about today.
+[01:01:56] So if you basically only had a few different examples,
+[01:01:58] like hundred examples with reasoning,
+[01:02:00] and you are effectively just like playing around
+[01:02:03] with a model, STAR is a pretty good,
+[01:02:06] and you don't have RL infrastructure,
+[01:02:07] STAR is a pretty good way for you to like start
+[01:02:10] getting the model to reason.
+[01:02:12] And simple reasoning tasks like GSM 8K actually
+[01:02:16] will see reasonable amount of improvement there.
+[01:02:18] Maybe not phenomenal, but like you're still staying
+[01:02:20] within what the model was capable of.
+[01:02:23] If you go to DeepSeq Maths and you use GRPO,
+[01:02:26] you do need a good enough base model,
+[01:02:28] plus you do need to prime the model
+[01:02:32] with good instruction data,
+[01:02:33] but now you have a reasonably strong algorithm
+[01:02:37] that can work even if you don't have enough memory,
+[01:02:40] if you have limited number of GPUs,
+[01:02:42] and then for standard math reasoning tasks,
+[01:02:44] this was well proven.
+[01:02:45] And then if you, and you need DAPO kind of techniques when your reasoning chains will
+[01:02:52] end up being longer, which typically correlates with harder problems.
+[01:02:56] So if your reasoning chains are going to be much longer, you need state of the art performance,
+[01:03:00] then you do need to control all of these variables in your RL algorithm and infrastructure.
+[01:03:04] But for competition level problems like AMI and IMO, this is very useful.
+[01:03:12] So what is it that we expect to improve?
+[01:03:15] All three techniques will improve in general the majority at k performance on the y-axis
+[01:03:20] as you put more compute.
+[01:03:22] The answer formatting in general will improve as you apply these techniques.
+[01:03:27] And in general, the model will be more coherent over multiple steps.
+[01:03:31] But none of these will yet improve the fundamental capability or just teach the model to solve
+[01:03:35] new problems or generalize a lot out of domain.
+[01:03:39] So there is some set of questions that are being asked at this point in time.
+[01:03:43] What will it take for the last part to start improving?
+[01:03:48] Yes?
+[01:03:49] So, if you don't use the power, I wonder whether it's because you just dump the power
+[01:03:55] like all the client or all the other.
+[01:03:58] If you dump that power, the only way you improve one is on the path that you improve
+[01:04:09] So that's not the reason.
+[01:04:22] I think the more fundamental question is that to improve pass at k,
+[01:04:26] you're basically improving the fundamental capability of the model
+[01:04:29] to solve new problems, right?
+[01:04:31] So you want to see the model show capabilities in certain ways.
+[01:04:35] So typically the fundamental capability scaling comes from the fundamental capability step jumps have typically been seen by either some sort of a breakthrough or by scaling in some dimension.
+[01:05:05] Let's take that one offline.
+[01:05:11] Okay, so one of the things that I keep highlighting
+[01:05:14] is something to keep in mind is that
+[01:05:17] a lot of the RL loop or even the star method,
+[01:05:21] like the quality of rationale, all of that depends on the ability of the model
+[01:05:24] to reason or there needing to be some sort of a verifier
+[01:05:27] or a reward model. And the reward models,
+[01:05:31] if the model is too capable, then the rewards will get hacked
+[01:05:34] and if the reward model doesn't have enough signal,
+[01:05:37] then you're basically not able to hill climb the loop.
+[01:05:40] So it is a harder optimization problem in that perspective.
+[01:05:44] We looked at last lecture or last Friday,
+[01:05:51] we looked at the autonomous coding applications
+[01:05:53] where you do have access to verifiable rewards
+[01:05:55] because you have, like in math and code,
+[01:05:58] you have the final correct answer.
+[01:05:59] Then you can also give execution feedback,
+[01:06:01] which was the RLEF paper we looked at.
+[01:06:03] And then you also have unit test execution.
+[01:06:06] Similarly, there are some domains in which you have this kind of verification available,
+[01:06:11] so it's easy for you to hill climb.
+[01:06:13] But then how many such places do you have this signal available?
+[01:06:17] These questions will continue to come up.
+[01:06:19] So what verification signals are good enough?
+[01:06:22] And then there's, can you use an ensemble of verifiers instead of one single verifier
+[01:06:27] to make up for the gaps of what a single verifier will provide signal on?
+[01:06:32] So all of these questions are extremely important.
+[01:06:35] So in terms of if you were to look at open problems in this domain,
+[01:06:39] so I think this is still an active,
+[01:06:41] train time scaling is an active area of research.
+[01:06:45] I already highlighted this.
+[01:06:47] There's a fundamental question of like why only majority at K increases?
+[01:06:50] Why does pass at K doesn't increase?
+[01:06:53] A second question is that we do see in the reasoning chains
+[01:06:57] things like backtracking or the model is able to like self-evaluate,
+[01:07:01] itself correct. We did show those examples early on, but are those behaviors real? Like these
+[01:07:06] reasoning behaviors, are they emerging or were they already present and they're basically
+[01:07:11] statistically becoming more prevalent? And then a third bit right now is that we don't really have
+[01:07:17] very good techniques to learn from failures. There have been a few papers that have tried to
+[01:07:20] learn from failures in useful ways, but currently a lot of the techniques just filter them out.
+[01:07:26] Some promising directions that people continue to explore in this is along the data dimension
+[01:07:31] of how do you generate better data to train the model,
+[01:07:34] along the algorithm dimensions of how do you get the reinforcement learning
+[01:07:39] to be robust to noise in the reward models,
+[01:07:41] what kind of rewards should we use,
+[01:07:43] and then can you combine some of the rationalization techniques
+[01:07:46] that we did in STAR with, say, the techniques that we did in DAPO.
+[01:07:51] So all of those are very interesting directions
+[01:07:54] that you could look into for your projects.
+[01:07:58] And with that, we have a few minutes left,
+[01:08:00] but let's have questions.
+[01:08:03] For
+[01:08:04] the new
+[01:08:05] models
+[01:08:08] that I'm talking
+[01:08:10] in OpenAI
+[01:08:12] training, how much do you think
+[01:08:14] they're still relying on just
+[01:08:15] common call,
+[01:08:18] next look at prediction,
+[01:08:19] raw text data
+[01:08:21] that they take from
+[01:08:23] the internet or anywhere
+[01:08:25] rather than instruction
+[01:08:29] tuning data that they generate using reasoning techniques and techniques that we learned today?
+[01:08:35] What do you think is that fraction?
+[01:08:38] So I don't think that's published for Anthropic, but I think Grok was more public.
+[01:08:43] So typically the percentage of reinforcement learning versus pre-training has been closer to,
+[01:08:51] I think last year it was closer to say 99%, 1%, and then it's grown to perhaps like 5%
+[01:08:56] or something like that.
+[01:08:57] But Grok claimed that, Grok 4 claimed that it did 50% RL, but it actually did not quite improve.
+[01:09:04] 50% RL should give a big jump, but you're bottlenecked by a lot of the things that I'm
+[01:09:10] showing you here of like your rewards are not strong enough or there's noise in rewards.
+[01:09:15] All of those things are going to be bottlenecked.
+[01:09:17] So there's still a lot of open problems in this domain.
+[01:09:21] Yeah.
+[01:09:23] Let's see if there are more questions across the board.
+[01:09:25] or is this actually too complex for people to ask questions?
+[01:09:30] Too complex? Okay.
+[01:09:35] Happy to answer questions after.
+[01:09:43] More questions across the class? No.
+[01:09:45] I will appreciate it.
+[01:10:00] It's something like if the model performs OK in this calculus, and you calculate it to
+[01:10:09] perform better by L or higher L, but if the model never seems ineligible or always fail
+[01:10:15] of ineligible, they run those higher-level calculators, they can never think of it ineligible.
+[01:10:21] There's a fundamental reason.
+[01:10:23] So, like, pass-pay is like fundamentally you say you need fundamentally new knowledge.
+[01:10:28] But, what you're on the page is like you perform better at this.
+[01:10:31] Exactly. Yes.
+[01:10:33] Okay, so, asking, maybe that's something like, that's not really just learning about the
+[01:10:41] example, because 3D1 is getting better at something you already can do to it or do.
+[01:10:48] Yeah, I mean, it's basically able to explore better in the design space of what it knows.
+[01:10:52] and by exploration and search, it's able to arrive at the solution.
+[01:10:59] There was a question here, which I didn't let you ask.
+[01:11:02] Yeah, I was curious for, especially on the directions of data.
+[01:11:07] So for a very unique data set like AME or USML,
+[01:11:12] where the number of data sets is very limited,
+[01:11:14] how can we ensure that we have enough signals for verifiable rewards
+[01:11:21] I mean like there's not enough data
+[01:11:24] but we need a lot of signals so how
+[01:11:26] can you kind of like make sure that
+[01:11:28] you have enough training and verification
+[01:11:29] without accidentally leaking data
+[01:11:31] so
+[01:11:33] I mean are those more data efficient
+[01:11:36] so you do not need that much data
+[01:11:38] to begin with so I mean like
+[01:11:39] that's why I was presenting these papers you do
+[01:11:41] see that
+[01:11:42] a certain number of like enough examples
+[01:11:46] is going to end up to help find
+[01:11:47] the verification signals
+[01:11:50] are more a function of having a good set of verifiers.
+[01:11:53] I think I saw you already covered the ensemble verifier paper, right?
+[01:11:57] Weaver, she already covered that.
+[01:11:58] It's not just a matter of having a single verifier.
+[01:12:00] You can have multiple verifiers.
+[01:12:03] I see.
+[01:12:04] When there's not enough data, we can just make up for that
+[01:12:07] with many more verifiers.
+[01:12:10] I think it's all the data problems separately,
+[01:12:13] but I don't think the not enough data is the right abstraction.
+[01:12:16] I think it's, do you have enough data to help client bond
+[01:12:19] is the right abstraction, right?
+[01:12:22] Like where you don't end up filtering out
+[01:12:24] if you were doing dynamic sampling, for example.
+[01:12:28] Okay, with that, we'll close the class,
+[01:12:30] and I'm still around.
+[01:12:31] Thanks, everyone.

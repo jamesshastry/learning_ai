@@ -1,0 +1,2214 @@
+[00:05] We're going to talk a little bit about
+[00:07] uh language models being used as judges
+[00:10] um and also just sort of details related
+[00:13] to evaluation. So just as like a little
+[00:16] bit of a rehash um last time we talked a
+[00:19] lot about benchmarks and we got into the
+[00:21] nitty-gritty of sort of like how they
+[00:23] generally work uh the environment, the
+[00:25] problem statement, the verification,
+[00:27] these sort of general three building
+[00:29] blocks um and then how that template is
+[00:32] very conducive to then seeding very sort
+[00:34] of practical types of task and
+[00:36] evaluations um in coding and web use and
+[00:40] computer use, you know, everything like
+[00:42] that, right? Um so today what we're
+[00:44] going to do is we're going to zoom in on
+[00:47] verification very specifically and we're
+[00:50] going to just sort of really closely
+[00:51] inspect sort of like what makes
+[00:53] verification tick. Um so in the first
+[00:56] seven minutes we'll talk a bit about why
+[00:58] we even care about verification in the
+[01:00] first place, like why is this important.
+[01:02] Um I think everybody already has like a
+[01:04] pretty good idea of why um but
+[01:07] then we'll take a look at different
+[01:09] types of graders. Um so maybe you kind
+[01:11] of remember this from the prior lecture
+[01:13] already uh but we kind of alluded to how
+[01:15] with different benchmarks there's
+[01:17] different metrics you can use to report
+[01:19] model performance. Um to develop those
+[01:22] metrics uh there's different types of
+[01:24] grading that you can apply. Um so is
+[01:27] this unit testing? Um is this sort of
+[01:30] with something like LM Arena or uh with
+[01:32] chatbots? Like are you doing human
+[01:34] preference voting? Um and you know,
+[01:37] there's only so many people and so much
+[01:38] time that those people can spend on
+[01:40] grading. Um can we potentially use
+[01:43] language models um as a stand-in? Um and
+[01:46] I think that idea started out as like a
+[01:48] pretty simple concept um
+[01:50] in NLP literature. So even as far back
+[01:53] as like 2019, 2018 we were already
+[01:56] thinking about these things sort of in
+[01:58] the more modern of Transformers being
+[02:00] the main uh language model.
+[02:04] Um but we'll kind of look at very
+[02:06] quickly how you know LM as a judge uh
+[02:10] manifests in different ways from purely
+[02:12] just sort of like hey can we replace
+[02:14] things like blue score and rouge and
+[02:17] these like very uh traditional kind of
+[02:20] compare this block of text with this
+[02:22] block of text in terms of like semantic
+[02:24] similarity um to things that are a
+[02:26] little bit deeper and more oriented
+[02:27] around human preference and that sort of
+[02:30] prefaced a lot of the stuff that led to
+[02:31] RLHF and led a lot to sort of like
+[02:34] reward models um that resemble human
+[02:36] preference um and then
+[02:39] we'll take a look at sort of the more
+[02:41] recent uses of LM as a judge where
+[02:45] beyond preferences now the judge is
+[02:47] actually agentic right? So if you want
+[02:49] to grade a model on its ability to
+[02:52] create a website or something like that
+[02:54] um you know maybe just having a bunch of
+[02:56] deterministic unit tests it's very
+[02:59] exhaustive. There's certain aspects of
+[03:01] the website that are not necessarily uh
+[03:04] sort of constrained to like specific
+[03:06] right answers um and so maybe in those
+[03:08] settings you want an agent to actually
+[03:10] play with the website or play with the
+[03:12] artifact that was generated as a way to
+[03:14] do grading um and then we'll talk about
+[03:16] sort of the problems with respect to you
+[03:18] know models are not perfect like you
+[03:20] know there's people and then there's
+[03:22] models and these models try to emulate
+[03:24] people uh but there's some certain
+[03:26] issues that might come up in terms of
+[03:27] biases. How do we kind of establish good
+[03:30] ways to test that models are consistent
+[03:34] in their grading and that they are
+[03:35] aligned with human preference right? And
+[03:38] then last but not least we'll also kind
+[03:39] of talk about um non-determinism which
+[03:42] is more separate from language model as
+[03:45] a judge that is kind of like quickly
+[03:47] pivots back into this question of like
+[03:50] okay once you've run your verification
+[03:52] and you have scores um if you have one
+[03:55] task and you run the model on that task
+[03:58] multiple times how do you actually sort
+[04:00] of report performance uh when you have
+[04:02] sort of multiple samples on a task.
+[04:05] Cool.
+[04:06] As usual, like please feel free to stop
+[04:08] and ask questions whenever. Um but okay,
+[04:11] let's start with the motivation. So
+[04:12] hopefully this chart um is becoming like
+[04:15] uh all too familiar. Um this is in your
+[04:17] homework two as well in case people have
+[04:19] started homework two. Um and hopefully
+[04:22] with homework two you're also kind of
+[04:24] getting some experience with like
+[04:25] running a harbor task and like uh
+[04:28] getting exposed to what different coding
+[04:30] benchmarks actually look like. Um and so
+[04:33] um today
+[04:34] we're going to focus on the verification
+[04:36] section, right? So to motivate it a
+[04:38] little bit um in your homework you have
+[04:41] engaged with three benchmarks uh or you
+[04:45] will. Uh human eval, swe-bench, and
+[04:48] terminal bench. Um these are like uh
+[04:51] pretty representative of sort of the
+[04:52] broader lineage of coding benchmarks
+[04:55] since like 2021. Um and so
+[04:59] as with in the prior lecture you've also
+[05:01] noticed at this point with data and with
+[05:03] our benchmarks that uh pretty much a lot
+[05:06] of the verification for coding related
+[05:08] tasks is going to be unit test oriented,
+[05:11] right? Which is like pretty natural. Um
+[05:13] they occur in the wild um in production
+[05:16] and in many ways when we do coding like
+[05:19] we do test driven development, we you
+[05:21] know write all sorts of tests, unit
+[05:24] tests, integration tests, end to end
+[05:26] testing. Um and so early on for a lot of
+[05:29] benchmarks unit tests or sort of more
+[05:32] broadly speaking like programmatic
+[05:35] coding based tests are pretty good
+[05:37] because they're deterministic. Once you
+[05:40] generate them unlike a language model or
+[05:42] a human you don't need to kind of pay uh
+[05:44] this entity again to do regrading,
+[05:46] right? You just rerun the test. Um
+[05:48] generally coding is very very
+[05:50] expressive. So as with these three
+[05:52] columns like out of these swe-benches
+[05:54] technically the only one that's really a
+[05:56] coding task, right? We talked about
+[05:58] tau-bench which is the one with like a
+[06:00] simulated user in the loop and for there
+[06:03] you know you can apply unit tests to
+[06:05] check that
+[06:06] the database um
+[06:08] that was modified um ends up in sort of
+[06:12] an end state that has certain properties
+[06:14] like, oh, your user wanted to cancel an
+[06:16] order or something like that, then look
+[06:18] at the database and check whether that
+[06:19] particular record or row corresponding
+[06:22] to that order has like a canceled
+[06:23] status. You can encode that easily as a
+[06:26] unit test. And the same is for browser
+[06:27] comp, right? For anything where like
+[06:29] you're looking for an an exact match um
+[06:32] I mean stemming from like even
+[06:33] examination style benchmarks uh where
+[06:36] you're just looking for one right answer
+[06:39] um it's very easy to sort of codify
+[06:41] these checks as programmatic things. Um
+[06:44] but of course uh they're not entirely
+[06:46] comprehensive for a couple reasons,
+[06:49] right? So one of the first ones is that
+[06:51] yes, they're deterministic. You can
+[06:53] check exact things. A lot of tasks don't
+[06:56] have exact solutions as we've seen a lot
+[06:59] in this class. The the big um sort of um
+[07:03] recurring example being instruction
+[07:05] following, right? Like we created
+[07:07] Chatbot Arena um to have sort of more
+[07:10] open-ended questions be a form of
+[07:12] evaluation. And in that case um both the
+[07:16] creation of the question and also the
+[07:17] grading um is very very fickle and very
+[07:20] sort of like specific to the person that
+[07:23] created it or like the subpopulation um
+[07:25] that is being asked to grade these
+[07:27] questions. And so there's plenty of
+[07:28] examples of tasks that have sort of good
+[07:32] motivations like um but you know are are
+[07:35] not sort of like, hey, there's just this
+[07:37] one canonical reference solution. Um
+[07:40] beyond this um I think you can imagine
+[07:42] that like in the same way that we've
+[07:44] talked about this idea of like a model
+[07:47] sort of um you know the distribution of
+[07:49] tasks that that is difficult for a model
+[07:52] kind of changing over time or changing
+[07:54] as you do post training. Even here
+[07:56] there's tasks where like maybe the
+[07:59] answer is going to change with time or
+[08:01] with some sort of like evolving thing,
+[08:03] right? Like the the simplest example is
+[08:05] like if you do actually have web
+[08:08] browsing um as a component um in your
+[08:11] task, well, if I run a Google search
+[08:14] action like today versus like four years
+[08:16] ago with the same query, I'm going to
+[08:18] get different things, right? So you can
+[08:20] certainly try to sort of make
+[08:21] environment adjustments to make sort of
+[08:23] the query engine and the things that it
+[08:25] produces fixed. Uh but sometimes that's
+[08:28] quite difficult. Um so you want your
+[08:30] grading to kind of be more robust to
+[08:32] these potentially non-deterministic kind
+[08:35] of evolving um
+[08:37] noise or signal, you know, um
+[08:40] over time. Cool. Okay. Um and to another
+[08:44] thing that we'll talk about today is
+[08:45] that um similar So in the vein, but not
+[08:49] quite exactly like the reward hacking
+[08:51] stuff that we've talked before, uh you
+[08:53] know, then we kind of hammered on this
+[08:55] idea that you want to make sure that
+[08:57] hey, your verification is like very well
+[08:59] aligned with your problem statement,
+[09:01] right? And that is echoed here as well.
+[09:03] Uh verification is certainly very
+[09:05] important because beyond the alignment,
+[09:06] it just it does need to be good. And so
+[09:08] like you want your your verification to
+[09:11] ultimately
+[09:12] grade things that are actually correct
+[09:14] to be marked as correct and the things
+[09:16] that are wrong to be actually marked as
+[09:17] wrong. Conceptually, this sounds very
+[09:19] very simple. Um in practice, it is
+[09:22] important to pay attention to this uh
+[09:24] because like, you know, you have some
+[09:25] examples. So for Swe Bench, um there was
+[09:27] a paper called like the Swe Bench
+[09:29] Illusion um tagged here if you want to
+[09:31] look at it later. Uh but the idea here
+[09:33] is that they found that okay, according
+[09:35] to um if you actually run the the
+[09:39] proposed solution on all of the tests in
+[09:42] the code base, you'll find that um the
+[09:45] model solution actually fails. The
+[09:47] problem with Swe Bench's task
+[09:49] construction is that because sometimes
+[09:53] you have a repository where running the
+[09:55] whole test suite takes a very long time
+[09:58] or there are some tests native to the
+[10:01] repository that are just kind of flaky
+[10:04] or even those test might itself might
+[10:06] have some issues with them and they're
+[10:08] sort of over calibrated to, you know,
+[10:11] some some details in the repo. The point
+[10:13] being that, maybe you know, the
+[10:15] solution's actually incorrect, but then
+[10:18] if the grader if it only runs sort of a
+[10:19] partial set of tests, then you know,
+[10:21] it's going to incorrectly mark that
+[10:24] solution as as as passing, right? So
+[10:27] that that's sort of not a great
+[10:29] situation. On the other hand,
+[10:31] yeah, if you read that Anthropic blog
+[10:33] that they released when they put out
+[10:35] Opus 4.5, they found that you know, like
+[10:38] for Tau Squared Bench, basically like
+[10:40] the second version of Tau Bench where
+[10:42] they kind of expanded to different
+[10:44] domains and have different kinds of
+[10:45] interactions, Opus 4.5 came up with a
+[10:48] good solution that wasn't accounted for
+[10:50] by its verification, right? So I think
+[10:52] with evaluation you'll find that like a
+[10:53] lot of these concepts are quite simple.
+[10:56] There's nothing mind-blowing about it,
+[10:58] but it's just sort of having this
+[10:59] checklist and making sure you have all
+[11:01] these things in mind,
+[11:03] it's really important.
+[11:05] Cool.
+[11:05] And then we'll talk about this more
+[11:07] closely with sort of the non-determinism
+[11:09] section at the end, right? But if you
+[11:11] have
+[11:13] a task and you run a model a couple
+[11:15] times on it, as we've talked about
+[11:17] before,
+[11:19] with a lot of agentic tasks, you're
+[11:21] going to get variation in the outcome.
+[11:23] It's not the case that like you know, if
+[11:25] you just turn the temperature to zero or
+[11:27] something like that, that every time you
+[11:30] run the model on this agent task, it's
+[11:32] going to arrive upon the same solution
+[11:35] every single time. I think if you want
+[11:37] to understand why that non-determinism
+[11:39] occurs, it really kind of goes into the
+[11:41] math that like you know, 336 and some of
+[11:43] these more canonical language modeling
+[11:46] courses we'll talk about, but yeah, for
+[11:48] for this we'll just stop at the
+[11:50] abstraction that like we know language
+[11:52] models, even if you turn down the
+[11:53] temperature to zero, in a multi-turn
+[11:56] long horizon setting, there is going to
+[11:59] be some level of like non-determinism
+[12:01] there, right? And so
+[12:03] when you have this, let's just say you
+[12:05] do five rollouts and like two of the
+[12:08] five the model perfectly solves and
+[12:10] three out of the five there's some
+[12:12] issues or it just completely fails. How
+[12:14] do you actually report that, right? And
+[12:16] so, you know, there's like sort of three
+[12:18] um
+[12:19] techniques we'll take a look at. So,
+[12:21] yes, you could report the average. Um
+[12:24] and this probably works quite well if
+[12:26] the reward for your task is something
+[12:28] that is binary, like if the task outcome
+[12:30] is either zero or one, right? But
+[12:32] imagine your task reward is continuous.
+[12:35] It's zero to one, not zero or one. Now
+[12:38] it becomes a question of like, okay,
+[12:40] well, did you score 40% on all of the
+[12:42] runs or is it sort of two runs got one
+[12:45] and three runs got zero, right? And so
+[12:48] uh that's something that the average
+[12:49] sort of obfuscates unintentionally. Um
+[12:52] so you could deal with that with like,
+[12:54] okay, you have a really hard task and
+[12:56] all you care about let's say like, you
+[12:58] know, I I'm sure people are quite
+[12:59] familiar with like the Navier-Stokes
+[13:02] Millennium problem, like these sort of
+[13:04] really incredible things. Yeah, in that
+[13:06] case, I don't really care if I I solve
+[13:08] this problem sort of 40% of the time. If
+[13:11] I just solve the, you know, Millennium
+[13:13] problem once, that's already insanely
+[13:16] impressive, right? So maybe you have a
+[13:17] task where it's less about whether it
+[13:20] gets it every single time and more about
+[13:22] whether it even solves it once, right?
+[13:24] And so um
+[13:26] this is sort of another way to account
+[13:27] for variance, which we'll look at, which
+[13:29] is like pass at k. Um so if folks
+[13:31] remember like uh the human eval when we
+[13:35] talked about it last lecture or even
+[13:36] like in your homework two, uh there
+[13:38] should be a brief excerpt on why they
+[13:40] chose to report pass at k, which is to
+[13:42] account for variance and also because
+[13:45] they care about the model simply solving
+[13:47] the coding task at least once. They
+[13:49] don't care about sort of how reliable it
+[13:51] is. Now if you use this metric in like a
+[13:53] customer service setting, that's going
+[13:54] to be terrible, right? Because you don't
+[13:56] want your model to just succeed at least
+[13:58] once on a user query. You want it to
+[14:00] succeed reliably given the same user
+[14:02] query, right? Um and so this um is uh
+[14:06] the the pass k um if you take a look at
+[14:09] Tau Bench, that's what that benchmark
+[14:11] piloted, which is like this is a metric
+[14:13] where we do k rollouts and we only count
+[14:16] the model as succeeding if on every
+[14:18] single K-rollout for that task um it did
+[14:21] well. So if you kind of just draw the
+[14:24] sort of you know matplotlib curves for
+[14:27] pass at K and pass carry K you'll see
+[14:28] that you know with more rollouts like
+[14:31] you know assuming a model solves a task
+[14:33] at like 10% of the time then pass at K
+[14:35] slowly gets higher and higher because
+[14:37] you have more trials pass carry K gets
+[14:39] lower and lower right? And so at the end
+[14:41] of the day the point of this is to
+[14:43] communicate there's not actually one
+[14:44] right answer for like which metric to
+[14:46] report. It's very sort of catered to um
+[14:49] the type of task that you're evaluating
+[14:51] the model on and depending on its
+[14:53] difficulty and the nature of that task
+[14:54] sort of which one's most appropriate but
+[14:57] okay
+[14:58] we spent a lot of time on motivation so
+[15:00] I'll I'll like cut a little bit short on
+[15:02] the other parts. Um okay any questions
+[15:05] before we move into greater types? I
+[15:06] think it's great. Okay great. All right
+[15:08] so we'll go through the three of these
+[15:10] really quickly. So the mental model as
+[15:12] you kind of follow along in lecture is
+[15:15] we're going to talk about uh in the next
+[15:17] 10 minutes like all of these different
+[15:19] grading techniques generally you can
+[15:20] think of just as three you know you have
+[15:22] unit tests you have actually using human
+[15:25] annotation and you have sort of language
+[15:27] model as judge sort of supplanting human
+[15:30] effort right? And this table um you know
+[15:33] you can imagine like cost is like okay
+[15:35] how expensive is it to use this greater
+[15:37] of speed and you know I'll let you
+[15:39] figure out the other six. Um
+[15:41] so we'll do that first and then we'll
+[15:43] launch into looking at LM as judge
+[15:44] specifically and for those 30 minutes
+[15:47] we're going to kind of look at the
+[15:48] lineage of like LM just as like a
+[15:49] stand-in for Rouge and Blue Score to
+[15:52] replacing human preference to simulating
+[15:54] human actions and I'll kind of talk
+[15:56] about the non-determinism stuff. So
+[15:58] cool. All right so starting with this we
+[16:00] already talked about this quite a bit
+[16:02] but as mentioned code is actually pretty
+[16:04] expressive and I think especially for
+[16:06] your guys's homework two assignment my
+[16:10] guess is going to be that a lot of you
+[16:11] end up doing um
+[16:13] unit testing right? Like let's say uh
+[16:16] you you have a I don't know if some of
+[16:19] you I'm talking a little bit out of
+[16:21] pocket here. So please feel free to
+[16:22] correct me. But if you're doing like a
+[16:24] biology task or something like that,
+[16:26] like if you want inspiration, look at
+[16:28] terminal bench science, right? And let's
+[16:29] just say that, you know, oh, you are
+[16:31] like annotating a genome or something
+[16:33] like that. Again, like I'm not a bio
+[16:35] expert, so
+[16:36] I very much am making things up. But
+[16:39] certainly like, oh, you know, like I do
+[16:41] some DNA RNA transcription, blah blah
+[16:43] blah, input takes in this sequence, the
+[16:45] model has to do a bunch of things. It
+[16:47] ends up spitting out an artifact where,
+[16:49] you know, it's just a string of AC GT or
+[16:52] something like that, right?
+[16:54] You can write a unit test for that. Like
+[16:55] depending on the task, if it has to be
+[16:57] sort of this exact, I don't know, 32
+[17:00] character sequence of text, then that's
+[17:01] great. Write a unit test that does
+[17:03] equals equals for it. If
+[17:05] you know, there's a certain sort of
+[17:08] amount of variance in the solution, any
+[17:10] solution that has, you know, AACG is
+[17:13] like a repeating pattern or something
+[17:15] like that that has to occur three times
+[17:17] in your sequence or whatever, great,
+[17:19] write it as a unit test, right? Like so
+[17:21] I I personally really like unit testing.
+[17:24] I think the benefits here as sort of
+[17:26] like
+[17:27] shown in the previous slide is that it's
+[17:30] really cheap and it's really fast. You I
+[17:31] mean these before we would crawl for
+[17:33] unit tests in the wild like Swebench,
+[17:35] like now for terminal bench, you know,
+[17:38] people wrote those. And now the language
+[17:39] models are genuinely very good enough
+[17:41] that like, you know, you can ask it to
+[17:43] generate tests
+[17:45] against sort of, you know, the expected
+[17:47] artifact that you want to check.
+[17:49] And you only have to generate those
+[17:51] tests once,
+[17:52] you know, 5. sorry, GPT, you know, 6.1
+[17:55] Soul generates the tests and you can
+[17:57] sort of use those till the end of time,
+[17:59] right? And so there's a lot of benefits
+[18:01] to this. Now the main issue is is that
+[18:03] like flexibility and nuance, it's kind
+[18:06] of like a more high-level term to
+[18:07] explain it a little bit more.
+[18:09] Flexibility simply means
+[18:11] we've talked about this idea of like
+[18:13] staticness
+[18:14] when we went through benchmarks, right?
+[18:16] That you have these benchmarks where you
+[18:18] create the task, you create the unit
+[18:20] tests, and once the models are good
+[18:22] enough and they pass those unit tests,
+[18:25] that that task is not useful anymore,
+[18:27] right? Sweet-bench verified is fully
+[18:28] saturated at this point. So is
+[18:30] sweet-bench multilingual, so is
+[18:32] terminal-bench 1.0, so is WebArena. A
+[18:35] lot of that has to do with this um
+[18:38] concept that they all use coding unit
+[18:41] test grading, and once the model does a
+[18:44] really good job at that task, really
+[18:46] good job, meaning with respect to the
+[18:48] unit test suite, it passes everything,
+[18:50] then, you know, those tests aren't
+[18:52] useful anymore. So in some sense, it's
+[18:54] like
+[18:55] very very sort of readily available,
+[18:57] easy to generate, but it's kind of like
+[18:59] fossil fuel in some sense, right? Like
+[19:00] once those tests are used, like it's not
+[19:03] going to give you sort of in training,
+[19:05] it's not going to give you RL signal
+[19:07] anymore. In benchmark land, it's not
+[19:09] going to give you sort of the
+[19:10] discriminatory signal you're looking for
+[19:12] anymore, right? But anyway, I'm harping
+[19:14] on this a little bit long just to remind
+[19:16] folks, but I'm sure you guys get the
+[19:18] concept at this point, right? So again,
+[19:20] this is just to show unit tests are
+[19:22] still good. I think there's like just a
+[19:23] range of things that you can express in
+[19:25] unit tests, and often times like if
+[19:27] you're creative with your verification,
+[19:29] you can get away with like a lot of
+[19:31] great types of tasks, right? So one
+[19:35] example is for coding tasks, like if you
+[19:37] think about it, you could write a unit
+[19:39] test where
+[19:42] you know, the model is supposed to
+[19:43] implement a codebase, and the unit test
+[19:46] is inspecting that this specific
+[19:48] function or this specific class with
+[19:51] this specific method header
+[19:53] is implemented a certain way, right?
+[19:55] Like I don't know, if you're like
+[19:56] implementing Fibonacci or something like
+[19:58] that. And now you could write a unit
+[19:59] test that's like
+[20:01] places these sort of pretty constraining
+[20:02] assumptions on the form factor of the
+[20:05] code to have to look like this, the
+[20:06] method header has to look like this. On
+[20:08] the other hand, if you look at
+[20:11] sort of a more recent benchmark, so
+[20:13] there's one called program-bench, and
+[20:15] the idea there is the model is given an
+[20:17] executable, like FFMPEG or JQ or
+[20:20] Ripgrep, you know, whatever your
+[20:21] favorite CLI iTerm tool is,
+[20:25] those are also technically unit tests,
+[20:27] but the way that the model solution is
+[20:29] asserted is it takes the model's code
+[20:31] base, compiles it into an executable,
+[20:34] and then runs that and the tests are
+[20:36] formed as like invocation of executable
+[20:40] on an input with some flags
+[20:42] and asserting that sort of the output
+[20:44] artifact or standard output follows the
+[20:46] thing. So the reason that's interesting
+[20:48] is because they're both unit tests, but
+[20:50] in the setting with Program Bench,
+[20:52] you're not constraining on the
+[20:53] implementation anymore. You're saying
+[20:55] like, hey, you can I I am just at a
+[20:58] higher order of abstraction. That is
+[21:00] where I'm sort of doing my verification.
+[21:02] I'm not doing verification against what
+[21:04] your code base looks like. I'm doing
+[21:06] verification against what your code base
+[21:07] compiles into. And so a nice way if you
+[21:10] get stuck of like, oh man, I really want
+[21:12] to create this hard task, but the
+[21:14] problem is that like my verification
+[21:16] can't be too fine grained in the sense
+[21:18] that it constrains the solution space,
+[21:20] then sort of a a
+[21:22] a way to sort of think about it is like
+[21:24] how do you go one order of abstraction
+[21:26] up in terms of like where your
+[21:28] verification sits. Yeah.
+[21:30] Hopefully that made sense. That that's
+[21:31] just a very spelled out explanation of
+[21:34] sort of like what this diagram is
+[21:35] showing. Um we've talked about this,
+[21:37] right? So the big constraints here is
+[21:39] that ultimately even in Program Bench,
+[21:42] um you could say so so for Program Bench
+[21:44] like you could say, all right, the
+[21:45] underlying capability of the task or the
+[21:47] benchmark is you want to test a model's
+[21:50] ability to generate a repository from
+[21:52] scratch, right? That like that's kind of
+[21:54] the goal. Oh, can a can a model vibe
+[21:56] code something really really cool,
+[21:58] right? Now
+[22:00] with something like Program Bench, it's
+[22:02] still kind of problematic because the
+[22:04] verification is still constraining sort
+[22:06] of like what your program must look
+[22:08] like, right? Like if you're
+[22:09] re-implementing FFMPEG and you're doing
+[22:11] testing against executable invocations,
+[22:14] then the verification is still implying
+[22:16] that, okay, the model has to ingest an
+[22:18] MOV file and the flag has to be named
+[22:21] this exact thing, right? So so
+[22:22] prescriptive just means that by virtue
+[22:25] of how the verification is presented and
+[22:28] that it's against this level of
+[22:29] abstraction, whether it's a function or
+[22:31] an executable invocation or something
+[22:33] higher, that there's this the
+[22:35] abstraction itself becomes sort of like
+[22:37] something that's necessary. So it's not
+[22:39] purely open-ended.
+[22:41] Does that make sense? Hopefully. Okay.
+[22:43] All right. I see some nods. Great. Um
+[22:45] static we've talked about, right? They
+[22:46] don't really evolve over time and
+[22:48] reductive is echoing that idea earlier
+[22:51] on of like, okay, um you know, I want a
+[22:54] model to implement some solution. Um are
+[22:58] the tests actually representing full
+[23:00] coverage of that solution space? And
+[23:03] depending on your task, that can be very
+[23:04] very difficult, right? Like yeah, I want
+[23:07] to do I mean like if this is kind of
+[23:10] like a very theoretical computer science
+[23:11] problem, right? Like if you want to
+[23:13] empirically verify that a model does
+[23:15] Fibonacci properly, um you know, you can
+[23:18] write sort of the tests for like the
+[23:20] first 1,000 Fibonacci numbers, but then
+[23:23] maybe you don't have tests for the
+[23:24] 1,001st Fibonacci number, right? And so
+[23:27] certainly with with that example, you
+[23:29] know, you can talk about formal methods
+[23:31] and stuff. But anyway, the point is that
+[23:33] like sometimes your unit tests might not
+[23:34] actually cover the whole solution space
+[23:36] that well. Um okay. So
+[23:39] given um these weaknesses, which mainly
+[23:42] um
+[23:43] have revolved around sort of a lack of
+[23:46] like the staticness and a lack of nuance
+[23:48] and a lack of sort of like potentially
+[23:50] not full coverage, um then like the flip
+[23:53] side of it is like, all right, well,
+[23:54] like a human asks the task, just get the
+[23:56] human to grade it, right? So we won't
+[23:58] spend too much time here. This is very
+[23:59] much sort of like the MT bench chatbot
+[24:03] arena stuff that we've talked about
+[24:04] before. Um you just have sort of people
+[24:07] look at and and vote over the responses.
+[24:09] Um now the main interesting thing here
+[24:12] is that people have gotten more creative
+[24:13] with like how they use human annotation,
+[24:15] right? So with chatbot arena, you just
+[24:17] kind of vote uh between two open-ended
+[24:19] questions, uh but yeah, with like GDP
+[24:22] Val, uh which is an evaluation created
+[24:25] by some folks at OpenAI, um that takes a
+[24:28] look at this suite of like economically
+[24:30] very useful tasks. And if you look at
+[24:32] the task, a lot of them are kind of like
+[24:34] finance things or sort of whatever, and
+[24:36] they're kind of operating over
+[24:37] spreadsheets or a lot of, you know,
+[24:39] Microsoft Office type things that sort
+[24:41] of like a lot of white collar work uses,
+[24:43] right? So um in this case, yes, they use
+[24:46] human grading because like it's kind of
+[24:48] difficult to write unit tests for a
+[24:49] PowerPoint slide or for, you know, an
+[24:52] Excel an Excel sheet in the sense that
+[24:54] like yeah, the human just has to answer
+[24:56] a question. It doesn't actually matter
+[24:57] whether column A is this and column B is
+[25:00] this. So to accommodate for all of that
+[25:02] flexibility, in the original release um
+[25:04] GDP Val um talks about how they use
+[25:07] human experts to grade and they show
+[25:08] that wow, you know, like um I think it's
+[25:11] like GPT 4 or something at the time or 5
+[25:13] something was very very good at this. Um
+[25:16] um
+[25:17] and then for Kojim, which is from DE's
+[25:20] group by by Ija, um again, this is kind
+[25:22] of like another setting where like you
+[25:24] have an agent collaborate with a human
+[25:27] and there you have sort of the model
+[25:29] that person grade like how well did that
+[25:31] collaboration go, right? So the the nice
+[25:33] thing about the commonality between
+[25:36] these kinds of tasks is that um unit
+[25:39] tests don't really work here because
+[25:41] your solution space is very large and
+[25:43] it's kind of very subject to the whims
+[25:45] of like how the task worker executes on
+[25:47] it. Um you you could sort of like try to
+[25:50] make unit tests work by making your
+[25:52] problem statement super explicit. Like
+[25:54] for example,
+[25:55] I don't know, if for GDP Val you can
+[25:57] imagine one of the tasks is like vetting
+[25:59] an S1 filing or something like that,
+[26:01] right? Now you could frame the task as
+[26:03] like okay, when you do this, make sure
+[26:05] your Excel sheet is named like S1
+[26:08] Anthropic dot XLSX and that column A B C
+[26:12] D have to look like this and whatever.
+[26:14] But then that's where by virtue of
+[26:16] making the verification for unit testing
+[26:18] work, your problem statement suddenly
+[26:20] becomes super prescriptive. So this sort
+[26:22] of like tug of war between the
+[26:24] prescriptiveness of the problem
+[26:26] statement and then sort of the
+[26:28] comprehensiveness of the unit test, you
+[26:29] can kind of break out of it by having a
+[26:32] human judge um in the loop because you
+[26:34] know, human grading is sort of like, you
+[26:36] know, we're treating it essentially as
+[26:38] like we're the oracles of what we want
+[26:39] done. Yeah. Um
+[26:41] but then of course uh we're very
+[26:43] expensive and uh rightfully so I think I
+[26:46] hope it stays that way. Um you know uh
+[26:48] so yeah certainly like you need to pay
+[26:50] humans to annotate the test. The the
+[26:52] bigger um potential issue is is more so
+[26:55] I to me I think disagreement, right?
+[26:57] That like you have it's not
+[26:59] deterministic like code. If you have the
+[27:01] same solution, the same unit test and
+[27:02] you run it multiple times
+[27:04] barring the unit test being kind of
+[27:05] flaky, you're going to get pass or fail
+[27:07] every single time. You might not even
+[27:09] get sort of consistency from the same
+[27:12] human grader, right? And so that's
+[27:13] something to um account for um you know
+[27:17] one day you wake up and you kind of look
+[27:18] at the same rubric and you interpret it
+[27:20] a little bit differently, right? And so
+[27:22] it's not that human grading is not good
+[27:24] to use and disagreement is not sort of
+[27:26] like, you know, an Achilles heel. You
+[27:29] can use human graders but then sort of
+[27:32] the expectation is that you have done
+[27:33] some sort of confidence interval, you
+[27:36] know, statistical testing to ensure that
+[27:38] you know the human grading is reliable
+[27:40] and sort of reproducible. But even then
+[27:42] that that's sort of costly and difficult
+[27:44] and hard to rerun. Um so
+[27:46] that motivates very well of like okay
+[27:48] well language models are getting so good
+[27:51] uh why don't we sort of use them as a
+[27:53] stand in for um
+[27:55] humans more and more and that will
+[27:56] constitute sort of the next 30 minutes
+[27:58] uh of today's lecture. Um so uh to
+[28:01] preface it a little bit uh with language
+[28:03] model as judge there's a couple ways
+[28:05] that we kind of generally uh can frame
+[28:10] the the the way uh judgment is carried
+[28:12] out, right? So generally you can think
+[28:14] of it as like here's a solution, here's
+[28:16] a model, here's some either some rubric.
+[28:19] Okay so sorry.
+[28:21] Here's the model.
+[28:23] Here's a rubric and a solution. The
+[28:25] model applies the rubric to the
+[28:27] solution, right? The alternative is
+[28:29] here's the model, here's two solutions.
+[28:32] The model chooses between the two or
+[28:33] does some sort of ranking related thing,
+[28:35] right? So
+[28:36] reference based and rubric scoring and
+[28:38] assertions, this is kind of like, hey
+[28:41] model, here's a rubric or here's some
+[28:43] sort of like checklist of things that
+[28:44] needs to happen or some text, apply this
+[28:47] body of text to sort of this artifact,
+[28:50] right? And so those are sort of the
+[28:52] specific instantiations. The pairwise
+[28:55] one which we we've seen over and over
+[28:56] and over again is the chatbot arena one,
+[28:59] right? Like here's A, here's B, pick the
+[29:01] one that you like more, right?
+[29:03] And sometimes in there, when it's
+[29:04] supposed to pick the one that it likes
+[29:05] more, you can put a rubric in there,
+[29:07] right? So conceptually pretty
+[29:08] straightforward. I think it just looks
+[29:10] like what's on the right. But yeah.
+[29:14] And so we'll we'll kind of dive deeply
+[29:16] into this in the next set of slides, but
+[29:19] again, like the nice thing is that the
+[29:21] nice thing with LLM as judge is that you
+[29:23] can imagine it kind of doing the full
+[29:25] spectrum of both unit tests and humans
+[29:29] in that like, yes, you can write some
+[29:31] things where it's like you do want the
+[29:33] language model to check that for this
+[29:35] GDP val question that, you know, I don't
+[29:37] know, when it filed this financial form
+[29:39] or when it does I don't know, tax bench
+[29:41] or something like that, it has to has to
+[29:44] has to put down your social security
+[29:45] number or your mock number, right?
+[29:47] There's no way around it. And so the
+[29:49] language model as judge it should be
+[29:50] able to do that, right? On the other
+[29:52] hand, it's like, okay, you know, I
+[29:56] yeah, I mean, I don't know about for
+[29:57] text tax bench what a open ended
+[29:58] preference is. Maybe sort of like the
+[30:00] shadier gray area things where, you
+[30:02] know, like the model kind of like
+[30:04] applies your deductions very well or
+[30:05] whatever and so there's no exact answer
+[30:07] there. Point of sorry, that that was
+[30:09] kind of a weird analogy, but point is to
+[30:11] say that like if you kind of look at the
+[30:13] spectrum of benchmarks that use LLM as a
+[30:15] judge, you see this kind of range of
+[30:18] like both exact checks and also sort of
+[30:20] kind of more open ended like tell me
+[30:22] what you think, but this is generally
+[30:24] what I'm looking for.
+[30:25] And so
+[30:27] again like post lecture, if you want,
+[30:29] you can just kind of look at that table
+[30:30] from the original
+[30:32] first slide in this section, uh but you
+[30:35] know, there there's sort of pros and
+[30:36] cons to all of them. So before we dive
+[30:38] deeply into LLM as a judge uh when you
+[30:41] think about your homework too and how
+[30:42] you're going to do grading there um you
+[30:44] can just kind of like do these checks
+[30:45] and balances and weighing of like which
+[30:47] one's better and which one's not. Um any
+[30:49] questions before we move on to
+[30:52] LLM as a judge
+[30:54] Okay, cool. All right, so LLM as a judge
+[30:57] um has shown up like uh
+[31:00] in a lot of different ways over time. Um
+[31:02] I think even before language models as
+[31:05] we know them today in terms of
+[31:06] transformers and and attention and blah
+[31:08] blah blah um you know we we we have um
+[31:12] you know tried to use uh artificial
+[31:15] intelligence um sort of in the most
+[31:17] general term uh to sort of like do human
+[31:19] judgment. Um so we're we're not going to
+[31:21] focus on those things. We're just going
+[31:23] to talk about like post 2018 2019 kind
+[31:26] of innovations um that came with sort of
+[31:28] like Burton Elmore and kind of like the
+[31:30] early on um link sort of modern LMs uh
+[31:34] that came about in 2017 and stuff. So
+[31:36] well I'm going to break it down into
+[31:37] three phases. So the first one is like
+[31:40] um if you guys kind of remember from the
+[31:42] benchmark uh lecture
+[31:45] last week uh where we talked about um
+[31:48] all these examination style benchmarks
+[31:50] and whatever and even before that sorry
+[31:52] when we talked about kind of like the
+[31:53] canonical things like uh entailment or
+[31:56] like uh NER stuff like that. We'll talk
+[31:58] about how we use language models to
+[32:00] replace things like blue score and exact
+[32:02] match and stuff like that. And we'll
+[32:03] talk about human preference and then
+[32:05] human action and you you know you've
+[32:06] read the slide at this point. Um so cool
+[32:09] let's dive in. So um
+[32:11] one of the first papers to take a look
+[32:13] at this uh or I guess it's a little bit
+[32:15] more modern but sort of like uh address
+[32:17] this question quite specifically um is
+[32:19] this paper called G E Val. So um the
+[32:21] idea here is that before we would grade
+[32:24] text summarization by taking a document
+[32:28] having you know gotten a reference
+[32:30] summary from somewhere and then the
+[32:32] model generates the summary and then we
+[32:34] compare the summary against like the
+[32:36] reference by doing N gram overlap right?
+[32:39] And so the idea there is that like,
+[32:41] okay, in theory, we want a model to
+[32:43] generate a summary that sort of shares a
+[32:46] similar set of tokens and says a similar
+[32:49] set of things um as some reference
+[32:52] written by some human experts. So
+[32:54] remember this is before the language
+[32:56] models that we have today were like
+[32:57] generating text as cheap. We're talking
+[32:59] about like seven years ago when
+[33:01] generating text was less cheap, you
+[33:03] know. Um so as you can imagine um uh
+[33:06] also within your homework, right? Like
+[33:08] remember with like BM25, I think you
+[33:10] guys have all been doing sort of the
+[33:12] quizzes, right? Like even there folks
+[33:14] have identified like, okay, well, one of
+[33:16] the issues with BM25 is that if you have
+[33:18] a query that has the word um I don't
+[33:20] know um queen in it and it's looking for
+[33:24] um
+[33:25] you know, similar text um it's not going
+[33:27] to match with text that has empress or
+[33:31] uh princess or things that have sort of
+[33:33] meaning-level similarity but no semantic
+[33:35] similarity, right? And so you can apply
+[33:36] the same sort of uh um skepticism to
+[33:40] N-gram overlap grading for
+[33:43] summarization, right? It doesn't account
+[33:44] for sort of those uh meaning uh level
+[33:47] similarities. So um they do this on two
+[33:50] tasks. They're also the dialogue
+[33:51] generation one. So this is like a pretty
+[33:55] um
+[33:56] straightforward uh instead of using
+[33:58] N-gram overlap, grade it with a person.
+[34:00] The main thing Oh, sorry. Instead of
+[34:03] N-gram overlap, grade it with a language
+[34:04] model, not a person. Um the main thing
+[34:07] to pay attention to is that very quickly
+[34:10] in this uh
+[34:11] um
+[34:12] paper, they notice that like, you know,
+[34:14] setting the model at a certain
+[34:15] temperature or whatever, it's not going
+[34:18] to generate the same It give it the same
+[34:20] score every single time. So the task
+[34:22] setup is here's the summary, um here's
+[34:25] maybe like the reference summary or
+[34:27] something like that, score it on like a
+[34:29] scale of like one to five, right? Um if
+[34:32] you run the language model on the same
+[34:34] sort of like reference uh model's
+[34:37] proposed solution pair, you don't
+[34:39] actually get the same number every time.
+[34:40] So this is sort of like I think very
+[34:42] early on in a very distinct flavor
+[34:45] echoes this kind of like pass case stuff
+[34:48] that we'll talk about before. So to
+[34:49] account for that variance, they do
+[34:51] multiple rollouts and that's where you
+[34:53] get this distribution on the bottom here
+[34:55] and then you simply take like the weight
+[34:56] of the distribution or like the average,
+[34:58] you know. Um so
+[35:00] um
+[35:01] that's sort of like a very simple way to
+[35:03] express that like oh you know like hey
+[35:06] in our table we show that compared to
+[35:08] these uh sort of traditional like
+[35:11] compare the semantic form of the text
+[35:13] and you have these sort of like big
+[35:15] compositions of heuristics that do this
+[35:17] or they do some sort of clever
+[35:19] statistical uh modeling of the text as a
+[35:22] distribution and then compare those
+[35:23] distributions.
+[35:25] Uh let's let's kind of throw away all
+[35:27] that complexity. Turns out the models
+[35:29] are pretty dang good. And so um what
+[35:31] they show here is they show how well
+[35:35] each metric correlates with a human's
+[35:38] score along the same dimension, right?
+[35:41] So both the language like the model is
+[35:44] going to sort of like uh like the human
+[35:46] given a like a human annotation pool,
+[35:49] given sort of all of these um sort of
+[35:51] qualities that you're looking for in
+[35:53] your summary is rating all of them and
+[35:55] then they see how well this metric sort
+[35:57] of correlates with
+[35:59] the human uh
+[36:01] score or preference there. So um I think
+[36:04] a lot of the ideas in this paper get
+[36:06] developed sort of like and become their
+[36:08] own things later on, but even here you
+[36:10] can see some sentiment of like okay we
+[36:12] need to show that the language model is
+[36:15] capable of supplanting um whatever the
+[36:19] traditional metric was and a good way to
+[36:21] show this is that it aligns with human
+[36:23] preference, right? And you're going to
+[36:24] you're going to see this echoed again
+[36:25] and again throughout this entire
+[36:27] section. Um
+[36:29] cool. And so like GPT score uh does
+[36:32] something quite similar as well, uh but
+[36:35] like um
+[36:36] it it sort of starts to generalize
+[36:38] things, right? So uh beyond just sort of
+[36:40] like here's a reference and then here's
+[36:42] sort of what the model generated,
+[36:44] Compare the two. This is a little bit
+[36:46] sort of like what happened with T5 uh
+[36:49] from a modeling perspective when we took
+[36:50] all those tasks and kind of united them
+[36:53] under the same general sort of like
+[36:56] given an input generated an output
+[36:57] formulation. For GPT score, they expand
+[37:00] this to a whole suite of like different
+[37:03] types of tasks and also different types
+[37:05] of dimensions. So I I think that this
+[37:08] table is probably like the main takeaway
+[37:10] from it. Um so summarization, dialogue,
+[37:14] machine translation slash you know
+[37:16] Google Translate um and um
+[37:19] I think a couple okay I guess not not
+[37:21] too many um in this, but then you also
+[37:24] have all these dimensions, right? So if
+[37:25] like from the previous paper we saw in
+[37:28] that table there were four dimensions,
+[37:30] you can get really really sort of like
+[37:32] thorough and granular with like how do
+[37:34] you rate a body of text, right? Um I
+[37:37] think the funny thing about this is if
+[37:39] you look at sort of papers in this era,
+[37:41] you'll typically see that like a lot of
+[37:43] them um tackle sort of grading of text
+[37:47] uh by sort of like being very very um uh
+[37:51] comprehensive and exhaustive in their
+[37:53] listing of sort of like what makes uh
+[37:56] body of text good. And they'll sort of
+[37:58] typically cater it for sort of a uh one
+[38:01] type of uh task um uh text generation
+[38:04] task. And then what typically happens is
+[38:06] that you know when language comes around
+[38:08] language models come around, people
+[38:10] decide like oh actually you can sort of
+[38:11] unify these tasks both in terms of how
+[38:14] they're presented to the model and how
+[38:15] they're expected to output their
+[38:17] solution and then in terms of their
+[38:18] grading as well. And so you you kind of
+[38:20] see the repetition of this aggregation
+[38:22] that we saw with like you know separate
+[38:24] linguistics benchmarks becoming like
+[38:26] superglue and MMLU and stuff like that.
+[38:28] And you're you're seeing that happen
+[38:30] like also at the verification level
+[38:32] itself, right? So the funny thing is we
+[38:34] do this and then at some point um
+[38:36] especially when chatbot arena and MT
+[38:38] arena come around, they kind of just
+[38:40] decide like all right the human is just
+[38:42] going to like the human just represents
+[38:43] all of this. So we're not going to sort
+[38:45] of like get like super granular and
+[38:46] specific with how we break down the
+[38:48] quality of tasks
+[38:50] of of of text
+[38:52] anymore. But yeah, again, they do this
+[38:55] sort of big sweeping run, 19 language
+[38:57] models of varying sizes on four
+[39:00] different tasks, those like 22 aspects
+[39:02] that we talked about. They run a bunch
+[39:04] of data sets through this
+[39:06] and then they show that you know like oh
+[39:08] you know like using a language model as
+[39:10] grading is just kind of like more
+[39:12] correlated with human preference. So
+[39:13] it's kind of the same story as before.
+[39:15] Point of this paper is just to show that
+[39:17] sort of it gets expanded to to more more
+[39:21] tasks and and and the conclusions hold
+[39:22] across more models. Cool. Okay. And then
+[39:26] this this paper just kind of outright
+[39:29] asks the question that you know
+[39:31] is sort of the fundamental research
+[39:34] question behind language models a judge.
+[39:36] And this one sort of starts to inspect
+[39:39] more of like the reliability, right? So
+[39:42] again, human evaluation is like hard to
+[39:45] reproduce and unstable as we've talked
+[39:46] about. It's like difficult to do those
+[39:48] reruns. So if we have a language model,
+[39:52] can we sort of check that A it's aligned
+[39:54] with the humans and when it comes to you
+[39:56] know comparisons with humans is it sort
+[39:57] of like is the variance and sort of like
+[40:00] how it answers or judges these things?
+[40:02] Like how does it compare to human
+[40:04] variance
+[40:05] when presented with the same set of
+[40:07] judgments, right? And so
+[40:09] you know
+[40:11] the the setup is quite straightforward.
+[40:12] So you give the language model identical
+[40:14] instructions, samples, questions used
+[40:17] with expert raters on these sort of like
+[40:19] two general tasks here. So
+[40:21] as you might noticed here with the
+[40:24] tasks, they're kind of much more
+[40:26] open-ended than the ones that we were
+[40:28] looking at before. And so like
+[40:31] open-ended story generation and then
+[40:33] yeah, we present the language models and
+[40:35] the human evaluators with a short
+[40:36] description and a story to be evaluated.
+[40:39] And then there's this these kind of like
+[40:41] four grading criteria, right? So unlike
+[40:44] before where the solutions are a bit
+[40:45] more exact, we're kind of asking this
+[40:48] question of like can it deal with
+[40:49] open-ended tasks better.
+[40:52] Um and so okay, I guess the conclusion
+[40:53] kind of gets repeated here, but um
+[40:57] it's the same as before, which is like
+[40:59] yeah, the language models are super
+[41:00] aligned with the experts, which is
+[41:01] great, and they're actually sort of
+[41:03] quite stable in the sense that they give
+[41:05] you the same answers, but they are more
+[41:07] lenient than experts on unnatural text.
+[41:09] So this line prefaces I don't think
+[41:12] we'll get to this explicitly
+[41:15] as a paper in the lecture today, but if
+[41:17] you're interested, this starts to lean
+[41:19] into the separate research question of
+[41:21] if I have
+[41:24] Opus 5.5,
+[41:26] GPT-6.1 Soul,
+[41:28] I don't know, Gemini 4 and Muse 1 and
+[41:30] they all generate summaries or something
+[41:31] like that, but my grading model is just
+[41:34] Opus 5.5. Does Opus 5.5 grade its own
+[41:37] stuff better, you know, compared to
+[41:39] other models, right? And so
+[41:41] that's a separate lineage of papers that
+[41:43] this sort of starts to hint at. We're
+[41:45] not going to dive into that, but I think
+[41:47] that is sort of a very interesting set
+[41:49] of like
+[41:50] like a more specific category of like
+[41:53] LLM as judge robustness that we're
+[41:55] checking. And so what they do show is
+[41:57] that yeah, the models like at least
+[42:00] at least a year or two ago tend to have
+[42:02] preferences for like their own
+[42:05] for their own generations. Yeah.
+[42:08] Cool. Okay.
+[42:09] Now we're going to move on to human
+[42:11] preference. So before we were kind of
+[42:13] talking about like all right, are
+[42:14] language models better than like
+[42:16] traditional NLP metrics? And we came
+[42:17] back and said yes for a lot of these. So
+[42:21] you know, as we saw like the
+[42:22] verification continues to rely on like
+[42:25] oh, you know, or
+[42:28] validating the verification relies on
+[42:30] showing that it's very aligned with
+[42:31] human preference. So then the natural
+[42:33] question is then can language models
+[42:35] just like resemble human preference
+[42:37] altogether, right? And so there's kind
+[42:39] of three questions that we'll answer
+[42:40] across the next three papers. Can we
+[42:42] learn a judge from human preferences,
+[42:44] right? So if we have a language model,
+[42:47] how do you post train it or just kind of
+[42:49] do some uh data intervention on top of
+[42:52] it to make it mimic the things that you
+[42:54] and I prefer. Uh maybe it's an
+[42:56] individual human. Usually it's kind of
+[42:57] across like a large population of
+[42:59] humans, right? Um can a prompted
+[43:01] language model then kind of stand in for
+[43:03] human writers? So this is like can it
+[43:05] resemble our preferences? This is sort
+[43:07] of like can it operationalize our
+[43:08] preferences, right? Um and then the
+[43:11] third is sort of always the question is
+[43:13] like all right like if we use a language
+[43:15] model as a stand in like sort of how
+[43:17] reliable is it? Um so um
+[43:20] I I would say this is this area of
+[43:22] research is quite interesting because it
+[43:24] does constitute like a good amount of
+[43:27] what Oh, yes, a question.
+[43:31] Yes. Uh-huh.
+[43:32] >> This is referred to unnatural text.
+[43:35] >> Oh, unnatural text. Uh yeah, the
+[43:36] question is like what the heck does
+[43:38] unnatural text refer to? Um
+[43:41] this is you can think of this as
+[43:42] actually like a very strange form of
+[43:44] like reward hacking, right? So okay,
+[43:46] maybe not strange. Maybe a simple thing
+[43:48] is like we'll see this um in a couple
+[43:51] slides later. Uh what they found with
+[43:54] summarization and with some language
+[43:56] model responses is that a language model
+[43:58] grader will be biased towards longer
+[44:00] responses. If you don't constrain sort
+[44:02] of like uh how long your summarization
+[44:05] can be and your grading rubric is sort
+[44:07] of not accounting for that, then the
+[44:09] model could just say like okay, I'm
+[44:11] learning to generate a summarization
+[44:13] where I just repeat the same sentence
+[44:14] over and over again. Like it's a simple
+[44:16] reward hack where like the summary is
+[44:18] like one sentence, but if I just say the
+[44:21] same sentence three times, for some
+[44:23] reason the LM judge is going to grade
+[44:25] something repeated three times better
+[44:27] than that single sentence.
+[44:29] Does that make sense? Did I lose
+[44:31] Yeah, exactly.
+[44:33] Exactly. Exactly. Yeah, so I think um
+[44:36] it's a great question that you point out
+[44:37] because like especially in this regime
+[44:40] of like human preference and stuff like
+[44:42] that, it is it is definitely gray in
+[44:44] that like we are kind of projecting our
+[44:46] own preferences onto it and so unnatural
+[44:48] in a very fine grain sense could mean
+[44:50] very different things to you and me, but
+[44:52] I I in in their case they're just
+[44:53] referring to like everybody agrees that
+[44:55] like it's really weird if you have a
+[44:56] summary that repeats the same sentence
+[44:58] 10 times. Yeah. Great question. Um cool.
+[45:01] So yeah
+[45:02] continuing here I think something that's
+[45:04] quite
+[45:06] that I like about this research that
+[45:07] maybe it will be cool to you as well is
+[45:10] that a good amount of this actually
+[45:11] constituted what like OpenAI was doing
+[45:14] like early on where they were just kind
+[45:15] of like a a non-profit publishing nerves
+[45:19] papers and so um
+[45:21] you know
+[45:22] we'll dive into some of these right? So
+[45:24] one of the first ones that is quite
+[45:27] popular and I think we highlight this
+[45:29] lineage of work specifically is because
+[45:31] this actually
+[45:33] very much prefaced everything that led
+[45:36] to RLHF which I think like hopefully
+[45:38] people have talked about if not in this
+[45:40] course then in like separate language
+[45:43] model courses
+[45:45] where RLHF generally refers to this
+[45:47] paradigm of like reinforcement learning
+[45:50] from human feedback where we took the
+[45:52] base model we applied SFT instruction
+[45:55] tuning to it to kind of be able to do
+[45:57] dialogue but this was kind of one of the
+[45:58] first instances of applying some kind of
+[46:02] post training slash RL slash preference
+[46:05] based rewards two language models as a
+[46:08] training technique right? So I won't go
+[46:10] into full detail about how it works but
+[46:13] it's kind of very similar to kind of the
+[46:15] GRPO stuff that we talked about when we
+[46:17] went over data and Evals right? So in
+[46:20] this section
+[46:21] again they start with like a similar
+[46:22] preface of like okay Rouge and reference
+[46:25] summaries like this is still sort of
+[46:27] traditional NLP metrics.
+[46:29] They only proxy quality but they don't
+[46:31] directly address it right? So can we
+[46:34] train a model to predict exactly what
+[46:35] humans prefer and so in this case it's
+[46:38] the the modeling objective is less sort
+[46:41] of
+[46:43] in the way that like oh you just kind of
+[46:45] see if the model produces scores that
+[46:46] are similar and it's like more of like
+[46:48] we are showing that it's able to predict
+[46:51] what a human predicts. So it's kind of
+[46:53] subtle but the but you know
+[46:56] um, it's again I I guess I know how to
+[46:58] state it better. It's more about sort of
+[47:00] predicting what what humans prefer. Um,
+[47:02] so modeling humans, right? And so, um,
+[47:05] the the [sighs] I guess like the
+[47:07] motivation is quite similar to before.
+[47:09] So so don't worry if I lost you a little
+[47:10] bit there. Ultimately, it's just sort of
+[47:12] like seeing if models can gauge what we
+[47:15] prefer.
+[47:16] The more interesting thing about this
+[47:18] paper is sort of like the training
+[47:19] paradigm that they come up with. So this
+[47:21] first an evaluation paradigm, but then
+[47:23] it lends itself very very well into then
+[47:26] sort of training a language model, like
+[47:28] turning the benchmark into data as we've
+[47:30] seen
+[47:31] uh, repeated a lot in this course so
+[47:33] far, right? So uh, what they do is they
+[47:35] basically just do LM Arena at scale and
+[47:38] if people are kind of tapped into it,
+[47:39] this is very much the kind of data that
+[47:41] like LM Arena has sold to companies.
+[47:44] It's all this kind of human preference
+[47:45] data, right? Like I have uh, model
+[47:47] generation A, model generation B, human
+[47:50] establishes the preference and then what
+[47:52] I do is I train a reward model that
+[47:56] takes those two um,
+[47:58] two uh, model generations and predicts
+[48:01] which one the human prefers, right? So
+[48:03] it's like a very simple uh,
+[48:05] preference-wise uh, reward model. Given
+[48:08] A or B, I ask the model to to to
+[48:11] predict. So this is basically just
+[48:12] chatbot arena and MT-bench, but you
+[48:14] train a model on that kind of data,
+[48:16] right? So
+[48:17] data collection to generate tuples of
+[48:20] uh, sort of uh, output one, output two,
+[48:23] which one was preferred between the two.
+[48:26] Once you have that uh, huge list of
+[48:28] tuples uh, of training records, then you
+[48:31] can train a reward model on top of it.
+[48:33] And the reward model simply just says,
+[48:35] okay, I'm trained to mimic human
+[48:38] preferences by being trained on this
+[48:39] objective of given these two samples,
+[48:41] I'm going to predict the one that the
+[48:42] human likes more.
+[48:44] Once you have that reward model, you can
+[48:46] then apply it as sort of what generates
+[48:50] rewards for a model uh, for a model um,
+[48:54] for a language model, sorry. So to kind
+[48:56] of explain this more explicitly, now,
+[48:59] you know, we can incorporate tasks like
+[49:01] summarization, like uh you know, like uh
+[49:05] I don't know, like joke understanding or
+[49:07] like these things that are a little bit
+[49:09] more open-ended, and we have the model
+[49:11] sort of generate the solution, and then
+[49:13] instead of having to pay human
+[49:15] annotators to rate these things and be
+[49:17] part of the training loop, we remove the
+[49:19] human completely from the training loop,
+[49:21] right? So and sort of the reward model
+[49:23] is what's giving back reward to this. Um
+[49:25] so the model um generates like given
+[49:28] this, it generates multiple summaries,
+[49:30] and then the reward model picks which
+[49:32] summary is the best, and that's how we
+[49:34] train the model. Does this make sense?
+[49:36] Hopefully I didn't lose people in the
+[49:37] middle. Um this is sort of we're not
+[49:39] using unit tests. This is just to
+[49:41] explain yes, in theory this reward model
+[49:44] here, it totally could be a human. Like
+[49:46] you could imagine training a model by
+[49:48] having an army of like 10,000 human
+[49:52] annotators that are just sitting and
+[49:53] ready and like receiving model
+[49:56] generations as they come in, rating then
+[49:58] and and like sort of sending the reward
+[50:00] back, right? Clearly that doesn't work
+[50:02] for like a number of reasons uh both in
+[50:04] terms of costs, in terms of sort of
+[50:06] technical feasibility. So we're training
+[50:08] a reward model as a stand-in for the
+[50:09] human. So the point here is to show that
+[50:12] like um beyond the benchmarking, which
+[50:14] we've talked a lot, this is a way that
+[50:16] sort of preference data was
+[50:17] operationalized in a way to sort of like
+[50:20] train models to follow mimic and then
+[50:22] follow human preferences more.
+[50:25] Cool. Okay. All right. Um and then
+[50:29] with this paper they kind of like do an
+[50:30] early prototype of this, and then they
+[50:32] just show like kind of echoing um the
+[50:34] prior papers that we saw that like hey
+[50:37] uh this training paradigm works very
+[50:39] well. Uh in the prior papers we were
+[50:41] showing that the metrics uh we we
+[50:44] validated the metrics uh with respect to
+[50:46] sort of we validated the verification.
+[50:49] Here we're validating that sort of this
+[50:51] training paradigm that incorporates this
+[50:54] uh verification at scale works very
+[50:56] well. So TL;DR, I train a model on human
+[50:59] preferences and use that to provide
+[51:02] reward signal when I do post training on
+[51:04] a separate language model and I show
+[51:06] that sort of the language model gets
+[51:07] better at generating text that you and I
+[51:10] really like.
+[51:11] Cool. Okay. All right.
+[51:13] And then
+[51:14] you'll see a couple more follow-up
+[51:16] papers
+[51:17] that do this. So in the previous one, we
+[51:19] took a look at just summarization and
+[51:21] StructGPT is very very sort of
+[51:26] milestone like a big paper where they
+[51:29] kind of like did this, but they of
+[51:31] course applied like a bunch of other
+[51:32] tasks to this, right? So again, another
+[51:34] repetition of the paradigm of you kind
+[51:36] of make it work for one NLP task and
+[51:39] then you can kind of apply the same
+[51:40] procedure to like a whole suite of
+[51:42] things, right? So before summarization
+[51:45] on the right, as you can see, we can
+[51:47] throw a lot of different kinds of
+[51:48] open-ended text generation problems and
+[51:51] it will work.
+[51:52] Cool. And then that's where you get kind
+[51:54] of like the RLHF stuff. So it's funny in
+[51:56] that like these two are like kind of two
+[51:58] separate diagrams from these two papers,
+[52:01] but you know, it really is sort of like
+[52:04] spiritually it's kind of like
+[52:05] communicating the same stuff at the end
+[52:06] of the day, right? Collect annotations.
+[52:09] I think the main thing that's like kind
+[52:11] of interesting here is as we kind of
+[52:13] talked about before
+[52:16] with LLM as a judge, you can instantiate
+[52:18] the grading in like a lot of different
+[52:19] ways. Is it sort of like a rubric? Is it
+[52:21] preference? Is it yada yada yada?
+[52:24] Depending on the task, you can collect a
+[52:26] lot of different kinds of sort of human
+[52:28] preferences with respect to text
+[52:29] generation.
+[52:31] And then you just sort of like update
+[52:33] the way you train the reward model to be
+[52:35] more accommodating of all of those
+[52:37] different kinds of formulations
+[52:40] of that data. So that's all that's
+[52:41] happening here. It's pretty much the
+[52:43] exact same recipe as before though. And
+[52:45] then again, they show you know,
+[52:48] improvement on open-ended things. So
+[52:50] cool. Okay. And I'll speed up a little
+[52:53] bit. I'm a little behind. So Chat Bot
+[52:55] Arena,
+[52:56] I think we can probably just go through
+[52:58] this really quickly cuz this might be
+[53:00] the second or third time that we've seen
+[53:01] this, right? And so
+[53:03] similar to before, I think the main
+[53:05] contribution of this paper, if you read
+[53:07] deeply into this, is to show to explore
+[53:11] different kinds of elements judge
+[53:13] variation. So they kind of make what we
+[53:14] talked about earlier explicit like
+[53:17] you know, pairwise voting, single answer
+[53:19] grading.
+[53:20] And if you give the reference to a
+[53:23] language model, does it grade it a bit
+[53:24] better? They kind of do a lot of
+[53:27] create a lot of examples of what what
+[53:29] these kind of different setups look
+[53:30] like.
+[53:31] I think the main contribution behind
+[53:33] Chatbot Arena is that they do a lot of
+[53:36] confidence bounds
+[53:38] with respect to sort of like the
+[53:40] reliability
+[53:42] of the language model. Like how well it
+[53:44] represents actual human judgment and
+[53:47] then sort of its reliability. So you
+[53:49] know, if you want to investigate that
+[53:51] paper more,
+[53:52] that that has plenty of math there that
+[53:54] demonstrates sort of how to how to show
+[53:57] that sort of language models as judge
+[53:59] works very well. So
+[54:01] the one thing that's kind of worth
+[54:02] pointing out here that will then dive
+[54:04] into into a later slide is that they
+[54:07] show
+[54:09] there are biases, right? So one of the
+[54:10] simple things that showed up is you have
+[54:13] two answers based on whether it's answer
+[54:16] A or answer B, this the A or B itself
+[54:20] leads to sort of like inconsistencies in
+[54:23] the judgment, right? So position bias of
+[54:26] different language model judges that
+[54:28] they've applied
+[54:29] consistency is the percentage of cases
+[54:31] where like when you swap the results,
+[54:33] like A becomes B, B becomes A, the model
+[54:36] still answers with sort of like the like
+[54:38] it's consistent in this preference. And
+[54:40] as you can see like yeah, it's like
+[54:42] biased towards the first one
+[54:44] a huge percentage of the time.
+[54:47] So
+[54:48] these kinds of biases you then kind of
+[54:50] see a lineage of papers that sort of
+[54:52] emerge and they identify different
+[54:54] biases such as biases towards like the
+[54:58] ordering of the answers or biases
+[55:01] towards like the length of the answers
+[55:03] or these kind of like different spurious
+[55:05] signals that you don't actually care
+[55:06] about, right? And so this is kind of
+[55:08] like
+[55:09] um it's not really sort of unnatural
+[55:11] text, but this is just sort of like
+[55:13] unnatural sort of or like unwarranted
+[55:15] biases popping up at scale. And so, you
+[55:18] know, that's something that they
+[55:19] identify. Um I think with a lot of these
+[55:21] things like the intervention to suppress
+[55:24] uh these kinds of uh bad preferences is
+[55:27] actually quite uh simple, right? Like
+[55:29] you can then create like a whole data
+[55:31] set um of uh Q and A questions like this
+[55:36] and take the same question and like mix
+[55:37] up the order uh of what you're supposed
+[55:40] to prefer um and you just kind of like
+[55:42] use data to like, you know, uh whack a
+[55:44] mole uh this kind of behavior out. Makes
+[55:47] sense, right? Yeah, cool. Okay, and then
+[55:49] again um
+[55:50] I think the fun thing here is that like
+[55:52] kind of because um they created a whole
+[55:55] platform to collect human um
+[55:58] human questions and it's not kind of
+[56:01] constrained to the traditional NLP tasks
+[56:03] that we've seen before is that they kind
+[56:04] of show like, oh well with Chatbot Arena
+[56:07] uh if you create a good platform and you
+[56:08] kind of gamify it a little bit and you
+[56:10] make it sort of presentable to the
+[56:12] world, uh people ask all sorts of
+[56:14] different questions. Um and so like for
+[56:17] all sorts of different questions uh
+[56:19] across very sort of broad sweeping uh
+[56:22] categories um we can just show that
+[56:24] like, oh the judge sort of agrees with
+[56:26] the human a lot. So one of the sort of
+[56:29] this this uh table is answering the
+[56:31] question of like, okay, how much does LM
+[56:33] as a judge vary with respect to
+[56:35] alignment with humans and consistency
+[56:38] when it's judging coding-related
+[56:40] questions or math-related questions or
+[56:42] extraction-related questions? Um today
+[56:45] it probably seems quite obvious that
+[56:46] like, you know, it would generalize
+[56:48] well, but you know, we
+[56:50] people weren't as bought into the idea
+[56:52] of transfer back then. Yeah.
+[56:54] Cool. Okay, and then last but not least
+[56:56] before we kind of move on to the uh
+[56:59] language model as agent section um sort
+[57:02] of the question here which we've already
+[57:03] kind of seen is like, can you train an
+[57:06] open-source model uh to judge with
+[57:09] rubrics, right? So
+[57:10] um this is from uh
+[57:13] um uh group at like a CMU or like a PhD
+[57:16] student who's now at CMU. Um and
+[57:19] what they did was like with a lot of
+[57:21] these prior works that OpenAI had done,
+[57:22] this was like four their GPT-3 models
+[57:24] and one isn't quite wasn't quite open
+[57:26] source. Um this paper put uh put out
+[57:29] sort of a nice recipe uh that just sort
+[57:32] of makes very explicit and provides
+[57:34] concrete assets for kind of that reward
+[57:37] model training uh loop that we saw from
+[57:39] before, right? So, as you can see here,
+[57:41] um
+[57:42] you know, we have uh fine-grained
+[57:45] evaluation with user-defined score
+[57:46] rubrics. So, they just kind of take this
+[57:48] stuff that was already in the literature
+[57:50] uh of RLHF and they sort of
+[57:52] operationalize it. Um and so, yeah, they
+[57:55] they take a bunch of open source models,
+[57:57] a lot of different rubrics, a lot of
+[57:58] different instructions. This recipe just
+[58:01] sort of like um imbues the model with
+[58:04] behaviors that we've been talking about
+[58:06] this whole time. So,
+[58:08] cool. And then um the main reporting
+[58:11] that's uh yeah, you'll kind of see this
+[58:13] heat map in like other papers as well,
+[58:15] uh which is just to show that like okay,
+[58:17] um each pun uh sorry, each square
+[58:20] represents how correlated this judge is
+[58:23] with humans and sort of the rubrics on
+[58:26] sort of like some particular data set
+[58:28] here. So, usually when you want to show
+[58:31] that um with this paper, it's less a
+[58:33] benchmark paper and more like a modeling
+[58:35] paper. With a modeling paper, you
+[58:37] typically want to show that like hey,
+[58:39] you know, like my model is like
+[58:41] comparable to the state of art and the
+[58:44] training paradigm that I've put forth is
+[58:46] generalizable and it works well for all
+[58:48] sorts of different kinds of instruction
+[58:51] following benchmarks and it's like not
+[58:52] overfit to one particular thing.
+[58:55] Cool. Okay. Um
+[59:00] yeah, I guess like a brief excerpt
+[59:01] before we uh end this section is sort of
+[59:04] like what the rubrics look like. Uh
+[59:05] we've kind of talked about this uh
+[59:07] hinted at this a little earlier, uh but
+[59:09] kind of with like Prometheus and uh
+[59:12] RLHF, right? Like there's kind of
+[59:13] different ways that you can do grading,
+[59:15] right? So, uh
+[59:16] on the right, the pairwise stuff that
+[59:18] we're super familiar with. On the left,
+[59:20] you can make the model generate sort of
+[59:22] like separate scores for each of them
+[59:23] and then compare those scores. Um I
+[59:26] think it's there's no
+[59:28] at least I haven't seen any paper that
+[59:30] sort of clearly shows that like one is
+[59:32] better than the other. I think people
+[59:34] come up with a lot of these sort of
+[59:36] different grading paradigms simply to
+[59:38] sort of demonstrate that like hey, for
+[59:41] different types of rubrics where you
+[59:43] want the model to generate a score
+[59:44] versus a preference or whatever, um sort
+[59:47] of the downstream um training objective
+[59:50] is amenable to ingesting preferences
+[59:53] presented in a variety of ways.
+[59:56] Cool.
+[59:58] Okay. All right. Um so
+[01:00:00] yeah, for for sort of the original
+[01:00:02] questions that we pose, like each of
+[01:00:04] these papers uh goes uh about answering
+[01:00:06] it.
+[01:00:07] Okay. I have like 20 minutes left, so
+[01:00:09] I'm going to sort of like be a little
+[01:00:10] quicker with the last couple sections,
+[01:00:12] but are there any questions before I
+[01:00:14] move forward?
+[01:00:17] Cool. Okay. All right. So last but not
+[01:00:19] least, I think this is the most out of
+[01:00:21] the three, sort of the most sort of like
+[01:00:22] evolving like um
+[01:00:25] cutting edge sort of like what people
+[01:00:27] are investigating today, right? So it's
+[01:00:29] just that like hey, you know, from
+[01:00:31] before what we had is the language model
+[01:00:33] produces some artifact, typically just
+[01:00:35] some sort of text output. Um can the
+[01:00:37] model sort of choose between them or
+[01:00:39] apply the right scoring to them
+[01:00:40] correctly? Um this makes an observation
+[01:00:43] that like okay, language models are
+[01:00:44] becoming very capable. Uh they can do
+[01:00:47] much cooler things beyond sort of like
+[01:00:50] uh grading beyond generating a piece of
+[01:00:52] text, right? And so some a nice
+[01:00:55] motivation you can imagine here is like
+[01:00:57] uh you know, you have a language model
+[01:00:59] generate like a Minecraft reproduction
+[01:01:01] or something like that and you want to
+[01:01:03] grade like how well it's reproduced
+[01:01:05] Minecraft, right? Well, if you want to
+[01:01:07] take Minecraft
+[01:01:09] as its code form as sort of like
+[01:01:11] something that's runnable in the browser
+[01:01:13] or whatever, it's very difficult to kind
+[01:01:15] of just like
+[01:01:16] dump the whole thing into sort of the
+[01:01:18] language model's context window and just
+[01:01:20] ask for an answer, right? And so in the
+[01:01:22] same way that language models are sort
+[01:01:24] of agents when they come to solving the
+[01:01:26] problem, why not make language models
+[01:01:28] agents when they go about grading the
+[01:01:30] problem, right? And so for something
+[01:01:32] like game development, you can imagine
+[01:01:34] that's like super well motivated. The
+[01:01:35] language model is actually able to like
+[01:01:37] click different buttons and go to
+[01:01:39] different screens, make sure that the
+[01:01:41] button works, make sure that the screen
+[01:01:43] and sort of the aesthetics of it look
+[01:01:45] good, and that like, you know, if you do
+[01:01:47] different button combinations or
+[01:01:48] something that things are working,
+[01:01:49] right? And that's just for games. You
+[01:01:51] can imagine sort of a lot of digital
+[01:01:53] artifacts where language model as uh an
+[01:01:56] agent um is like a very very effective
+[01:01:59] grading paradigm. So
+[01:02:00] uh
+[01:02:01] a couple things that we'll kind of look
+[01:02:03] at which are a little bit different from
+[01:02:06] the prior questions
+[01:02:08] that were addressed is a so can a
+[01:02:10] language model tell whether an agent's
+[01:02:13] trajectory succeeded? So the first thing
+[01:02:15] is like, okay, uh
+[01:02:17] switch out sort of like a summary or
+[01:02:20] something like that, give the model the
+[01:02:22] trajectory that it it performed when it
+[01:02:25] like tried to do a swee bench task or a
+[01:02:28] terminal bench task or something like
+[01:02:29] that. Without showing the model the unit
+[01:02:32] test, can the model simply look at the
+[01:02:33] problem, look at the trajectory, and
+[01:02:35] tell you whether sort of
+[01:02:38] the the trajectory succeeded at the task
+[01:02:40] or not, right? And so that sort of like
+[01:02:42] is a good preface for like, okay, well,
+[01:02:44] if a model's able to understand an agent
+[01:02:46] trajectory pretty well, can it then just
+[01:02:49] sort of like carry out grading as an
+[01:02:50] agent itself, right? And sort of again
+[01:02:53] sort of the reliability question. So
+[01:02:56] another sort of small difference here
+[01:02:58] that's worth noting is that beyond the
+[01:03:01] grading of sort of the end state of the
+[01:03:03] environment um that we're now thinking
+[01:03:06] about grading against the trajectory as
+[01:03:08] well or like sort of the problem solving
+[01:03:09] sequence.
+[01:03:11] Cool. So uh Web Voyager is
+[01:03:15] one of the first papers that takes a
+[01:03:16] look at this uh for web benchmarks and
+[01:03:19] for sort of like these web-style tasks
+[01:03:21] that we've uh talked a lot about at this
+[01:03:24] point. And so what you can imagine is
+[01:03:26] that, you know, if you let's say that um
+[01:03:29] you wanted to grade a model on its
+[01:03:32] ability to like recreate airbnb.com or
+[01:03:35] something like that, right? So one way
+[01:03:37] you could go about it would be like,
+[01:03:39] okay, well I have, you know, the airbnb
+[01:03:41] source code, um the model generates the
+[01:03:44] source code. I can write a bunch of unit
+[01:03:46] tests generated against sort of the
+[01:03:48] reference airbnb source code and then I
+[01:03:50] can sort of run the model solution
+[01:03:52] against that that set of tests created
+[01:03:56] based on the reference, right? And that
+[01:03:57] would work. Problem is that like we
+[01:04:00] don't have airbnb source code. Uh we can
+[01:04:02] just sort of see like uh only sort of
+[01:04:05] the the website and sort of, you know,
+[01:04:07] the public-facing artifact, right? And
+[01:04:09] so with Web Voyager, what they say is
+[01:04:11] like, all right,
+[01:04:12] maybe instead of uh requiring the source
+[01:04:15] code, the way to sort of overcome this
+[01:04:16] is you have a language model or in this
+[01:04:19] case you have a user sort of send query,
+[01:04:21] return query, whatever the case may be,
+[01:04:24] the model can do sort of like a random
+[01:04:26] walk on the website and that random walk
+[01:04:29] effectively just becomes sort of like uh
+[01:04:32] a grading trajectory, if that makes
+[01:04:33] sense, right? So you have a language
+[01:04:35] model go, it goes to airbnb.com, it
+[01:04:38] clicks on like login and then booking
+[01:04:41] and then, you know, like toggling the
+[01:04:43] price and everything. That trajectory in
+[01:04:45] and of itself should be replayable on a
+[01:04:49] model solution that attempts to recreate
+[01:04:51] airbnb.com, right? And so you are sort
+[01:04:53] of um
+[01:04:55] using language models as agents to
+[01:04:57] generate sort of a trajectory that
+[01:04:59] serves as verification um and sort of
+[01:05:02] that replaces the need to sort of like
+[01:05:03] actually have the original source code,
+[01:05:05] right? So uh methodologically what they
+[01:05:08] do is similar to kind of like the Web
+[01:05:10] Arena papers before where we kind of
+[01:05:11] talked about how uh you take these
+[01:05:14] different surfaces that are not
+[01:05:16] necessarily super amenable to what a
+[01:05:18] language model is able to do natively,
+[01:05:20] and you kind of like take the surface,
+[01:05:22] create bounding boxes and clickable
+[01:05:24] things. Like if people have played with
+[01:05:25] like Selenium or like web scraping stuff
+[01:05:27] like this, Beautiful Soup or whatever,
+[01:05:30] you create take the website, you ingest
+[01:05:33] it, sort of expose the things that are
+[01:05:35] clickable
+[01:05:36] along with sort of the screenshot
+[01:05:38] itself, and you make it possible for the
+[01:05:40] agent to kind of navigate around, right?
+[01:05:42] So save screenshots of the agent's
+[01:05:44] navigation where it clicked and it went
+[01:05:46] from this website to this one to this
+[01:05:47] one, and then have a judge model take a
+[01:05:50] look at the trajectory and the final
+[01:05:51] answer.
+[01:05:53] And so this is basically trying to
+[01:05:54] create like a language model judge for
+[01:05:58] web-based tasks, right?
+[01:06:01] And then they of course show that it
+[01:06:03] works quite well. So I think something
+[01:06:06] that's kind of worth
+[01:06:08] poking into this paper if this kind of
+[01:06:10] stuff interests you
+[01:06:12] is that they do some ablations of like,
+[01:06:14] okay, when we only give the text to the
+[01:06:17] model, or
+[01:06:19] in this case like they give all the
+[01:06:20] tools, they give all the screenshots,
+[01:06:21] they give the whole trajectory, like
+[01:06:23] everything it needs for grading. And
+[01:06:25] then for sort of a lot of these things
+[01:06:27] they like swap out the model or they
+[01:06:29] only present like a subset of this
+[01:06:30] information that doesn't include sort of
+[01:06:32] any visual components, like how does
+[01:06:34] that affect the grading, right? And so
+[01:06:37] generally I think what this speaks to is
+[01:06:40] that when you apply
+[01:06:42] language model as agent for grading, it
+[01:06:44] could be, you know, it's worth thinking
+[01:06:46] about like from the rollout of this
+[01:06:49] task, which artifacts do you actually
+[01:06:51] want to give the model to ask it to come
+[01:06:53] up with a score for?
+[01:06:55] Cool. Okay.
+[01:06:56] And then there's high agreement there.
+[01:06:58] And then so similar to how like web and
+[01:07:02] Kua have interacted in the benchmarking
+[01:07:04] regime,
+[01:07:06] you then sort of have this expansion of
+[01:07:07] like, all right, like let's step back
+[01:07:09] from web stuff and let's take a look at
+[01:07:11] computer use, right? So
+[01:07:13] the motivation here is for things like,
+[01:07:16] you know, OS world, like these kind of
+[01:07:18] like web and device agents only get
+[01:07:20] graded by handwritten benchmark checks,
+[01:07:23] right? Like if you look at OS World, all
+[01:07:25] of that verification was human
+[01:07:27] generated. Um, in this case, this is
+[01:07:29] kind of more inspecting
+[01:07:31] or more asking the question, can a model
+[01:07:33] like judge a trajectory and use that to
+[01:07:36] improve the agent? So, it's kind of
+[01:07:37] like, okay, assume the setting where
+[01:07:39] like you don't have human-written
+[01:07:42] verification anymore. Can we just sort
+[01:07:44] of look at the trajectory itself
+[01:07:46] directly and skip all of the need to
+[01:07:48] sort of like have human annotators like
+[01:07:51] create unit tests and stuff for the
+[01:07:53] trajectory and just have the model come
+[01:07:55] up with like, okay, it looks like the
+[01:07:56] trajectory failed here. We can
+[01:07:59] immediately sort of like propagate this
+[01:08:01] as a reward signal to like make the the
+[01:08:03] the
+[01:08:04] the upstream model like perform better,
+[01:08:06] right? So, we propose to automatically
+[01:08:08] evaluate user instructions and arbitrary
+[01:08:10] agent trajectories
+[01:08:12] with sort of like
+[01:08:14] again, domain general neural models.
+[01:08:16] This is kind of revisiting that reward
+[01:08:18] model paradigm that we saw from before,
+[01:08:20] right? And so
+[01:08:22] the rest of it just kind of talks about
+[01:08:23] like there's kind of two ways they they
+[01:08:26] surfaced the reward, right? So,
+[01:08:29] caption then reason approach where the
+[01:08:30] VLM takes a look at screenshots and then
+[01:08:33] the language model. So like, you know,
+[01:08:36] because the language model doesn't have
+[01:08:39] visual understanding capabilities, you
+[01:08:41] take a weaker VLM
+[01:08:44] that is capable of just sort of given
+[01:08:45] the screenshot, annotate, like describe
+[01:08:48] what's happening, and then the language
+[01:08:50] model reasons across those text
+[01:08:52] annotations whether the agent succeeded,
+[01:08:54] right? The second approach is like, all
+[01:08:56] right, there's no need to do this kind
+[01:08:58] of like OCR and then reason across the
+[01:09:00] OCR. Can we just take like a very strong
+[01:09:03] vision model and have it sort of
+[01:09:04] evaluate the trajectory directly, right?
+[01:09:08] And so, yeah, there's some examples
+[01:09:10] here, right? Like, here's the original
+[01:09:11] problem statement. The model does click
+[01:09:13] and scroll and sort of this web
+[01:09:15] trajectory that we've seen before, and
+[01:09:17] then you have like a model kind of
+[01:09:18] reason over like, okay, well, it looks
+[01:09:20] like the user's intent was to post LGT
+[01:09:23] M,
+[01:09:24] and the task is successful despite the
+[01:09:26] early stop. This is like the verdict,
+[01:09:29] um, and then, you know, the evaluator
+[01:09:30] correctly judges the task execution as
+[01:09:32] successful despite the task ending with
+[01:09:35] an exception, right? So what this paper
+[01:09:37] showed, and this is, um, also kind of
+[01:09:40] revealed in some of the coding agent
+[01:09:42] trajectories as well, um, is that models
+[01:09:44] are actually not particularly good out
+[01:09:47] of the box at determining, given a
+[01:09:49] trajectory, did the model sort of
+[01:09:51] succeed at the task, right? So this kind
+[01:09:53] of judgment against trajectory stuff did
+[01:09:55] not work as well, uh, as we thought
+[01:09:58] immediately, right? Um, so
+[01:10:00] yeah, we're running a little low on
+[01:10:02] time. So I'll skip over the graphics a
+[01:10:04] bit. Um, agent as a judge sort of uh,
+[01:10:06] explores this for, um, you know, all
+[01:10:09] sorts of different domains, right? So
+[01:10:10] again, like before, not just web, not
+[01:10:12] just Kua, we're taking a look at coding,
+[01:10:14] we're taking a look at sort of like
+[01:10:16] anything that might be worth throwing an
+[01:10:18] agent at. Um, and so they show they they
+[01:10:21] come up with like a separate benchmark
+[01:10:23] to demonstrate this use case. Um, and as
+[01:10:25] you can see, there's like a whole list
+[01:10:26] of like rubrics that come with every
+[01:10:28] query. Um, and so so they show here
+[01:10:30] again like with all of these papers,
+[01:10:32] they always show like a, you know, the
+[01:10:34] language model as a judge, um,
+[01:10:36] or in this case the agent as a judge is
+[01:10:38] better than whatever the prior method
+[01:10:40] is. It's aligned with sort of human
+[01:10:42] preference, uh, but that there's some
+[01:10:43] issues and sort of consistency and stuff
+[01:10:46] like that. Um, so cool. Anyway, I'm I
+[01:10:48] kind of zoomed through this section a
+[01:10:50] little bit because uh, we're not going
+[01:10:52] to make it all the way through today,
+[01:10:53] but hopefully that makes sense. Are
+[01:10:55] there any quick questions about this
+[01:10:57] section? No? Okay. All right. Um,
+[01:11:00] so biases in validating judgment. We've
+[01:11:02] hinted at this before. This is just
+[01:11:05] pointing at, um, this idea that like
+[01:11:08] with your language models, when they
+[01:11:10] when you create a reward model, you need
+[01:11:12] to properly sort of make sure that
+[01:11:15] they're giving rewards for like the
+[01:11:16] right reason, right? And so the two case
+[01:11:18] studies we'll look at is from before we
+[01:11:20] already saw a reward model might be
+[01:11:22] biased by like the order of your answers
+[01:11:24] and you don't want that, and then also
+[01:11:26] by the length. So the order I'll go
+[01:11:27] through very very quickly. So this is a
+[01:11:29] paper that kind of examines this very
+[01:11:31] directly, which we saw in the previous
+[01:11:33] paper, right? Um and so oops, that's
+[01:11:36] repeating the text from before.
+[01:11:38] Uh but yeah, it's a very simple thing
+[01:11:40] where it's like, yeah, we swap the order
+[01:11:41] of the responses and we just check if
+[01:11:43] the models are consistent. The paper
+[01:11:45] shows that the models are not consistent
+[01:11:47] and then they devise sort of a way to
+[01:11:49] sort of make them more consistent,
+[01:11:51] right? Um and so
+[01:11:52] yeah, there's some stuff there there's
+[01:11:54] some math in the paper. I think there's
+[01:11:55] like sort of a
+[01:11:57] they they develop a lot of sort of
+[01:11:58] formalizations that properly address
+[01:12:00] this. Um you can sort of read the paper
+[01:12:02] more thoroughly if you want to
+[01:12:04] understand how. But anyway, that's one
+[01:12:06] thing. Um the other thing is like um
+[01:12:08] sort of concurrent to the chatbot arena
+[01:12:10] stuff, we kind of have probably talked
+[01:12:12] about the Alpaca paper before. Um and
+[01:12:14] with Alpaca, what they did was like,
+[01:12:16] okay, let's take a look at using GPT-4o
+[01:12:20] or GPT-4 mini as the judge instead of
+[01:12:22] humans to allow for automated
+[01:12:25] benchmarking of instruction following.
+[01:12:27] Uh
+[01:12:28] a follow-up paper from Jan Leike,
+[01:12:30] one of the original members of the
+[01:12:32] Alpaca group, is they found out that
+[01:12:34] like if you don't constrain the length
+[01:12:37] of the summarization or the length of
+[01:12:39] the model's output that uh your reward
+[01:12:42] model is going to start sort of training
+[01:12:45] and biasing it like be trained in a way
+[01:12:48] where it 's like biased towards the
+[01:12:49] length of the completion and longer
+[01:12:50] answers are better, right? And so this
+[01:12:52] is clearly not something that's good,
+[01:12:54] especially when it uh comes to something
+[01:12:56] like summarization. So here they apply
+[01:12:59] sort of like the general sort of
+[01:13:01] high-level ideas that like, all right,
+[01:13:03] we're going to investigate the setting
+[01:13:04] where like let's apply like a length
+[01:13:06] penalty uh both to the benchmark, but
+[01:13:09] then also to the to the post-training
+[01:13:12] objective for instruction following.
+[01:13:14] Let's see what happens. Um and so what
+[01:13:16] they show here is that like, yeah, like
+[01:13:18] with these original models, if you just
+[01:13:20] sort of like grade um in sort of the
+[01:13:23] vanilla Alpaca eval setting, uh you'll
+[01:13:25] see that like, you know, the verbose uh
+[01:13:28] completions always score better than
+[01:13:30] like the more concise ones, and that's
+[01:13:32] evidence of the models being biased
+[01:13:34] towards longer things. Once we control
+[01:13:36] for length, sort of the scores get sort
+[01:13:38] of more normalized.
+[01:13:41] Cool. Okay. And then
+[01:13:44] AutoMetrics, which is Michael's paper,
+[01:13:47] is
+[01:13:48] with some tasks, some open-ended
+[01:13:52] text completion tasks, it's pretty easy
+[01:13:55] to grade. You know, the the the
+[01:13:56] questions are not particularly
+[01:13:58] challenging,
+[01:13:59] and so you don't really need an expert
+[01:14:01] to grade that instruction, right?
+[01:14:05] And here what AutoMetrics takes a look
+[01:14:07] at is it's motivated by like, all right,
+[01:14:09] there's some sort of new tasks where
+[01:14:12] like this paradigm of like having these
+[01:14:15] new tasks and then doing generating a
+[01:14:18] bunch of like human preferences that
+[01:14:20] vote between different completions, it's
+[01:14:22] pretty expensive. And so like can we
+[01:14:24] very quickly use sort of like bootstrap
+[01:14:27] just like a handful of human labels that
+[01:14:29] produces a judge that like mimics this
+[01:14:31] judgment, right? So this is
+[01:14:33] I guess like before you
+[01:14:35] people called it kind of few-shot
+[01:14:36] learning, but it's like when you have a
+[01:14:37] much more limited data sample, can you
+[01:14:40] properly mimic human judges? And like
+[01:14:42] the idea here is that like Michael kind
+[01:14:44] of devised this like big you know set of
+[01:14:48] metrics
+[01:14:49] along with sort of like and then kind of
+[01:14:51] like filtering down these metrics. So
+[01:14:52] there's this kind of whole pipeline, but
+[01:14:54] the idea is that like we identify sort
+[01:14:57] of a set of metrics that are sort of
+[01:14:59] most in line for this particular task to
+[01:15:02] this human judgment. So I think like a
+[01:15:06] simplified way to understand this is
+[01:15:08] that like, hey, you have a lot of sort
+[01:15:10] of like a a metric bank
+[01:15:13] and you have sort of varied
+[01:15:15] a very different set of tasks that you
+[01:15:17] might grade on then sort of a human
+[01:15:19] population. How do you kind of like
+[01:15:21] create sort of more customized metrics
+[01:15:23] for these type of tasks and these type
+[01:15:25] of language model grading oh sorry and
+[01:15:28] these types of human graders very
+[01:15:30] quickly? So it's like
+[01:15:31] um customized to like more specific
+[01:15:33] populations of human grading um and sort
+[01:15:37] of types of tasks um
+[01:15:39] and generating judges for those very
+[01:15:41] quickly. So anyway, sorry. This is very
+[01:15:43] quick. I know I have like three minutes
+[01:15:45] left. So just to get through the rest of
+[01:15:46] this um
+[01:15:47] for the non-determinism uh we kind of
+[01:15:50] covered sort so uh we kind of covered
+[01:15:53] this question like early on of like when
+[01:15:55] you have multiple rollouts. This is kind
+[01:15:57] of taking a step back from language
+[01:15:58] model as judges. Like how do you kind of
+[01:16:01] like report this course properly, right?
+[01:16:03] And so you've already seen this slide
+[01:16:04] before. So um to kind of go through each
+[01:16:07] of these concretely, right? Pass at K
+[01:16:09] was um it was introduced before the
+[01:16:11] human eval paper. There were already
+[01:16:13] some coding problems that looked at it
+[01:16:15] um but this is the one where they kind
+[01:16:16] of made it explicit. And in this case um
+[01:16:19] especially for um your uh your homework
+[01:16:23] two, uh I think pass at K is worth using
+[01:16:26] as your key metric if you find that like
+[01:16:30] uh you
+[01:16:32] are challenging the language model with
+[01:16:35] a task that is fundamentally quite
+[01:16:37] difficult and you just care that it
+[01:16:39] passed at least once, right? So the math
+[01:16:41] on the
+[01:16:43] right um so so the high-level goal here
+[01:16:45] is like you you want a metric that just
+[01:16:47] reports like how often does the model at
+[01:16:51] solve the task at least once? Um the
+[01:16:53] reason we we have these kind of like
+[01:16:55] combinatorics and sort of this expected
+[01:16:57] value and all the sort of math around it
+[01:16:59] is to sort of make the calculation of
+[01:17:01] this metric agnostic to order. Um and so
+[01:17:04] like you can read the paper a little bit
+[01:17:06] more specifically, but it's basically
+[01:17:07] saying like okay, if we do five rollouts
+[01:17:10] um and you have a couple numbers, right?
+[01:17:13] So five in this case is going to be n
+[01:17:15] and your k is going to be three. Like
+[01:17:17] okay, let's do like five rollouts. Um
+[01:17:19] what is our pass at three given we're
+[01:17:21] doing five rollouts, right? And so the
+[01:17:23] idea here is that like your pass at
+[01:17:25] three basically means like hey, if we do
+[01:17:28] three runs, like how many times does it
+[01:17:31] pass at least once out of those three?
+[01:17:33] And you can do this kind of calculation
+[01:17:35] to make sure that the score that you
+[01:17:36] report is agnostic to sort of like the
+[01:17:38] ordering um of these trials if that
+[01:17:41] makes sense.
+[01:17:42] Cool. Okay. Uh pass k is basic like the
+[01:17:46] inverse of this, right? So this is kind
+[01:17:48] of like the tau bench scenario where
+[01:17:50] like you know with customer service or
+[01:17:51] something you care more that the
+[01:17:53] language model gets the problem correct
+[01:17:55] every single time and so like this score
+[01:17:58] is simply measuring like hey if you do
+[01:18:00] like n rollouts and you're calculating
+[01:18:03] calculating like a pass k or something
+[01:18:05] like that then like how many time like
+[01:18:08] if you do these three trials what's the
+[01:18:10] likelihood that like every single trial
+[01:18:12] is going to result in a pass and so
+[01:18:14] that's like a different way to to report
+[01:18:16] this metric and then um
+[01:18:18] this is sort of just making it very
+[01:18:20] explicit about why average is
+[01:18:22] potentially sort of like not a good
+[01:18:24] idea, right? So just to sort of make it
+[01:18:26] very concrete right like um you guys
+[01:18:28] will create your your one task for
+[01:18:31] homework two um and you can imagine when
+[01:18:33] you do roll outs and when you run Gemini
+[01:18:35] 3.8 on all of those tasks it can look
+[01:18:37] very different, right? So I guess in the
+[01:18:40] homework case you're only you're only
+[01:18:42] going to sort of create one task uh but
+[01:18:44] if you created a benchmark where you
+[01:18:46] have multiple tasks, right?
+[01:18:48] Agent A and agent B they solve it
+[01:18:50] clearly in very very different ways. If
+[01:18:52] you simply report the average it's going
+[01:18:54] to look the same, right? But if you
+[01:18:56] report pass at k versus pass k you'll
+[01:18:59] get very very different numbers for the
+[01:19:01] performance of A and B and so
+[01:19:03] again at the end of the day depends on
+[01:19:05] the task in terms of which one you
+[01:19:06] report um there's not necessarily like
+[01:19:09] uh uh absolutely correct one to use,
+[01:19:11] right?
+[01:19:12] Cool. Okay. So I guess to summarize a
+[01:19:15] little bit like uh with pass k you know
+[01:19:17] like
+[01:19:18] yeah this is sort of like you know maybe
+[01:19:20] you have like a super hard math problem
+[01:19:22] you're not afraid of throwing a lot of
+[01:19:24] compute at it you just care that it gets
+[01:19:25] solved once.
+[01:19:26] Pass k you care more about reliability.
+[01:19:29] Okay. Cool. All right. This is the last
+[01:19:31] slide. I guess I won't see you guys for
+[01:19:34] uh
+[01:19:35] the next lecture where the next week
+[01:19:37] we'll kind of talk about safety. Uh the
+[01:19:40] next lecture we'll have uh Carlos and
+[01:19:42] Alex who are part of the original
+[01:19:44] Sweebench team come. So they'll uh we'll
+[01:19:46] do sort of a guest lecture with them on
+[01:19:48] Monday and then I'll see you guys one
+[01:19:50] last time for the coding agents lecture
+[01:19:53] uh after Thanksgiving. Cool. Thanks
+[01:19:55] everybody. Thanks.

@@ -1,0 +1,265 @@
+concepts:
+  - name: Off-Policy Actor-Critic
+    aliases: [off-policy actor critic]
+    definition: >-
+      Actor-critic methods made progressively more off-policy to extract more from each sample. The
+      lecture covers two steps: taking several gradient steps on one batch via importance weights
+      (the PPO route), and reusing all past data from a replay buffer by fitting Q(s,a) (the SAC route).
+    tags: [reinforcement-learning, actor-critic, off-policy]
+    timestamps: ["06:08", "46:49"]
+    relations:
+      - target: PPO
+        type: composes
+        note: Less off-policy end of the spectrum (one batch, many steps)
+      - target: Soft Actor-Critic
+        type: composes
+        note: More off-policy end (replay buffer)
+      - target: Actor-Critic
+        type: related_to
+        note: Extends the on-policy actor-critic of the previous lecture
+
+  - name: Importance Sampling Ratio
+    aliases: [importance weight, importance weights]
+    definition: >-
+      The ratio pi_theta'(a|s) / pi_theta(a|s) between the new policy and the data-collecting policy.
+      Weighting the gradient by it lets one batch support many gradient steps, since only the ratio and the
+      backprop parameters change while the advantages stay those of the old policy. Left unchecked, the
+      policy can inflate the ratio on positive-advantage actions without limit.
+    tags: [reinforcement-learning, off-policy]
+    timestamps: ["07:40", "12:28", "24:00"]
+    relations:
+      - target: Importance-Weighted Surrogate Objective
+        type: component_of
+        note: The ratio multiplies the advantage in the surrogate
+      - target: Clipped Surrogate Objective
+        type: prerequisite_for
+        note: PPO clips this ratio
+
+  - name: Importance-Weighted Surrogate Objective
+    aliases: []
+    definition: >-
+      An objective constructed so that its gradient equals the desired importance-weighted policy
+      gradient, using pi * grad log pi = grad pi. It is passed to an autodiff framework to get gradients, and
+      is an estimate of, not equal to, the true expected-return objective. Its form makes the policy's
+      incentive (raise probability on positive advantages) easy to see.
+    tags: [reinforcement-learning, optimization]
+    timestamps: ["10:07", "27:53"]
+    relations:
+      - target: Importance Sampling Ratio
+        type: uses
+        note: Ratio times advantage
+      - target: Clipped Surrogate Objective
+        type: prerequisite_for
+        note: PPO modifies this objective
+
+  - name: Stale Advantage Estimates
+    aliases: [advantage staleness]
+    definition: >-
+      Advantages are estimated from a finite batch under the old policy, so after many gradient steps
+      they no longer describe the updated policy. Overfitting them gives unstable learning or collapse, for
+      example a near-deterministic policy that stops exploring. This failure motivates keeping the new
+      policy close to the old one.
+    tags: [reinforcement-learning, stability]
+    timestamps: ["13:20", "19:09", "21:16"]
+    relations:
+      - target: KL Divergence
+        type: related_to
+        note: A KL penalty keeps the advantages valid
+      - target: Clipped Surrogate Objective
+        type: related_to
+        note: Clipping removes the incentive to leave the valid region
+
+  - name: KL Divergence
+    aliases: []
+    definition: >-
+      Divergence between action distributions, used here as a penalty beta * KL(pi_theta' || pi_theta)
+      added to the surrogate to keep the policy near the old one. It needs the old parameters or cached
+      probabilities in memory, and beta needs tuning only to within an order of magnitude. It is
+      common in preference optimization for language models.
+    tags: [reinforcement-learning, regularization]
+    timestamps: ["21:47", "26:11", "28:18"]
+    relations:
+      - target: Clipped Surrogate Objective
+        type: contrasts_with
+        note: Penalty versus removing the incentive to move
+      - target: Importance Sampling Ratio
+        type: related_to
+        note: Pulls the ratio toward 1
+
+  - name: Clipped Surrogate Objective
+    aliases: [PPO-Clip, clipped objective]
+    definition: >-
+      PPO's objective: min(w * A, clip(w, 1-eps, 1+eps) * A) with w the importance ratio and
+      eps about 0.2. Clipping removes the incentive to move the ratio beyond [0.8, 1.2]. The min makes
+      it a lower bound on the unclipped surrogate, so clipping can never make a bad update look
+      better, as when a large negative advantage action gets a large ratio.
+    tags: [reinforcement-learning, ppo]
+    timestamps: ["29:47", "33:02", "35:09"]
+    relations:
+      - target: PPO
+        type: component_of
+        note: The core of the algorithm
+      - target: KL Divergence
+        type: contrasts_with
+        note: Alternative way to stay near the old policy
+
+  - name: PPO
+    aliases: [Proximal Policy Optimization]
+    definition: >-
+      Off-policy actor-critic with three tricks: clipped importance weights, a min with the unclipped
+      objective, and GAE advantages. It takes M gradient steps (about 10 epochs, about 300 steps)
+      on each batch of about 2000 timesteps with eps=0.2. Stable and the usual choice when data is cheap,
+      for example in simulation and for language models.
+    tags: [reinforcement-learning, ppo, algorithm]
+    timestamps: ["31:38", "42:08", "43:05"]
+    relations:
+      - target: Clipped Surrogate Objective
+        type: uses
+        note: Policy update objective
+      - target: Generalized Advantage Estimation
+        type: uses
+        note: Advantage estimator
+      - target: Soft Actor-Critic
+        type: contrasts_with
+        note: Stable and less efficient versus efficient and harder to tune
+
+  - name: Generalized Advantage Estimation
+    aliases: [GAE]
+    definition: >-
+      An advantage estimator that mixes n-step advantage estimates (r plus V at the next state, over
+      one, two or more steps) with weights decaying quickly in the horizon. It trades variance and bias
+      relative to a single step and combines gamma with a lambda-style weight. The speaker says it is
+      hard to motivate and that the speaker is unsure how much it helps.
+    tags: [reinforcement-learning, advantage-estimation]
+    timestamps: ["37:55", "40:14", "41:14"]
+    relations:
+      - target: Advantage Function
+        type: related_to
+        note: Estimator for A
+      - target: PPO
+        type: component_of
+        note: Trick 3 of PPO
+
+  - name: Replay Buffer
+    aliases: [experience replay]
+    definition: >-
+      A dataset of all past transitions, appended after every collection step (old data may be evicted)
+      and sampled in minibatches for the critic and actor updates. It enables the most off-policy
+      actor-critic. It also means the data no longer comes from the current policy, which breaks a
+      fitted V.
+    tags: [reinforcement-learning, off-policy, data-efficiency]
+    timestamps: ["47:17", "48:34", "49:00"]
+    relations:
+      - target: Soft Actor-Critic
+        type: enables
+        note: Source of its data efficiency
+      - target: Q-Function
+        type: related_to
+        note: Fitting Q makes buffer reuse valid
+
+  - name: Q-Function
+    aliases: [action-value function]
+    definition: >-
+      Q(s,a) is the expected future reward after taking a at s and then following the policy. Fitting it
+      with the action as an input tolerates buffer actions that differ from the policy's. The recursion
+      Q(s,a) = r + E[Q(s', a')] with a' sampled from the current policy holds for any (s,a), so old data
+      yields targets for the current policy.
+    tags: [reinforcement-learning, value-functions]
+    timestamps: ["53:27", "56:54", "58:34"]
+    relations:
+      - target: Soft Actor-Critic
+        type: component_of
+        note: The critic
+      - target: Action Coverage
+        type: related_to
+        note: Targets are accurate only with sufficient coverage
+
+  - name: Off-Policy Q Target
+    aliases: [policy-sampled bootstrap target]
+    definition: >-
+      The regression target y = r(s,a) + gamma * Q(s', a') where (s, a, r, s') comes from the buffer but
+      a' is sampled from the current policy at s'. It uses nothing from the old policy's future, so it
+      estimates the current policy's Q. The state comes from the buffer, and the action in the policy gradient
+      is sampled the same way.
+    tags: [reinforcement-learning, off-policy, bootstrapping]
+    timestamps: ["1:00:11", "1:01:51", "1:05:00"]
+    relations:
+      - target: Q-Function
+        type: uses
+        note: Target for fitting Q
+      - target: Soft Actor-Critic
+        type: component_of
+        note: Revised step three of the algorithm
+
+  - name: Action Coverage
+    aliases: [sufficient action coverage]
+    definition: >-
+      The requirement that buffer data cover the states and actions the current policy would take, so
+      that Q targets are accurate. Without data near a state, or with only very different actions,
+      the target is inaccurate. Neural generalization helps but current-policy data is still needed.
+    tags: [reinforcement-learning, off-policy, data-coverage]
+    timestamps: ["1:01:04", "1:02:17", "1:02:36"]
+    relations:
+      - target: Replay Buffer
+        type: related_to
+        note: Limits how far old data can be reused
+      - target: Off-Policy Q Target
+        type: related_to
+        note: Accuracy of the target depends on it
+
+  - name: Soft Actor-Critic
+    aliases: [SAC]
+    definition: >-
+      A replay-buffer actor-critic that fits Q with policy-sampled next actions and updates the policy
+      using Q directly (no baseline) on actions sampled from the current policy. Practical versions
+      add better Q-fitting and the reparameterization trick for Gaussian policies. It is far more data
+      efficient than PPO, learning real-robot walking in about two hours, but harder to tune and less
+      stable.
+    tags: [reinforcement-learning, sac, algorithm]
+    timestamps: ["1:06:51", "1:07:19", "1:07:49"]
+    relations:
+      - target: Replay Buffer
+        type: uses
+        note: Reuses all past data
+      - target: PPO
+        type: contrasts_with
+        note: Efficiency versus stability
+
+  - name: On-Policy vs Off-Policy
+    aliases: [on-policy versus off-policy]
+    definition: >-
+      The lecture treats it as a spectrum: one batch for one step (fully on-policy), one batch for
+      many steps (PPO), and all past data through a replay buffer (SAC). More off-policy means more
+      data efficiency but harder tuning and less stability.
+    tags: [reinforcement-learning, off-policy]
+    timestamps: ["46:49", "1:07:19"]
+    relations:
+      - target: Off-Policy Actor-Critic
+        type: related_to
+        note: The topic of the lecture
+
+  - name: Sim-to-Real Transfer
+    aliases: [sim2real]
+    definition: >-
+      Training in simulation, where data is cheap, and deploying on a real robot. The lecture cites PPO
+      for quadruped locomotion (Tan et al. 2018) and the Rubik's cube hand (OpenAI 2019), and notes that it
+      is much harder for manipulation.
+    tags: [robotics, reinforcement-learning]
+    timestamps: ["1:08:30", "1:08:56"]
+    relations:
+      - target: PPO
+        type: uses
+        note: Stable algorithm of choice in simulation
+
+  - name: Reparameterization Trick
+    aliases: [pathwise gradient estimator]
+    definition: >-
+      Mentioned as an implementation detail for SAC: for Gaussian policies the action can be written as a
+      deterministic function of the state and noise, giving a better (lower-variance) estimate of the
+      policy gradient than the log-probability form.
+    tags: [reinforcement-learning, gradient-estimation]
+    timestamps: ["1:06:58"]
+    relations:
+      - target: Soft Actor-Critic
+        type: component_of
+        note: Practical SAC detail

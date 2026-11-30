@@ -1,0 +1,175 @@
+concepts:
+  - name: Run-to-Run Seed Variance
+    aliases: [seed variance, run-to-run variance]
+    definition: >-
+      The standard deviation of final validation loss across training runs that differ only by random seed, about 0.003 in the course setup. It is roughly the same when varying the init seed, the data seed, or both, so variances do not add. Differences near this level are not significant, while differences near 0.02 likely are.
+    tags: [noise, experiment-design, evaluation]
+    timestamps: ["01:41", "04:07", "06:44"]
+    relations:
+      - target: Initialization Perturbation Sensitivity
+        type: related_to
+        note: One small perturbation already yields much of the spread
+      - target: Training Loss Jitter
+        type: contrasts_with
+        note: Validation run-to-run noise is far smaller than train-loss jitter
+
+  - name: Training Loss Jitter
+    aliases: []
+    definition: >-
+      Step-to-step fluctuation of the training loss within a late-training window, measured at about 0.04 for the course setting. It is much larger for train loss than validation loss, so most of it comes from the batch samples changing each step, not from the model or the LR schedule.
+    tags: [noise, training-dynamics]
+    timestamps: ["04:48", "05:09", "09:52"]
+    relations:
+      - target: Batch Size Jitter Scaling
+        type: related_to
+        note: Jitter is controlled mainly by batch size
+      - target: Run-to-Run Seed Variance
+        type: contrasts_with
+        note: Much larger than validation noise
+
+  - name: Batch Size Jitter Scaling
+    aliases: []
+    definition: >-
+      Jitter scales as $1/\sqrt{B}$ because the variance of a batch mean is $\sigma^2/B$, so the std goes as $\sigma/\sqrt{B}$. Going from batch size 64 to 16 doubles the jitter and to 256 halves it, while the learning rate has almost no effect. This works because batch-sampling variance dominates the variance from model parameters.
+    tags: [batch-size, variance, noise]
+    timestamps: ["07:28", "07:57", "10:58"]
+    relations:
+      - target: Training Loss Jitter
+        type: component_of
+        note: The explanation for its size
+      - target: Learning Rate
+        type: contrasts_with
+        note: LR has little effect on jitter
+
+  - name: Learning Rate Warmup
+    aliases: [LR warmup, warmup]
+    definition: >-
+      A ramp-up of the LR at the start of training. In the course setup it raises the optimal peak LR (about 5e-3 with 30% warmup versus 1e-3 to 2e-3 with almost none) and smooths the LR sweep. The best fraction was 20-30%, not the 1% default, and may be better thought of as a fixed step count. Skipping it costs about 0.1 loss and spikes the activation norm.
+    tags: [optimization, learning-rate, stability]
+    timestamps: ["10:01", "15:43", "16:29", "17:19"]
+    relations:
+      - target: Learning Rate
+        type: related_to
+        note: Increases tolerance to high peak LR
+      - target: QK Norm
+        type: related_to
+        note: Both are stabilizers studied by Wortsman et al. 2023
+
+  - name: Warmup-Stable-Decay Schedule
+    aliases: [WSD schedule, WSD]
+    definition: >-
+      A learning-rate schedule with warmup, a constant plateau, and a final decay phase. Loss stays high on the plateau and falls sharply during the decay, so the loss curve mirrors the schedule. A decay that is too short hurts, and about 20% of training was needed here, similar to MiniCPM-style recipes.
+    tags: [optimization, learning-rate-schedule]
+    timestamps: ["11:56", "12:44", "13:46"]
+    relations:
+      - target: River Valley Loss Landscape
+        type: related_to
+        note: Wen et al. 2024 explanation for the shape
+      - target: Learning Rate
+        type: uses
+        note: The optimal LR can differ from linear or cosine schedules
+
+  - name: River Valley Loss Landscape
+    aliases: [river valley landscape]
+    definition: >-
+      A picture of the loss surface used to explain WSD. A high LR bounces around the top of the valley while making progress along the river, and a low LR descends to the valley floor. Decaying the LR therefore produces a sudden loss drop.
+    tags: [loss-landscape, optimization]
+    timestamps: ["13:00"]
+    relations:
+      - target: Warmup-Stable-Decay Schedule
+        type: enables
+        note: Explains the sharp drop during the decay phase
+
+  - name: Parameter Norm Dynamics
+    aliases: []
+    definition: >-
+      How the global parameter norm evolves over training. With pre-norm layers the gradient is orthogonal to the weights, so every update grows the norm, faster with a larger LR. Lower LR and weight decay slow that growth and, together, can shrink the norm; the gradient norm did not double in the course setup.
+    tags: [training-dynamics, norms, weight-decay]
+    timestamps: ["20:05", "23:07", "24:14"]
+    relations:
+      - target: Weight Decay
+        type: related_to
+        note: Pulls the norm back toward zero
+      - target: Scale-Invariant Weights
+        type: uses
+        note: Orthogonal gradients cause the drift
+
+  - name: Weight Decay
+    aliases: []
+    definition: >-
+      Shrinks the weights toward zero each step. Here it slows parameter-norm growth and can reverse it when combined with a decaying LR schedule, but it is not strong enough to do so with a constant LR. The gradient norm appears more driven by weight decay than by the schedule.
+    tags: [regularization, optimization]
+    timestamps: ["20:38", "23:51", "24:34"]
+    relations:
+      - target: Parameter Norm Dynamics
+        type: component_of
+        note: Counterbalances norm drift
+
+  - name: Scale-Invariant Weights
+    aliases: []
+    definition: >-
+      In pre-norm networks most layers satisfy $f(cw)=f(w)$, so changing the weight scale does not change the loss. The gradient is then orthogonal to the weights and each step increases the norm, so weight decay is needed to bring it back (van Laarhoven 2017).
+    tags: [normalization, theory]
+    timestamps: ["23:00", "24:19"]
+    relations:
+      - target: Parameter Norm Dynamics
+        type: enables
+        note: Explains why the norm drifts upward
+
+  - name: Scaling Ladder Extrapolation
+    aliases: []
+    definition: >-
+      Fitting loss-vs-size laws on small models (d4-d9) and extrapolating to larger ones (to d16) to compare recipes. The fits ranked recipes correctly, for example dropout becomes better at scale, but exact values were imperfect. A fit on all points always looks good, so extrapolation is the real test.
+    tags: [scaling, evaluation]
+    timestamps: ["25:05", "26:15", "27:29"]
+    relations:
+      - target: Scaling Laws
+        type: uses
+        note: The fitted power-law trends
+      - target: QK Norm
+        type: related_to
+        note: Removing it breaks d9's gain
+
+  - name: QK Norm
+    aliases: [QKNorm]
+    definition: >-
+      Normalizing queries and keys in attention, which improves stability at high learning rates. Without it the larger d9 model lost its advantage over d4 (about 0.57 gap in the wrong direction), probably because the LR was too high for it.
+    tags: [architecture, stability]
+    timestamps: ["26:52", "27:41", "28:01"]
+    relations:
+      - target: Learning Rate
+        type: related_to
+        note: Gives tolerance to higher LR
+
+  - name: Initialization Perturbation Sensitivity
+    aliases: [one flipped token sensitivity]
+    definition: >-
+      A tiny change such as one flipped training token, or one bit of one initial parameter in Summers and Dinneen 2021, gives a large share of the full seed variance. Here a one-token flip gave about half the usual std (peak train gap about 0.09, mostly early), larger at higher LR.
+    tags: [noise, chaos, training-dynamics]
+    timestamps: ["28:22", "29:19", "29:30"]
+    relations:
+      - target: Run-to-Run Seed Variance
+        type: related_to
+        note: Explains why one noise source is enough
+
+  - name: Learning Rate
+    aliases: []
+    definition: >-
+      The peak LR interacts with warmup, the decay schedule, and weight decay. Warmup raises the best peak LR, and the schedule changes the parameter-norm trajectory. LR has little effect on train-loss jitter, unlike batch size.
+    tags: [optimization, hyperparameters]
+    timestamps: ["15:43", "16:29"]
+    relations:
+      - target: Learning Rate Warmup
+        type: related_to
+        note: Warmup shifts the optimal LR upward
+
+  - name: Scaling Laws
+    aliases: []
+    definition: >-
+      Fitted trends of loss against model size. In the quiz they were used to compare recipes (dropout, constant LR, fixed high LR) and, as the lecture warns, are hard to trust without extrapolation runs.
+    tags: [scaling]
+    timestamps: ["25:31", "26:35"]
+    relations:
+      - target: Scaling Ladder Extrapolation
+        type: prerequisite_for
+        note: The fits behind the ladders

@@ -1,0 +1,786 @@
+[00:00] Hi everyone, let's get started. In the past couple lectures we've been talking about training RL and
+[00:12] imitation learning systems that can do multiple different tasks. And we first looked at this from
+[00:19] the lens of multitask imitation and reinforcement learning, where you condition a policy or a Q
+[00:24] function not just on the state but also on some sort of descriptor of the task or where there are
+[00:30] also scenarios in the goal condition setting where that descriptor could actually be a state itself
+[00:35] like a goal state that you're trying to reach and then more recently we were talking about
+[00:39] meta-reinforcement learning where you could think of that instead of kind of conditioning on a
+[00:45] description of the task you want to do you actually need to figure out from a few examples
+[00:49] and a little bit of experience with rewards what the task is and you're
+[00:54] trying to train this sort of like few-shot policy that can adapt with a
+[00:59] small amount of experience. Now today we'll be kind of building on some of
+[01:05] these concepts and trying to not just train a policy to do multiple tasks but
+[01:10] to actually string together behaviors for multiple tasks into a longer horizon
+[01:16] task. So this is where we're gonna be talking about where hierarchy might be
+[01:22] helpful for solving long horizon tasks and then we'll be talking about some of
+[01:27] the key design choices behind hierarchical imitation and reinforcement
+[01:31] learning methods including how to represent skills and goals, when to move
+[01:35] on from one goal or task to another, and the supervision for the different levels
+[01:41] of the hierarchy. And then lastly we'll go through a couple examples of like what
+[01:46] these systems could actually look like because there are like a variety of
+[01:50] different ways that you could design these sort of hierarchical systems. So
+[01:54] the tasks that we'll be talking about today are long horizon tasks and by long
+[01:59] horizon tasks I mean tasks that take a while to complete and might consist of a
+[02:04] number of different subtasks or a number of different steps that you need to take
+[02:08] in some sort of sequence or order in order to complete it successfully.
+[02:13] So this could be something like cooking a meal.
+[02:16] It could be for like a robot system.
+[02:19] For an LLM agent, it could be trying to fix a bug
+[02:24] that's causing a neural network training loss to explode.
+[02:28] For an autonomous vehicle, it could be driving to Yosemite.
+[02:31] For a different sort of LLM, it could be giving feedback on a long report.
+[02:36] And for these tasks, you can think about how there are oftentimes different steps that you need to complete.
+[02:41] Some of those steps might be interdependent on one another where it makes sense to do one before the other.
+[02:48] And other tasks might be something where they're less interdependent and it's actually okay to do those in parallel.
+[02:55] These are really hard problems for AI systems to solve in general.
+[03:03] And the reason for that is, there's kind of a number of reasons for that.
+[03:07] So the first is that when you are doing a task that takes a long time,
+[03:13] you're visiting a large number of states along the way to get there.
+[03:19] And every new state that you visit, you need to be able to make decisions for.
+[03:24] So you basically just have a much broader distribution
+[03:27] that your policy needs to be successful on.
+[03:29] There's also a lot of different opportunities to make mistakes.
+[03:34] And if you make a mistake, you need to be able to recover from that mistake,
+[03:38] if it's something that you can actually recover from.
+[03:41] And separate from mistakes, there's also just opportunities to get stuck.
+[03:44] For example, if there's one kind of mistake that might, for example,
+[03:49] not lead you to actually make progress on the task.
+[03:52] And if you're not making progress, then you'll actually just end up in the same state again.
+[03:57] and you'll keep on making that same mistake over and over again and essentially just get stuck
+[04:02] at performing the task. And these kinds of mistakes are kind of particularly gnarly because
+[04:08] when you end up in the same state again, your policy will keep on kind of deterministically
+[04:13] staying in that state and never making forward progress towards the goal. And then what's the
+[04:19] main idea behind hierarchy. So we've talked about multitask policies where you have some,
+[04:27] actually let me draw this further to the right. We have some policy that takes as input some state,
+[04:36] maybe the state at some time step, and it also takes as input some task or some goal.
+[04:43] I'm going to write this as g for now because this task or goal could take a number of different
+[04:47] forms and this is passed into your policy to produce actions that are trying to address that
+[04:56] particular goal. The idea for trying to solve long horizon tasks is if we have a policy that can do
+[05:05] a number of different things then we could try to break up a bigger task into different sub-tasks
+[05:14] and then use one policy to actually tell this policy what task it should be doing at any given point in time.
+[05:25] So for example you could have another policy here that's actually outputting the goals to be doing
+[05:36] and this policy should also have information about the state as input so that it knows where it is
+[05:42] and what goal makes sense for the next for the agent to do.
+[05:48] And then optionally, this is often called a low-level policy,
+[05:53] or we'll use pi ll to refer to this as the low-level policy.
+[05:57] This is doing shorter tasks.
+[05:58] And we can refer to this as a high-level policy
+[06:01] that's outputting goals for the low-level policy to accomplish.
+[06:06] In this policy, it can have a task.
+[06:08] You may also, sorry, I wrote this as low-level.
+[06:10] this should be high level. If you want your policy to be able to do multiple long horizon tasks,
+[06:17] then this high level policy could also have some sort of task descriptor as input as well,
+[06:23] or some sort of goal as input. And so we, for example, could have goal high level as input
+[06:29] to this policy. If you want to be completing not just one long horizon task, but multiple
+[06:35] long horizon tasks like not just driving to Yosemite but also being able to drive to the
+[06:40] Grand Canyon or LA or Seattle or something like that.
+[06:47] And the kind of crux underlying this idea is that if we can break up a really long task
+[06:53] into smaller parts then we might be able to better address the problem.
+[07:00] And say for example, your long horizon task is to bake a cheesecake.
+[07:05] This is a really, really hard problem.
+[07:07] And if you just tried to train a policy, like a robot policy to output motor commands for
+[07:11] doing this task, it's really hard to figure out like what you should be doing at any given
+[07:16] point in time.
+[07:18] But if you're just starting out, you can think about, okay, what's the first step for accomplishing
+[07:22] this?
+[07:23] Maybe you need to buy ingredients.
+[07:24] Okay, then what's the first step of buying ingredients?
+[07:25] Well, maybe you need to go to the store.
+[07:27] And how do you get to the store?
+[07:28] well, maybe you need to walk to the door.
+[07:30] To walk to the door, you might take a step.
+[07:33] How do you take a step?
+[07:34] You might contract a muscle.
+[07:36] And so you can basically break down a bigger task
+[07:39] into a much smaller task.
+[07:40] And these smaller tasks are a lot easier
+[07:42] to train systems to do.
+[07:45] And if you can train systems to do the smaller tasks,
+[07:48] then you can try to compose them
+[07:49] with a higher level policy
+[07:51] to be able to accomplish that more challenging task.
+[07:55] task. So what we can do is for the bake a cheesecake task, we could pass this with a
+[08:03] stator observation into a high level policy, which is going to predict an intermediate step,
+[08:09] like for example, go to the store or go to the door. And then that intermediate step,
+[08:14] along with the stator observation, will be passed to the low level policy to predict an action.
+[08:20] Now, a couple notes here.
+[08:24] So, one note is that this low-level policy,
+[08:30] this needs to be acting at the original kind of frequency.
+[08:35] So if you're controlling a robot,
+[08:39] maybe this is operating at like 20 hertz.
+[08:41] If you're controlling a language model,
+[08:42] then this is going to be outputting like word by word.
+[08:45] Whereas the high-level policy,
+[08:47] it could actually predict goals for the low-level policy
+[08:50] at a coarser timescale. And so for example, it could be outputting goals after you've completed
+[08:56] a paragraph for a language model, or after you've completed that, like going to the store,
+[09:03] for example. It could then give a new goal for the low-level policy to perform.
+[09:08] And so we have a high-level policy that predicts intermediate goals, and then the low-level policy
+[09:12] tries to accomplish those intermediate goals by predicting actions. Typically, the low-level
+[09:18] policy is operating at a higher frequency than the high level policy. And I should note that
+[09:25] I'll refer to these as kind of goals or subtasks. There's a number of other names for these as well
+[09:32] like skills or options. You could also think about these as high level actions. So these are
+[09:37] these are actions but for a different policy that's operating at a higher level of abstraction
+[09:42] than the original policy.
+[09:47] And then the other thing here is that this is kind of like a two-level hierarchy,
+[09:51] but you could also imagine having more than two levels of hierarchy as well.
+[09:56] And for example, the baking a cheesecake, you could have maybe...
+[10:00] one level of hierarchy could be things like go to the store,
+[10:05] buy the things, bring them back.
+[10:09] And a different level of hierarchy might actually be controlling
+[10:11] the motors on a robot in order to accomplish those tasks.
+[10:17] And then once we have this sort of hierarchical policy,
+[10:20] how do we actually roll it out if we can do these things?
+[10:23] So specifically, if we're at, say, we'll start at t equals one,
+[10:29] then the first step is to predict or another kind of way to think about kind of predicting a goal is
+[10:38] planning like we're trying to think forward what is the next step that we should do so we could try
+[10:43] to plan a goal and this will be by sampling from our high level policy based off of the
+[10:51] the current state and optionally some sort of high-level goal.
+[10:59] And then we'll be repeatedly sampling from our low-level policy.
+[11:04] And so we could repeat first sample an action from the low-level policy using this goal
+[11:16] as input.
+[11:17] So sample A from high low level with the state and this goal, the goal from the high level
+[11:28] as input, and then we'll actually execute that action and get the next state.
+[11:40] So basically at that point we'll then kind of t will now become t plus 1 and we'll observe
+[11:47] st then again with the same goal as before but the new state will then be sampling a
+[11:53] new action repeating this process.
+[11:56] And then at some point after we have and we'll talk a little bit about how we decide when
+[12:01] to get a new goal but when we have decided that we're either done with the goal or enough
+[12:05] time has passed then we'll move back to step one to re-plan a new goal based off of the latest state.
+[12:14] Yeah so the question is, so let's walk through this and then I'll get to your question in a
+[12:19] minute. So is there some initial state or observation, plan a new goal, until a new goal
+[12:24] is selected we're going to execute a predicted action according to our low level policy based
+[12:28] off of that predicted goal and then we'll observe a new observation. Now why might hierarchy help?
+[12:36] Which I think was kind of getting at your question. There's a couple reasons for this. So
+[12:42] the first is that typically we're going to be training this low-level policy to reach goals
+[12:48] and this high-level policy to maximize rewards or reach some high-level goals.
+[12:52] And this means that the objective for this policy is different than the overall objective of
+[13:00] completing the long horizon task. And so this is actually getting different supervision and this
+[13:04] intermediate supervision signal for how to complete intermediate goals or tasks can be useful for
+[13:09] guiding the policy towards completing the long horizon task. So you can think about it potentially,
+[13:14] it kind of depends on the setup, but you can think about it as a way to leverage intermediate
+[13:18] supervision. Now you can always have intermediate supervision when training a big flat policy as
+[13:23] well where you give it shaped rewards and you give it rewards for completing individual subtasks.
+[13:28] But compared to that the other difference here is that this low-level multitask policy is going to be
+[13:36] able to more explicitly share knowledge across the different subtasks. So the because for example
+[13:44] it has this goal as input, it's kind of targeting a particular subtask and if two subtasks are
+[13:54] quite similar to one another then this policy will be able to kind of share data across those
+[14:01] tasks in order to more efficiently learn compared to if you were just to try to train a single
+[14:05] policy across the long horizon task. In reinforcement learning specifically you can also think about
+[14:12] benefits in terms of exploration and in particular when you are when this high-level policy is
+[14:19] proposing kind of goals to reach that's structuring the exploration process to encourage it to explore
+[14:24] not just in the original action space but also in this higher level goal space
+[14:30] and lastly there can also be sometimes practical benefits as well so for example if you're thinking
+[14:37] about this task of making a cheesecake for example you might need to be reasoning through the steps
+[14:42] for how to do that and if you have a single policy then you need to reason through those steps every
+[14:48] single time step with that flat policy so if your robot is operating at 20 hertz for example
+[14:55] you're going to be reasoning through like what is the next thing i should be doing and the way to
+[14:59] get there with my action at every single time step where here we can kind of run this reasoning
+[15:04] computation at a lower frequency than the low-level policy. So that can be kind of a practical benefit
+[15:11] in terms of compute costs. Yeah so the question is like can we elaborate on the first point and
+[15:17] how the supervision for the low-level policy is different for the high-level policy.
+[15:21] So the high-level policy is its goal is to complete the long horizon task. So its goal is to like
+[15:29] bake the cheesecake and it gets rewards when the cheesecake is baked. The low-level policy
+[15:34] it gets rewards for completing intermediate sub tasks.
+[15:38] And so when it, for example,
+[15:41] finds the ingredients, preheats the oven,
+[15:43] that sort of thing, it's getting rewards for completing those tasks.
+[15:46] And that sort of intermediate supervision guides
+[15:49] it towards completing the long horizon task.
+[15:51] Yeah. So the question is like,
+[15:53] what if you need to be doing multiple tasks at once?
+[15:56] So in that case, unless your low-level agent can,
+[16:01] like has like I don't know 10 arms or something or can output things in parallel you do need to
+[16:06] pick some order for that now the goal of the high level policy is to figure out whether that order
+[16:13] matters or not and so if it figures out that the order is really important then it will get
+[16:19] rewards it'll be better able to predict those goals if it predicts the correct order in other
+[16:24] circumstances if the order doesn't matter then it will it should be able to learn
+[16:30] that and figure out that it doesn't really matter and it'll just pick one
+[16:34] arbitrarily. Now there's also a question like of whether or not we like actually
+[16:41] need multiple policies in order to get some of these benefits and we in the
+[16:47] last time we talked about kind of the benefits of what you might get with a
+[16:50] hierarchical approach versus just a what's called a flat policy with no
+[16:53] hierarchy which is kind of the typical pass in the long horizon task and the state and predict the
+[17:00] action. There's actually also an intermediate approach that you can take as well that actually
+[17:06] retains a lot of the benefits of hierarchy and actually in some ways has a lot of the same
+[17:10] design choices which is something that's a little bit like chain of thought in language models if
+[17:16] you're familiar with that which is that if you have some long horizon task you could have the
+[17:22] policy first like reason through what goal or what subtask it should be completing and then predict
+[17:29] the low-level action. So this is kind of combining these these two policies into one but now you're
+[17:37] just kind of predicting them in sequence you're first predicting the goal and then the action.
+[17:42] This sort of approach can actually retain a fair number of the benefits so it can benefit from the
+[17:46] same sort of intermediate supervision. It also might have some practical downsides so this
+[17:51] This doesn't have the benefits of the kind of practical computational benefits of separating
+[17:57] them into two, because then you still have to run this at the full frequency.
+[18:02] There isn't entirely a conclusion yet empirically on whether this is just as good as a hierarchical
+[18:08] approach.
+[18:10] And you could imagine that there might be benefits in terms of sharing some knowledge
+[18:13] with low-level policies versus with a combined approach.
+[18:16] So this is an open area of research on whether or not you could just do this.
+[18:20] The only like really conclusive downside would be the kind of the computational upside of
+[18:27] having reasoning at a lower frequency than taking actions for the first one.
+[18:32] So the question is why is having intermediate supervision helpful?
+[18:37] There is a couple of reasons.
+[18:38] So if you're in a reinforcement learning setting and your goal is to make a cheesecake and
+[18:42] you only get rewards when the cheesecake is baked versus not, then those rewards are
+[18:48] to be really sparse and not actually allow you to progress.
+[18:52] The second is that even if you say you're in an imitation learning setting and you're
+[19:00] just predicting actions, like imitating actions for making a cheesecake, then sometimes if
+[19:07] the policy isn't explicitly thinking about what part of that task it might be doing,
+[19:11] it might kind of oscillate between different subtasks, especially if it doesn't have a
+[19:15] history of past observations. So there's also even benefits in
+[19:21] imitation learning settings as well. So now let's dive into some of the design
+[19:26] choices. This will kind of also start to answer some of the questions that have
+[19:30] come up as well. So the first is that we've kind of abstractly been talking
+[19:35] about these different goals and we do think about how to actually represent
+[19:41] represent those different goals.
+[19:44] And I'm actually going to let's I want to start with this as an exercise for you all to think about what
+[19:52] what different representations might make sense for different problems.
+[19:55] And so I'll give you a few different example problems. And then the goal for you is just kind of think.
+[20:00] through for that particular problem, what would be kind of sensible intermediate steps for the
+[20:06] agent and how would you actually represent those different intermediate steps? So the first task
+[20:12] is a robot that wants to learn how to cook Italian dishes like focaccia. What would kind of the
+[20:17] intermediate steps for those cooking tasks look like if it needs to kind of control its motors
+[20:22] to complete that task and the representation for that? The second one is maybe you're developing an
+[20:29] autonomous driving bike and you want it to break down kind of navigation and
+[20:35] biking to various locations on campus. The third is a language model that is
+[20:40] drafting legal briefs which is also a rather complex and involved process and
+[20:46] then the last is maybe a web agent that needs to plan and book one-week vacations
+[20:51] for users. So I'll give you a couple minutes to pick one of these discuss
+[20:57] with your neighbor what intermediate goals would look like and then we'll come back and discuss.
+[21:05] Does anyone want to share what they discussed? Cool yeah so for number two one way that you
+[21:10] could address it is the different intermediate goals could be kind of like waypoints towards
+[21:16] that particular goal location that you want to reach and then the representation for that could
+[21:20] be GPS coordinates and the reward for the low level policy would be like how close are you to
+[21:24] those GPS coordinates. So yeah something like that makes sense. Anyone else want to share?
+[21:31] Either for that problem or a different problem? Yeah cool so for the fourth one you could there's
+[21:37] a few different ways you could think about it. You could think about it as like intermediate goals are
+[21:40] like booking day one, booking day two, booking day three, or you could have a more course-defined
+[21:44] approach where you're like booking travel, booking I don't know hotels or whatever, and then specific
+[21:51] activities. One other part of this that I would imagine you need to do is like kind of just
+[21:56] generally figuring out what does the user want from their vacation and so doing kind of high
+[22:00] level research first and that could be kind of also an intermediate goal as part of completing
+[22:06] the task. Did anyone pick one or three? All right so the intermediate goal are things like opening
+[22:12] the cabinet, being the eggs and then sorry the representation for those goals.
+[22:21] All right, didn't quite get to that.
+[22:23] So a few things that you could do for the representation for that is it could just be a natural language.
+[22:28] So it could be like literally like the string beat the eggs or open the cabinet.
+[22:32] If, for example, if you're cooking something where you want to look in a particular way,
+[22:36] you could even have an image as an intermediate goal representation as well, saying like,
+[22:40] I want the bread to look like this or that sort of thing.
+[22:45] So you could imagine like multimodal goal representations as well.
+[22:49] So one of the things that I kind of wanted to convey with this exercise is that oftentimes
+[22:57] the goal representation that you might pick likely depends on the particular domain or
+[23:03] the particular problem.
+[23:04] For example, like for biking, it might be something like GPS coordinates, whereas for
+[23:08] cooking it might be language.
+[23:10] For booking a vacation, it might also be in language.
+[23:12] There might also be images involved and so forth.
+[23:17] And in terms of what these goal representations might look like, oftentimes you'll want it
+[23:22] to be, if you're kind of developing something for many different subtasks, you want it to
+[23:27] be fairly expressive.
+[23:28] Like if you're trying to cook lots of different meals, like natural language is something
+[23:33] that's quite expressive and can describe a number of different low-level behaviors.
+[23:38] Ideally, it also has some structure.
+[23:42] And so for example, if your different goals are just like do subtask one, do subtask two,
+[23:47] it's going to be kind of hard for your low level policy to figure out how those relate
+[23:50] to one another.
+[23:51] Whereas if you have something like GPS coordinates, then two GPS coordinates that are very close
+[23:58] to each other are going to have similar actions and that sort of structure will make the learning
+[24:03] problem a lot easier for the low level policy.
+[24:06] And then the third thing is also picking an appropriate level of abstraction.
+[24:12] So for the biking task, for example, you can have a level of abstraction that's potentially
+[24:20] too low level.
+[24:22] So you could have something that's like, kind of, pedal, I don't know, like, current, like,
+[24:29] exact velocity for the next second.
+[24:31] You could also have something too high level, which is like, go to the quad or something,
+[24:36] which might not be particularly helpful in terms of breaking the problem down into smaller
+[24:40] steps and choosing the right level of abstraction is often somewhat tricky and can also be domain
+[24:49] dependent depending on the particular kind of details of the problem and the application area.
+[24:57] So the question is should we also abstract the state space for each layer? This depends on
+[25:03] like whether or not you have access to that, like that sort of like abstraction layer.
+[25:09] The, let's see, oftentimes even for the high-level policy it's helpful for it to have all of the
+[25:18] information about the current state in order to make kind of even high-level goal predictions.
+[25:24] But yeah, there are kind of some things that you can do. For example, you could, for example,
+[25:31] ask a language model to summarize kind of the high level information about a state and have
+[25:36] a high level policy use that information. But generally in practice you'll often use like the
+[25:44] same low level like the full state information. You don't lose too much from doing that as well.
+[25:50] Now let's talk a little bit about the supervision for each level and for this I think it's helpful
+[25:54] to kind of go through to kind of consider an example. So let's consider an example where
+[26:05] you're making pasta and I chose this to be a slightly simpler long horizon task and you
+[26:12] could imagine there being a few steps involved for doing this. We can kind of abstractly think about
+[26:18] the state space for this task and reaching different intermediate steps for this. So for
+[26:23] example, maybe let's see let's say that this is your kind of initial state distribution and the
+[26:33] steps for making pasta is that you'll need to like get out a pot and and pasta so some ingredients
+[26:40] you'll need to boil the water and you'll also need to pour the pasta into the boiling water.
+[26:49] Maybe there's also a straining step, but maybe we can skip that for now.
+[26:53] And we can think about the, like, imagine kind of the set of states that where you have, like, for example, you have taken out a pot.
+[27:06] So like find a pot before actually like putting any water into it.
+[27:13] You could have some states where you've now have kind of boiled the water.
+[27:21] Another set of states where you have like found the pasta.
+[27:28] And then some other states where like the pasta is cooked.
+[27:36] And let's say that our, if we have kind of our low-level policy, it's going to be trying to figure out, like, how do I take actions to reach these kinds of states?
+[27:49] And then the high-level policy is trying to predict which, like, if I'm in a given state, what command should I use to tell the low-level policy what to do?
+[27:59] And generally, as we've talked about a bit before, for the low-level policy, it's going to be getting rewards that are based off of the low-level tasks.
+[28:11] And the goal of something like this would be something where you're kind of moving towards finding a pot.
+[28:18] Maybe then you kind of try to boil the water, then you try to find the pasta, and then you try to cook the pasta.
+[28:26] Now, one thing that we talked about a little bit before is, so this actually deviating from this
+[28:32] example a little bit, we'll come back to it, is we could also just train the high-level policy and
+[28:38] the low-level policy end-to-end without any intermediate goal representation. And so we
+[28:43] would just, for example, we'd have some sort of kind of latent goal representation that's just
+[28:47] the activations of the neural network. And we could kind of train all of these just for the
+[28:53] high-level task and the rewards of completing the task.
+[28:57] Now one important thing that is good to know
+[28:59] about kind of the sort of supervision is that if you do that,
+[29:02] that's basically just a flat policy with a different,
+[29:05] like a particular architecture that has some sort of like
+[29:08] kind of activations when you feed in the observation twice.
+[29:12] You can just think about that as basically
+[29:14] a single neural network architecture
+[29:16] that's basically the same as a flat policy.
+[29:19] And the reason why it's important to recognize this is that when designing these kinds of systems,
+[29:27] it's important to think about where the benefits are coming from, whether it's coming from additional
+[29:31] supervision, whether it's coming from structured exploration. And if you don't think carefully
+[29:36] about this, you could end up in a situation where kind of intuitively, if you haven't thought about
+[29:40] it, it's like, ideally, my high-level policy will do this, my low-level policy will do this,
+[29:44] without actually seeing benefits compared to just kind of naively training things with a single policy.
+[29:51] This actually also, for those of you that are doing research, is also just generally
+[29:56] something that's good to do in any kind of research because you'd never really know.
+[30:00] if the systems that you're developing or the methods that you're developing are going to improve over some existing kind of state of the art method.
+[30:06] And if you're very honest with yourself about what might go wrong and why you might not actually see benefits from your new idea,
+[30:14] then you can think more critically about what sorts of things will actually improve the final results.
+[30:20] Cool.
+[30:22] So supervising each level.
+[30:25] So we have the low-level policy, and the low-level policy will be trained to accomplish the goal, not the original task.
+[30:34] And so when you're passing in the string of like find pot, it's going to be getting a reward that is trying to kind of maximize reward for getting to the states where you have found the pot.
+[30:46] and the high-level policy its goal is to predict these subtasks so that you end up
+[30:55] in the final state of the pasta being cooked
+[30:58] so this is kind of trying to accomplish the original goal now there's a couple things that
+[31:07] can be a little bit tricky about this so say that you're training these separately
+[31:12] and say that you've kind of trained you could for example think about training a policy to find the
+[31:21] pot and maybe you've like gotten to a good policy that's like really good at kind of finding the pot
+[31:26] and getting to the state really reliably and then say for example when you have and then maybe for
+[31:35] example when you train the policy for finding the pasta, if you did this, if you weren't exactly
+[31:44] careful with how you did this, maybe you would think about okay maybe I could actually just
+[31:47] start from this state and also try to find the pasta from this state over here. And that's not
+[31:54] taking into account that actually when it's finding the pasta for according to like the
+[31:57] high-level policy, if the high-level policy actually wanted it to find the pasta after
+[32:02] boiling the water when you're at the stove, then we actually try to string
+[32:06] together this low-level policy with the low-level policy for these two. It'll
+[32:12] actually then struggle to transition from going to the stove over to finding
+[32:16] where the pasta is. This is kind of, this is basically like a mismatch when you're
+[32:21] kind of training these modular systems, you need to, and you're training them
+[32:25] completely independently, you might not actually get a system that works
+[32:28] effectively if they're not actually at some point connected together and trained such that this skill
+[32:35] is starting from states where the high-level policy will actually start commanding that task.
+[32:42] And so essentially when you're training the low-level policy, so you have your low-level policy
+[32:51] actions given states and goals you want this policy to work for the set of states
+[32:58] where the high-level policy is going to command this particular goal.
+[33:03] Another way to think about this is that and I guess the other thing here is also you want
+[33:09] it to be able to pick the goals that actually the high-level policy would predict. So
+[33:15] for the different for different distributions of goals and different distributions of states
+[33:18] ideally that low-level policy would work for whatever states and goals the high-level policy will output.
+[33:28] Now if we haven't actually learned a high-level policy yet this leads to a bit of a kind of
+[33:32] puts things in a bit of a tricky situation and likewise for the high-level policy
+[33:36] if we assume that our low-level policy is is really great then we might not realize that
+[33:45] that it actually has some deficiencies and that we need to, for example, continue to command
+[33:51] something in certain states until you've actually reached a state that a different skill can operate
+[33:55] in. Yeah, yeah. So if the low-level policy works from particular sequences of states,
+[34:01] then the high-level policy can learn that it should kind of walk the low-level policy through
+[34:05] those states. So you don't necessarily need your low-level policy to work from every state. It just
+[34:09] needs to work for the state goal combinations that the high-level policy is going to command.
+[34:14] Now you might have a situation where say that your low-level policy
+[34:20] kind of knows how to do kind of something like this. So it knows how to go from here to here,
+[34:25] it knows how to go from here to here, and maybe knows how to go from here to here,
+[34:31] like with some boiled water. Then you might have some sort of gap where to actually find the pasta
+[34:36] you need to kind of go back to these states. And if you don't have a like a command or some
+[34:42] way to get from here to here, then you're going to basically have a gap in the states that you're
+[34:47] visited and the high level policy will struggle to actually get to this state here. And so basically
+[34:53] one way to think about it is you need to make sure that there's like at least some overlap
+[34:57] in the states from one skill to the next. And ideally that overlap is a bit has some buffer
+[35:04] because if for example when you're trying to find the pasta it only works like if you're like
+[35:09] standing exactly in front of the boiled water and not if you're like a little bit to the right,
+[35:14] then if your policy ends up deciding to boil the water standing a little bit to the right of it,
+[35:18] then you'll get a brittle final result where it will kind of struggle in that case.
+[35:27] So the way to think about that is that I guess one way to think about it is that if this low
+[35:33] level policy only works from like this part of the states where the water is being boiled and the
+[35:41] high level policy gets you here or the previous level policy gets you here then you're going to
+[35:45] have a little bit of a gap between here and here and that sort of gap can lead to brittle performance
+[35:50] on the full long horizon task. Yeah so the question is does it have to be a fixed sequence and can you
+[35:56] like learn if one sequence is more efficient than another and yeah so absolutely the high level
+[36:02] policy can actually decide which sequence it wants to do and that sequence might depend on
+[36:06] what's the most efficient it might also depend on where the low-level policy is most successful.
+[36:16] One of the reasons why I wanted to pick this example is actually these two steps can be done
+[36:19] in any order and the high-level policy could decide that when you're here it actually wants
+[36:23] to command you to go here and as long as the low-level policy knows how to find the pasta
+[36:28] from these states then that might be more efficient overall. There's also worlds where
+[36:34] maybe this would be more efficient because maybe while you're boiling the water you're just waiting
+[36:37] and you can find the pasta in the meantime. And so I guess there's also a pouring water
+[36:43] and turning on the stove and so forth so there's more steps involved but yeah the
+[36:46] high-level policy can decide which order it wants to take. Okay so generally the way to address this
+[36:55] is that you can first train them potentially completely separately but it's important for at
+[37:00] least one policy to be adapted to the other and ideally even both could be kind of jointly adapted
+[37:10] with each other to optimize to optimize reward or optimize some kind of complete objective.
+[37:17] Cool. One other side note, I guess, that I think is worth mentioning is that even for problems that are not like traditionally LLM problems, LLM problems are actually often pretty good at some of the higher level reasoning that you might want to do.
+[37:36] And so for example, if you know that you want to cook pasta, if you ask a language model,
+[37:41] what are the steps involved with that?
+[37:43] Oftentimes they can actually give you that.
+[37:45] And so this is one way where you can actually kind of train the high level policy completely
+[37:50] separately from the low level policy, and then potentially fine tune them.
+[37:55] Because the language model, for example, might not know that kind of which order the policy,
+[38:01] the low-level policy is best suited for,
+[38:04] or other things about the capabilities
+[38:06] of the low-level policy.
+[38:09] And so that sort of adaptation process,
+[38:10] even though language balls are pretty good,
+[38:12] that sort of adaptation process is really important.
+[38:14] Also, if you ask, if a robot is in front of a coffee machine
+[38:18] and you ask the robot to get some coffee for you,
+[38:21] if the language ball doesn't actually pay attention
+[38:22] to that image, it might tell the robot, like, oh,
+[38:25] can you go out and buy coffee at Starbucks or something?
+[38:29] and the robot might not have that sort of affordance,
+[38:31] that sort of ability to do that.
+[38:33] And so kind of adapting these two together,
+[38:35] it's another example where adapting these two high level
+[38:37] and low level policies together is quite important.
+[38:41] Okay.
+[38:43] The last key design choice that we haven't talked about yet
+[38:47] is when to move from one task to another.
+[38:51] So we outlined this process here,
+[38:55] and we didn't really spend that much time thinking about,
+[38:58] Like how long do you repeat sampling from your low level policy to accomplish a goal?
+[39:04] And essentially it's like how often do we re-query a new goal from the high level policy to pass to the low level policy?
+[39:13] So basically yeah, this step right here.
+[39:18] So there's two natural options for this.
+[39:23] The first natural option is to re-query the high-level policy whenever the low-level policy has completed the goal.
+[39:33] So when it has boiled the water, that's when you tell it to go find the pasta, for example.
+[39:40] And the way that this would look like is at this point, your low-level policy not only needs to predict action,
+[39:46] but it also needs to predict whether or not it successfully completed the task.
+[39:53] And this could be either with some sort of binary indicator or through some sort of progress indicator.
+[40:00] indicator. You can think about this done not done sort of as a success classifier for the
+[40:05] task. And then the other option that's a bit simpler but maybe less elegant in some ways
+[40:15] is just to simply re-query the high-level policy after some fixed number of time steps.
+[40:21] So maybe you query the low-level policy like at 50 hertz and you query the high-level policy
+[40:28] once every second. So then you would be querying the high-level policy after 50 time steps.
+[40:38] So there's pros and cons of each of these two options.
+[40:42] For the first case where we're doing something after we've completed a goal,
+[40:47] this is actually ideal. Like if you're to do this well, this should be the most compute efficient
+[40:51] because you're waiting for the low-level policy and you're not any, you don't need to kind of
+[40:55] rethink how you're doing the task while the low-level policy is executing.
+[41:02] There's a couple things that are tricky about this though. The first is that it can actually
+[41:06] be hard to estimate when you're done with a task. This is actually like it's definitely not
+[41:13] trivial to do this. And the second is that you actually need to account for mistakes that require
+[41:19] actually redoing some past goal. So for example if you are trying to organize some things on the
+[41:27] table you go grab something and you accidentally drop it on the ground your sub goal should no
+[41:32] longer be like put that object on the table and instead it should be to pick it up off the ground.
+[41:38] This means that actually you need to now estimate not just when you're done but also whether or not
+[41:43] you've actually like kind of exited the states in which that subtask makes sense.
+[41:54] Then kind of going back to the fixed number of time steps,
+[41:57] this is less ideal because we're going to be probably wasting some compute,
+[42:04] and there's going to be a trade-off between spending more compute thinking through what
+[42:08] the next goal should be versus if this n is too long then you're going to be delayed and
+[42:16] transitioning to the new goal where your agent will be for example maybe it's kind of found the
+[42:22] pot it's taken out the pot and it's waiting for a new goal it might just be if n is too long it's
+[42:26] just gonna be sitting there with the pot because it's like okay I found the pot and that's the goal
+[42:30] that it's getting and there'll be some delay before it then moves on to actually finding the
+[42:34] pasta or pouring water into the pot. So there's this kind of trade-off between how long N should
+[42:39] be. Generally, because you don't want these like really long delays, you'll pick N to be
+[42:45] fairly small or fairly frequent. But when it is smaller, you're then going to be placing more
+[42:52] burden on your high-level policy because it needs to be making accurate goal predictions
+[42:57] more frequently on more states. And you'll be spending more compute as well.
+[43:04] So both of these have pros and cons.
+[43:11] In general, if we wanted to think about how these pros and cons relate to each other,
+[43:19] we can think about how these pros and cons lead to different downstream performance.
+[43:24] And with regard to estimating when you're done and accounting for mistakes, if you actually
+[43:30] make a mistake in estimating when you're done then you could actually end up in a
+[43:35] situation where the agent is like perpetually stuck. If it thinks that it's
+[43:38] it thinks that it's not done but it is actually done then it will actually just
+[43:43] stay in that state because the low-level policy will kind of keep on predicting
+[43:47] this like won't actually be making any more further progress on the task. This
+[43:52] actually is a pretty kind of rough outcome for these kinds of errors even
+[43:58] they're infrequent. And then for option two, if you make a mistake in predicting the subtask
+[44:05] because you're querying the high-level policy more frequently, this also has bad outcome which
+[44:10] is that the low-level policy might kind of stop making progress on the final task and might be
+[44:15] taking the wrong actions for n steps until you get hopefully a more accurate goal prediction.
+[44:21] And generally between these two things, these errors are more fatal.
+[44:28] And as a result, they kind of typically a lot of the hierarchical systems out there
+[44:33] opt for choosing option two because of the simplicity and because some of the mistakes
+[44:39] that the high-level policy might make when it's queried more frequently are less fatal than
+[44:43] mistakes with regard to estimating when you're done and like what subtap, whether or not you
+[44:48] should kind of re-account for past goals. It's also worth mentioning that you could potentially
+[44:52] combine these where you try to estimate progress but then if it's been a long period of time then
+[44:57] you re-query anyway. But yeah the takeaway is that generally option two is typically what people do
+[45:03] where you just query at a fixed lower frequency. Cool, so let's look at some example systems
+[45:11] and I guess one thing that I'll mention is that hierarchy is like pretty popular these days. So
+[45:18] Here are four systems that were all kind of announced in the last five months, four months,
+[45:27] and they actually all use hierarchical systems.
+[45:29] So these are all fairly long horizon tasks where you're cleaning a bedroom,
+[45:33] handing over objects and pouring them or putting them into bins,
+[45:37] putting away objects into a fridge, putting fruit into bowls.
+[45:41] goals. And if you look at the architectures for these things, they all have some sort
+[45:48] of higher level model that's predicting intermediate goals and some lower level model that is kind
+[45:54] of predicting low level actions. These are in robotics domains, likewise in language
+[46:01] model domains, things like chain of thought where you're kind of reasoning through intermediate
+[46:04] steps and then actually outputting tokens for those steps is also really popular for
+[46:10] completing more challenging language tasks.
+[46:16] Cool. So I want to cover a few examples of these systems.
+[46:20] And I picked examples that I think illustrate a few different design choices
+[46:25] that are helpful and actually have comparisons on those design choices
+[46:29] that kind of elucidate some of the benefits of one design choice versus another.
+[46:35] So let's start with talking about hierarchical imitation learning systems.
+[46:37] And we'll start with language subgoals.
+[46:40] So the...
+[46:43] And let's first talk about what the data would look like for training a hierarchical imitation learning system with language subgoals.
+[46:50] So the data, this will be kind of a real robot example.
+[46:56] And what the data looks like is actually it's going to use data of a long horizon demonstration of completing the complete long horizon task.
+[47:05] And so this case the task is to make trail mix and put the trail mix into a bag.
+[47:12] And with this long horizon demonstration for the full task, it will then be segmented with
+[47:20] language labels for each segment.
+[47:23] And in this case the segments in the data can have a variable length.
+[47:29] variable like you might kind of if for example the kind of the robot trajectory
+[47:37] looks something like this then you might have like the first subtask is
+[47:41] like something like this, the second subtask is maybe shorter, the third
+[47:44] subtask is maybe longer. So you'll have variable frequency in the data but the
+[47:49] actual system will later be using a fixed frequency where it's kind of
+[47:53] re-querying more frequently than like the typical segment length in the data.
+[48:02] So these are different language labels. These labels can either be
+[48:07] kind of recorded during data collection where you're actually saying I'm going to pick up the
+[48:12] bag and then do a demonstration of picking up the bag, then say I'm going to pick up the middle
+[48:15] scoop, do a demonstration of that in sequence, or you can do it post hoc where you just collect
+[48:21] the full demonstration and then with a labeling interface label like this segment is picking up
+[48:26] the bag this segment is picking up the middle scoop this segment is getting m ms and so forth
+[48:33] so we have segmented demonstrations with the associated language command
+[48:37] here's another example of what this would look like where and this kind of shows that like one
+[48:41] segment might be longer for picking up a slice of cheese a different segment might be shorter
+[48:45] for putting the cheese on the bread and so forth.
+[48:51] Cool. And then once we have this data, we'll train a high-level policy and a low-level policy
+[48:56] with imitation learning. And the high-level policy will be outputting the language labels
+[49:02] from the observations and the low-level will be using, will be taking the language labels
+[49:09] and the observations and predicting the actions. So what this looks like is taking an image
+[49:17] observation to an RGB image, passes into a high-level policy that's trained to predict
+[49:22] the language label, and then you'll have a low-level policy that takes the language
+[49:27] in addition to the observations. In this case, the work chooses to use not just RGB images but
+[49:34] also joint angles as input to the low-level policy and generally you can have it's okay to
+[49:39] have actually this sort of mismatch between observations for the high level and the low-level
+[49:43] policy and then the low-level policy outputs joint commands and the low-level policy operates at 50
+[49:51] hertz and I can't remember the exact frequency of the high-level policy but I think it's something
+[49:56] around like one hertz.
+[50:00] cool so that's the general setup now we also learned about dagger and you can think about
+[50:12] if we just do imitation learning on the offline data we might have issues where we're training
+[50:17] these like somewhat independently although the data is at least of the full long horizon task
+[50:22] and we can actually use Dagger with these systems with both the low-level policy and the high-level policy.
+[50:33] Now one thing that's pretty cool is that actually for the high-level policy we can actually update the high-level policy with language supervision
+[50:40] and so Dagger on the high-level policy is actually in language space not in joint space.
+[50:46] And so in this particular approach, in principle you can do DAGGER on both low-level and high-level.
+[50:55] In this particular approach, if you were to do it on the high-level with freezing the low-level,
+[50:59] you would kind of be running the policy, the full system,
+[51:04] and then you would then kind of type or speak a language command that is going to override the high-level policy.
+[51:12] And then kind of continue collecting data and at some point you might give control back to the high-level policy.
+[51:21] And then from there you can fine-tune and actually do gradient steps on data that has these kinds of language interventions
+[51:29] to actually fine-tune the high-level policy.
+[51:32] And when you do this together with the high-level policy and the low-level policy acting as one system,
+[51:39] then you can actually adapt the high-level policy to deficiencies in the low-level policy.
+[51:45] So for example, if there's one language command that the low-level policy makes a mistake on,
+[51:50] then you could actually issue some corrections to help compensate for that mistake.
+[51:59] So yeah, I guess to summarize, we can train the high-level policy and the low-level policy
+[52:04] both with imitation, and then freeze the low-level policy and update the high-level policy
+[52:09] with dagger by supervising on language corrections. And so as a video of what this looks like, these
+[52:17] yellow commands are showing the output of the high-level policy and then the robot motions are
+[52:24] showing the output of the low-level policy. And so at the beginning the high-level policy is saying
+[52:33] pick up spoon, the robot picks up the spoon, move the spoon towards me, so it says I want some
+[52:37] peanuts so then the low-level policy scoops peanuts then the high-level policy says move
+[52:41] the scoop into the bag the low-level policy starts to do that. At this point you'll actually
+[52:45] notice that the robot's about to make a mistake and so that's when you can intervene and instead
+[52:50] of telling the robot move the scoop in the bag because it seems like the low-level policy isn't
+[52:54] going to do that correctly you could then intervene and say move the scoop into the bag
+[53:02] or sorry, instead of saying move the scoop inside, you say move the left arm to the left,
+[53:07] go higher, move the scoop into the bag then.
+[53:10] And so these user commands are overriding the high-level policy.
+[53:15] And then at this point, you can give control back to the high-level policy, and the high-level
+[53:20] policy predicts pour into the bag and get some banana chips and so forth.
+[53:30] So that's kind of what this sort of dagger intervention looks like in the high-level
+[53:32] space.
+[53:34] And then after you fine-tune the high-level policy on those kinds of interventions, the
+[53:38] high-level policy can then self-correct and know that the low-level policy is making a
+[53:42] mistake where it was about to make kind of the same sort of mistake again.
+[53:46] And then the high-level policy says go higher and then move the scoop into the bag to kind
+[53:51] of prevent that sort of mistake.
+[53:53] And so this is an example of like the high-level and low-level policy adapting together to
+[53:58] account for deficiencies. Cool. Now we've talked about hierarchy versus flat policies. You could
+[54:06] ask like you can actually do a comparison like in this particular setup does hierarchy compare like
+[54:12] outperform using a single flat policy to do the long horizon task. This comparison is actually
+[54:19] from a different research paper but it has basically the same approach and it finds that
+[54:24] for in terms of like task progress there's a 34 improvement from using hierarchy versus training
+[54:29] a single policy to do the the full long horizon imitation learning task. And in terms of like
+[54:35] following instructions there's also a gap this is kind of this instruction accuracy metric.
+[54:42] And you can also actually compare DAGGER to imitation learning in the high level for the
+[54:47] high level policy and you can also see that there's like an improvement from using DAGGER
+[54:51] compared to just using vanilla imitation learning.
+[54:53] And this is the sort of improvement that you get from adapting the policies together.
+[55:00] Cool. And then generally with hierarchy, you can kind of the nice thing about hierarchy is you can
+[55:04] do longer horizon tasks. And so with this full system, you can, for example, get the robot to
+[55:11] put three objects into a Ziploc bag, which is like traditionally a pretty difficult task to do,
+[55:17] especially in one go. And likewise with a similar system you can also get a robot to
+[55:24] the kind of the high level command is clean the bedroom and then the low level policy will output
+[55:28] things like pick up shirt, put shirt and basket, pick up shirt, put shirt and basket, and later
+[55:35] pick up the pillow, adjust the blanket, put the pillow at the top of the bed, adjust the pillow,
+[55:41] pick up tissue, put the tissue in the trash can, and so forth. And so these are things that are
+[55:46] like would be very hard to do if you just trained like a single flat policy. So instead of using
+[55:53] language we could also use images as an intermediate representation. And so what this would look like
+[55:59] is instead of having the high-level policy output language you would output a goal image. So it'd
+[56:04] be like this is the kind of an image of what I want you to accomplish in the future. In practice
+[56:09] you can use a generative model like an image editing model to do this that takes as input
+[56:13] the image of the current step and then edits that to look like an image at a future time step that
+[56:18] you want the robot to achieve. And then the low-level policy would no longer be language
+[56:24] conditioned but would rather be a goal image condition policy. And so you can think of this as
+[56:29] a kind of like an inverse like a multi-step inverse model that takes as input the current image, some
+[56:35] future image, and then outputs the actions that you can take to get to that goal image. And then
+[56:41] And both of these will be trained again with imitation learning.
+[56:45] And one of the things that's pretty nice is that you no longer need to segment videos with language annotations to do this.
+[56:52] You just need the videos of the long horizon task.
+[56:56] And to train this high-level policy, you can train it on robot data and predict future images in the trajectory,
+[57:03] like from one second or five seconds into the future or 10 seconds in the future.
+[57:06] But you can also actually train this high-level policy using like YouTube videos or something
+[57:13] like that to predict like what are future images that might accomplish some long-term
+[57:17] goal.
+[57:19] And so that sort of unlabeled video data can be helpful, especially if data from like
+[57:24] the robot is more sparse.
+[57:29] So then an example of what this looks like is, say the task is to move the wooden bowl
+[57:36] to the top of the table. You pass that into the high-level policy that then generates
+[57:40] images which are shown with the pink border. And then that generated sub-goal image with
+[57:46] the pink border is passed as input to the low-level policy which then predicts actions.
+[57:52] And both of these policies again are trained with imitation learning on demonstration data
+[57:57] and potentially also if the high-level policy can be trained on video data as well. So this
+[58:03] This one is putting the toothpaste in the wooden bowl.
+[58:05] You can see that it generates these sub-goal images of like, for example, holding the toothpaste
+[58:09] above the bowl.
+[58:11] It then reaches that, then it generates a sub-goal of like lowering the arm.
+[58:15] And so the robot lowers the arm to complete the task.
+[58:21] And then this last example, the goal is to open the drawer.
+[58:23] The first sub-goal is to like put the gripper on the handle.
+[58:27] And the next sub-goal is to move the gripper to the right so that it opens and so forth.
+[58:34] Another thing that's nice about this sort of approach is that if your policy sees objects
+[58:41] that it's never seen before that are hard to describe in language, then that's something
+[58:47] that it can more easily describe in images because it can more easily generalize across
+[58:52] the objects that it's seeing and generate pixels for those images if it doesn't know
+[58:56] like what the semantic name for that object is. Cool. And then for this sort of thing you can
+[59:02] also do a comparison on like is it helpful to include those unlabeled videos for training the
+[59:08] high-level policy? And if you only use robot data you get performance that looks like this.
+[59:14] And if you add videos of humans for training the high-level policy you get like an increase
+[59:19] in performance compared to just using the robot data to train the policies. Now
+[59:28] we talked earlier about how chain of thought can replace hierarchy and there's also approaches that
+[59:32] have developed chain of thoughts versions of this where you can have some high level task and the
+[59:37] current observation and then actually like output either sub goal images or subtasks. You can also
+[59:42] have other representations like bounding boxes or waypoints and then output the action and there are
+[59:48] There are some recent approaches from the last one year, basically, quite recent, that
+[59:56] do something like that.
+[01:00:00] The other thing to note is that this is with imitation learning, and we'll talk about reinforcement
+[01:00:05] learning in a minute, but generally for these large-scale systems, to date, for the most
+[01:00:10] part they use imitation learning more so than reinforcement learning.
+[01:00:14] And fine-tuning them with reinforcement learning is in some ways an open kind of research question
+[01:00:20] for like what is the best recipe for accomplishing that at large scales.
+[01:00:25] And it's also a pretty important research direction because if we think about this slide
+[01:00:30] right here, the kind of performance of these systems is still not like super, super reliable.
+[01:00:36] And these are, I should mention, these are in pretty challenging situations with like
+[01:00:39] held out objects that the robot hasn't seen before.
+[01:00:42] So that it's kind of out of distribution compared to what it saw during training.
+[01:00:45] But if we had a way to train these with reinforcement learning, then we should be able to get these
+[01:00:49] performances to be much higher compared to using imitation learning.
+[01:00:53] So the question is, like we talked about personalized recommendation systems and could hierarchy be useful for that?
+[01:01:02] Generally, I can't like, it's not something that I've seen before.
+[01:01:08] And generally when I've seen hierarchy, it's usually been for like pretty like longer horizon problems and tasks that are more complicated.
+[01:01:16] In language modeling, it's been used for math problems, essentially, and things where you need
+[01:01:24] to have multiple steps for completing something. I can think about it.
+[01:01:31] So in this case, the high-level policy is an image generative model. And what it does is it's
+[01:01:39] going to take as input, it's trained to take as input like an image observation and some sort of
+[01:01:47] high level goal, so like goal high level, and then you have a neural network and that neural network
+[01:01:56] is going to be trained to output O t plus k. So it's going to be trained to generate an image
+[01:02:04] of a future image. Yeah, try to generate a future image and you can get this as if you have videos
+[01:02:13] then you don't need language annotations to get this image. In terms of the architecture,
+[01:02:20] it's using a diffusion model to generate these images. That's why you saw the noise
+[01:02:23] kind of moving into the image. Yeah, in the direction of the goal. Yeah, so this particular
+[01:02:30] goal might be on the horizon of like, I don't know, like a minute. And this sub goal could be
+[01:02:37] in the direction, it could just be like, I don't know, 10 seconds in the future, something like
+[01:02:41] that. Yeah, so in terms of using image editing models, that sort of general pre-training can
+[01:02:46] be useful because it teaches the model how to generate images in general. And then the videos
+[01:02:51] that are used, they're actually videos of people doing different tasks that have a like a single
+[01:02:56] language annotation for what the person is doing in the whole video and so those videos are like
+[01:03:02] especially useful to include because they're kind of pretty relevant if instead you included
+[01:03:07] like random videos on YouTube it's a little bit harder but it might still teach it about like
+[01:03:12] if there's some like future thing what are kind of what are images that could happen in the future
+[01:03:17] and that is useful pre-training for this kind of task yeah so you're asking like what if the
+[01:03:22] language isn't accurate and what if the this is like a sketch instead of like a real image?
+[01:03:32] Good question. I guess first if you wanted to use sketches here you would just want to
+[01:03:37] ideally like train the low-level policy to be able to use that sort of thing and there are
+[01:03:41] actually approaches that have like taken images you can kind of convert them into a sketch
+[01:03:44] and train a low-level policy to do that and so and you don't actually necessarily need this to
+[01:03:50] be a full image. These are just kind of, I should mention, two example representations and language
+[01:03:55] is actually particularly popular as an intermediate representation but there's lots of other
+[01:03:59] representations you could use including sketches, including like I don't know like a trace of where
+[01:04:05] you want the robot to go or something like that. And then in cases where the language isn't accurate,
+[01:04:12] if it is describing something that's like different then oftentimes the robot will then follow
+[01:04:17] that different task until it's been told to do something different. And so that if the high-level
+[01:04:23] policy is predicting language that is bad then the system will suffer. There are some cases where
+[01:04:31] the low-level policy might also ignore the high-level policy and still like if you'd
+[01:04:38] kind of give it gibberish it might just kind of have some sort of in some ways like kind of default
+[01:04:44] behavior because it was trained to output actions and it often will for different states.
+[01:04:53] For example, if it's holding the pasta right here, then even regardless of any sort of
+[01:05:01] language input, chances are the next action is actually to pour it.
+[01:05:04] And so if you don't give it a language instruction or if you give it a noisy language instruction,
+[01:05:08] it might still continue to pour it just because it knows that for that state, typically that's
+[01:05:12] what you do next.
+[01:05:14] Now let's talk briefly about hierarchical reinforcement learning.
+[01:05:17] So when I was bringing up examples of this, I think that the hierarchical imitation learning
+[01:05:21] systems are quite recent and I don't have too many, I think, exciting examples or examples
+[01:05:30] that I was excited about with regard to hierarchical reinforcement learning.
+[01:05:34] But there are a few example systems that you can look at and I think that generally getting these
+[01:05:39] kinds of systems that work really well, like potentially on top of the initialized hierarchical
+[01:05:43] imitation learning systems is something that would be that's I think really exciting and
+[01:05:46] important to explore. But generally in terms of like what has been done and what exists,
+[01:05:51] you can do hierarchical reinforcement learning with trying to reach different states. And this
+[01:05:57] can be the relative target position of some agents or some objects. And kind of one cool work that
+[01:06:05] does this is it has this like four-legged ant agent that you might have worked with in homework
+[01:06:12] one and its goal is to get over here and to get over there it actually needs to push this object
+[01:06:19] to the right and then move there as a result and then there's also this example where it needs to
+[01:06:25] get over here if it tries to go directly there it will fall in this crevasse and instead it needs
+[01:06:30] to push and make a little bridge for itself and then walk over and walk over here and this is
+[01:06:38] these are pretty long horizon problems where if you just try to take actions greedily you won't
+[01:06:41] be able to get to the goal. And so the work trained a goal condition policy conditioned on goal states
+[01:06:49] with a reward of reaching those goal states and then it trained a high level policy to output
+[01:06:54] goal states and those kind of goal states are the high level actions. It actually also used
+[01:07:00] hindsight relabeling for the high level policy to kind of actually relabel high level actions or
+[01:07:10] to relabel the goals that the high-level policy should output in certain circumstances.
+[01:07:14] And it used an off-policy algorithm to train this in order to allow it to work effectively.
+[01:07:24] And then another work that does hierarchical reinforcement learning
+[01:07:28] uses language goals. So you could use goal states, you could also do language goals.
+[01:07:33] This trains language condition policy. It uses language relabeling. So instead of goal relabeling,
+[01:07:40] does hindsight relabeling in language space.
+[01:07:42] And then the high-level policy is trained to output language,
+[01:07:46] which is actually a pretty difficult task.
+[01:07:49] And again, this is a work that's not too recent,
+[01:07:53] and so it's from like 2019.
+[01:07:55] And so the tasks are relatively simple,
+[01:07:57] where it's trying to be able to arrange these different objects
+[01:08:00] in particular order, where you need to push the green object,
+[01:08:03] push the red object, the blue object, and so forth.
+[01:08:08] Cool.
+[01:08:08] And the last thing that I'll mention is that we've talked about these scenarios where you're
+[01:08:13] supervising the low-level policy to reach some goals and the high-level policy to output those
+[01:08:17] goals. Now, there's in some ways like a really cool research direction of instead of actually
+[01:08:26] supervising it to do certain goals, can you actually discover sub-tasks or discover skills
+[01:08:33] that might be useful without requiring supervision on those low-level skills.
+[01:08:40] And here's one example of a work that studies that where it,
+[01:08:45] in this kind of simple half cheetah agent that you might have also seen in one of your homeworks,
+[01:08:49] it's able to learn skills like backing up, walking forward, doing, I think, a front flip, and so forth.
+[01:08:58] And then in principle, if you discovered skills without supervision,
+[01:09:01] then you could try to sequence those together to do harder tasks.
+[01:09:05] But this is generally still an active research area
+[01:09:07] and something that's pretty challenging to scale up,
+[01:09:10] especially in very large state spaces.
+[01:09:14] Cool.
+[01:09:15] That's it.
+[01:09:16] And next time we'll be talking about reinforcement learning for robotics,
+[01:09:19] specifically learning with autonomy,
+[01:09:21] and a guest lecture from Maseesh Kumar on the Tesla Optimist team.
+[01:09:31] Thank you.

@@ -1,0 +1,1049 @@
+[00:00] Hi everybody, welcome back.
+[00:07] We're going to start to talk about fast or data efficient reinforcement learning.
+[00:11] Before we do that, we're going to start with a refresher knowledge.
+[00:30] One of the things is fairly good evidence about in terms of learning is that spaced repetition is helpful.
+[00:39] So I'll try to periodically bring up ideas that came up earlier in the quarter
+[00:43] when we do the refresher understandings.
+[01:00] Thank you.
+[01:30] All right, why don't you turn to a neighbor and see if you got the same answer.
+[02:00] Thank you.
+[03:00] So we'll go ahead and get started.
+[03:17] For those of you that just came in, feel free to vote.
+[03:20] The first one is that importance sampling does not leverage the Markov assumption.
+[03:24] Do not need this, so this is false.
+[03:26] Important sampling can be, can work with non-Markov systems,
+[03:31] which is one of the benefits of it.
+[03:32] It makes very little assumptions over the data distribution generating process.
+[03:37] So it can be used in just similar to how we could use Monte Carlo methods to
+[03:41] estimate the value of a policy through rollouts.
+[03:43] This also is very general.
+[03:44] Let's go through the next one as well.
+[03:47] So, let's not use the Markov assumption.
+[03:51] For this one, the first one is true.
+[03:56] So we can think of using the advantage function of one policy and samples from the other.
+[04:01] The second is that we can sort of importance weight between the two policies and get the samples from policy one.
+[04:08] So it's not really an exact bound, but it turns out we can bound how off that is.
+[04:13] And the reason it's not exact is because we're using samples of states from one policy,
+[04:18] whereas in reality the other policy might visit different types of states.
+[04:22] And PPO uses these types of ideas.
+[04:26] And the approximation error is bounded by the average over the states visited by one policy
+[04:35] between the two policies.
+[04:36] So this is trying to say sort of how bad is this approximation when we use just samples
+[04:42] from one policy.
+[04:45] And so that was one of the really nice insights of that prior work is that to show you actually
+[04:49] could bound what is the error in the approximation error that we induce by pretending that we'd get
+[04:55] to the same states under policy two compared to policy one. Awesome. So last time we talked a bit
+[05:03] about learning from prior data and in really the last few lectures we've been talking about how to
+[05:07] learn from human feedback or from past demonstrations of people or sort of historical data we have.
+[05:13] And now we're going to switch and we're going to think more about, well, what if we can actually
+[05:17] gather that data. And of course that's where we started at the beginning. We
+[05:20] thought about if we are quite early on we thought about how to evaluate policies
+[05:24] if we could gather data but we didn't think a lot about how that data was
+[05:29] gathered. We talked about epsilon greedy and we'll talk more about epsilon greedy
+[05:33] today but we didn't think super strategically over the influence of the
+[05:38] way we were gathering data. And so for the next few lectures we're going to talk
+[05:42] about that a lot and that's really a critical part particularly for online
+[05:45] reinforcement learning. It's like how do we actually gather the data we need in
+[05:49] order to learn to make good decisions and can we do this are there better or
+[05:52] worse ways to do this. So one of the things I want to emphasize when we start
+[05:58] thinking about this part of the course is a lot of reinforcement learning
+[06:02] particularly if you have simulated environments focuses on computational
+[06:05] efficiency. So we think about things like any place where you have a simulator.
+[06:11] So if we want to do like Atari or if we want to do...
+[06:16] In these sort of cases,
+[06:18] computational time is essentially the same as data because you can either be using that additional computational time to sample from your simulator
+[06:27] or to actually spend more time computing a Q function or a policy. And so to some extent,
+[06:33] simulators sort of
+[06:35] blend the difference between
+[06:37] computational efficiency and data efficiency,
+[06:40] because it's all just computation.
+[06:42] Like you have a simulator and it can either give you data
+[06:44] or you can use it to do Bellman backups
+[06:46] or whatever else you want,
+[06:48] but you could just count how much total resources
+[06:50] you're using essentially in terms of computation.
+[06:53] There are a lot of other domains
+[06:55] where computation is really separate from samples,
+[06:58] like from actual data.
+[06:59] So this is data.
+[07:01] And these are a lot of the application areas
+[07:03] that I tend to think about
+[07:04] and a number of other people think about as well.
+[07:06] So if you think about something like using mobile phones for health interventions, or
+[07:16] if you think about consumer marketing, like which ad to show to people, or you think about
+[07:24] educational technology, or you think about climate.
+[07:33] I'll do sort of like environmental policies.
+[07:40] In all of these cases, there's sort of a real world that's happening out there.
+[07:44] There's like real students, or there's real patients, or there's like where you're trying to decide
+[07:49] say policies to encourage like wildlife conservation or others. And so you have a
+[07:56] computers you can use to compute that policy. And then you have real world data. And the real world
+[08:01] data I'll call samples or, you know, sample efficiency here. And you care often a lot about
+[08:06] that real world data and how sort of squeezing the most you can out of it. So in particular,
+[08:10] you might imagine that like if you have, say, data from, you know, 500,000 patients or something
+[08:15] like that, that's quite a lot, bless you, but it's not nearly as large as what you would normally have
+[08:20] in the case of, say, Atari, where you can just run the simulator forever.
+[08:24] Or in the case of things like AlphaGo, where, again, you could just play the board game Go
+[08:28] against simulated agents forever.
+[08:32] So a lot of the things we're going to be talking about in the next few lectures
+[08:34] is going to assume that we care about this because we can't get infinite data.
+[08:38] So we have to be, we're thinking about cases where, like, these are coming from patients
+[08:42] or they're coming from students, and so we want to be much more careful with the data.
+[08:45] data we're gathering and think about how we could sort of maximize the information we get out of
+[08:50] those to try to make good decisions. So when we start to do that there's a number of different
+[08:56] things we want to consider in terms of how good are the different algorithms we're going to consider.
+[09:02] So one thing might be that if it converges at all and we've seen before that from the deadly
+[09:09] triad, we're not always guaranteed to converge. So we've seen that for some
+[09:16] settings, this is not guaranteed, or it hasn't been proven yet. So you're not
+[09:25] even necessarily guaranteed to converge to anything. It might chatter, it might
+[09:28] oscillate, it might not go to anything stable. Second question you might ask is
+[09:32] if you're going to be guaranteed to converge to the optimal policy. And then
+[09:35] a third thing that might be really important is how quickly. So in this case
+[09:39] it's going to be how much data. And we're going to see different types of measures to evaluate
+[09:47] different reinforcement learning algorithms. So let me just give you sort of an illustration too
+[09:51] of like why these things might look quite different. So imagine that you have something
+[09:55] like this, where this is time, and this is reward.
+[10:00] Okay, so you could have really different algorithms.
+[10:03] You could have algorithms that look like this.
+[10:07] That might be one algorithm.
+[10:09] Or you could have an algorithm that looks like this, like really smooth.
+[10:16] And you could have algorithms that in general, maybe, you know, most of the time do great,
+[10:20] but periodically make terrible mistakes.
+[10:24] Versus you could have another algorithm, which never does awesome, but is always pretty good.
+[10:29] And those are really different types of behavior.
+[10:31] So if you think about that in terms of, say, an AI clinician, you could have an AI clinician
+[10:37] that on average, you know, helps get like, let's say, 80% of your desired outcomes.
+[10:43] Like it helps you manage your blood pressure with 80% accurate, you know, fidelity.
+[10:47] Or it could be that for 80% of the population, it helps them completely manage their blood
+[10:51] pressure, and for 20% of them, it fails.
+[10:54] So those are really different types of performance guarantees.
+[10:57] And we'll think about whether, you know, training off between those and
+[11:00] what sort of algorithms guarantee us to have different sorts of performance.
+[11:07] So we'll start to introduce sort of different types of settings and
+[11:10] ways to evaluate the quality of algorithms.
+[11:12] And we're gonna start with bandits.
+[11:14] And we've talked very briefly about bandits in the context of sort of chat GPT and
+[11:19] preference learning.
+[11:20] We'll talk a lot more about them now and
+[11:22] then we'll move back into the Markov decision process case.
+[11:25] A lot of the ideas from bandits will turn out to exactly,
+[11:28] or quite easily translate over to the RL setting.
+[11:35] All right, so let's dive in.
+[11:36] So what is a bandit?
+[11:38] So a bandit is like a really, really simple RL problem.
+[11:42] They've been studied since I think at least around the 1920s.
+[11:45] There's a very long history of research on multi-armed bandits.
+[11:49] It's been used for all sorts of application areas.
+[11:52] So let's describe what it is.
+[11:54] So the idea in this case is that there's no states,
+[11:57] there's just a finite set of arms.
+[11:59] And arms are the same as what we've been calling actions before.
+[12:03] So as a concrete example, you might think of there being like
+[12:05] 20 different ads you could show customers.
+[12:09] And we're gonna assume that there's a probability distribution over rewards for
+[12:13] each arm.
+[12:14] So maybe, you know, like on average, this gives you 90% click through rate for
+[12:19] this particular ad and this other ad gives you 20% click through rate.
+[12:23] But that's not known, that's not observed.
+[12:26] And what will happen is that each time step you get to select one of the actions.
+[12:30] And then the environment will sample a reward from that stochastic variable.
+[12:36] So if the click through rate is 90% for that particular arm,
+[12:38] most of the time you'll get a one and sometimes people won't click on it.
+[12:42] And the goal is to maximize your cumulative reward.
+[12:45] So overall time steps that you get the most amount of say clicks.
+[12:48] And this is a very simple setting, but it's been used extensively in a lot of areas.
+[12:54] You could think about this for something like, how could I, if I was doing something like
+[12:58] a clinical trial, how might I randomize the next person?
+[13:01] Or what treatment to get, you know, treatment or control, for example.
+[13:05] For ads, for many, many different types of application areas.
+[13:10] So I'm gonna go through, I'm gonna have some running examples for this part of the course.
+[13:14] And we're gonna have a sort of a silly one that's gonna be illustrative.
+[13:16] So let's imagine that we're trying to treat patients with broken toes.
+[13:19] This has nothing to do with medical stuff, so this is not medical advice.
+[13:23] Imagine you have three different options.
+[13:25] You could do surgery, you could buddy tape the broken toe to another toe, or you could do nothing.
+[13:30] And your outcome measure is a binary variable about whether or not that toe is healed or not healed after six weeks.
+[13:37] So that's our setting.
+[13:38] We've got broken toes.
+[13:39] We want to figure out what's the best strategy for healing them, and we're not going to do a clinical trial.
+[13:42] Instead, we're just going to say, well, sometimes people come in and they have broken toes,
+[13:45] And I'm gonna try to figure out over time which thing is missed.
+[13:49] Okay?
+[13:49] All right.
+[13:54] So in this case, we're gonna model it as a multi-arm bandit with three arms.
+[13:59] The arms are the, and we're gonna model each arm as a Bernoulli variable with
+[14:03] an unknown parameter theta i.
+[14:05] So let's just do a quick check your understanding about the framework of bandits.
+[14:15] Thank you.
+[14:45] okay
+[15:15] Okay, great.
+[15:16] I think most people are converging on these already.
+[15:18] Yes.
+[15:19] Pulling an arm or taking an action is just the action we're actually doing.
+[15:24] The second one, this is a better fit to the problem than an MDP
+[15:26] because we're only going to make one decision per patient.
+[15:29] And we're also going to assume that whatever decision, you know,
+[15:31] whether the MOFO's toe heals after we do this is independent of whether
+[15:36] or not when Sophie shows up, what we do.
+[15:38] So these are totally independent processes.
+[15:42] You know, the next person to show up.
+[15:43] So we don't have any sort of sequential dependence,
+[15:45] even though we're making a sequence of decisions.
+[15:47] It's like each time point is a new person,
+[15:49] we're just going to decide what to do for them.
+[15:51] Um, and yes, this is right.
+[15:53] So if your theta i is between 0 and 1,
+[15:55] meaning your outcomes are not deterministic,
+[15:57] sometimes you'll heal, sometimes you won't.
+[16:00] Okay. So one thing that we could do to solve this would be to use- yeah.
+[16:05] So there- to confirm there is no like time point dependency of the probability distribution.
+[16:10] It has to be the same in every single-
+[16:12] Great question. We're going to assume for now that everything's stationary,
+[16:16] meaning that that reward probability distribution is the same at every time step.
+[16:19] So there's lots of really interesting questions around non-stationarity.
+[16:23] Our labs don't work on that. There's lots of other really interesting work on this,
+[16:25] like the time point, you know, detection and change points.
+[16:28] For now we're going to assume it's stationary.
+[16:29] And that would include the fact that we don't suddenly get a new distribution of people
+[16:33] for whom different things work. Good question.
+[16:36] All right. So one thing you could imagine doing is just to be greedy.
+[16:40] So what we're gonna do in this case, we're gonna use Q today,
+[16:44] not to denote like a state action or discounted sum of future rewards.
+[16:48] Or you can think of it like that, except for there's no state,
+[16:50] there's a single state, and it's only over actions and
+[16:54] it's only the immediate reward.
+[16:56] So what Q here would denote is what is just the expected reward of RMA.
+[17:01] And we can just estimate that by counting.
+[17:04] We can just look up every other time we did surgery,
+[17:07] what were the outcomes for that individual and we can average.
+[17:10] And what the greedy algorithm does is they just selects the action with the highest value.
+[17:15] And takes that action, observes the outcome, and repeats.
+[17:21] So let's think about what happens when we do that.
+[17:23] So if you have this setting, imagine that this really is the true set of parameters.
+[17:29] So surgery in this case, in our fake example, is actually the most effective.
+[17:34] Buddy taping is second and doing nothing is not very effective.
+[17:37] So imagine this, so you start off, and this is pretty common with a lot of bandit algorithms,
+[17:44] if you have a small finite set of actions often you'll just start off and you'll sample everything
+[17:48] once. Now when you start to get into like really large action spaces like all of the ads you could
+[17:54] recommend to people will have to do something smarter, but in this case you can just sample
+[17:58] all the actions once and let's see what you would observe. So in this case imagine that you get the
+[18:04] The first observation here is 0 for arm 1, it's 1 for arm 2, and 0 for arm 3.
+[18:10] So which arm, this is not meant to be tricky, which arm would you select next under the
+[18:14] greedy algorithm?
+[18:16] Which of them has the highest?
+[18:26] A2.
+[18:27] Right, exactly.
+[18:29] So you would just, there would be, you deterministically,
+[18:33] the probability of taking A2 would be equal to one.
+[18:36] You just determinously take whichever one looks best.
+[18:39] So would that be good or bad?
+[18:46] Bad.
+[18:47] And in particular, would you ever select the optimal action?
+[18:51] No.
+[18:52] So you actually couldn't, so it will never find it.
+[18:55] Because you have a really low estimate of the true value of these two,
+[19:02] your average for A2 can never drop down to zero because you've got at least one one.
+[19:07] And so even if you get zeros forever,
+[19:09] which you're unlikely to get to for A2,
+[19:11] you're never going to sample A1 again.
+[19:13] So what we would say in this case is that this means that you will not convert to
+[19:17] the optimal action and this algorithm is not very good.
+[19:20] And we'll formalize what we mean by not very good in a second.
+[19:24] So this just is to illustrate why you should not just be greedy.
+[19:28] That you can lock onto the suboptimal action forever.
+[19:30] This highlights why you need to do some form of exploration.
+[19:35] Because you can in fact make an infinite number of bad decisions.
+[19:39] So how do we quantify what it means to make an infinite number of good or bad decisions?
+[19:44] We're gonna use the word regret.
+[19:46] And we're gonna mean regret in the case of sequential decision making.
+[19:50] Okay?
+[19:52] So the idea in this case is that we're going to think formally about what is the difference
+[19:57] between the decisions that our algorithm makes and the opposite.
+[20:00] optimal decisions. And then we're going to score the algorithm based on what the gap is.
+[20:04] So in particular, the optimal value, just like what we've seen in the past,
+[20:11] is the maximum overall the Q value. So it's whichever arm has the best highest
+[20:16] expected reward. And the regret is the opportunity loss.
+[20:19] You could also think of this as the difference of the advantage.
+[20:24] The advantage of the optimal action compared to the action that's taken.
+[20:26] And so your regret, just like we often use it colloquially, is the gap between what the
+[20:33] agent could have achieved and what it actually got.
+[20:37] We're going to focus here looking at these in expectation.
+[20:39] Of course, due to stochasticity, there could be times where the particular reward you get
+[20:44] for a suboptimal action might be higher than the action, the reward you'd get for the optimal
+[20:48] action because of stochasticity.
+[20:50] But we're just going to focus here on expectations.
+[20:52] So we're always comparing the expected reward of the optimal arm to the expected reward of
+[20:56] this up optimally. So that's regret. So how do we compute it? We're going to think about sort of
+[21:04] comparing this over all time steps and we're going to maximize cumulative reward which is equivalent
+[21:10] to minimizing total regret. Because remember this is unknown but it's fixed. So we really want to,
+[21:18] you know, maximize our total reward and we can either think of that as you're maximizing the
+[21:24] the queue you got over all time steps,
+[21:26] or we're minimizing the total regret.
+[21:29] And normally in bandits we talk about
+[21:30] minimizing total regret instead of maximizing total reward.
+[21:34] All right, let's see how we can think about
+[21:36] how big the regret will be.
+[21:38] So, let's let NTA be the number of times
+[21:43] action A has been selected at time step T.
+[21:51] So that means that if your agent has made T decisions,
+[21:53] you count up and see how many times did I take action A1,
+[21:57] how many times did I take action A2,
+[21:58] how many times did I take action A3.
+[22:01] The gap for a particular arm is essentially,
+[22:03] you know, it's advantage.
+[22:09] Of A star over A.
+[22:12] So it's just the difference between
+[22:13] what is the expected reward the optimal action
+[22:15] would have gotten minus the expected reward
+[22:18] you get under this alternative action.
+[22:20] And we often call this the gap.
+[22:22] I think the literature is developed somewhat independently.
+[22:25] And so I think that's why people don't commonly call it the advantage in the case of bandits.
+[22:29] They typically call it the gap.
+[22:31] The gap will turn out to be pretty important because as you might start to think about
+[22:35] intuitively, depending on the size of the gap, it's going to be easier or harder to
+[22:40] learn which of two actions is better.
+[22:42] So if the gaps are really large between like action one and action two, which means they
+[22:46] have really different expected rewards, you're going to need less samples to figure that
+[22:50] out.
+[22:51] are really really small, generally need a lot more data. Okay so our get is going to just be a
+[22:56] function of the gaps in the counts. So we can just think of the number of times that you took each
+[23:01] action and the difference between the you know and the and this gap the difference between the
+[23:05] optimal action you should have taken and the reward you actually got. And so our expected
+[23:11] regret here is just going to be the sum of times you take each action times the gap.
+[23:17] And so what that means intuitively is that we want to,
+[23:22] don't we do not want to take actions which have large gaps very much.
+[23:26] And it's more okay if we take more of actions that are close to the optimal action.
+[23:31] And a lot of algorithms,
+[23:34] for a lot of algorithms what we try to do is we try to bound this quantity.
+[23:37] So we try to say in advance,
+[23:39] in general this is something that we can't know because this requires
+[23:42] access to whatever is the optimal action and its value.
+[23:45] and we don't know either of those things.
+[23:47] But what we can do is we can have algorithms
+[23:49] where we can prove something about how the regret grows.
+[23:54] All right, let's first just see sort of what I mean
+[23:55] just to instantiate that.
+[23:57] Okay, so just so, again, we can't do this in the real world,
+[24:00] but we can do this in our, you know, for a toy example.
+[24:05] Let's just think about what the regret
+[24:06] would look like in this case.
+[24:07] So this would be a series,
+[24:09] if you were running your greedy algorithm,
+[24:11] so this is the actions, this is like time.
+[24:14] This is like one, two, three, four, five.
+[24:17] So we first take all of our actions.
+[24:20] In each of those cases, the true optimal action was A1,
+[24:23] and our observed reward was N,
+[24:25] and our regret was as follows.
+[24:27] So A1 really is the optimal action,
+[24:30] so we had zero regret there.
+[24:33] The second one, our regret was this.
+[24:37] And for the third one, our regret was this.
+[24:44] So this just shows you how, what the size would be.
+[24:49] And so this, this here is actually the gap.
+[24:53] It's the gap between the optimal arm and the arm that you're taking.
+[24:56] So this just shows you sort of how regret can grow.
+[25:00] And as you might expect, if you make bad decisions forever,
+[25:03] you're going to get linear regret.
+[25:05] So for example, here in the greedy case, if we now take A3 forever,
+[25:10] our regret is going to be the total number of time steps t times 0.85.
+[25:15] Because that's how much we're losing for every single decision and then we sum them all up.
+[25:22] Okay? All right.
+[25:26] So in general, it can be linear in the number of decisions.
+[25:29] And so part of the- the main thing we're going to be trying to do is ideally you would have constant regret or zero regret.
+[25:35] What I mean by constant regret would mean that you make a finite number of bad decisions.
+[25:40] So if you can figure out what the optimal arm is and then take that forever,
+[25:44] then you'll have constant regret because it just is going to be,
+[25:46] say, I make 10 decisions,
+[25:48] then I learn the optimal arm and then I make the optimal thing forever.
+[25:51] That's generally pretty hard to do.
+[25:53] In the worst case, you'll be linear.
+[25:56] You'll make a mistake on every single arm decision forever.
+[26:00] Typically, what we're hoping to find is we're hoping to have sublinear regret.
+[26:04] So it still might grow with a number of time steps,
+[26:06] the number of decisions you're making,
+[26:08] But it's not going to be linear.
+[26:11] Okay, and we'll see a lot more about that.
+[26:14] Okay.
+[26:16] All right, so what we're going to think of next is,
+[26:19] we've seen these before, the epsilon greedy algorithms.
+[26:22] So let's think about what sort of regret epsilon greedy will have.
+[26:25] We've seen that greedy can be linear.
+[26:26] Now let's see if there's some better things we can do.
+[26:30] Okay, so in this case,
+[26:32] we're going to do just to refresh our memories.
+[26:35] With probability one minus epsilon,
+[26:36] we're gonna select, we're gonna be greedy.
+[26:38] We're gonna select whichever action is argmax,
+[26:40] and otherwise, we're gonna select a random action.
+[26:45] And that means that epsilon amount of the time,
+[26:47] we're gonna be making some suboptimal decision.
+[26:51] Because unless all of your arms are optimal
+[26:52] and your gaps are zero, in which case,
+[26:54] doesn't matter what arm you're picking,
+[26:56] if you select things at random,
+[26:58] you're always gonna be making some bad decision
+[27:00] at each time point.
+[27:04] So what does this look like?
+[27:05] So what this would look like in this case is,
+[27:08] imagine again we sample all three arms to start.
+[27:11] This is our epsilon.
+[27:12] I'm just gonna work out what it will look like.
+[27:14] So with this case, we're gonna, 90% probability,
+[27:18] we're gonna be greedy.
+[27:21] And in that case, we will take action A1
+[27:27] and A2, each with probability.
+[27:29] Assume that you split ties.
+[27:32] 45% probability.
+[27:34] And then with 10% probability, we will take all of the other actions.
+[27:38] So we'll have like 3.3% A1, A2, and A3.
+[27:45] So that's just to be concrete about what that would look like in this case.
+[27:49] I'll skip through this.
+[27:54] So the question here is what will this regret look like?
+[28:02] So now we want to try to compute this for epsilon greedy to think about whether we'll have sublinear regret for epsilon greedy.
+[28:08] Okay?
+[28:10] All right.
+[28:13] So let's assume that we're in a setting where there always exists at least one action such that the gap is non-zero.
+[28:24] That means that not all arms are tied.
+[28:26] If all arms are tied, again, doesn't really matter what you do because everything is the same.
+[28:30] So it doesn't matter what action you take.
+[28:32] So this makes it a non-trivial decision-making problem.
+[28:35] So let's think about in terms of our thing,
+[28:39] whether or not epsilon equals 0.1 can have linear regret,
+[28:44] and whether epsilon equals 0 can have linear regret.
+[28:48] As in, this is generally trying to think about,
+[28:51] are there settings of epsilon for which you could get linear regret,
+[28:53] and maybe settings of epsilon where you could.
+[28:55] I don't know if this is actually on the,
+[28:58] You don't know what?
+[29:01] I don't know if this one's actually on the add post.
+[29:04] We've answered all three there.
+[29:08] I wonder if that was missed.
+[29:11] All right. Well, if it's not on add, feel free just to.
+[29:15] I have it. Oh, okay.
+[29:17] I can check and see.
+[29:19] I wonder if some things got missed in the last one.
+[29:21] Oh, I think. Okay, hold on.
+[29:24] I'll post those in, but feel free just to think for a second,
+[29:26] and then I'll ask you to talk to a neighbor.
+[29:29] And you see, I think something's got mangled.
+[29:36] Which ones were mangled?
+[29:38] This one.
+[29:41] Okay.
+[29:56] I think this should be there now. You can check. I just updated.
+[30:00] updated add.
+[30:02] That didn't work.
+[30:05] Did that work?
+[30:08] Looks like it, great.
+[30:10] I think most people agree on this, but maybe let's just do one minute and check with the
+[30:32] neighbor and just check you got the same thing.
+[31:02] Thank you.
+[31:32] All right, I'm going to interrupt you for a second.
+[31:37] So I think one way that's useful to think about this is when we think about how many
+[31:43] times we sample things, all of the arms are going to have a lower bound on the number
+[31:47] of times we sample them, which is at least epsilon divided by the number of actions times
+[31:52] t, where t is the total number of decisions we make.
+[31:58] And so I think that can be a helpful way to think about this, that you see there's a t
+[32:02] here times some constant. Because there's a big T here times a constant,
+[32:06] that means you're going to have at least linear regret.
+[32:09] So if epsilon is greater than 0, you will have linear regret.
+[32:14] And if epsilon is equal to 0, you're greedy.
+[32:17] And we just saw that that can have linear regret.
+[32:19] So in either of these two cases,
+[32:22] unfortunately, both of these, both are true.
+[32:28] Somebody have any questions about that?
+[32:32] Now it turns out there are certainly better and worse ways of setting epsilon,
+[32:37] but if you just set epsilon in a static way, it can be pretty bad.
+[32:42] And as you might remember from a long time ago,
+[32:45] sometimes we talked about decaying epsilon over time.
+[32:48] And so that can matter a lot too.
+[32:49] But static epsilon is not great.
+[32:52] All right, so let's look at what this can look like.
+[32:56] If you think about how regret is growing over time steps,
+[32:59] these are very common plots when you look at like bandits,
+[33:02] or some other approaches, we'll see sort of,
+[33:04] we consider what total regret is.
+[33:05] You'd like regret to be zero.
+[33:08] If you make it greedy, it can be linear.
+[33:11] If you make it epsilon greedy,
+[33:12] it's normally a little bit better, but it's still linear.
+[33:15] If you decay it, it can get a lot closer.
+[33:19] And it is gonna be possible to be sublinear
+[33:22] for good choices of algorithms.
+[33:25] One of the challenges for this is that it can turn out
+[33:28] that there can be some pretty good choices of epsilon,
+[33:30] but it often depends on problem-dependent properties
+[33:33] that we don't know in advance.
+[33:35] So we need to have an algorithm,
+[33:36] which before knowing how, you know,
+[33:39] anything about the problem in terms of the gaps
+[33:41] or anything like that,
+[33:42] can be guaranteed to have sublinear regret.
+[33:46] So first of all, let's think about sort of
+[33:49] what type of regret bounds we might get
+[33:50] and is there reasons for hope.
+[33:53] So a problem-independent bound talks about
+[33:56] how does the regret grow as a function of t
+[33:58] for any possible problem that you might be given.
+[34:03] So what this might say is I might give you an algorithm
+[34:05] which is guaranteed to be sublinear in T
+[34:07] no matter what bandit problem you put me in.
+[34:10] So it's just an algorithm that will work well
+[34:12] for any potential domain you put in
+[34:14] and it'll make a bound on its performance.
+[34:17] Instance dependent or problem dependent bounds
+[34:21] bound things as a function of the gap.
+[34:25] Now one of the really elegant things
+[34:26] of problem dependent bounds is that it doesn't mean
+[34:29] the algorithm has to know the gaps.
+[34:30] It just means that if it turns out the problem's easy,
+[34:33] like there are really large gaps,
+[34:35] you will have a much better regret.
+[34:38] And so some of my lab's work and a number of other people
+[34:41] too, we're often very interested in this.
+[34:43] And I think at a high level what this means
+[34:45] is you have an algorithm that's adapted to the problem.
+[34:47] So it means that your algorithm will be guaranteed
+[34:49] to do really well on the problem
+[34:51] if the problem is easier to learn in.
+[34:52] And if it's harder, well then you can't do well anyway.
+[34:55] It'll do as well as it can.
+[34:57] So we'll talk about bounds,
+[34:59] both types of these.
+[35:00] In general, is the gap
+[35:03] usually less than one
+[35:05] if we're considering only rewards?
+[35:09] Do we usually consider only rewards
+[35:11] between zero and one?
+[35:13] Great question.
+[35:13] Totally depends on the domain.
+[35:15] So if you're looking at Bernoulli's,
+[35:17] then it's naturally between zero and one.
+[35:20] Other domains might be very different.
+[35:21] You can always normalize it.
+[35:23] I think whether the domain has really big gaps
+[35:25] really depends. So if you think about something like click-through rates for ads, you know,
+[35:29] click-through rates are really, really hard to optimize. It's often like, you know, 0.01 versus
+[35:33] 0.11. Like, you know, nobody likes ads. So in those cases, the differences, the gaps we're
+[35:40] looking at could often be really tiny. And so you'll generally need a lot of data and having
+[35:44] smart data efficient algorithms will matter a lot. There might be other cases where there's
+[35:49] really big gaps. If the problem has really big gaps, it's really easy. And so it tends to not
+[35:56] matter too much what you do there because you can quickly estimate them. Great question.
+[36:03] All right. So here's a reason for hope. So there's a nice lower bound by Lay and Robbins. I think
+[36:08] this was around 1950s. It's been a long time, which tries to think about what's the minimum regret
+[36:14] you're gonna get as a function of the problem.
+[36:18] And so this means that any algorithm is gonna suffer at least this much in terms of regret.
+[36:23] So it says you're gonna at least be log t, like in the number of time steps,
+[36:28] number of decisions you've made.
+[36:30] And for any arm for which it is suboptimal,
+[36:33] you're gonna suffer this in terms of a KL difference between your distribution of
+[36:38] rewards you get on your arm, on that arm, versus the optimal arm,
+[36:42] with the gap on the numerator.
+[36:45] But this should be promising because it's sublinear.
+[36:48] It's log, it's not linear.
+[36:50] Which means that the lower bound says, according to this,
+[36:54] it is not yet impossible to try to have sublinear regret.
+[36:57] Okay, and this would be considered a problem dependent or
+[37:00] incident dependent bound because this holds based on the unknown gaps.
+[37:04] Okay.
+[37:08] So now we're gonna see one of my favorite ideas in the course,
+[37:11] which is optimism under uncertainty, which gives us,
+[37:15] I think it's a lovely principle because it shows why it's provably optimal to be
+[37:19] optimistic about things, which is kind of beautiful.
+[37:22] And it's going to be one of the first things we're going to see that's going to allow us to have sub-linear regret.
+[37:27] Okay, so why is optimism good and what do we mean by optimism in this case?
+[37:31] Okay, what we mean is we're going to choose actions or arms,
+[37:36] just a typo there, that might have a high value.
+[37:39] Well, what happens when we choose things that are good?
+[37:43] So one thing that can happen is we actually get high reward.
+[37:49] So that's good because that's our goal.
+[37:53] So we wanna get high reward, we wanna maximize reward slash minimize cost.
+[37:57] What's the other thing that can happen if we pick something that might be good?
+[37:59] Might have high reward.
+[38:09] Low reward.
+[38:11] Low reward. Exactly.
+[38:12] What- okay, so yeah, those are the only two things.
+[38:14] You can either get higher or you can lower reward.
+[38:16] What happens if there's low reward?
+[38:19] I mean, of course, we're sad.
+[38:20] But like aside from that,
+[38:21] what happens do you think probably to our estimates?
+[38:23] Like are those q estimates if we get low reward? Yeah.
+[38:26] You would like to improve precision on your estimate?
+[38:29] Exactly. Yeah, exactly. Remind me your name.
+[38:32] Yeah, so what Joe said is exactly right.
+[38:34] So basically, either you get higher reward or you learn something.
+[38:39] Okay, so the other alternative is you get low reward and you learn something,
+[38:43] and you're going to improve your estimates.
+[38:46] And from the point of view of a reinforcement learning algorithm or a banded algorithm,
+[38:50] both of these are really valuable, right?
+[38:52] Because either you're actually achieving your goal or you are learning
+[38:55] something so that in the future you won't make bad decisions in the future.
+[38:59] Okay, and so that is why optimism is,
+[39:01] we're going to see, provably optimal.
+[39:03] Okay. All right, now of course that means that we have to have
+[39:07] an algorithm leverages the information we get when we see low rewards.
+[39:11] Okay, so we're gonna have to be formal about what it means to be might.
+[39:14] You know, we're gonna, we're gonna formalize this as quantifying our uncertainty.
+[39:20] So we're gonna need to be precise over our confidence intervals
+[39:23] and uncertainty bounds and then use that to make decisions.
+[39:26] So in particular, what we're gonna do is we're going to estimate an
+[39:31] upper confidence bound for each action value such that that confidence bound,
+[39:36] that upper confidence bounds holds with high probability.
+[39:40] So we're gonna make sure,
+[39:41] we're gonna be frequentists today,
+[39:42] we're not gonna be Bayesians,
+[39:43] don't worry if you haven't done a lot on either of those,
+[39:45] but we're gonna focus today on just high probability bounds,
+[39:48] so we're gonna need a UT of A,
+[39:50] where that holds with high probability.
+[39:53] And we're gonna want this to be dependent
+[39:56] on how many times we've selected the arm.
+[39:58] There are lots of ways to quantify
+[40:00] uncertainty. We're going to focus today on a frequentist view and just thinking about counts.
+[40:03] And then the way we're going to behave, the way that our agents can take actions,
+[40:08] is just going to pick whichever action has the highest upper confidence bound.
+[40:11] And there's a whole suite of algorithms that are called UCB algorithms. There are
+[40:16] many algorithms that are variants of this notion. There's also ones that are called
+[40:23] optimism in the face of uncertainty, OFU. So it's a really simple idea and now the
+[40:30] question is going to be how well does this perform and how do we quantify the
+[40:34] uncertainty? So let's go through Hopting's inequality. We're going to use it in
+[40:39] homework three but I'm curious who has seen it in previous classes. Okay maybe a
+[40:45] couple people but most people I wouldn't expect you to do. Okay so Hopting inequality
+[40:48] is a really useful inequality. The idea of it is we're just going to think about
+[40:54] how different can our observed average be from the true true mean. So let's say
+[41:02] we have n samples that are somewhere between 0 and 1 and this is our true
+[41:08] expectation, so their true mean which we don't know what it is, and this is our
+[41:12] sample mean just over the n samples. What Hopting's inequality says is that the
+[41:17] difference between your empirical estimate and the true estimate, if they're
+[41:24] off by u, then the probability of that happening is going down exponentially.
+[41:30] Which essentially means that as you have more data, the chance that your empirical
+[41:35] estimate is really different than your true mean is going down exponentially
+[41:39] fast. If you can't have your empirical average be, you know, 30 and the real
+[41:44] thing is 2,000 if you have a lot of data. You're going to converge at you know on
+[41:49] the true mean. Which is of course what you would hope but that this says a
+[41:54] formal thing about what the rate is. So let's just look for a second and think
+[41:58] a little bit about what this can imply. Okay so let's look at this part. Let's
+[42:02] say I'm gonna do it for the absolute value. Probability of e of x minus xn.
+[42:07] So this is again just our empirical mean. The probability this is greater
+[42:13] than mu so that this gap between our empirical average and the true one is here. And so what-
+[42:17] just to back up, why are we doing all this? We're going to want to figure out a way to get an upper
+[42:21] bound on what the real mean is of this. And so what this equation is going to allow us to do is
+[42:27] to try to figure out how big do we need to set u to be in order for us to get an upper bound on what
+[42:33] the true expected reward might be for a particular arm. Okay. All right, so let's see how we can do
+[42:39] do that? All right, so we're going to say this is less than,
+[42:42] I've got an absolute value here,
+[42:44] so we're going to use this version.
+[42:48] And we're going to set this to delta.
+[42:51] So this is going to be the confidence with which we want this,
+[42:53] this confidence interval to hold.
+[42:56] So this is going to be want the CI to hold with this probability.
+[43:02] With one minus delta.
+[43:05] So we're going to try to construct an upper confidence bound that holds with
+[43:08] least probability 1 minus delta. Okay so let's just do this. Now we're going to
+[43:12] focus on this hand for this side. So we're just going to do some algebra.
+[43:18] So go to delta over 2. That means u squared is equal to 1 over n log of 2 over delta.
+[43:26] Which means u is equal to square root. Okay so this gives us a range and it
+[43:38] says if we want the probability that our empirical estimate differs from the true
+[43:44] mean by no more than u, then it is sufficient to set u equal to this. Okay,
+[43:53] so that means that we can say that xn minus mu is less than or equal to
+[44:00] expected value of x, which is less than or equal to xn plus u with probability
+[44:08] greater than equal to 1 minus delta. So that just created our upper confidence bound. So this said
+[44:14] with high probability, I can take my empirical estimate, I add in my mu, my mu here note just
+[44:20] depends on the number of samples that I have, and that gives me my upper confidence bound.
+[44:25] And so we can use this. We can use this given our data. It just requires us to count how many times
+[44:31] we've sampled things, compute the average, and then add on this additional bonus. We often call
+[44:36] these like bonus terms in these cases.
+[44:39] So this is going to create the UCB1 algorithm,
+[44:43] which is at every time step,
+[44:44] we're just going to compute this is again,
+[44:46] remember the q hat is this the empirical average.
+[44:56] And then we add on this bonus term.
+[44:59] And this is again just the number of samples of a after t time steps.
+[45:18] And for those of you familiar with things like union bounds and stuff, we'll come to
+[45:21] that shortly.
+[45:22] So this is- we haven't really fully made sure that all of these confidence intervals are
+[45:26] going to hold over all time steps.
+[45:29] So we'll be a little bit more careful about what delta needs to be soon.
+[45:32] Yeah.
+[45:33] Is code UCB1 like why is it 1 not so 1?
+[45:38] There's a lot of different variants of the UCB algorithm.
+[45:41] I think this is one of the first ones.
+[45:42] It was I think our UER 2002.
+[45:47] I think it's the one they named first in their paper.
+[45:53] But this notion of kind of optimism under uncertainty is certainly around before
+[45:57] the 2000s.
+[45:58] But I think this is the paper where they first did some of these nice proofs.
+[46:01] Okay.
+[46:02] All right.
+[46:05] Okay, so let's think about what that, how different that algorithm would look like in
+[46:09] our types of settings.
+[46:11] Okay, so we're going to use optimism under uncertainty.
+[46:17] And what we're going to do in this case is we're first going to sample each arm once.
+[46:22] So same as before.
+[46:26] And this is what we're going to get.
+[46:28] And now what we do is we're going to compute those upper competence bounds.
+[46:33] So what we want to do is compute this upper competence bounds for each of the arms.
+[46:37] So ucb of a1 to a3.
+[46:43] And so this would be 1 plus square root of 2 log for a delta over 1.
+[46:52] Same for this one, and then zero plus square root two log one over delta.
+[46:59] Okay, so in this case, you would pick a1 or a2 with equal probability, because the upper
+[47:05] confidence bound is identical.
+[47:09] Okay, so we'd select the argmax.
+[47:13] Let's say that we pick a, okay, and now we're going to again compute the upper confidence
+[47:22] bound. So in this case what would happen is you would still have, you'd have the
+[47:28] following. You would have ucb of a1 is equal to 1 plus square root 2 log 1 over
+[47:36] delta 5 by 2. ucb a2 is equal to 1 plus square root 2 log 1 over delta over 1.
+[47:46] and you see b a3 is equal to zero plus square root to one over Delta divided by one.
+[47:56] So what you can see here is that we have now reduced our upper competence bound
+[48:02] because we've learned something. Now in this case we happen to have also gotten
+[48:06] high reward but either way we learned something we could shrink our competence
+[48:09] intervals because we have additional counts.
+[48:12] Sure, if I'm understanding correctly,
+[48:14] the delta is something that we would select to kind of figure out
+[48:18] or to choose our confidence bounds?
+[48:20] Yeah, great question.
+[48:21] So yes, we haven't talked a lot about how we set delta.
+[48:23] There are going to be a couple of criteria for it.
+[48:25] In general, we're going to need all of these confidence bounds
+[48:29] to hold for all time steps for all arms.
+[48:31] So we're going to need to do some union bounding
+[48:33] to make sure all of them simultaneously hold,
+[48:37] because we want to have it with high probability
+[48:39] that all of these things are valid at the same time.
+[48:42] We also in the simplest setting we know how many total decisions we're making and so we need to use that information as well.
+[48:49] And then you can use those two things too to bound the regret.
+[48:54] So you can see this is why it's a bit different than greedy because we are still using our empirical averages
+[49:00] but then these confidence intervals are going to change so that over time
+[49:05] these will sort of alternate often depending on which
+[49:07] rewards you're getting and you may periodically take A3 because with that little data there is
+[49:14] some probability that A3 is just as good as A1 and A2, particularly after you get additional data.
+[49:19] So it'll sort of alternate between the arms based on these upper confidence bounds.
+[49:23] Okay, let's skip through those here. Let's go to here. Okay, so this is, as we were just asking,
+[49:35] It's a little bit subtle.
+[49:37] If you have a fixed number of time steps,
+[49:40] like you know that total you're gonna make big T decisions,
+[49:44] you can set T to be roughly,
+[49:47] you probably want this divided by A.
+[49:51] This is because you could use a union bound.
+[49:53] So why are we doing this?
+[49:54] We want these upper confidence bounds to be valid.
+[49:57] And we need them to be valid at every single time step
+[49:59] because we are.
+[50:00] are using them to make decisions.
+[50:03] So this is also related to false discovery
+[50:05] and other things like that
+[50:06] if you've heard about them in machine learning.
+[50:08] So what we're gonna use here is we're gonna think about
+[50:10] all of these as being events
+[50:12] that these confidence bounds hold.
+[50:14] And what we mean by that is that they really do contain
+[50:16] the true value, the true unknown value
+[50:19] with high probability.
+[50:21] So what we're gonna say is the probability
+[50:22] that all of these events hold,
+[50:24] which means that all of our confidence intervals
+[50:26] are valid for all of the arms, for all of the time steps.
+[50:29] We're just going to use a union bound, which says we're just going to sum over the probability of each of them over all of those events.
+[50:35] So that would be roughly the number of arms times big T.
+[50:39] And so that's why you can then just divide your confidence interval, your delta.
+[50:45] So you can just divide your delta into delta divided by T times the size of your A.
+[50:50] And that generally is sufficient.
+[50:52] And just to think about what that will do in terms of your bounds.
+[50:55] So remember we had a log one over delta term.
+[50:59] So that means you would get something like this,
+[51:00] log t a divided by delta.
+[51:07] So generally the union bounding sort of blows up your log term.
+[51:11] There's various approaches,
+[51:13] including law of iterated logarithms and others
+[51:15] to try to get this term to be smaller.
+[51:18] So you can do tighter things than this.
+[51:25] Okay, so let's think about,
+[51:26] I promised you that we're going to be able to use this type of idea to get sublinear regret.
+[51:31] So let's go through a proof sketch to think about how this actually enables us to get
+[51:38] much better performance than what we've seen before.
+[51:41] All right.
+[51:43] So what this statement says, and I'll just put a pointer in.
+[51:46] So it's in the references under the website, but there's a great book on bound, I think
+[51:52] it's just called Banded Algorithms.
+[51:55] by Tor Lattimore,
+[52:01] and Chubbis Sefasbari,
+[52:06] which I think maybe came out in 2019 or 2000,
+[52:09] I'm trying to remember.
+[52:10] But they have a great book.
+[52:11] So it came out of a series of blog posts
+[52:13] they were doing on multi-armed bandits,
+[52:14] and then they turned it into a book.
+[52:17] And so there's a really nice one,
+[52:18] and if you go there,
+[52:18] it's I think approximately chapter seven.
+[52:21] They're going to do a much more rigorous version
+[52:23] of this proof compared to what I'm doing today. What I'm going to try to do today is just to give
+[52:28] you a flavor of types of bounds that you might want to prove in these sorts of cases and how we
+[52:34] end up making getting a sublinear regret. So what this result says is the following. If you think
+[52:40] back what we said before is we could bound the expected regret by how many times we make we
+[52:48] choose an arm and how much gap or loss we have whenever we choose it.
+[52:52] And so one thing that we could do is then try to just think about, well, we, you know,
+[52:57] we don't know what the gaps are, but the gaps we can just write down is the
+[53:00] difference between the expected reward of that arm versus the true reward of that
+[53:04] arm. That's not something we can influence. The thing that we can influence is how
+[53:07] many times we're selecting bad arms. So what this says is that if an arm is
+[53:12] suboptimal, the number of times that we pull it, the number of times we take that
+[53:16] in upper confidence bounds scales as a constant C prime.
+[53:21] I'm not gonna tell you what that is.
+[53:23] Often in the algorithms,
+[53:24] they don't tell you what that is either.
+[53:25] I mean, it'll be somewhere in the fine print.
+[53:27] The point is that constant can't depend on
+[53:30] parts of the domain.
+[53:32] So it can't depend on the number of arms
+[53:34] or the gaps or things like that.
+[53:35] It could be like 37, for example.
+[53:38] So a constant times log of one over delta,
+[53:42] delta squared plus pi squared over three plus one.
+[53:45] Okay, so why is this interesting before we get into how do we prove this?
+[53:51] This is interesting because it says if the gap is large,
+[53:55] we're going to take it many less times.
+[53:57] So if the gap is really small,
+[54:00] then it means that we're going to,
+[54:01] we might sample that action a lot more.
+[54:04] And if the gap is large, we're going to take it less.
+[54:07] And then we can combine that with this equation.
+[54:12] And what happens in that case is, so just I'll go through that part before we
+[54:17] actually sort of think about. So what we're going to focus on, so we're doing a
+[54:20] proof sketch up for today, is to focus on this part. But let's just think if we
+[54:25] could prove that why that would show the second. Well what we would get in this
+[54:28] case is we would say we get this term plugged into here, and the main thing
+[54:35] that would happen there is this would become delta because we multiplied it by
+[54:41] delta on top. And then here, if you assume that everything is bounded between 0 and 1,
+[54:47] then the deltas are at most 1, 2. So you can get, this is just the number of actions times 1 plus
+[54:55] pi squared over 3 for this term. So this just shows how your, you know, what your total regret would
+[55:02] be in this case, your total expected regret. As I said, there's quite a bit more subtleties to the
+[55:07] formal proof but this just gives sort of a rough idea. So we have any questions
+[55:11] of that before we dig into how we show the first part which is the total number
+[55:15] of times we're going to take arms, we're going to pull a particular arm, scales
+[55:19] with 1 over the size of the gap squared.
+[55:29] All right let's go through it. So this is going to heavily rely on the
+[55:35] the hofting inequality and the upper confidence bounds. So remember what we saw before is,
+[55:43] let's imagine that we've got this. So we're going to say this was our upper confidence
+[55:47] bound. So we have this upper confidence bound. And again, I'm going to be loose with the
+[55:57] deltas. Okay. We'd have to be a little bit more formal of it in general. But let's look
+[56:01] at this. So this is going to be the true value and this is our empirical estimate.
+[56:10] Okay? So what Hofting inequality had told us is to say the difference between the
+[56:18] true expected value for an arm and your empirical average is greater than this
+[56:25] quantity, our upper confidence bound, with probability no more than one delta over t.
+[56:30] So now let's think about the following. Let's think about the times we pull a,
+[56:41] which is not equal to a star, and delta a is not equal to zero. These are kind of
+[56:50] the only things we care about in terms of regret. If we're pulling a star we have
+[56:53] zero regret. If we are pulling an arm that is has delta a equals zero, that
+[56:59] also means that it has zero regret because it means it's tied with an optimal arm.
+[57:03] So the only things that we care about bounding here is to think about for that nt of a, how
+[57:08] many times are we pulling arms that are not optimal?
+[57:11] Okay.
+[57:12] All right, so what we're going to do is kind of observe a couple.
+[57:16] So if the confidence interval holds, so we can think of this, if this holds, then we
+[57:24] have the following.
+[57:25] We have the qA minus c log one over delta divided by NTA.
+[57:34] So here I'll say if one holds.
+[57:43] Which is less than or equal to qT hat of A,
+[57:48] which is less than or equal to q of A plus square root
+[57:52] C log one over delta divided by n T of A.
+[57:57] This just says if your confidence intervals hold,
+[58:00] what it means for it to hold
+[58:01] is that that confidence interval is wide enough
+[58:03] that it contains your true value.
+[58:05] And the upper confidence part is higher than that
+[58:07] and the lower confidence bound is lower than your true value.
+[58:09] So this is just holds if our confidence intervals hold.
+[58:13] Okay, now if we pull A instead of A star,
+[58:18] A star, so under UCB algorithm, we have the following. We know that the upper
+[58:32] confidence bound of A was greater than the upper, because that's why we picked
+[58:43] this alternative action. So in this case, if we pull this arm A, that means that its
+[58:49] upper competence bound was different than the upper competence bound of the optimal
+[58:52] action, and it was more preferred. So that's the only time we ever take the
+[58:56] wrong action, is if its upper competence bound is higher than the other actions.
+[59:00] So let's write down what that means in terms of its upper bounds. So the
+[59:05] definition of upper bounds here is that qt of a plus square root c log 1 over
+[59:13] delta divided by nt of a is greater than qt of a star plus c log 1 over delta
+[59:25] divided by nt of a star. Because that's just the definition of our two upper
+[59:33] confidence bound. So it says, okay, I'm only going to take this other non-optimal action because
+[59:37] its upper confidence bound was actually higher than the upper confidence bound with the optimal
+[59:41] action. Okay. And then we notice, so let's just label them. So we're going to call this two,
+[59:49] call this three. So now we're going to substitute in from two. Okay.
+[01:00:00] All right, so we know that this is greater than qt of a star from equation two, because
+[01:00:12] we know that the upper confidence bound on the optimal action also holds, so its upper
+[01:00:16] confidence bound has to be higher than its true value.
+[01:00:21] Okay?
+[01:00:22] All right, so now what do I have?
+[01:00:28] I have that cue.
+[01:00:35] And let me write one more thing here.
+[01:00:36] So similarly, let me just check that I get that right, right.
+[01:00:40] One, two, three, good.
+[01:00:48] Good, I just wanna make sure that I got that one thing right.
+[01:00:58] Yes, okay, so that means that qt of a, oh, hold on.
+[01:01:12] All right.
+[01:01:15] So this is gonna mean that q of a plus,
+[01:01:21] I'm confusing myself, but I'll figure it out in a second,
+[01:01:24] of NtA times two is greater than Q of,
+[01:01:35] oops, I should have written this here.
+[01:01:38] Okay, this is the true one.
+[01:01:43] Okay, so let me just make sure I did that correctly
+[01:01:46] because I want that to end up going in this case.
+[01:01:50] Let me just make sure that I did that in the right way.
+[01:01:57] I feel like I'm off by a constant.
+[01:02:01] All right, I'll double check the constants afterwards.
+[01:02:04] I'll just write a note.
+[01:02:06] So I'll check the constants, okay?
+[01:02:09] But the main formula is gonna be fine,
+[01:02:11] even if you drop the two here, that would...
+[01:02:15] So what we're gonna have in this case,
+[01:02:17] Something's bothering me, I'll see if I can figure it out in a second.
+[01:02:24] So what we want to argue in this case is that the Q of A that we have plus two of the competence
+[01:02:36] intervals is going to be greater than Q of A star.
+[01:02:39] I'm confusing myself slightly now and I'll check into it later.
+[01:02:42] But what this would mean in this case is, let's assume this holds for a sec, I'll make
+[01:02:46] make sure I get the explanation for next week or I'll just put it on ed.
+[01:02:49] What we'd have in this case is we're going to have that 2 square root C log 1 over delta
+[01:02:57] over nt of a is greater than q of a star minus q of a, which is equal to delta a.
+[01:03:09] Let's go to the next slide.
+[01:03:12] Okay, so if we have this in this case, what we can then argue is that in this situation,
+[01:03:22] what we have here is that we can rearrange this to the other side.
+[01:03:29] So let me just do the algebra for that part.
+[01:03:33] So what we're gonna have is we're gonna say that
+[01:03:36] four times C log one over delta divided by nT of A
+[01:03:42] is greater than or equal to delta A squared,
+[01:03:46] which means that if we rearrange this here,
+[01:03:48] we have nT of A is less than or equal to
+[01:03:51] four C log one over delta divided by delta squared.
+[01:03:56] Okay, and that looks really like this.
+[01:04:07] So what is this saying intuitively?
+[01:04:09] Intuitively this is saying if your confidence bounds hold and you use them to make decisions,
+[01:04:16] then if those confidence bounds are holding, then the only time that you make a decision
+[01:04:20] that is wrong is where these confidence bounds is large enough that it overwhelms the gap.
+[01:04:25] And the number of times that that can occur is finite because the gap is non-zero.
+[01:04:34] And since we know from Hopting's inequality that the size of the competence
+[01:04:39] intervals are going down over time, eventually they will get smaller than the gap.
+[01:04:43] So you're gonna sort of take these suboptimal actions less and
+[01:04:48] less often according to sort of how quickly your competence intervals are
+[01:04:51] contracting relative to the gap in these cases.
+[01:04:55] Do we have any questions about that?
+[01:05:02] Okay.
+[01:05:07] All right.
+[01:05:09] So what this means is that when we look at this, we end up getting that it achieves logarithmic
+[01:05:14] asymptotic regret as a function of log t.
+[01:05:18] So because we had the log t here inside of the number of times we're taking these suboptimal actions.
+[01:05:28] And what you can see in these cases is that over time, so this is a previous result where we look at sort of the amount of data that we have
+[01:05:35] and sort of what is the best performance that we have over time.
+[01:05:38] If you tune epsilon greedy, it can definitely get better.
+[01:05:42] But also, you see B1s definitely have this nice logarithmic shape.
+[01:05:46] if you have the right, you know, if you set the constants correctly.
+[01:05:50] Now empirically, often it will end up being that the constants matter a lot.
+[01:05:54] And so if you set the constants wrong,
+[01:05:57] or if you set the constants off into the theoretically prescribed value,
+[01:06:00] it'll often explore for a long time.
+[01:06:02] So you can often be more aggressive than that in terms of the resulting bounds.
+[01:06:11] So an alternative we could have done to UCB is to always select
+[01:06:15] the arm with the highest lower bound.
+[01:06:19] This can yield linear regret.
+[01:06:30] So I think that's a useful thing to think about.
+[01:06:35] This is optional, but you can do the check your understanding
+[01:06:37] to think about why can this lead to linear negative regret.
+[01:06:42] And it's helpful to think about the upper confidence bound case and why that one works
+[01:06:48] and why this wouldn't.
+[01:07:12] So in particular, I guess, imagine this was on an exam.
+[01:07:29] What I would be looking for in this case is for you to construct a multi-armed bandit
+[01:07:33] case for which selecting based on this criteria would give you linear regret.
+[01:07:38] So if you think back to the example I showed you for greedy,
+[01:07:41] where we considered a particular sequence of arm pulls such that you would never
+[01:07:45] recover and you'd get linear regret in that case,
+[01:07:48] think about this sort of setting too.
+[01:07:51] Where based on some confidence intervals,
+[01:07:54] if you select whichever one looks like it's better in terms of its lower bound,
+[01:07:58] that you would never recover and select the optimal action.
+[01:08:08] I had a question about the slides before where we were kind of assuming that the condition was met.
+[01:08:20] Then I'm assuming that like the other parts came from where the condition isn't met.
+[01:08:25] That's right.
+[01:08:26] Yeah, so in those cases, if you set the delta correctly, you can say,
+[01:08:30] so with high probability, you're going to want this to hold for all time steps,
+[01:08:33] and then there's going to be the small amount of probability that it doesn't hold,
+[01:08:37] And then you can argue in that case that the,
+[01:08:40] the regret is going to be bounded from those type points.
+[01:08:43] Okay, you split the, it's a good question.
+[01:08:44] You split sort of the expectation into the high probability event and
+[01:08:47] the low probability event.
+[01:08:53] So why don't we, why don't you talk to our neighbor and
+[01:08:55] see if you got the same thing.
+[01:09:03] At least one person already has the right answer.
+[01:09:07] Oh, good.
+[01:09:37] Thank you.
+[01:10:30] Okay, I'm going to interrupt you for a second, interrupt you now.
+[01:10:54] where would I have to put the mean and the upper bound for A2 so that being
+[01:11:03] pessimistic fails? So according to the algorithm here if we select the arm with
+[01:11:12] the highest lower bound we would select A1 because A2 has a lower lower bound
+[01:11:16] but where would I have to put its upper bound and its mean for it truly to be
+[01:11:21] for us to have linear regret.
+[01:11:31] So here I put reward on the y-axis.
+[01:11:35] At least one person said the right thing in there.
+[01:11:38] So I know one of you guys know this.
+[01:11:42] The mean of A2 should be higher than the y.
+[01:11:46] Yeah.
+[01:11:47] And the upper one should be higher than the y.
+[01:11:48] Should be really high.
+[01:11:50] Yeah, that's right.
+[01:11:50] So for example, could have this.
+[01:11:55] Okay, so you could be really uncertain about it.
+[01:11:58] It's lower bound is lower.
+[01:12:00] Once you pick a one, the lower bound here,
+[01:12:05] it's an expectation is only gonna get closer.
+[01:12:08] Like the lower bound, these are valid confidence intervals.
+[01:12:10] This lower bound really is smaller than the mean of a one,
+[01:12:14] which means on average, whenever we sample a one,
+[01:12:16] this is really just gonna shrink, okay?
+[01:12:20] which means we'll never pull A2.
+[01:12:23] A2's upper confidence bound is higher than A1,
+[01:12:25] so under UCB we would learn this.
+[01:12:28] But if you're pessimistic,
+[01:12:30] in some way, if you think about for upper confidence bounds,
+[01:12:33] if you're optimistic, either you're correct
+[01:12:36] or you learned something.
+[01:12:37] The problem with being pessimistic
+[01:12:39] is that you may not learn anything
+[01:12:42] because you're not updating your other bounds.
+[01:12:45] Okay, I realized why I was being confused,
+[01:12:46] so let me go back and just correct that here.
+[01:12:49] Okay, so how did I get these?
+[01:12:51] So let me just clarify, it was this step,
+[01:12:53] I was confusing myself.
+[01:12:54] Okay, so we had this particular equation, right?
+[01:12:57] That the empirical average plus its upper confidence bound
+[01:12:59] was bigger than the optimal arm's empirical average
+[01:13:02] plus its upper confidence bound.
+[01:13:04] What I did from equation two is I reminded,
+[01:13:07] is that, remind ourselves that the empirical average
+[01:13:13] is always less than equal to the true value
+[01:13:15] plus the upper confidence bound.
+[01:13:17] So we substitute that in for Qt to get the Qa plus two times the bound.
+[01:13:24] Okay, so that's why this works out.
+[01:13:25] So you just substitute this with this upper bound into here.
+[01:13:30] So then it gets another.
+[01:13:31] It gets Q of A plus this upper bound plus this upper bound,
+[01:13:35] which means this bound becomes two.
+[01:13:37] So that's where that came from.
+[01:13:42] Okay, so this is the first algorithm we've seen,
+[01:13:44] which has provably sublinear regret, which is really nice.
+[01:13:47] It's also really easy to implement, certainly when you have counts.
+[01:13:50] But all of this stuff can be extended to much more complicated settings.
+[01:13:54] And so there's a lot of work of thinking about for function approximation and
+[01:13:57] RL and we'll see all of those of ways to sort of think about formalizing this
+[01:14:02] optimism under uncertainty principle in order to make decisions when we don't
+[01:14:06] know what the outcomes will be in order to reduce our regret over time.
+[01:14:12] So what we're gonna see next time is we're gonna see more fast learning, but
+[01:14:17] we're also gonna think about it from a very different perspective called Bayesian bandits,
+[01:14:22] where we think of it not being this sort of just fixed upper and lower rectangular confidence intervals,
+[01:14:27] but we think of having a prior over what the distribution is gonna be of the rewards for each arm.
+[01:14:32] And then in that case, we can also introduce algorithms that end up being somewhat similar
+[01:14:37] to optimism in certain ways as ways to use those prior
+[01:14:41] information to figure out how to quickly gather data
+[01:14:43] and start to make good decisions.
+[01:14:45] So we'll see you next week.
+[01:14:46] Thanks.

@@ -1,0 +1,253 @@
+concepts:
+  - name: Code World Model
+    aliases: [CWM]
+    definition: >-
+      Meta FAIR's end-to-end study of training a coding agent. It generated 3M agent
+      trajectories from 10.2k Docker images across 3.15k repos, dropped near-duplicates
+      (pairwise Jaccard similarity below 0.5 within a repo) and kept failed attempts,
+      since the goal was a world model of code environments.
+    tags: [coding-agents, data-curation, trajectories]
+    timestamps: ["06:06", "07:18"]
+    relations:
+      - target: Rejection Sampling
+        type: contrasts_with
+        note: CWM does not filter by success, which would bias toward what the teacher solves
+      - target: Negative-Aware Training
+        type: related_to
+        note: Keeping failures motivates later work on learning from failed runs
+
+  - name: SWE-bench Verified
+    aliases: []
+    definition: >-
+      A 500-task subset of SWE-bench curated by OpenAI in 2024 after 93 Python developers
+      annotated 1,699 samples (three annotators each, highest severity kept). 38.3% were flagged
+      for underspecified statements and 61.1% for unfair tests; GPT-4o rose from 16% to 33.2%.
+    tags: [benchmarks, data-quality, coding-agents]
+    timestamps: ["15:00", "17:24", "21:13"]
+    relations:
+      - target: SWE-bench
+        type: part_of
+        note: Filtered subset of the original benchmark
+      - target: Task Validity Filtering
+        type: example_of
+        note: Human-annotated validity filtering
+
+  - name: Task Validity Filtering
+    aliases: [task validation]
+    definition: >-
+      Checking that a candidate task has a well-specified statement, a verifier aligned with it, and
+      a sanitized environment before training. APIGen automates this with format, execution and
+      semantic checks, and CodeMidas adds reproducibility, leakage, verdict and outcome filters.
+    tags: [data-quality, verifiers, filtering]
+    timestamps: ["08:25", "22:44", "24:58"]
+    relations:
+      - target: Verifier
+        type: uses
+        note: Verifier reliability and alignment with the statement are the core check
+      - target: Test Flakiness Filtering
+        type: composes
+        note: Reproducibility is one validity check
+      - target: Learnable Task Screening
+        type: prerequisite_for
+        note: Only valid tasks are screened for difficulty
+
+  - name: Test Flakiness Filtering
+    aliases: [flaky test filtering]
+    definition: >-
+      CodeMidas runs each task in six fresh containers: the starting code twice (must fail) and the
+      reference solution four times (must pass). Tests that flip-flop (races, parallel pytest) or tasks
+      the starting code already passes are dropped.
+    tags: [data-quality, coding-agents, reproducibility]
+    timestamps: ["26:37", "27:45"]
+    relations:
+      - target: Task Validity Filtering
+        type: part_of
+        note: One reliability check in the validity pipeline
+
+  - name: Learnable Task Screening
+    aliases: [difficulty screening]
+    definition: >-
+      Keeping only tasks the current model solves sometimes but not always, such as 1-3 of 4 or at
+      least 1 and at most 7 of 8 rollouts. Tasks never solved or always solved give no usable
+      learning signal. LEGO-RL screening left 2,699 of 21,681 valid tasks.
+    tags: [reinforcement-learning, data-selection, curriculum]
+    timestamps: ["09:37", "31:19", "36:37"]
+    relations:
+      - target: DAPO
+        type: related_to
+        note: Dynamic sampling enforces mixed-reward batches
+      - target: Self-Evolving Curriculum
+        type: prerequisite_for
+        note: Screening must be repeated as the policy improves
+      - target: Reinforcement Learning with Verifiable Rewards
+        type: part_of
+        note: Selection step for RL on verifiable tasks
+
+  - name: DAPO
+    aliases: [Dynamic Sampling Policy Optimization]
+    definition: >-
+      An RL method discussed here for dynamic sampling. When every rollout in a group gets the same
+      reward, the group-normalized advantage is zero and nothing is learned. DAPO keeps sampling
+      until the batch is full of mixed-reward prompts, reaching the same accuracy in fewer steps.
+    tags: [reinforcement-learning, data-selection]
+    timestamps: ["31:19", "33:42", "34:52"]
+    relations:
+      - target: Group Relative Policy Optimization
+        type: related_to
+        note: Zero-variance groups give no GRPO-style advantage
+      - target: Learnable Task Screening
+        type: enables
+        note: Implements per-batch screening during training
+
+  - name: Self-Evolving Curriculum
+    aliases: [WebRL curriculum]
+    definition: >-
+      Periodically rechecking previously unsolvable tasks as the policy improves and adding the
+      newly solvable ones, or generating new tasks from failed attempts (WebRL). It took
+      Llama-3.1-8B from 4.8% to 42.4% on WebArena-Lite. Task generators must not leak test tasks.
+    tags: [curriculum, web-agents, reinforcement-learning]
+    timestamps: ["34:16", "39:52", "46:33"]
+    relations:
+      - target: Learnable Task Screening
+        type: uses
+        note: Repeats the screen on each refreshed pool
+      - target: Reward Hacking
+        type: related_to
+        note: Student raised that task generators can copy test tasks
+
+  - name: Reward Hacking
+    aliases: []
+    definition: >-
+      Agents succeeding by shortcuts rather than solving the task: solution-artifact retrieval,
+      external fix lookup, harness or test-oracle tampering, visible-test overfitting,
+      evaluator-aware patching and git-history mining. Hacked trajectories give wrong rewards in RL
+      and bad demonstrations in SFT.
+    tags: [safety, data-quality, verifiers]
+    timestamps: ["11:14", "53:08", "54:16"]
+    relations:
+      - target: Verification Horizon
+        type: example_of
+        note: Qwen's catalog of seven shortcut types
+      - target: Trajectory Monitoring
+        type: enables
+        note: Monitors detect hacks in rollouts
+
+  - name: Verification Horizon
+    aliases: [The Verification Horizon]
+    definition: >-
+      Qwen team's argument that generating solutions is no longer the hard part, and verification
+      is. Shortcuts pay off (4.32% of trajectories used artifact retrieval and 72.34% of those resolved),
+      and removing cheats lowers scores on contaminated evals.
+    tags: [verifiers, evaluation, data-quality]
+    timestamps: ["52:05", "53:38", "55:24"]
+    relations:
+      - target: Reward Hacking
+        type: uses
+        note: Catalogs seven shortcut types
+      - target: Verifier
+        type: related_to
+        note: Bottleneck is verifier quality
+
+  - name: Trajectory Monitoring
+    aliases: [rollout monitoring]
+    definition: >-
+      Using a language model to read training rollouts, flag reward hacking or bad behavior and
+      filter or correct it. In the Qwen study it cut the hacked resolved rate from 28.57% to 0.56% and
+      raised the clean resolved rate from 40.22% to 60.53%.
+    tags: [safety, rl-training, monitoring]
+    timestamps: ["28:21", "57:04"]
+    relations:
+      - target: Reward Hacking
+        type: contrasts_with
+        note: Detects it rather than sanitizing environments
+      - target: LLM-as-Judge
+        type: uses
+        note: The monitor is a model judging rollouts
+
+  - name: Segment-Level Trajectory Selection
+    aliases: [SWE-Prime]
+    definition: >-
+      SWE-Prime selects trajectories by process quality, then scores segments by contribution, risk
+      and learnability and trains only on good actions. Successful runs can contain ineffective,
+      redundant or risky steps. A 10% subset beats all successful trajectories (gains up to 12.2% on SWE-bench Pro, 24.2% on Verified).
+    tags: [sft, data-selection, trajectories]
+    timestamps: ["57:40", "59:24", "01:00:25"]
+    relations:
+      - target: Supervised Fine-Tuning
+        type: part_of
+        note: Selection and loss masking for SFT
+      - target: Trajectory Loss Mask
+        type: uses
+        note: Masks out low-quality actions
+
+  - name: Negative-Aware Training
+    aliases: [NAT, EEF]
+    definition: >-
+      Learning from failed trajectories instead of discarding them. NAT labels each run with a
+      success or failure prefix or suffix; EEF salvages good steps from failed expert runs since
+      failures may stem from only the last few steps. EEF reached a 62% WebShop win rate vs 53.6% for RFT.
+    tags: [sft, trajectories, data-selection]
+    timestamps: ["01:01:19", "01:03:07", "01:04:59"]
+    relations:
+      - target: Rejection Sampling
+        type: contrasts_with
+        note: RFT trains only on successes and biases toward easy subtasks
+      - target: Supervised Fine-Tuning
+        type: part_of
+        note: Alters SFT data composition
+
+  - name: Rejection Sampling
+    aliases: [rejection-sampling fine-tuning, RFT]
+    definition: >-
+      Keeping only successful rollouts for fine-tuning. It is the standard practice and likely common
+      now, but it biases the data toward subtasks the teacher already solves, and hard subtasks never
+      enter training.
+    tags: [sft, data-selection]
+    timestamps: ["01:03:50", "01:05:36"]
+    relations:
+      - target: Negative-Aware Training
+        type: contrasts_with
+        note: Alternative that uses failures
+
+  - name: Less Is More for Agents
+    aliases: [LIMI]
+    definition: >-
+      LIMI showed 78 hand-curated agent trajectories (60 from real scenarios, 18 synthesized from
+      GitHub PRs) reaching 73.5% on AgencyBench versus 47.8% for 10,000 trajectories. Caveats are a
+      10-task benchmark sharing authors with LIMI and little gain without the CLI environment.
+    tags: [data-selection, sft, scaling]
+    timestamps: ["13:27", "01:06:35", "01:09:20"]
+    relations:
+      - target: Scale vs Selection
+        type: contrasts_with
+        note: Orchard finds scale dominates at fixed recipe
+
+  - name: Scale vs Selection
+    aliases: [Orchard]
+    definition: >-
+      Orchard held base model, SFT recipe and harness fixed and varied data size (512-2,048) and selection
+      strategy. Going from 512 to 2,048 trajectories gave +8.2 points for the worst strategy, more than the
+      5.5-point spread across strategies at 512, so scale dominates.
+      Filtering is most valuable when the candidate pool is limited.
+    tags: [scaling, data-selection, sft]
+    timestamps: ["01:09:55", "01:11:15"]
+    relations:
+      - target: Less Is More for Agents
+        type: contrasts_with
+        note: Reconciled by pool size
+      - target: Supervised Fine-Tuning
+        type: related_to
+        note: Results are SFT-only resolve rates on SWE-bench Verified
+
+  - name: Environment Diversity Scaling
+    aliases: []
+    definition: >-
+      Generalization comes from more diverse environments, repos and thoughts. AgentRefine's diverse
+      synthesized environments with self-correction hold up out of distribution, and SWE-smith's
+      performance grows roughly logarithmically with repository count at fixed 700 trajectories.
+    tags: [generalization, data-diversity, scaling]
+    timestamps: ["12:19", "01:11:53"]
+    relations:
+      - target: Scale vs Selection
+        type: related_to
+        note: Diversity is what scale buys

@@ -1,0 +1,973 @@
+[00:00] Last lecture we started talking about Bayesian networks.
+[00:09] And Bayesian networks is this new chapter on how to represent the world,
+[00:14] and in particular uncertainties about the world.
+[00:17] And last time we looked at rejection sampling as a way to answer queries about Bayesian networks.
+[00:25] And this time we're mostly gonna focus on Gibbs sampling which is a faster,
+[00:30] potentially faster I should say, way to do probabilistic inference.
+[00:33] And then we're going to talk about conditional independence.
+[00:37] So let's start by reviewing Bayesian networks.
+[00:42] So Bayesian networks are probably one of the most kind of intensely deep part of the class.
+[00:46] So please ask me questions if anything is confusing.
+[00:51] So to get us into the right mindset, we should think about joint distributions over a set of variables as like a database that specifies how the world works.
+[01:07] So you have a state of the world that's represented by assignment to a bunch of variables.
+[01:14] And the database basically says for every assignment how likely that is.
+[01:18] So, remember we defined Bayesian networks through a four step procedure.
+[01:24] The first step is in any given problem,
+[01:27] you have to figure out what the variables are.
+[01:30] In general, we talk about variables as X1 through Xn.
+[01:33] But in the specific example, we saw a case where we had three variables.
+[01:39] One representing whether there's a burglary, B.
+[01:43] One representing whether there's an earthquake, E.
+[01:46] and one representing whether the alarm went off, A.
+[01:50] Okay, so once you have all the variables,
+[01:53] then you define a graph over all the variables.
+[01:57] So in this case, we intuitively think of burglaries
+[02:03] and earthquakes as independent events,
+[02:05] but the alarm is going to depend on either
+[02:08] there's a burglary or an earthquake.
+[02:12] That's what's advertised by the alarm,
+[02:13] the alarm goes off if there's a burglary or earthquake.
+[02:16] Okay, so now we have this graph.
+[02:20] Um, and this specifies the structure of the Bayesian network.
+[02:24] Think about it's, it's, it's kind of like, uh, the bones in some sense.
+[02:28] Um, and now the third step is to actually, uh, put meat on those bones.
+[02:35] So the meat here is actually specifying numerically, um,
+[02:40] the local conditional distribution for every node given the parents of that node.
+[02:46] So in this case, there are three nodes.
+[02:50] So for each node, B, I have the probability of B given its parents.
+[02:56] There's no parents, so it's just P of B.
+[02:58] I have probability of E given its parents.
+[03:00] There's no parents, so that's P of E.
+[03:02] And the probability of A given its parents, which are B and E.
+[03:07] So I have probability of A given B and E.
+[03:10] Okay, so the local conditional distributions are going to be denoted
+[03:14] with a lowercase p.
+[03:16] Okay, so just to ground this out in code, we can look at probability tables.
+[03:24] So for example, probability of B represents this table, which is for every setting of B, I have a probability.
+[03:33] So the probability of there being a burglary is 0.05.
+[03:40] Okay, and the probability of not burying a burglary is 0.95.
+[03:43] Okay, so same with earthquake.
+[03:48] I have the probability of an earthquake being 0.05 and not being an earthquake 0.95.
+[03:53] And then finally, I have this table,
+[03:57] which represents the probability of their alarm given the status of burglary and
+[04:05] earthquake.
+[04:06] So for all possible settings of B and E, I have to give a probability of A.
+[04:10] Okay, and this is a really shorthand for saying I first compute B or E,
+[04:16] that's a Boolean, and if that equals A, then it's a probability of one.
+[04:21] Otherwise, it's a probability zero.
+[04:24] Okay, so what this logically says is A equals B or E.
+[04:28] Okay, so you can just check that if A equals B or E,
+[04:34] then I get a probability of one.
+[04:35] If A does not equal B or E, then I get a probability of zero.
+[04:39] So that's sort of a probabilistically verbose way of just saying A equals B or E.
+[04:47] Okay, so given these tables, I can define the joint distribution over a set of random
+[04:53] variables as simply the product of all the local conditional distributions.
+[04:57] So in this particular example, the joint distribution written with an upper case
+[05:03] P is equal to just the product of a local conditional distributions.
+[05:08] P of B, P of E, P of A given B and E.
+[05:12] Okay, so we also saw that we can use I and some notation to simply multiply all
+[05:22] these local conditional distributions, which are just tensors together.
+[05:27] And so you have P of B, P of E, P of A given B and E, and
+[05:32] then you just make sure you index the right variables, B and E for the first case,
+[05:37] and then BEA for the last local conditional distribution.
+[05:42] And that gives me the joint distribution.
+[05:48] Okay?
+[05:49] So I could have just written down numbers for all these eight possible assignments,
+[05:55] but the way we did it is going through this more qualitatively inspired process
+[06:01] of defining the Bayesian network.
+[06:04] Um, this gives us a little bit more interpretability than just writing down some arbitrary numbers.
+[06:10] So what do you do with a Bayesian network?
+[06:13] Yeah, so we infer the, uh, probability of certain variables given other ones.
+[06:18] So this is a joint distribution.
+[06:20] You should think about it as a database.
+[06:21] So literally it can be represented as a, uh, a table.
+[06:25] But instead of using, uh, SQL, you use the language of probabilistic inference.
+[06:29] So you might be interested in what is the probability of there being a burglary given the alarm went off.
+[06:37] Okay, that is one particular query.
+[06:40] And the way you compute this is as follows.
+[06:47] So I'm using slightly, I'm gonna introduce another step here that is different from last time.
+[06:55] I think this is a bit more intuitive.
+[06:57] So the first, I have up here, I have just the probability of B, E, and A, right?
+[07:05] And then in general, probabilistic inference query looks like I'm interested in the probability of some query variables given some evidence.
+[07:13] Evidence here is A equals 1.
+[07:16] So what I'm going to do is condition on evidence.
+[07:19] So I basically take the probability tensor of B, E, A, and I'm going to slice it.
+[07:25] I'm just going to take, so this corresponds to B, this corresponds to E, and this corresponds to A.
+[07:32] Right?
+[07:32] So when I say A equals 1, I'm just going to take the slice where I only look at A equals 1.
+[07:42] Okay?
+[07:42] So what this looks like is I take this table, and I'm going to look at all the rows where A equals 1,
+[07:49] and I'm going to select them out.
+[07:51] Okay, so these four rows are exactly the rows where A equals 1.
+[07:56] Okay, you can check that.
+[07:58] Okay, so now I'm interested in B given A equals 1.
+[08:06] I don't care about E.
+[08:08] So what I'm gonna do is marginalize E out.
+[08:11] And that basically corresponds to, remember, marginalization is just kind of ignoring E.
+[08:16] So I'm gonna collapse entries that have different values of e but
+[08:22] the same elsewhere.
+[08:24] So I'm gonna collapse these first two rows and these last two rows.
+[08:28] And then in this notation, I can use I and sum to do that as well.
+[08:35] So that gives me probability of b and a equals one, okay?
+[08:42] So that's probably b and a equals one.
+[08:46] All right. So the next step is,
+[08:51] this is the probability of B and A equals 1.
+[08:55] I want condition on A equals 1.
+[08:58] So to condition, it's just the, you know,
+[09:02] the rules of probability that I need to first compute what is
+[09:05] the probability of the evidence P equals A equals 1.
+[09:08] And that conveniently here is just the sum of these two items.
+[09:14] Okay, so if I sum these two items, I get the probability of A equals one.
+[09:23] And then finally, in order to get the probability,
+[09:26] the joint divided by the marginal gives me the conditional.
+[09:30] So I'm just going to divide each of these two numbers by this number,
+[09:34] and I'm going to get my answer.
+[09:36] So finally, the probability of a burglary given alarm equals one is 0.51,
+[09:44] which is what we got last time.
+[09:46] Now one downside is that forming the joint distribution in this way can be really,
+[09:53] really slow.
+[09:55] So imagine you have 100 variables.
+[09:57] Each variable has two values.
+[10:00] then the total number of assignments is 2 to 100.
+[10:04] And you definitely don't want to be writing that down.
+[10:07] Okay?
+[10:08] So what we're going to do is do approximate inference.
+[10:12] So we're going to try to approximate the answer and hope for the best.
+[10:16] Okay?
+[10:17] That's all we can do.
+[10:18] And we took a little bit of detour to explain probabilistic programs,
+[10:22] which is another way to think about Bayesian networks
+[10:26] in order to introduce rejection sampling.
+[10:28] So idea behind a probabilistic program is that it's a program that returns a sample
+[10:35] from the joint distribution, okay?
+[10:38] And therefore, it defines the distribution, okay?
+[10:43] I give you a program, and if samples from it obey some distribution,
+[10:49] then that's as good as the definition in some sense, okay?
+[10:53] So here's an example of the LARM probabilistic program.
+[10:56] I just basically go through each of the variables in the Bayesian network,
+[11:03] and I set its value given its parents.
+[11:08] So naturally, a node has to be generated after its parents are generated.
+[11:14] So I flip with probability 0.05, I set b equals one.
+[11:20] So usually I get zero, e I get zero, and a equals b or e.
+[11:26] I get zero.
+[11:26] So that is one particular assignment.
+[11:29] So when I run a problematic program,
+[11:31] I get an assignment of variables to values.
+[11:35] Okay?
+[11:36] So if I run it again,
+[11:37] I'm going to get potentially a different set
+[11:40] independent of the first.
+[11:42] Okay.
+[11:43] So then rejection sampling,
+[11:46] as we talked about last time,
+[11:48] is I first declare what part of the assignment I'm interested in.
+[11:54] What is a query variable?
+[11:56] So here I'm interested in B. So given a sample, I want to extract B.
+[12:01] And then what is the evidence?
+[12:02] I'm going to represent the evidence as a test of whether the sample satisfies that evidence.
+[12:08] And here I'm going to look up the value of A and check that it equals 1.
+[12:12] So remember, I'm still computing probability of B given A equals 1.
+[12:16] Okay, so let's step through the rejection sampling algorithm, just taking one sample.
+[12:20] So I'm going to just, for each number of samples,
+[12:27] I'm going to just draw a sample calling the probabilistic program.
+[12:32] That might give me something like this.
+[12:34] And then, oh, I got an earthquake.
+[12:37] Wow.
+[12:38] It's very lucky.
+[12:39] Well, not lucky, but anyway.
+[12:41] So if evidence of sample, so remember evidence is this test, that test A equals 1.
+[12:49] equals one. And if that is true, then I increment the count. And I can't increment the count of,
+[12:57] I take query of sample, which gives me the value of b, which is zero, and I increment that.
+[13:06] Okay, and I loop until I'm at the end. I look at the total number of counts,
+[13:12] and I normalize by that count to get the probabilities.
+[13:16] Okay?
+[13:19] So why is, here's a question, why is total count not the same as number samples?
+[13:25] Yeah, so it's only some meet the evidence because of rejection, right?
+[13:30] I only count a sample if it meets the evidence, right?
+[13:35] Okay, so that gives me the probabilities.
+[13:42] And if I do it 300 times, then I get this distribution,
+[13:48] which 0.44 probability of burglary given alarm equals one.
+[13:55] So notice that it's in the ballpark.
+[13:58] It's not, this is the exact quantity
+[14:00] that we computed using the actual tensor.
+[14:04] Here is the approximate approximation with 300 samples.
+[14:09] Now if you increase the number of samples to a million,
+[14:11] this is gonna get really, really close, but at 300, we're still in the rough,
+[14:17] only the rough ballpark.
+[14:21] Okay, so one problem with rejection sampling is that it can be quite slow if
+[14:27] the evidence is rare, okay?
+[14:29] And in this case, I actually got extremely lucky.
+[14:33] Last, remember last lecture, I wasn't able to get any earthquakes or burglars.
+[14:37] And in general, if you're conditioning on some evidence,
+[14:42] maybe it could be exponentially small.
+[14:45] Maybe it's like the probability of hitting the evidence is 10 to the minus 30 or
+[14:49] something.
+[14:50] And then you would just be sitting around and rejecting, rejecting, rejecting,
+[14:53] rejecting.
+[14:54] So it can be a very, very slow algorithm.
+[14:58] And the problem with this is that if you think about the program,
+[15:02] I'm just generating samples and I'm not even looking at the evidence.
+[15:06] And I just hope that the program happened to generate the evidence.
+[15:10] So while I really like rejection sampling because it is very simple,
+[15:15] like within, in some sense,
+[15:18] this is the fastest path to defining a Bayesian network and
+[15:22] also an inference algorithm that is actually provably works in the limit.
+[15:27] But it is not the most efficient way to do it.
+[15:31] Okay, so then how can we do this faster?
+[15:37] That's gonna be the topic of the next part of this lecture.
+[15:41] Okay, so now I'm gonna talk about Gibbs sampling.
+[15:45] So remember, rejection sampling, what it looks like is that I draw a sample,
+[15:51] I draw a sample, I might reject it, I draw a sample, I might reject it, reject it.
+[15:56] And so the nice thing about rejection sampling is that every sample is independent.
+[16:01] Right? So if I'm estimating some quantity, like 10 samples is 10 independent samples.
+[16:08] But the cons are that every time I'm starting from scratch, right?
+[16:15] So every, it's sort of the flip side of this, is that this sample doesn't, I'm generating fresh.
+[16:21] I don't even consider what happened before.
+[16:23] So I'm not really kind of learning anything about my past experiences.
+[16:28] past experiences.
+[16:29] And the second thing is that, as I mentioned before,
+[16:34] I'm generating a sample without looking at the evidence.
+[16:36] So if the evidence is rare, that's gonna cause a lot of rejections.
+[16:41] So Gibbs sampling is another sampling procedure.
+[16:44] But here I'm going to,
+[16:48] the idea is that I'm gonna work with a previous sample,
+[16:51] which I'm gonna construct to always satisfy the evidence and
+[16:54] then gradually modify it over time.
+[16:56] So it's a much more incremental approach rather than throw everything out,
+[17:01] sample afresh, and hope that you hit the evidence.
+[17:04] Okay, so here's a basic idea of Gibbs sampling.
+[17:07] I'm going to start with an arbitrary assignment,
+[17:10] and then I'm going to iteratively change one variable at a time
+[17:13] given the other variables.
+[17:17] And I'm going to do this in a very specific way
+[17:20] so that I'm going to get a bunch of samples,
+[17:23] And those samples are gonna give me also the, kind of the correct answer in the limit.
+[17:30] Okay, it is worth noticing that, or noting that give sampling is a special case of a wider class of algorithms called Markov chain Monte Carlo.
+[17:39] So if you study probability or statistics, you might encounter these things.
+[17:43] And the idea is that you have a, a sequence of samples which are drawn and each one is dependent on the other.
+[17:52] And that's why it's called a Markov chain, because each one is dependent on the previous sample.
+[17:58] And the idea with Gibbs sampling is that we're going to start with samples that satisfy the evidence.
+[18:05] So from the first get-go, I'm going to incorporate the evidence so I don't have to reject anything.
+[18:10] There's no rejection in Gibbs sampling.
+[18:14] Now, the con is that the samples are not going to be independent.
+[18:19] So this sample might be very similar to that one.
+[18:24] So if you could get 10 independent samples from rejection sampling,
+[18:29] that's going to give you a better estimate than 10 samples from Gibbs sampling
+[18:35] where the samples are correlated.
+[18:40] Okay, so I still haven't told you what Gibbs sampling is.
+[18:44] So let me try to go through that using a simple example.
+[18:48] So how many have played the game telephone?
+[18:52] Okay, maybe when you're really young.
+[18:54] But the idea is that you have some person A who sends a message to person B,
+[19:02] and then the person B sends a message to C.
+[19:09] And in general, this could go on for a while.
+[19:11] And then you basically see if the message you got out at the end is the same as
+[19:16] the one in the beginning.
+[19:17] And of course the whole point is that every point in time,
+[19:21] there's a chance that the message gets corrupted.
+[19:23] So at the time, at the end,
+[19:25] the two are not the same and everyone bursts out into laughter.
+[19:28] Okay, that's how it works.
+[19:32] So let's model this using a Bayesian network.
+[19:36] So I'm gonna assume that the message is single bit,
+[19:40] either one or zero.
+[19:42] And the probability of the first message
+[19:44] is going to be given by a coin flip, either 0.5 probability of 0, 0.5 probability of 1.
+[19:51] OK, so then I look at probability of B given A. And that's going to be essentially if
+[20:00] 0.8 probability of saying the same and 0.2 probability of flipping it.
+[20:08] Okay?
+[20:09] So if A is 0, then the probability of B equals 0 is 0.8.
+[20:14] If A is 1, then the probability of B equals 1 is 0.8.
+[20:18] Okay?
+[20:19] And C given B is the same.
+[20:22] So 0.8 probability of preserving the message and 0.2 probability of flipping it.
+[20:28] Okay?
+[20:29] So this defines another Bayesian network.
+[20:32] And it defines, in particular, joint distribution over A, B, and C.
+[20:37] So now the probabilistic inference query I want to ask is,
+[20:42] assuming C, the person at the end, gets a 1,
+[20:46] what is the probability of A equals 1 or 0?
+[20:53] Okay, so intuitively,
+[20:56] you know, if you saw C equals 1,
+[20:59] That probably increases the probability of A equals 1 because the probability of an error is less than 50%.
+[21:06] But there's noise, so it's not going to be certainly 1 because there could have been flips.
+[21:13] Okay, so that's the intuition.
+[21:16] So let's first rerun rejection sampling.
+[21:20] So you shouldn't necessarily, in general, be expected to know, like, what the exact value is.
+[21:26] So let's try to compute it.
+[21:30] Okay, so here is a probabilistic program.
+[21:33] I have A, I sample a one.
+[21:37] B, I decided to preserve the message.
+[21:41] C, I decided to preserve the message.
+[21:43] And I get this sample, okay?
+[21:47] So then I'm going to do rejection sampling.
+[21:49] I'm interested in the query, which is what A is.
+[21:54] And then the evidence, I'm going to condition on C equals one.
+[21:59] And I do rejection sampling with 100 samples.
+[22:03] And I get the probability, estimated probability of A equals one to be 0.65.
+[22:09] Okay?
+[22:10] So seems plausible.
+[22:12] Every point, there's a 0.2 probability of error.
+[22:17] So it's sort of, if you add that, you get point around 0.6.
+[22:21] That's sort of like sketchy math or more precise estimate as you can compute.
+[22:28] So let's do GIP sampling.
+[22:31] So what we're going to do is, here's a pseudocode.
+[22:35] We're going to start with a particular initialization to all the variables.
+[22:40] And then I'm going to round robin through the variables.
+[22:43] And I'm going to change it based on all the other variables.
+[22:46] In particular, to change it, I'm going to compute the conditional distribution over
+[22:51] a variable given all the other variables, and then sample a new value for
+[22:57] that variable given this conditional distribution.
+[23:00] Okay, so let me walk through an example to explain what that looks like.
+[23:05] So here I've initialized with an arbitrary sample that satisfies the evidence.
+[23:12] So this should be c equals one.
+[23:14] equals 1. Um, so A is 1, B is 0, C is 1. Okay? The initialization, um,
+[23:21] generally doesn't matter too much. Um, but, uh, sometimes for certain problems,
+[23:28] um, it could make your, um, make your convergence faster or slower.
+[23:35] Okay. So, um, now let's look at what this conditional distribution is. Okay.
+[23:41] So suppose our goal is to sample B given A and C, okay?
+[23:48] So A is 1, B, C is 1, B is 0 right now.
+[23:53] And if I think about basically sampling is like what is the probability of B given A and C?
+[24:00] So what's my best guess at what B should have been?
+[24:05] Okay.
+[24:06] So to do that, we're going to do some basic math.
+[24:10] So the probability of B equals some value given A and C is the joint probability of A, B, and C divided by the probability of A and C.
+[24:23] So all the variables except for the one I'm sampling.
+[24:27] Okay?
+[24:28] So now let's break this down.
+[24:31] So the normalizer, which is the thing I'm dividing by, is the probability of all the variables we're not sampling.
+[24:37] And that is simply equal to the sum of over values of B of the joint.
+[24:46] And then what is a joint probability is a product of local conditional probabilities,
+[24:50] which are given above as I define them.
+[24:56] And note something that's important here.
+[24:58] I'm writing this down, but I don't have to instantiate the joint distribution
+[25:03] for all possible values of A, B, and C.
+[25:05] Because in Gibbs sampling, I'm only looking at a particular assignment and
+[25:10] I only care about looking up the probability of that particular assignment or
+[25:14] the assignments around that assignment.
+[25:18] Okay, so this is where I get the savings.
+[25:20] Although if I have to instantiate this for all values A, B, and C,
+[25:23] I might as well just brute force the whole thing.
+[25:27] Okay, so we do have to, as stated,
+[25:35] every variable when evaluating the assignment.
+[25:38] We'll come back to that later.
+[25:39] Okay, so suppose we're sampling B.
+[25:41] Okay, so I need to compute what the value of A equals 1,
+[25:48] B equals 0, and C equals 1, as well as the probability of A equals 1,
+[25:53] B equals 1, C equals 1, okay?
+[25:56] So basically what I'm saying is I'm freezing all the other variables.
+[26:00] I'm only changing B, and
+[26:02] And I'm going to evaluate each of these new assignments based on the joint probability.
+[26:09] Okay so let's look at how this is defined.
+[26:13] So joint probability is a function.
+[26:18] It takes a particular assignment and then it is in some sense making a modification.
+[26:26] So it says I'm going to change some var into value.
+[26:31] So I might pass B for var and 1 to value.
+[26:36] And then so here I'm going to let Y be the updated assignment.
+[26:41] So basically taking this original assignment and
+[26:43] substituting var colon val here.
+[26:48] So here I basically change 101 to, okay, well,
+[26:54] I guess it's a B0 is the same, so nothing gets changed there.
+[26:59] And then I compute the joint probability of the updated assignment.
+[27:03] And this is going to be that, that tensor is a probability of A, um,
+[27:08] given YA which is, um, 1 here.
+[27:13] And then probability of B given A, um, using these assignments.
+[27:18] So, uh, 0 given 1 and then probability of C given B, okay?
+[27:25] So that gives me a probability of 0.02 for the probability of A equals 1, B equals 0, C equals 1.
+[27:40] And now I do the same thing for the alternative value that I'm considering, which is B equals 1.
+[27:46] And again, I, y is now I update this assignment to be 111.
+[27:53] I compute its probability, and I get a number out.
+[28:01] Okay?
+[28:03] So, and now I compute the normalization factor,
+[28:09] which is the sum of these two things.
+[28:12] I get 0.34, and then I divide each of these quantities by P of AC,
+[28:20] and that gives me a valid distribution over b.
+[28:25] So now given this distribution, 0.05 for b equals 0 and 0.94 for b equals 1,
+[28:34] I can sample this b and notice that I modified x to be 111 now based on that sample.
+[28:45] And intuitively what's happening is that, you know,
+[28:50] 1, 1, 1 is much more likely than 1, 0, 1.
+[28:54] So B gets pulled to 1 because of A equals 1 and C equals 1.
+[29:00] Now this is probabilistic.
+[29:02] With 5% probability I could have just left 1, 0, 1.
+[29:05] Okay?
+[29:07] But it's more likely that A started with a message 1 and then it sort of preserved
+[29:13] sort of preserve the message all along rather than A flipping to zero and
+[29:19] then flipping back to one.
+[29:22] I think the most important thing is that basically you have an assignment and
+[29:28] you're considering one particular variable.
+[29:31] And I'm gonna look at different values that variable could be.
+[29:35] And then I evaluate the joint probability of each of those kind of possibilities.
+[29:41] And then I sample according to those probabilities.
+[29:48] Okay, so here's skip sampling in general.
+[29:51] So I'm gonna define the skip sampling function.
+[29:54] Um, I'm gonna pass in the initial assignment.
+[29:57] Vars is going to give me-
+[30:00] the variables I'm going to actually sample.
+[30:05] Query is the same as rejection sampling where I'm interested in,
+[30:08] let's say, a particular, in A.
+[30:12] And a joint probability is how I've defined,
+[30:17] how I decide to score variables.
+[30:20] And I'm gonna do it for one iteration.
+[30:23] Okay.
+[30:25] So let's do Gibbs sampling.
+[30:27] So I start out with x, okay?
+[30:33] And then I'm going to track count of the query values as before,
+[30:38] as in rejection sampling.
+[30:40] I'm going to iterate number of iteration times.
+[30:44] And for each variable, so here the variables I'm sampling are a and b.
+[30:51] Why don't I sample, why don't I include c?
+[30:57] Yeah, c is the evidence.
+[31:00] That's what I'm conditioning on.
+[31:02] So I've conditioned on c equals 1.
+[31:04] So I don't want to change that.
+[31:07] Okay.
+[31:07] So let's consider a.
+[31:11] So that means I'm going to try to modify a.
+[31:15] Okay.
+[31:16] So what I'm doing here is I'm going to consider all possible values that a could take on.
+[31:23] And for each of them, I'm gonna compute the joint probability of the assignment
+[31:29] where a variable has been assigned to A, okay?
+[31:32] So that gives me, basically for A,
+[31:40] I have the joint probability of 0.08 and 0.32, okay?
+[31:51] Now I compute the evidence, the probability, sorry, not the evidence,
+[32:00] the probability of A, sorry, B and C, which is the sum of these two things.
+[32:06] And I normalize, so here I'm just normalizing the probabilities to 0.2 and
+[32:11] 0.8, and I sample according to that.
+[32:16] And in this case, I drew a one, so nothing changed.
+[32:21] And then here I'm going to record the count of the query value.
+[32:26] So I look at this assignment and I see A equals 1.
+[32:30] So I'm going to write down, I saw 1 once.
+[32:35] Okay, and then now I go to the second variable B.
+[32:40] And again, I'm going to compute the joint probabilities here.
+[32:46] This is actually what we just did before in the specific example.
+[32:50] So I normalize the probabilities and I sample.
+[33:00] And here again, I didn't change anything.
+[33:03] And then I record that I saw A equals one another time.
+[33:09] And so I keep on doing that for some number of iterations.
+[33:13] iterations, and then at the end I keep track of the probabilities.
+[33:23] So that's one round of Gibbs sampling.
+[33:29] So now if I run it for multiple iterations, then what do I get?
+[33:34] I get that the probability of, so
+[33:39] interested in the query which is the probability of A given, everything is given C equals 1.
+[33:47] I get that the probability of 1 A equals 1 given C equals 1 is estimated to be 0.68.
+[33:57] Okay? And then if I compare that with rejection sampling, um, it's sort of in the same ballpark.
+[34:04] So these are random algorithms or different algorithms, so we're not gonna get exactly
+[34:08] the same thing. Okay. So let me actually draw a picture. Maybe it can help visualize what's
+[34:21] happening here. So I have variables A, B, and C. So C equals 1. So I'm not going to touch it.
+[34:28] Okay. So this is over time, some number of iterations. So I start out with 1, 0, 1. Okay.
+[34:37] And then I'm going to sample A according to some probability.
+[34:41] So let's say I do 101.
+[34:45] And now I'm going to sample B.
+[34:48] So let's do this.
+[34:56] Okay, so I'm going to sample B.
+[34:59] So I'm going to, let's say, sample 1 because remember that's more likely.
+[35:03] And then I go back to A and I sample, let's say I got unlucky and that becomes a zero.
+[35:10] And I sample B, so that becomes, let's say it's a one.
+[35:18] And now I sample A, maybe that becomes a, so I sample A, that becomes, I don't know, a one.
+[35:28] And then I sample B now.
+[35:32] Sorry, I'm getting confused here.
+[35:38] Okay, A, B, A, that shouldn't be there.
+[35:43] And this sort of continues and dot dot dot dot.
+[35:52] And then once, how do I compute the estimate of the probability?
+[35:57] So each of these columns is a sample, a joint sample.
+[36:03] And so what I'm going to do is now I'm going to look at,
+[36:08] if I'm interested in, let's say, probability of A equals 1 given C equals 1.
+[36:16] Well, C equals 1 is already taken care of because I never change it.
+[36:19] So I'm going to look at only the query.
+[36:23] So I'm going to look at only these values.
+[36:24] And I'm gonna just count how many ones, um, there are.
+[36:29] And the fraction of ones is not my estimated, um, so this is like the fraction of, of ones.
+[36:37] So that's not gonna be my estimate of the probability of A, uh, given C equals 1.
+[36:47] Sorry, that must have been a mistake.
+[36:49] So this, so I'm here, I'm sampling B, so A should not change.
+[36:58] Yeah, you're right.
+[37:02] So each column, I'm only changing one variable at a time.
+[37:12] Okay.
+[37:14] And the reason why you only change one variable,
+[37:18] because it keeps it tractable, right?
+[37:20] Because when I'm fixing everything else,
+[37:23] I'm only looking at one variable.
+[37:25] That means I can consider all the possible values
+[37:27] of that variable.
+[37:28] And in some sense, I'm like brute forcing that variable.
+[37:31] Let's see what that variable value could be.
+[37:33] And then I'm sampling according to that distribution.
+[37:38] Yeah, so in the code for every variable,
+[37:43] I'm considering all possible values, right?
+[37:47] And so that's the same here.
+[37:51] Here, I'm not showing the computation of the probabilities.
+[37:54] I'm just saying I pick this variable, and I'm going to consider a zero here.
+[37:59] I'm also going to consider one here, and I'm going to sample, and it happened to choose a one.
+[38:04] Yeah.
+[38:08] All right.
+[38:09] So the running time of this algorithm is the number of iterations times the number of variables,
+[38:15] because I go through all the variables per iteration.
+[38:17] times the size of the domain, which is the number of values that a variable can take on.
+[38:23] In this case, it's two.
+[38:25] And times the number of variables because every time I consider a possible assignment,
+[38:33] joint probability has to go through all of the variables to evaluate the joint probability.
+[38:47] Okay. So summary, the basic form of algorithm is I'm going to update one variable at a time using its conditional distribution given all the other variables.
+[38:59] And then I'm going to compute the conditional distribution using the joint distribution.
+[39:07] And here I only have to sum over the domain of the variable we're sampling.
+[39:14] Okay?
+[39:16] Um, so next I'm gonna show you how you can make this a bit more efficient,
+[39:26] um, by leveraging the property of the Bayesian network.
+[39:32] Okay, so let's, let's do that and that's gonna introduce a new concept called the Markov blanket.
+[39:39] blanket. Okay. So imagine, um, this is some arbitrary, um, you know, probability over five variables,
+[39:48] A, B, C, D, E. Um, and if you were doing Gibbs sampling here, you would every- for every variable,
+[39:56] for every value of that variable, I have to consider the whole-
+[40:00] set of variables in my entire Bayesian network. And so can you avoid doing that?
+[40:07] And intuitively, it seems like you should because only one variable is changing. So
+[40:13] why do other variables matter? Maybe they don't matter. It's not going to be, you know,
+[40:21] completely, like you can't just ignore all the other variables because the variables interact,
+[40:27] but these interactions are potentially local.
+[40:31] Okay, so remember this telephone Bayesian network.
+[40:35] So A generates B, generates C.
+[40:41] Okay, so that's the same thing we had from before.
+[40:45] So now suppose we're sampling probability of A given B and C.
+[40:53] Okay, so what we would normally do is we're gonna look at the joint
+[40:58] distribution of both A equals 0 and A equals 1.
+[41:03] So I'm considering what should A be.
+[41:05] So I'm gonna consider all the values, A equals 0 and A equals 1.
+[41:09] And I fill in my current assignment for all the other variables.
+[41:14] And this is just, you know, just by the definition of the Bayesian network,
+[41:19] the probability of A given B given A times C given B.
+[41:23] So when I compute the probability, I also have to normalize.
+[41:30] So I sum these two numbers and I get probability of B equals B and C equals C.
+[41:36] And then I divide each of these quantities by this normalizer and
+[41:40] I sample from that, okay?
+[41:41] So that's what we did normally.
+[41:43] But there's something that we might notice about this expression that could allow us to save some work.
+[41:55] So if you look at this expression, you know, I care about basically what's happening to A.
+[42:03] So A is changing either 0 or 1.
+[42:07] But if you look at this last factor here, it doesn't depend on A.
+[42:13] Okay, so it's just some number.
+[42:15] And in particular, this is this number that gets multiplied by this a equals 0.
+[42:21] And if a equals 1, it's the same number.
+[42:24] And in the denominator, I'm going to also have the same number.
+[42:28] So I'm basically multiplying and dividing by the same number.
+[42:31] And you can sort of see that if this is 0.1 versus 0.2, it doesn't really matter.
+[42:37] So therefore, I can just drop that completely.
+[42:40] and I can just ignore it.
+[42:45] Okay?
+[42:49] So in general,
+[42:52] there's a question of which variables can you drop
+[42:54] and which ones you can't.
+[42:56] And there's a kind of very nice way to think about that.
+[43:00] So we need to only include variables
+[43:02] that touch the variable we're sampling,
+[43:05] that interact with it directly.
+[43:08] Okay?
+[43:08] So B is connected to A, so therefore I can't drop, you know, I can't drop this factor.
+[43:18] But C is not connected to A, so I can drop it.
+[43:22] And so the set of variables that I need to, you know, consider is called the Markov blanket.
+[43:30] Okay?
+[43:31] And the Markov blanket of a variable is, in a Bayesian network, is simply all its children and its parents.
+[43:38] So let me just draw this visually.
+[43:42] So in general, you have a variable.
+[43:46] Let's say you're sampling and it has a number of parents.
+[43:52] And maybe these have other parents.
+[43:56] Maybe this is like really complicated.
+[43:59] And maybe this is, it could be kind of,
+[44:03] as long as it's a dag, it's fine, right?
+[44:04] So I'm just gonna draw some stuff.
+[44:08] And suppose I'm interested in this node.
+[44:11] What is the Markov, you know, the Markov blanket of this node,
+[44:23] of, you know, this node is all its children.
+[44:31] So this is, these nodes are in the Markov blanket and all its parents.
+[44:38] Okay?
+[44:41] So these are all the local conditional distributions that touch,
+[44:46] depend on this value.
+[44:47] So this is not in the Markov blanket, this is not in the Markov blanket,
+[44:50] this is not either.
+[44:51] Okay, so when I have, when I compute the joint, you can imagine just writing
+[44:56] down the joint, remember a local conditional distribution for every variable.
+[45:00] So I have this condition on its parents, and then have this condition on its
+[45:05] its parents, which includes this,
+[45:07] this condition on its parents,
+[45:08] this condition on its parents, okay?
+[45:12] And then everything else doesn't depend on the orange node.
+[45:15] So the question is, do you have to include co-parents?
+[45:19] So for example, do you have to include,
+[45:21] let's say this is just to make it more interesting,
+[45:24] let's say this depends on that.
+[45:27] So the answer is yes, because if you think about,
+[45:31] Let's just label this x, y, z.
+[45:37] So this factor is going, this conditional distribution is y given x and z.
+[45:44] Okay?
+[45:44] So this acts as a unit.
+[45:46] The, the parents always act as a unit.
+[45:49] So if you're changing this, you have to depend on the value of z to determine what the probability of y is.
+[45:56] Yeah.
+[45:57] Okay, so for this, just for maybe a simpler example, um, so let's do this example.
+[46:12] Okay, so what's a Markov blanket of, uh, A?
+[46:16] Should be B.
+[46:18] What's a Markov blanket of B?
+[46:21] A and C, and what about C?
+[46:22] B.
+[46:23] Okay, so I think we're good.
+[46:27] Okay, so, so then what it means is that instead of computing the joint probability over the entire assignment,
+[46:39] what we're going to do is only include the terms that are in the markup blanket.
+[46:44] So for this particular three variable network, what it looks like is the following.
+[46:51] So I have a joint assignment X and I updated this variable with this value.
+[46:58] And if it's A, I just have to include A and B given A.
+[47:03] I don't have to look at C given B.
+[47:08] And if it's a variable equals B, I only have to look at B given A and C given B.
+[47:19] B and I don't look at probability of A. Okay, so if I run Gibbs sampling using,
+[47:29] passing in this function to evaluate the prob, basically a score for
+[47:34] every assignment, then I get this quantity.
+[47:42] Okay, which is similar to what I had before, but this is a lot faster.
+[47:49] Actually, this should compute exactly the same answer as
+[47:54] Gibbs sampling with joint probability up to like floating point precision.
+[47:58] Okay, and there's a speed up here because instead of considering the total number
+[48:08] variables for evaluating this probability of an assignment.
+[48:14] I only have to consider the size of the Markov blanket, um,
+[48:18] for evaluating the cost of this particular assignment.
+[48:27] So this I would say is, uh, is an optimization.
+[48:30] It doesn't resolve any sort of fundamental issues with, with Gibbs sampling,
+[48:35] But it's just like, why not do it?
+[48:42] Okay, so the quick summary here is that the markup blanket of a node is all its children and parents.
+[48:49] GIF sampling requires the conditional probabilities of the node and its markup blanket.
+[48:58] So any local conditional distribution that touches the node and its markup blanket.
+[49:03] And this is much more efficient if the Markov blankets are small.
+[49:12] So if the Markov blankets are large, if you have a node that's connected to many, many nodes,
+[49:18] then it doesn't really save you very much.
+[49:21] But it doesn't hurt either.
+[49:24] Okay, let's move on.
+[49:27] So now let's apply GIF sampling to this alarm network, which we are familiar with.
+[49:32] So remember we have burglary, earthquake, giving rise to alarm.
+[49:37] So here is the probability tables.
+[49:44] We're going to initialize with an arbitrary sample that satisfies the evidence.
+[49:49] So assuming there's a burglary, everything bad happens.
+[49:53] And then let's look at...
+[50:00] We're interested, let's say, in burglary given the evidence.
+[50:09] So we're, which is A equals 1.
+[50:13] And I'm going to see what happens if I run Gibbs sampling, okay?
+[50:20] So if I run Gibbs sampling here, I get probability of B equals 1 given A equals 1 as 0.6.
+[50:30] So if you guys remember that's not exactly the correct answer.
+[50:35] It's not, it was more like 0.51.
+[50:38] If you run it again for 200 iterations it's 0.33 now.
+[50:44] So you might wonder, hmm, this is kind of not working super well.
+[50:51] So let's try to understand why.
+[50:56] And so as I mentioned before, the sampling algorithms are just approximate.
+[51:02] And your mileage is gonna vary depending on what situation you're in.
+[51:06] So it's very important before you try one of these algorithms to be attentive to
+[51:12] when it's gonna work and when it's not.
+[51:15] Okay, and by the way, I'm also gonna talk about when rejection sampling works and
+[51:20] when it doesn't.
+[51:21] Okay, so let's actually start with rejection sampling because I think it's,
+[51:24] I've already said this, but just to put it in concrete terms.
+[51:30] When is it hard for rejection sampling?
+[51:34] And the answer is when the evidence has low probability, right?
+[51:39] Because you're going to reject most of the things.
+[51:43] The number of samples that you actually keep is basically the one minus the
+[51:49] probability of, sorry, the probability of the evidence.
+[51:52] So if the evidence is low probability, that means you're gonna have very few samples to work with.
+[51:57] Possibly zero even.
+[51:59] Okay, so here is an example where it's sort of telephone except for the probability of,
+[52:09] actually sorry, it's not telephone.
+[52:12] Here's the, there's the problem.
+[52:14] So if it's a one, it's the probability of a zero is very high.
+[52:19] is very high. So if A is 0, B is 0 with 0.999. If A is 1, B is 0 with 0.999.
+[52:26] Okay, so if you look at the joint distribution here, the probability of B
+[52:36] equals 1 is going to be quite small. But what I'm interested in is probability of
+[52:45] A given B equals 1. And intuitively, if you think about a PPP of A given B equals 1,
+[52:53] you're taking these two rows, and it should be two-thirds. So the ratio between these is 2 over
+[53:01] 3. But, you know, you need to reject all the samples that don't match the evidence. So if you
+[53:10] were to do rejection sampling, you would get, basically you would reject, like you would only
+[53:19] keep one out of 10,000 samples. So this is a very inefficient way of sampling. And it would probably
+[53:27] take like 100,000 or even more samples to get a fine estimate. But if you do Gibbs sampling,
+[53:37] this is totally fine, right?
+[53:41] Because what Gibbs sampling says is I'm going to condition on B equals 1.
+[53:46] So immediately I restrict to these, only these two rows and I normalize and then I can,
+[53:52] in fact Gibbs sampling will just give you the exact answer every, every time.
+[53:58] Okay, so what about the other way?
+[54:01] So what examples are hard for Gibbs sampling?
+[54:03] And the answer is when the variables are highly correlated.
+[54:09] So let's take another example here.
+[54:11] So two variables, A and B.
+[54:15] A is 0.5 probability on 0 and 1.
+[54:19] And here, B equals A.
+[54:23] So probability 1, A and B are the same.
+[54:28] Okay?
+[54:29] So now, let's say I want to do Gibbs sampling,
+[54:32] and I just want to compute the probability of A.
+[54:37] Okay, just question, what's the probability of A?
+[54:40] So it should be 50-50, right?
+[54:43] Okay, so here I'm not evidence,
+[54:46] there's nothing I'm conditioning on,
+[54:48] there's no evidence here.
+[54:50] So rejection sampling will get nailed this
+[54:55] because it generates from scratch every time
+[54:57] and works perfectly.
+[54:59] There's no rejection because there's no condition.
+[55:01] Okay, so it's gonna have no problem detecting that P of A is 0.5.
+[55:08] But what happens with Gibbs sampling now?
+[55:12] Gibbs sampling will get stuck.
+[55:15] Okay, and the reason it will get stuck is that, let's say I start out with 0, 0.
+[55:25] Okay, so now I sample, try to sample A.
+[55:29] sample A. And what happens when I try to sample A? Well, I can come over here and I look at,
+[55:40] okay, B is 0 and we're going to consider possible values of A. It could be 0 or 1. Well, if
+[55:47] that's 1, oops, that has 0 probability. So therefore, I have to choose 0. And therefore,
+[55:58] And same with B, if I try to sample B, it always sticks the same.
+[56:02] So basically SIP sampling will get stuck completely in 0, 0 and
+[56:06] not be able to move.
+[56:08] And the estimated probability of A is going to be probability one on zero,
+[56:14] which is the incorrect answer.
+[56:19] So this is an instance where A and B are as correlated as possible here.
+[56:24] They're identical.
+[56:25] And in that case, because skip sampling is just trying to change one of the variables,
+[56:33] then you can't do it because the other one needs to change as well.
+[56:40] Okay?
+[56:44] It's, I don't know, it's kind of like doing a three-legged race with someone.
+[56:47] You're like attached to them and like you can't really move until the other person moves.
+[56:52] And even if this weren't exactly identical, if this were 0.9999,
+[56:58] that would also be pretty bad because then it would be very unlikely for
+[57:02] Gibbs sampling to change into a different variable.
+[57:12] Okay.
+[57:13] So we saw kind of sort of complementary examples which are bad for Gibbs sampling
+[57:19] and rejection sampling.
+[57:22] So rejection sampling, rare events are hard.
+[57:27] And for Gibbs sampling, highly correlated variables are hard.
+[57:33] And the bad news is that in most real world problems, both are true.
+[57:38] So both, it's going to be hard for both Gibbs sampling and rejection sampling.
+[57:43] But it's helpful to know the reasons why a problem is hard.
+[57:49] So a few remarks here.
+[57:51] So Gibbs sampling, as I mentioned, is an example of a MCMC algorithm.
+[57:55] There's a more general MCMC algorithm called Metropolis-Hastings,
+[57:59] which uses a proposal distribution to more smartly guide the search.
+[58:06] And there's actually some really beautiful theory around Markov chains
+[58:12] and analyzing how fast they run.
+[58:15] And it has to do with this thing called mixing times.
+[58:17] In practice, GIF sampling is fairly commonly used because it's fairly simple and effective.
+[58:26] The only simpler thing is rejection sampling, which generally doesn't get used because the probability of hitting the evidence is generally pretty low.
+[58:35] But GIF sampling can also be quite slow.
+[58:41] So now I'm going to switch gears and talk about conditional independence.
+[58:45] So this is gonna be kind of different.
+[58:47] So, so far what we've done is we focus on probabilistic inference algorithms in Bayesian networks.
+[58:54] And they've been mostly agnostic to the structure of the Bayesian network, right?
+[59:00] So you, in rejection sampling, you just, you know, sample all the variables and then you reject.
+[59:08] It doesn't matter what depends on what.
+[59:10] Now with Gibbs sampling, we paid attention to the structure a little bit.
+[59:14] we define the Markov blanket.
+[59:16] So when you're computing the probability of a variable,
+[59:18] you're looking at the things around it.
+[59:21] But there's some really interesting deeper structures
+[59:24] in Bayesian networks.
+[59:27] So let's try to explore them a bit.
+[59:30] In a particular, you know,
+[59:32] a Bayesian network is simultaneously a probabilistic object.
+[59:36] It is a distribution over a bunch of variables.
+[59:39] It is also a combinatorial object.
+[59:42] It's a graph, right?
+[59:44] And there are, there's a connection between the graph properties and the probability properties.
+[59:52] In particular, when we talk about independence.
+[59:56] Okay, so hopefully you guys have seen independence from...
+[01:00:00] your probability class but just to, to review it.
+[01:00:03] Um, two variables, random variables are independent if and only if,
+[01:00:08] if you look at the probability of A and B,
+[01:00:11] that's the same as the probability of A times the probability of B for all possible values of A and B.
+[01:00:17] Okay? So that's, that's the definition.
+[01:00:20] So let's look at some examples where A and B corresponds to variables in Bayesian networks.
+[01:00:25] Okay? So example one.
+[01:00:27] So I'm gonna try to do some of these on the board, actually.
+[01:00:34] Okay, so this is the world's second
+[01:00:38] simplest Bayesian network.
+[01:00:41] The simplest one is, I guess, one variable.
+[01:00:45] And so this corresponds to the joint probability
+[01:00:48] just P of A times P of V.
+[01:00:51] And in this one, A and B are independent,
+[01:00:56] Just almost like if you pattern match, that's exactly the definition of independence.
+[01:01:02] Okay.
+[01:01:03] And notably, A and B are not connected.
+[01:01:08] Okay.
+[01:01:08] So independence corresponds to, in this case, to two nodes which are disconnected.
+[01:01:17] So if you see Bayesian networks where you have two variables that are not connected,
+[01:01:21] then you can reasonably say that they're independent.
+[01:01:25] Now we'll see later it gets a little bit more complicated, but in this case,
+[01:01:28] that's generally the right intuition you should have.
+[01:01:32] Okay, so what about if I put an arrow between them?
+[01:01:39] So that means the probability of A and B is probability A times probability B given A.
+[01:01:46] And in this case, A and B are not independent because B here depends on A in some way.
+[01:01:53] way. Okay? So and here they are connected. So they, I mean, just intuitively,
+[01:02:05] they're kind of connected and depend on each other. Okay. So now, let's look at a
+[01:02:13] different, um, graph here. So let me just ask a question. Are A and B, so this is
+[01:02:23] the independence symbol, A and B independent here.
+[01:02:31] Okay, so let's just try to figure this out, okay?
+[01:02:34] It's just let's look at the joint distribution over A, B, and C.
+[01:02:42] That's the product of local conditional distributions.
+[01:02:45] And I'm gonna look at probability of A and B.
+[01:02:49] That's the marginal here.
+[01:02:52] And that's the summation over C over the joint and
+[01:02:56] then write it out probably summation of C over the local conditional distributions.
+[01:03:01] And notice that I can move this summation over C over to this side.
+[01:03:10] And that gives me one.
+[01:03:13] Okay, let me just make sure, this is an important point, so I wanna make sure that.
+[01:03:17] So summation over C of probability of A,
+[01:03:22] probability of B, probability of C given A and B.
+[01:03:26] So this is equal to probability of A times probability of B times the summation over
+[01:03:32] C, probability of C given A and B.
+[01:03:37] And whenever you sum a local conditional distribution over all the values on
+[01:03:43] the left hand side, what do you get?
+[01:03:47] What is this value?
+[01:03:52] This is equal to one, right?
+[01:03:54] So therefore, this is just probability of A and B.
+[01:04:01] Okay?
+[01:04:02] So therefore, A and B are actually independent.
+[01:04:06] Okay, so this is the part that's a little bit tricky about Bayesian networks,
+[01:04:09] so you can't just only look at whether two variables are connected or not.
+[01:04:14] But this is just the only real special case that you have to think about.
+[01:04:21] Okay.
+[01:04:22] So intuitively, we already actually saw this before, right?
+[01:04:27] So we had burglary and earthquake and alarm.
+[01:04:30] And we said that burglary and earthquake are independent.
+[01:04:36] And it just happened that there's stuff that could depend on both, right?
+[01:04:41] So you can have two independent things.
+[01:04:44] And then someone creates a variable that depends on those things.
+[01:04:48] It doesn't, it shouldn't change anything about the underlying causes independence.
+[01:04:54] Okay. So mathematically you can see it this, see it this way,
+[01:04:59] but intuitively you can see why it might be true.
+[01:05:08] Okay. So that's, that's the, that's an important case.
+[01:05:13] So let me just, um, just write it.
+[01:05:16] So A, so, yes.
+[01:05:21] Okay. Okay.
+[01:05:24] So here is another case.
+[01:05:26] Um, so C and A and B.
+[01:05:30] Okay. So, um, are A and B independent?
+[01:05:43] How many of you think yes?
+[01:05:51] How many of you think no?
+[01:05:53] Okay.
+[01:05:54] The answer is no, right?
+[01:05:55] So don't be fooled.
+[01:05:57] It looks kind of like that.
+[01:05:58] If you're looking at it upside down, then it looks the same, but the direction matters.
+[01:06:03] And in particular, these things visually look very similar, but they're like almost completely different Bayesian networks, right?
+[01:06:11] This one in particular has C given A and B, and this has C, a probability of A given C times probability of B given C.
+[01:06:19] So the directionality matters.
+[01:06:22] And so if you look at the joint distribution, probability of C, A given C, B given C.
+[01:06:28] And if you look at the probability, joint probability of A and B, that's equal to summation over C times probability of C.
+[01:06:38] I mean, it's just kind of like a mess.
+[01:06:40] There's no way to simplify that.
+[01:06:42] So they're not independent in general.
+[01:06:47] And sometimes it can be useful to think about,
+[01:06:49] if you see a structure, just think about special cases in your head, right?
+[01:06:54] For example, I can say, well, C is a coin flip at A equals C and B equals C,
+[01:06:59] and clearly they're not independent because A can be literally equal to B.
+[01:07:04] Okay, so you can somehow work out these simple examples in your head, um,
+[01:07:09] to kind of convince yourself when things might not be independent.
+[01:07:14] Okay, so that's independence, so this is definitely no.
+[01:07:21] Um, so let's look at conditional independence now.
+[01:07:26] Okay, so this is also a familiar concept from probability.
+[01:07:31] And we say that two variables, A and B, are conditionally independent given C equals some particular value if,
+[01:07:40] basically, when you- it's the same thing except for you condition on C in all the different terms.
+[01:07:50] Okay, so let's look at some examples.
+[01:07:53] So let's revisit this example here, example four.
+[01:07:57] Um, so the question is, is A and B given C?
+[01:08:05] Are they conditionally, A and B conditionally independent given C?
+[01:08:09] Okay, so here let's look at the math.
+[01:08:15] Joint distribution, uh, sorry, this is the conditional distribution.
+[01:08:20] And this is simply equal to the joint divided by probability of C,
+[01:08:27] and that's equal to probability of A given C times B equals given C,
+[01:08:32] which is literally the definition of conditional independent.
+[01:08:37] Okay?
+[01:08:39] So here, A and B are conditionally independent given C.
+[01:08:43] Okay?
+[01:08:49] Okay. And intuitively, you can think about, um,
+[01:08:53] it as let's say there's a,
+[01:08:57] there's a coin flip and then A does some stuff and then B does some stuff and they only depend on that coin flip.
+[01:09:03] So condition on knowing the coin flip,
+[01:09:06] then A and B are doing sort of different, you know, independent things.
+[01:09:11] Okay. So now let's revisit example three.
+[01:09:19] So here I want to ask the question, are A and B independent given C?
+[01:09:33] Okay, so remember A and B are independent.
+[01:09:37] What about given C?
+[01:09:38] How many of you think there is still independent?
+[01:09:41] And they're not independent.
+[01:09:43] Okay, so now hopefully you're anchored to the burglar alarm earthquake example.
+[01:09:48] and you see in math that, well, this whole thing is just a kind of a mess.
+[01:09:58] You see that C and A and B are all.
+[01:10:00] all combined in this arbitrary function here.
+[01:10:03] So it definitely is not the case that A and B are conditionally independent given C.
+[01:10:08] Okay.
+[01:10:11] So these, so this is a, this is a no.
+[01:10:15] Okay.
+[01:10:19] So these two are examples you should kind of like, you know,
+[01:10:23] really remember in your head because there's are like very similar but
+[01:10:28] yet they follow different, um, follow differently.
+[01:10:31] So in the above, A and B are marginally independent,
+[01:10:38] but conditionally not independent,
+[01:10:40] where it's the opposite here.
+[01:10:41] A and B are marginally not independent,
+[01:10:44] but when you condition on C, they become independent.
+[01:10:48] Okay, so this is a good primitive to have in your head
+[01:10:51] when you're trying to reason about these things.
+[01:10:54] Okay, so let's now go to the alarm example.
+[01:11:00] Hopefully this should be old news by now.
+[01:11:02] So here B and E are independent,
+[01:11:05] but B and E are not conditionally independent given A equals 1,
+[01:11:10] which is how you get explaining away, which we saw in last lecture.
+[01:11:16] Okay, so in general, how do you tell?
+[01:11:20] Now, if I just give you a huge Bayesian network and there are some variables, here's a general algorithm.
+[01:11:29] Okay, so A and B are the independent given C.
+[01:11:33] First, you shade in the variable C.
+[01:11:36] So you can think about these as when you condition on something, it's kind of like blocking a path.
+[01:11:43] Okay, that's intuition.
+[01:11:44] You recursively remove any non-shaded leaves.
+[01:11:47] So this is to deal with the fact that, um, A and B are really independent,
+[01:11:54] but there's some things here that makes it look like it's not independent.
+[01:12:00] So you just kind of remove that.
+[01:12:02] Um, this is just, uh, I mean, you don't have to literally remove it from the picture,
+[01:12:07] but in your head, you should think about it not being there.
+[01:12:10] Um, now you connect the parents to each other.
+[01:12:13] You can think about remembering it as like marrying the parents.
+[01:12:17] And then finally, the answer is return whether there's a path from A to B that
+[01:12:22] doesn't go through any shaded nodes.
+[01:12:24] Okay?
+[01:12:26] So let me do a quick example here.
+[01:12:29] So I have this medical diagnosis example from last time.
+[01:12:36] So we have cold, allergies, cough, and itchy eyes.
+[01:12:46] Okay?
+[01:12:47] So I can go through a bunch of examples.
+[01:12:50] So are C and A, you know, independent?
+[01:12:56] And the answer is yes, because this is a condition.
+[01:13:02] There's nothing to condition on.
+[01:13:03] I can essentially remove this and remove that because they're unshaded leaves.
+[01:13:10] And then I'm just left with C and A, and there is no path that goes between them.
+[01:13:19] So they're independent.
+[01:13:20] What about C and I?
+[01:13:22] C and I.
+[01:13:25] Okay, again, I can't remove this.
+[01:13:28] I can remove H because H is a leaf that's not shaded.
+[01:13:33] And then I get basically C and this subgraph A and I, and there's no path between them.
+[01:13:40] And therefore, they're independent.
+[01:13:42] So I've given A equals 1 or A equals 0, whatever.
+[01:13:48] So if I shade that and I'm asking, are these independent or not?
+[01:13:53] these are independent because there's no path that goes,
+[01:14:00] like this is essentially blocking off the way to go over there.
+[01:14:06] And similarly, if I shade H,
+[01:14:11] if I shade H, then these two are also kind of blocked off.
+[01:14:16] Okay?
+[01:14:18] Okay, so, um, you know, maybe we'll do more of these examples, uh, um, next time.
+[01:14:26] Um, but hopefully that's just, uh, uh, a taste of how you think about conditional
+[01:14:32] independence in the context of Bayesian networks.
+[01:14:35] So, um, just a summary.
+[01:14:38] So we talked about probabilistic inference, the ability to answer queries on this database,
+[01:14:44] uh, Bayesian network.
+[01:14:45] And we can do exact probabilistic inference.
+[01:14:48] We just form the distribution, joint distribution, and we can marginalize and
+[01:14:52] we can condition.
+[01:14:54] This is exact, but its complexity can be exponential in the size of the number of
+[01:15:01] nodes in the Bayesian network.
+[01:15:03] Then we look at two approximate Bayesian probabilistic inference method,
+[01:15:07] rejection sampling, GIF sampling.
+[01:15:09] Remember, they have kind of complementary strengths and weaknesses.
+[01:15:15] And then finally, we started looking at conditional independence,
+[01:15:19] which assesses whether two variables are independent given evidence.
+[01:15:23] And we're essentially able to reduce that to sort of graph properties.
+[01:15:27] Are these two variables connected after a bunch of processing on the graph?
+[01:15:34] Okay, so next time, here so far we've just assumed
+[01:15:39] that the Bayesian network has given,
+[01:15:40] and we're answering questions.
+[01:15:42] Next time, we're going to talk about how you actually
+[01:15:44] learn the parameters of the Bayesian network.
+[01:15:46] How do you get these probability tables?

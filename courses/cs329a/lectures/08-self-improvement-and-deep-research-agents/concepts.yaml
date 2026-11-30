@@ -1,0 +1,298 @@
+concepts:
+  - name: AlphaCode
+    aliases: []
+    definition: >-
+      DeepMind's 2022 competitive-programming system. It pretrains and fine-tunes
+      its own encoder-decoder model on GitHub code and CodeContests, samples up
+      to 1 million programs per problem, filters them by example tests, clusters
+      them by behavior, and submits about 10 to Codeforces. It ranked in the top
+      54% of contestants across 10 contests.
+    tags: [code-generation, search, competitive-programming]
+    timestamps: ["01:11", "04:35", "09:17"]
+    relations:
+      - target: Large-Scale Sampling
+        type: uses
+        note: Samples 1M diverse programs per problem
+      - target: Solution Clustering
+        type: uses
+        note: Clusters by behavior on generated test inputs to pick submissions
+      - target: AlphaCode 2
+        type: prerequisite_for
+        note: AlphaCode 2 improves the base model, diversity, and selection
+
+  - name: AlphaCode 2
+    aliases: []
+    definition: >-
+      Successor system that fine-tunes Gemini Pro instead of pretraining its own
+      model. It uses a family of fine-tuned generators for diversity, C++-only
+      sampling, and a learned scoring model that picks the best sample per
+      cluster. It matches AlphaCode's 1M-sample solve rate with about 100
+      samples and reaches 43% vs 25% at 1M samples.
+    tags: [code-generation, search, reward-model]
+    timestamps: ["24:41", "29:00", "30:06", "38:06"]
+    relations:
+      - target: Reward Model
+        type: uses
+        note: Scoring model estimates correctness in [0, 1]
+      - target: AlphaCode
+        type: related_to
+        note: Improves on it with a stronger base model and learned selection
+      - target: Solution Clustering
+        type: uses
+        note: Keeps the top 10 largest clusters before scoring
+
+  - name: Large-Scale Sampling
+    aliases: [massive sampling]
+    definition: >-
+      Repeated sampling at very large scale, up to a million programs per
+      problem with randomized tags, ratings, and high temperature, to maximize
+      the chance that a correct solution is among the samples. It only helps if
+      diversity keeps growing with sample count, and it needs a selection stage.
+    tags: [sampling, test-time-compute, diversity]
+    timestamps: ["06:47", "21:18", "29:00"]
+    relations:
+      - target: Test-Time Compute
+        type: example_of
+        note: Spends compute on parallel samples
+      - target: Pass@k
+        type: related_to
+        note: Coverage grows log-linearly with the sample budget
+      - target: Solution Clustering
+        type: prerequisite_for
+        note: Selection is needed since not all samples can be evaluated
+
+  - name: Pass@k
+    aliases: [pass at k]
+    definition: >-
+      The fraction of problems solved when the model produces k samples and any
+      one of them passes the hidden tests. It measures coverage, meaning how good
+      the search over samples is, and it assumes unlimited evaluation attempts.
+    tags: [evaluation, sampling]
+    timestamps: ["14:11", "17:37", "18:34"]
+    relations:
+      - target: n@k Metric
+        type: contrasts_with
+        note: pass@k allows unlimited attempts, while n@k limits submissions
+      - target: Test-Time Compute
+        type: related_to
+        note: Grows log-linearly with sampling budget
+
+  - name: n@k Metric
+    aliases: [10@k]
+    definition: >-
+      Solve rate when k samples are generated but only n (here 10) may be
+      submitted for hidden-test evaluation. It measures the filtering and
+      selection stage as well as generation. In AlphaCode it plateaued near 30%
+      versus over 40% for pass@k.
+    tags: [evaluation, selection]
+    timestamps: ["14:38", "15:41", "18:49"]
+    relations:
+      - target: Pass@k
+        type: contrasts_with
+        note: Gap between them exposes the selection bottleneck
+      - target: Solution Clustering
+        type: related_to
+        note: Clustering raised 10@k by diversifying submissions
+
+  - name: Solution Clustering
+    aliases: [behavioral clustering]
+    definition: >-
+      After filtering by example tests, programs are grouped by semantic
+      equivalence, judged by their outputs on new test inputs from a separate
+      test-input generation model. Syntactically different programs can fall in
+      one cluster. Submitting from different clusters spends the limited
+      submissions on diverse candidates.
+    tags: [selection, code-generation, diversity]
+    timestamps: ["07:20", "07:46", "16:50", "29:38"]
+    relations:
+      - target: n@k Metric
+        type: related_to
+        note: Improves performance under a submission cap
+      - target: Reward Model
+        type: contrasts_with
+        note: Heuristic selection in AlphaCode vs learned scoring in AlphaCode 2
+
+  - name: GOLD Regularized Fine-Tuning
+    aliases: [GOLD]
+    definition: >-
+      A fine-tuning regularization used in AlphaCode that adds likelihood-based
+      token weights to the next-token loss, giving higher weight to higher
+      likelihood tokens. It raises precision on meaningful patterns, which
+      matters in code, where many different programs are correct.
+    tags: [fine-tuning, code-generation]
+    timestamps: ["05:44", "06:13"]
+    relations:
+      - target: AlphaCode
+        type: component_of
+        note: Used in AlphaCode's fine-tuning stage
+
+  - name: Reward Model
+    aliases: [scoring model]
+    definition: >-
+      In AlphaCode 2, a fine-tuned Gemini Pro that estimates the correctness of
+      a code sample between 0 and 1. It is trained on a smaller, human-curated,
+      higher-quality dataset, and it replaces purely heuristic selection with a
+      learned function. It picks the best candidate per cluster.
+    tags: [reward-model, selection, verification]
+    timestamps: ["25:59", "28:33", "29:47"]
+    relations:
+      - target: AlphaCode 2
+        type: component_of
+        note: Selection stage of the pipeline
+      - target: Solution Clustering
+        type: contrasts_with
+        note: Learned vs heuristic selection
+
+  - name: Test-Time Compute
+    aliases: [test-time scaling]
+    definition: >-
+      Spending extra inference-time compute, here many samples plus search over
+      them, to raise accuracy. The lecture's premise is that a solution exists
+      in the space of model outputs, so the task is to search that space
+      effectively. Easier problems reach coverage with fewer samples.
+    tags: [test-time-compute, search]
+    timestamps: ["14:03", "35:32", "41:41"]
+    relations:
+      - target: Large-Scale Sampling
+        type: composes
+        note: Parallel search at scale
+      - target: Pass@k
+        type: related_to
+        note: Coverage metric used to measure it
+
+  - name: Large Reasoning Models
+    aliases: [LRMs]
+    definition: >-
+      Reasoning models that produce long chains of thought. They are strong but
+      have knowledge cutoffs, and they show uncertainty words when they hit
+      knowledge gaps. They are the base for deep research agents like Search-o1,
+      and they degrade if many raw documents are stuffed into the context.
+    tags: [reasoning, agents]
+    timestamps: ["46:54", "47:16", "47:35"]
+    relations:
+      - target: Search-o1
+        type: prerequisite_for
+        note: Search-o1 is built on top of them
+      - target: Knowledge Gap Uncertainty Markers
+        type: related_to
+        note: Their chains express gaps as uncertainty
+
+  - name: Knowledge Gap Uncertainty Markers
+    aliases: []
+    definition: >-
+      Words such as "perhaps", "alternatively", and "wait" that appear heavily in
+      reasoning chains (for example on GPQA) when the model lacks knowledge. If
+      left unfixed the gaps propagate through the chain. Search-o1 uses them as a
+      trigger for search, and reports their counts falling substantially.
+    tags: [uncertainty, reasoning]
+    timestamps: ["47:44", "48:06", "01:07:05"]
+    relations:
+      - target: Search-o1
+        type: enables
+        note: Signals when to issue a search query
+      - target: Confidence Calibration and Abstention
+        type: related_to
+        note: Textual uncertainty is more usable than token probabilities
+
+  - name: Agentic RAG
+    aliases: [agentic retrieval-augmented generation]
+    definition: >-
+      The model generates a search query between special tokens when it
+      detects uncertainty during reasoning. The retrieval tool returns documents
+      that are inserted directly into the reasoning chain, possibly many times in
+      one session. It beats single-shot RAG on multi-step reasoning, but long
+      noisy documents can still disrupt the chain.
+    tags: [rag, agents, search]
+    timestamps: ["55:07", "55:13", "59:35"]
+    relations:
+      - target: Search-o1
+        type: prerequisite_for
+        note: Search-o1 builds on it by adding document reasoning
+      - target: RAG
+        type: contrasts_with
+        note: RAG retrieves once up front, while agentic RAG retrieves on demand
+
+  - name: Search-o1
+    aliases: [Search-O1]
+    definition: >-
+      An agentic search framework for large reasoning models. It generates
+      queries on the fly at knowledge gaps and then uses a Reason-in-Documents
+      module to condense retrieved documents. It is prompting-based. It
+      reaches strong GPQA and multi-hop QA results, and accuracy improves as more
+      documents are retrieved.
+    tags: [deep-research, agents, search]
+    timestamps: ["46:49", "50:40", "01:00:03", "01:04:26"]
+    relations:
+      - target: Reason-in-Documents
+        type: uses
+        note: Key module that extracts relevant chunks
+      - target: Deep Research Agent
+        type: example_of
+        note: Pattern used in homework 3
+      - target: Agentic RAG
+        type: uses
+        note: Extends it with document analysis
+
+  - name: Reason-in-Documents
+    aliases: []
+    definition: >-
+      A step within Search-o1's retrieval tool. The model analyzes each
+      retrieved document against the current query and its previous reasoning,
+      extracts the relevant information, and appends only that to the chain. It
+      works like taking notes on references, and it keeps the context clean so
+      more documents help rather than hurt.
+    tags: [retrieval, context-engineering, deep-research]
+    timestamps: ["56:17", "56:50", "01:00:36"]
+    relations:
+      - target: Search-o1
+        type: component_of
+        note: Distinguishes it from plain agentic RAG
+      - target: Context Engineering
+        type: related_to
+        note: Keeps only the relevant information in the context
+
+  - name: RAG
+    aliases: [Retrieval-Augmented Generation]
+    definition: >-
+      Retrieve a document for the query, put it in the prompt, and generate. It
+      improves on direct reasoning, but retrieving once at the start cannot
+      supply the different information that each step of a multi-step problem
+      needs.
+    tags: [rag, retrieval]
+    timestamps: ["48:32", "48:58", "49:36"]
+    relations:
+      - target: Agentic RAG
+        type: contrasts_with
+        note: Single up-front retrieval vs on-demand retrieval
+
+  - name: Deep Research Agent
+    aliases: []
+    definition: >-
+      An agent built on a large reasoning model that iteratively issues
+      searches, reads and condenses documents, and corrects itself over
+      multiple turns to answer complex queries. Simple RAG or dumping fetched
+      documents into the prompt is not enough, and relevant information must be
+      identified at each step.
+    tags: [deep-research, agents]
+    timestamps: ["00:20", "46:49", "01:07:24"]
+    relations:
+      - target: Search-o1
+        type: uses
+        note: Search-o1 is the lecture's recipe
+      - target: Large Reasoning Models
+        type: uses
+        note: Base model
+
+  - name: Confidence Calibration and Abstention
+    aliases: []
+    definition: >-
+      Models' aggregated token log-probabilities tend to be overconfident. A
+      model that is 50% correct may express about 80% confidence, and it may
+      refuse to change its mind. Research tries second-pass confidence
+      estimation and RL or RLHF so models avoid emitting low-confidence answers.
+    tags: [calibration, uncertainty]
+    timestamps: ["01:10:09", "01:10:41", "01:11:16"]
+    relations:
+      - target: Knowledge Gap Uncertainty Markers
+        type: related_to
+        note: A textual uncertainty signal as an alternative

@@ -1,0 +1,715 @@
+[00:00] Okay, let's get started.
+[00:07] Okay, so now let's talk a bit about a recap of the online RL methods that we've talked
+[00:12] about so far.
+[00:14] So we started with talking about policy gradients, where our goal was to collect data from our
+[00:19] policy, then increase the likelihood on actions that led to above average outcomes.
+[00:28] encouraging the policy to do more of the stuff that led to good outcomes, less of the stuff that led to bad outcomes.
+[00:33] And then we started introducing this notion of a value function which can then estimate you.
+[00:41] We can use a value function to estimate how good an action is.
+[00:44] And then when we fit a value function, we can use that to then encourage the policy to do more of what you estimated to be good and less of what you estimated to be bad.
+[00:55] and we saw a couple algorithms like PPO and SAC that use this sort of actor critic approach.
+[01:06] We also talked about a few different ways for fitting value functions and I want to quickly go
+[01:11] through these different ways again because it's actually going to be play a pretty important role
+[01:17] in today's lecture. So the first thing we talked about is if you have some state in your data and
+[01:26] you want to estimate the value of that state, one way to do that is to take the sum of the rewards
+[01:34] over the trajectory in the future and estimate the value that way. So the target would be
+[01:42] be trying to fit some v pi of s and your target would be the sum of rewards from that state onward
+[01:53] so it would you be trying to contrast this with uh with the sum of rewards
+[02:04] at future time steps from t to t, and then your objective for your value function would
+[02:16] look something like this, where you're then trying to minimize this over the states and actions
+[02:26] in your dataset. So that was the first simplest way that we saw to estimate a value function.
+[02:34] And then we saw a way to potentially get a better estimate because instead of just summing all the rewards,
+[02:40] you could actually look at your estimate of the value at an intermediate state.
+[02:44] So say that this is S prime is your next state right here.
+[02:49] Instead of looking at the sum of rewards from there, instead you could look at what is the reward at the next time step plus the value,
+[02:57] my estimate for the value at the next time step.
+[02:59] and use that as your target where instead of being the sum of rewards, the target would be the reward at the current time step plus the estimated value at the next time step.
+[03:19] And this is alternative target for fitting a value function.
+[03:27] And so the full objective would be, whoops, the full objective would be something like
+[03:37] this and we're trying to minimize this over our data set. We could say our value function
+[03:50] has parameters 5. We called this kind of bootstrapping or TD updates, temporal difference updates.
+[03:59] So that was the second way that we saw for estimating a value function.
+[04:03] And then we also saw a third way. So in these two scenarios, the dataset is sampled from your policy.
+[04:13] These were on-policy methods for estimating the value of a policy. So these were scenarios where
+[04:21] your dataset was sampled from the policy that you're trying to evaluate.
+[04:26] it. And we then started to look at a scenario where what if your data set is like sampled
+[04:35] from some mixture of old policies? Could we use that data in order to fit a value function?
+[04:45] And to do that, we started looking at Q functions.
+[04:56] With Q functions, we can again use something like bootstrapping, where in principle we
+[05:00] could use something like Q hat pi of phi of s t at.
+[05:07] We're trying to estimate this.
+[05:08] And then we could also use this as our target.
+[05:13] the caveat that this value function is going to be for the policy and the data and not
+[05:19] for the policy that we're trying to learn and the policy that we're trying to learn
+[05:25] a value function for. And so what we did instead is we changed our target to use the Q function.
+[05:35] So we had the target as s , and the key difference here was that s and a and
+[05:51] s are sampled from the dataset, but is going to be sampled from the policy that we're trying
+[05:59] learn a value function for. Cool, so that's a quick recap of some of the things that we talked about.
+[06:14] And these are the different ways of estimating value functions with the key difference of this
+[06:20] last one being something that we can use old policies, data from old policies for.
+[06:26] Now one really important aspect of this last one is that because we're bootstrapping and
+[06:35] using our own estimate of the value function at a given state as the label, we need this
+[06:42] Q function to be trained on actions that actually would resemble the actions that we're going
+[06:49] to be evaluating it on.
+[06:51] And so if our policy is very different from our set of old policies, this label will not
+[06:57] be accurate, and then we won't be able to learn an accurate Q function.
+[07:02] So it needs good coverage over action.
+[07:05] Cool.
+[07:06] And then those were the different ways of learning value functions.
+[07:10] The full off-policy-actor-critic method looks something like this, where we took data from
+[07:18] our policy, stored that in the buffer that had a number of data from a number of past
+[07:22] policies, sampled some data from that buffer, updated our Q function with these targets,
+[07:29] and then updated our policy to encourage it to increase the likelihood on actions that
+[07:34] had a high Q value.
+[07:36] And then we can repeat that process.
+[07:39] Okay.
+[07:41] So for today, we're going to be building on some of those ideas, and specifically we're
+[07:44] be talking about offline reinforcement learning. In offline reinforcement learning, we're trying to
+[07:51] learn from a data set that was given to us, not collected by our own policy.
+[07:58] And we'll then talk about two different methods or two different classes of methods
+[08:02] for doing offline reinforcement learning. The key things that we'll try to see is,
+[08:07] I talked about is first, the key challenge that arises in offline RL. Second, two different
+[08:11] approaches for offline around why they work and lastly how offline reinforcement learning can
+[08:17] improve over just imitation learning which is another way to learn from offline data sets
+[08:22] the question is this is q learning this is actually two lectures ago this is like soft
+[08:26] actor critic the in q learning there is one last change to this so in this case we're trying to
+[08:35] learn Q function for the policy that we're learning. The difference that we saw in Q
+[08:42] learning was we're actually trying to learn the Q function for the optimal policy and
+[08:53] in Q learning this red marker is not great. Our target was instead instead of sampling from the
+[09:02] the policy that we're trying to learn a value function for, we tried to pick an action that
+[09:07] was the best action according to that Q function. And so our target was R of STAT plus gamma
+[09:17] and then we were taking a max over the next action so that we were actually trying to
+[09:28] and our goal here was to try to learn the Q function for the optimal policy.
+[09:38] And this is also something that can be done off policy, like without data from the optimal policy,
+[09:44] as long as your estimates have good coverage. So in offline reinforcement learning,
+[09:50] actually first why offline reinforcement learning? So the process for offline, for online
+[09:56] reinforcement learning is you collect data then you update the policy
+[10:00] either using the latest data or the data so far, and then you repeat that process.
+[10:05] With offline URL, you're actually just given the data set in advance,
+[10:10] and then you want to train a policy on that provided data set.
+[10:14] So you're not actually iteratively collecting data.
+[10:17] And there's a number of circumstances where offline reinforcement learning
+[10:23] might be more useful than online reinforcement learning.
+[10:26] The first is that when you're trying to approach a problem, you might already have a data set
+[10:33] that was collected by an existing system or by people.
+[10:37] And collecting data from your current policy might be risky or might be unsafe.
+[10:44] So for example, if you're trying to learn a policy for controlling a car to drive on
+[10:49] roads, you might have a lot of data of people driving that could be very useful for learning
+[10:55] a good policy for driving and it might be unsafe to actually try to deploy your policy,
+[11:01] especially a policy that is not very good at driving.
+[11:07] In other circumstances, people have looked at using reinforcement learning for figuring
+[11:11] out good ways to treat people in medical scenarios.
+[11:16] So for example, there was a really cool project on a seizure prevention use case where you're
+[11:24] trying to learn a policy for figuring out how to prevent seizures. This is a scenario
+[11:28] where if you have an offline method of some existing system, then you could use that to
+[11:34] learn a policy without having to collect data from a policy that is not good in the first
+[11:40] place. And then the last point, which is actually a little bit more nuanced, is that if you
+[11:48] actually run online RL multiple times, you might actually already have a data set from
+[11:54] your policies and it would be really nice to reuse that data set rather than trying to
+[11:58] recollect data every single time you try to run an experiment.
+[12:03] If, for example, you're training a robot to do something and you want it to learn how
+[12:07] to grasp something, then if you have a pure online URL method, it means that every single
+[12:12] time you need to run your algorithm, you need to recollect data from your policy.
+[12:18] And that can be pretty inefficient because probably the first time you run the algorithm
+[12:22] isn't still room for iteration on the algorithm itself.
+[12:27] And generally, online data is more expensive than offline data for that reason,
+[12:32] because offline data you can reuse many times.
+[12:36] Also worth noting that you can blend offline RL and online RL where you have some existing data set,
+[12:41] like in autonomous driving, you have a data set of people driving,
+[12:44] and then you train a policy on that, and then you try to improve it with some online data collection,
+[12:50] perhaps with a safety driver after you have a policy that's pretty good.
+[12:54] I mean, there's a number of real-world use cases where you will want to blend it because
+[13:00] if you actually are deploying your policy, then it's great to be able to improve it after
+[13:04] you deploy your policy.
+[13:06] Yeah, so the question is, can you view offline RL as a special case of online but off-policy
+[13:11] RL, but where you don't know the data?
+[13:14] And that's definitely one very...
+[13:18] That's sort of a correct way to view it.
+[13:22] One thing that is a very strict requirement in offline URL, in pure offline URL, is that
+[13:26] you have no ability to collect more data.
+[13:28] And in that sense, it's not really a special case of online URL, because in online off-policy
+[13:32] URL, you can collect more data.
+[13:36] That said, we'll see that some of the techniques will draw upon some of these off-policy techniques
+[13:42] from an algorithm standpoint because in these scenarios you're able to use data from old
+[13:48] policies and that's very useful when you have an offline dataset from some policy that you
+[13:53] don't know.
+[13:54] Okay, so now let's talk about this a little bit more formally.
+[13:58] So say that you're given some dataset and the dataset maybe has some trajectories in
+[14:12] it.
+[14:13] Maybe if it's a driving scenario, then you have some car and you have datasets of people
+[14:21] driving in a number of different ways, in a number of different places, with a number
+[14:25] of different cars.
+[14:28] We're going to say that this kind of constitutes some data set that we're given.
+[14:38] And it's helpful to think about, kind of formally think about the policy that collected this
+[14:43] data.
+[14:44] Now we don't know the underlying policy.
+[14:46] So for example, if this was collected by people, we don't know what, well first it was collected
+[14:52] by multiple people, then it's sort of multiple policies.
+[14:55] We also just don't directly have access to that.
+[14:58] And it's useful to think about that policy just from a kind of a mathematical standpoint.
+[15:02] And so we'll say that this data set was collected by running some policy that we'll refer to
+[15:11] as the behavior policy or pi beta.
+[15:18] And if it's collected by multiple policies, then you can think of pi beta as a mixture
+[15:23] of policies. And you can kind of define that mixture as some like kind of average or weighted
+[15:31] sum over some constituent policies. So we don't lose any generality by saying that it's
+[15:38] collected by a single policy. Cool. So that's the data set. Sample from some unknown policy.
+[15:49] maybe a mixture of policies. If we were to think about the kind of distribution over
+[15:56] this data, we could think of it having some underlying state distribution corresponding
+[16:00] to this policy, an action distribution, dynamics, a reward function. And then our goal is to
+[16:11] learn a good policy that maximizes reward.
+[16:18] And so ideally we would be able to take this dataset and be able to learn some policy that
+[16:26] can control the car and ideally it's like maybe a pretty good policy, maybe some of
+[16:31] the time it does like merge into another lane.
+[16:34] Generally we want a policy that we'll refer to as pi theta and we want to be able to ultimately
+[16:42] maximize an objective corresponding to the sum of rewards for how good this policy is.
+[16:51] And so you can think about that as maximizing the parameters of this policy and trying to
+[16:57] maximize for trajectories sampled from this policy maximizing the sum of rewards.
+[17:11] Or either, I guess I'll write it as our trajectory where this is kind of the sum of rewards for
+[17:19] individual states in that trajectory.
+[17:25] Now, one thing to note here is that this objective is an expectation over this policy, whereas
+[17:35] our data was collected by a different policy.
+[17:39] And so we can think about this as there being some distribution shift between the policy
+[17:43] that collected the data and the policy that we're deploying, and we don't actually get
+[17:47] to sample from that policy.
+[17:50] And so that's one of the big challenges in offline reinforcement learning.
+[17:55] So there's a kind of this distribution shift because this expectation is under the learned policy rather than under the policy that collected the data.
+[18:04] And then it's worth mentioning that the dynamics of the environment are going to be constant between the data and the learned policy.
+[18:12] So the distribution shift is only for these trajectories is only caused by the shift in the policy.
+[18:19] The question is, if the dataset is comprehensive enough, can it turn out that the learned policy
+[18:25] and the behavior policy distribution are identical?
+[18:31] Generally, that's extremely rare. Generally, that doesn't happen. And the reason is that
+[18:37] But the usually, well, first, you often want to improve over your data set and learn something
+[18:47] that's better than the average driver.
+[18:50] And so in that case, you might actually end up with a narrower distribution here than
+[18:55] your original policy.
+[18:56] In the case where your original policy is very good, then you're somewhat more in an
+[19:01] imitation learning-like setting, and you might still diverge and kind of drift away from
+[19:06] the distribution of in the dataset.
+[19:11] Where does the data come from?
+[19:13] It could be human collected from some hand-designed system or controller.
+[19:18] It could also be from previous reinforcement learning runs that you want to reuse.
+[19:22] It could be a mixture of these sources.
+[19:24] Lots of different places the data could come from.
+[19:27] Okay.
+[19:29] Now, there were some comments about how this offline reinforcement learning relates to
+[19:34] to off-policy reinforcement learning.
+[19:36] And one natural question is,
+[19:38] maybe we could just reuse an off-policy algorithm
+[19:42] and just run that off-policy algorithm,
+[19:46] but using the offline dataset
+[19:49] rather than recollecting data with our new policy.
+[19:58] Does anyone have thoughts on what we'll have?
+[20:00] happen if you use an off-policy algorithm like Soft Actor Critic on an offline dataset.
+[20:09] Yeah, so the thought there was that we're evaluating our Q estimate on actions sampled
+[20:19] from our policy, and our policy is also trying to increase likelihood on actions that have high Q
+[20:27] values. And if we have an offline dataset and we're learning a policy that's different from
+[20:32] the policy that collected the data, then this Q estimate that we're using to supervise our Q
+[20:40] function may not be accurate because it didn't actually necessarily see actions in the data
+[20:48] that come from the policy we're learning. And so we might actually end up learning an accurate Q
+[20:55] function and if we don't learn an accurate Q function then we might get a bad policy as a result.
+[21:01] And so to walk through that a little bit more let's say that we maybe again have
+[21:09] you can have a little bit of space here. So let's say that we have our data set and some of the data
+[21:18] Here are a few of the actions in the data, like maybe this is A1, this is A2, this is A3.
+[21:25] And there's other actions that the car could take that's not in the data set. So for example,
+[21:31] maybe the car could go on an adventure over here. Maybe that's A4. The car could also like
+[21:38] make a U-turn. That's A5. The car could also go backwards. Maybe that's A6. So there's all sorts
+[21:46] of actions that the car could do. And at the beginning of training, we're going to be
+[21:53] randomly initializing our Q function. And so if you think about some randomly initialized Q function
+[22:02] for a given state, maybe it kind of looks somewhat random.
+[22:08] Then, and this is for different actions, then only some of these actions are present in
+[22:21] the data.
+[22:23] And so maybe A1, A2, and A3, maybe they're all kind of within this range.
+[22:33] So this is kind of what's like in distribution in the data.
+[22:38] And then outside of that, your Q function is somewhat arbitrary.
+[22:43] And you don't actually see any data for outside that.
+[22:47] And then when you do a policy update, your policy is going to say, oh, maybe let's try
+[22:51] to increase the likelihood on actions that have a high Q value.
+[22:57] This is actions A, Q of s comma A. Then what it will do is it will say, okay, for this
+[23:06] randomly initialized Q value, maybe something like this looks good. And then if that's outside
+[23:12] your data, then it will still continue to think that that's a good action because it
+[23:18] will never actually know what the proper Q value for that action is.
+[23:25] And so walking through that, basically everything, maybe another way to think about this is that
+[23:31] Here's your data. Here are some of the actions that are out of distribution, including like A4, A5.
+[23:40] It never saw a car that, for example, makes a U-turn on the highway.
+[23:47] And so the key value is randomly initialized for that.
+[23:50] Some of those actions that are out of distribution will arbitrarily have higher key values.
+[23:55] Some will have lower because it's randomly initialized.
+[23:57] and then your policy will exploit those inaccuracies on the out of distribution actions.
+[24:05] So on the slides, we have this term right here.
+[24:11] When you evaluate this Q function on A prime that's not in the data set,
+[24:16] if you have some randomly initialized Q function for that state,
+[24:21] and your data support only covers part of that,
+[24:24] then on the auto distribution actions, your Q function will be unreliable.
+[24:29] And then when you do your policy update, that's going to seek out actions where the Q function
+[24:33] is over optimistic. And then after the policy update, these Q values will be
+[24:40] overestimated because now you're going to keep on reinforcing that that was good behavior,
+[24:44] even when it's not in your data. Another perspective on this is that this is kind
+[24:50] of will happen in scenarios where your learned policy is deviating too much from your behavior
+[24:54] policy because these are the distribution actions. These are things that are very different from what
+[24:58] the behavior policy did and if we stayed closer to the behavior policy then we wouldn't have this
+[25:04] issue. The question is what happens if you have a discrete action space? So basically everything
+[25:11] will be the same. It's possible that your dataset, if in all the states in your dataset,
+[25:20] it has full coverage of the actions, then you won't have this problem because everything will
+[25:25] be in distribution. But in practice, usually there will be states where you don't have full coverage
+[25:32] of all actions and you can still see overestimation in those states. Yeah, so the question is, can you
+[25:37] Can you just exclude out of distribution actions when you're updating your Q function?
+[25:43] And there are approaches for doing that.
+[25:45] Now, the unfortunate thing is we don't actually know what's in distribution and out of distribution.
+[25:50] So we have just samples of states and actions.
+[25:54] And for a given state, you might have one state that then chooses A1.
+[25:59] Then you might have another state that's not exactly the same but very similar.
+[26:03] And that takes A2.
+[26:04] So in that case, A2 might technically not be seen for the first state, but you don't
+[26:12] necessarily know, like you don't know for a given state what's in distribution and what's
+[26:15] out of distribution.
+[26:18] And yeah, we'll basically see, basically a key idea behind offline RL methods is trying
+[26:24] to avoid, well first trying to think about how we deviate not too much from the behavior
+[26:28] policy and second, can we avoid out of distribution actions.
+[26:33] Okay, so let's talk about mitigating overestimation.
+[26:38] This is really the core goal behind offline RL methods.
+[26:44] So the one approach to offline RL is basically to do imitation learning.
+[26:54] And the reason why imitation learning works is that you're only supervising with actions
+[26:59] that are seen in the data.
+[27:01] And so any sort of approach that uses imitation learning is going to be avoiding out-of-distribution
+[27:06] actions somewhat implicitly because you're only going to be supervising with actions
+[27:11] that are in the data.
+[27:13] Now, we don't necessarily want to use vanilla imitation learning because the offline data
+[27:18] may not be optimal.
+[27:20] There might be human drivers in your dataset, for example, that don't drive in the way that
+[27:24] you want your autonomous vehicle to drive.
+[27:29] And offline-rl methods should provide a way to be better than the policy that underlies
+[27:36] the data by leveraging reward information.
+[27:40] By leveraging the fact that maybe you can kind of go through your dataset and say that
+[27:43] this was a behavior that was good, and maybe this was a behavior that was not as good.
+[27:52] And that reward information can allow you to get a better policy.
+[27:57] then yeah, vanilla imitation learning can't outperform the expert or what's provided in
+[28:01] the data. The other thing that I'll mention is that, I'm not sure if there's an analogous
+[28:08] situation. There is actually probably some analogous situation in driving, but a good
+[28:14] offline URL method can also stitch together good behaviors. So if you have, where to put
+[28:23] Say you have... maybe let's put it over here.
+[28:28] So say you have some trajectory in your offline dataset that looks something like this,
+[28:33] and another trajectory in your dataset that maybe looks something like this,
+[28:41] and say that this one got a good reward at the end,
+[28:45] and this one got a negative reward at the end,
+[28:49] then a good offline URL method should realize that,
+[28:53] This is a good behavior and also the first part of this trajectory, if you continue along the green trajectory at the end, can be a good behavior.
+[29:04] And a good off-air method should realize that when you're in these states, you should essentially be able to stitch together the first part of this trajectory and the second part of the green trajectory.
+[29:19] And if you use vanilla imitation learning, you won't get that kind of behavior.
+[29:23] Instead, what it will do is it will, in this state, it will take the average between these
+[29:29] two action distributions.
+[29:33] So what this could look like is if you have a couple trajectories like this, then we know
+[29:39] that S1 to S3 is good behavior.
+[29:41] We know S7 to S9 is good behavior.
+[29:44] And so offline reinforcement learning methods in principle can actually learn how to get
+[29:49] a policy that goes from S1 to S9, whereas imitation learning methods won't be able to
+[29:55] do that.
+[29:57] Okay.
+[29:59] So before we start, we'll start with the first question.
+[30:00] Before we get into methods that can do that kind of stitching, let's first talk about
+[30:05] a very simple baseline method.
+[30:09] So one idea is if you have an offline dataset, you could also just take the trajectories
+[30:19] that have high rewards and only imitate the stuff that is good and don't imitate the stuff
+[30:25] that's bad.
+[30:26] That seems like a reasonable method.
+[30:29] have some offline data set that contains a variety of trajectories, then what you could do is you
+[30:38] could define a new data set that has only trajectories that have a high reward. And so what
+[30:46] this new data set would look like is it would be all of the trajectories in your original data set
+[30:53] except conditioned on the reward of that trajectory being greater than some threshold.
+[31:01] And that threshold could be some percentile of the rewards in your dataset, like the 70th percentile,
+[31:08] for example, like only taking the top 30% of trajectories. And then from there, you could
+[31:15] learn a policy that maximizes the likelihood of the actions in this modified data set.
+[31:24] So that would look like taking the states and actions in this modified data set and maximizing
+[31:33] the log probability of the actions given the state. So this is the typical imitation learning
+[31:39] objective. Cool. So this is perhaps our first offline
+[31:47] or all method, I guess. Very, very basic. Filter the dataset to do the top K percent of data
+[31:53] and then imitate the filtered dataset. This is a very primitive approach for using reward
+[31:57] information. And it's worth noting that it's not able to do this kind of stitching behavior
+[32:02] because what it will do is if this is like a bad trajectory, it might just filter out
+[32:06] that trajectory entirely and it won't actually learn how to take this good behavior and this
+[32:11] good behavior and figure out how to get from here to here.
+[32:17] That said, it's a good baseline, so if you're going to be trying out any offline RL method,
+[32:22] it's good to try this first and see how well it does and use that as a benchmark and make
+[32:28] sure that...
+[32:29] Ideally, try to make sure that your offline RL method is doing better than this.
+[32:34] Okay, now one of the reasons why I introduced this is that arguably some of the best offline
+[32:39] or oral methods are actually doing something that's not all that different from this in
+[32:44] that they do have an imitation learning component to them.
+[32:49] And the idea here is that instead of just taking the good trajectories, we could imitate
+[32:58] the data, but weight our imitation learning objective based on how good the action was
+[33:06] in that transition.
+[33:07] Now, if you remember what we talked about with regard to value functions and advantage
+[33:15] functions where the advantage function is how much better is AT compared to what your
+[33:22] policy does.
+[33:23] This advantage function suggests that if we weighted our imitation learning objective
+[33:29] by the advantage function, then we could get some measure of how good that action is and
+[33:33] get a policy that is able to learn effectively.
+[33:38] And this will kind of form the objective of our first offline RL method.
+[33:44] And in particular, what we'll do is we will maximize an objective for a policy that will
+[33:54] be taking the standard imitation learning objective, but just weighting it by the exponentiated
+[34:06] advantages.
+[34:10] this will be a sum over states and actions in our data set.
+[34:18] In terms of the choice to exponentiate them, there's actually a way to derive this particular
+[34:23] objective. And I'll mention that on the slides, we won't go through the derivation, but if you're
+[34:30] interested, we can see if we can post it after lecture. And in terms of this objective, if we
+[34:38] have a good advantage function and we go back to the stitching example, for this particular
+[34:47] state right here, we know that the advantage of this action is high, right? Because the
+[34:57] value, the Q value of this is 1, the Q value for going this way, at least in the data,
+[35:05] zero and the value of this state is will be the average of those two outcomes.
+[35:12] And so the advantage for this one will be positive and the advantage for going this direction will be negative.
+[35:19] And so when we then take our imitation learning objective and weight it by the advantages,
+[35:24] we're going to be telling our policy that in that state it should go to the good outcome
+[35:29] rather than going to the bad outcome. And so this objective, if you have a good advantage estimate,
+[35:35] is capable of kind of stitching together good behaviors in an offline dataset.
+[35:41] So in terms of the derivation, you can show that this advantage weighted imitation learning objective
+[35:46] is approximating a KL constraint objective where you can show that it's maximizing the
+[35:57] future rewards as measured by your Q value subject to the constraint that you're staying
+[36:02] close to your behavior policy. And this is a pretty reasonable objective for offline
+[36:09] URL because if you're too far from your behavior policy then you won't be able to
+[36:17] you won't be able to actually get good information about how to improve your policy.
+[36:22] Okay, so before we talk about how we estimate the advantage and what this advantage will
+[36:32] be, any questions on what this objective looks like?
+[36:36] Yeah, so the question is, for this to improve over imitation learning, do we need to assume
+[36:41] that our trajectories have intersecting states?
+[36:45] And the brief answer is that no, we generally don't have to assume that.
+[36:51] And in this diagram, I actually tried to have S7 and S3 not be exactly the same state.
+[36:57] And the reason why we don't need them to be exactly the same is that if we're using a
+[37:01] neural network to represent the policy and the advantage function, then it will naturally
+[37:09] like states and actions that are very similar to each other will naturally have similar
+[37:13] outputs from that neural network.
+[37:15] And so it will be able to, it should be able to generalize if the states are similar to
+[37:22] each other but not exactly intersecting.
+[37:24] Now the degree to this work, how well this works will depend on like how close those
+[37:29] states are and how large the data set is such that it can learn a representation that is
+[37:35] collapsing those representations to something that looks similar.
+[37:39] The question is in practice do we need to worry about the exponential term exploding?
+[37:44] When we look at a practical implementation of this, we will actually add a hyperparameter
+[37:49] that corresponds to the temperature of this.
+[37:53] And so the practical algorithm will have like a one over alpha times the advantage, and
+[38:04] that can help prevent this from getting extremely large.
+[38:08] Yeah, and then I guess it depends a bit.
+[38:13] Maybe we'll talk about it also a bit more when we get into fitting advantages.
+[38:19] Yeah, I knew this question would come up.
+[38:22] So when we talked about actor critic methods, the objective looked like kind of similar to this,
+[38:27] except instead of exponentiating, we just had the advantage here.
+[38:30] The other key difference was that here we're sampling from our offline data set.
+[38:35] and in the actor critic objectives, the action, well, there's different versions,
+[38:43] but we're sampling from an online data set typically.
+[38:45] And in soft actor critic, this action actually comes from your policy, not from the data set.
+[38:56] There isn't a very quick way to derive where those differences come from.
+[39:02] I don't want to confuse you, but one way of thinking about this is oftentimes offline,
+[39:14] online URL objectives will be optimizing kind of a reverse KL objective and offline are looking
+[39:19] more at a forward KL objective, but it's a longer explanation.
+[39:24] Yeah.
+[39:26] Okay.
+[39:27] And there's also some references here as well.
+[39:32] Okay so we've talked about this advantage. Now advantages actually have some policy associated
+[39:39] with them. It's not it's the advantage of taking action a in state s and then following some policy
+[39:48] and so the question is the first question is like which policy are we trying to estimate
+[39:53] the advantage for? For now we can use try to estimate the advantage of the behavior
+[40:00] policy. And then a key question that comes up is how do we want to estimate this advantage
+[40:06] function? And ideally in a way that prevents the overestimation that we saw before.
+[40:14] Okay, so the first way that we can estimate the advantage function,
+[40:21] I mean generally it will look very similar to what we saw before when estimating the advantage
+[40:26] function but there's a couple other considerations. So let's say version, maybe I'll do this
+[40:35] in a new color, so let's say version one,
+[40:41] oh it's v1. Version one we're going to use the simplest thing that we had before which is to
+[40:48] use Monte Carlo returns. So we can first fit a value function.
+[40:56] And because we're fitting the value function for the behavior policy, we don't need to...
+[41:03] It is coming... The data is coming from the policy that we're trying to evaluate a value function for.
+[41:12] If we want to fit a value function with Monte Carlo returns, then our objective looks...
+[41:16] We're trying to regress to the sum of future rewards.
+[41:27] So our objective looks something like this.
+[41:30] So this is something that basically supervises learning to the future rewards.
+[41:38] And then once we do this, which is fairly straightforward, then the question is how do
+[41:43] we get the advantage out of this?
+[41:46] There's a couple ways you could do this. In the first time that we saw this, the way that we got the advantage function for a given state in action was to use the reward plus the value function at the next time step minus the value function at the current time step.
+[42:14] And these are all the value function that we just estimated.
+[42:19] So you could use this.
+[42:22] The one alternative, well, you could use this.
+[42:29] This is going to rely on having a value function that is fairly accurate
+[42:33] because you're doing this kind of one step kind of temporal difference between the reward
+[42:39] plus the value here minus the value at the current state.
+[42:42] And so one alternative thing that you could do is instead of using this estimated, this
+[42:52] reward plus value, which is basically the estimated future rewards if you start at state
+[42:59] t and take action a minus your current value, is instead you could simply use the empirical
+[43:10] of rewards into the future.
+[43:14] And so this could simply be the...
+[43:30] And this is going to be a little bit simpler and doesn't rely on having a good kind of
+[43:37] temporal difference between the two. And so specifically, we can first estimate the value
+[43:44] function by trying to minimize the difference between our value estimate and the sum of rewards.
+[43:49] And then to estimate the advantage function, we can take the sum of rewards for that trajectory
+[43:58] and subtract the value. In terms of this particular advantage estimate corresponds to
+[44:09] a fairly simple and fairly popular algorithm called advantage weighted regression.
+[44:21] I should emphasize that the way that we did it previously where you use r plus v of s t plus 1
+[44:26] is also valid. This simply corresponds to a method that is used pretty commonly and seems
+[44:33] to work well in practice when you have an offline dataset. The question was, we talked
+[44:39] about before how this is somewhat high variance and GAE is better. You could also use GAE
+[44:44] here, definitely. This is going to be a little bit simpler, but you could also use generalized
+[44:52] advantage estimation here. Yeah, that's a good question. So the question is, are we bringing up
+[44:57] this Monte Carlo because with an offline data set, we have enough data that some of rewards is more
+[45:03] accurate, and we don't have the variance issues that we saw before. That's definitely one reason
+[45:08] like when you have a large offline data set, variance is a bit less of a concern. And these
+[45:13] are more accurate. That said, a big part of it is also just simplicity. And it's nice. There's
+[45:22] Yeah, it's very nice to have an algorithm where you're doing kind of supervised learning to fit the value function,
+[45:28] and then you're doing weighted supervised learning to fit the policy.
+[45:31] And it's just a very, very simple algorithm.
+[45:34] Next, we'll talk about slightly more complicated algorithms than kind of this version one right here that can also do a bit better.
+[45:44] So it's still, even when you have an offline data set, there is like variance,
+[45:48] more variance in this estimate than other estimates that we'll see in a minute.
+[45:52] Now, one question that just to get your brains thinking a little bit.
+[46:02] The question is, if you did this for a deterministic data set or a policy that was deterministic
+[46:08] underlying the data set, what do you actually learn?
+[46:13] And so as an example, let's say that we have the car again, and maybe the car, if it's
+[46:28] like in some lanes, maybe it just always goes straight.
+[46:34] And you never actually see it like turn left or turn right.
+[46:38] My question for you is, if you were to run this algorithm where you are fitting your
+[46:43] advantages in this way on the dataset, what advantages will you learn?
+[46:52] And I'll let you talk about this for like two minutes and then we'll come back.
+[46:56] So talk about this with your neighbor.
+[46:59] Okay, let's come back.
+[47:04] Does anyone want to share what you discussed?
+[47:07] Yeah, so what was said is that if you're always taking the same action, then the sum of rewards
+[47:15] will be the same as V because you don't actually see any kind of variability in your actions.
+[47:20] And that means that your advantage estimates will all be zero.
+[47:24] And then taking that one step further, if you then kind of plug this into this equation,
+[47:27] if all your advantage estimates are zero, then this exponentiate term is going to be
+[47:32] one.
+[47:33] And then you actually just get back kind of vanilla imitation learning.
+[47:37] And that's actually, it's kind of nice that you get that back because it means that for
+[47:42] this sort of policy, you actually can't really do better than the behavior policy in that
+[47:46] scenario because you don't see any variability in different actions you can take.
+[47:51] And so this algorithm then kind of falls back on imitation learning in that scenario.
+[47:56] Yeah, so the question is, when collecting data from offline RL, does this mean that
+[48:00] you should kind of sometimes deviate from the expert policy just to see more example
+[48:04] actions?
+[48:05] generally having more diverse actions represented in your offline data set is good for offline RL,
+[48:13] especially if you think that your expert is not the optimal thing to do, then you definitely want
+[48:18] variability because then you can actually have a potential to outperform the expert in your data.
+[48:23] Yeah, so the question is, does this happen very often in practice where your
+[48:28] estimates are zero? So the true advantage function for this policy is not zero for
+[48:34] other actions, it's just that we don't see those other actions in the data. And in practice, if you
+[48:39] have variability in the actions, then you will get advantages that are very different from zero.
+[48:45] And so, yeah, you will actually see a good amount of variability. It really depends on how broad
+[48:50] your data set is. Yeah, so the question is, how do you, how do you, like, what would the advantage
+[48:56] function do on actions that are not in the data set? So in this subjective, we're actually only
+[49:01] evaluating it on actions in the dataset. And so you don't have any issues with kind of going
+[49:07] outside the support. Now, if you did evaluate it on actions outside the dataset for a different
+[49:13] reason, then it would be not accurate. It'll just be whatever was the result of the neural network
+[49:23] optimization. If it's close to the data, it might be reasonable. If it's far from the data,
+[49:27] it might be like arbitrarily incorrect. Okay, so the full algorithm is we first fit a value function
+[49:33] using Monte Carlo regression and then we trade a policy where we weight the probability of taking
+[49:44] an action or the likelihood objective by the exponentiated advantage estimate where the
+[49:51] advantage estimate is given by the sum of rewards minus the value function and we have this hyper
+[49:56] parameter here that kind of controls the
+[50:00] temperature or how spiky this distribution will be. One of the upsides of this is this algorithm
+[50:08] is very, very simple. It's like, yeah, probably the simplest thing that you could implement that
+[50:13] has the possibility of improving over like filtered imitation learning. It also avoids
+[50:21] querying or training on any auto distribution actions, which makes it more stable. That said,
+[50:27] Monte Carlo estimation can be noisy and we're learning an advantage estimate for the behavior
+[50:33] policy not for the policy that we're learning.
+[50:36] And so this is going to be like we can only improve so much over the data set as a result.
+[50:44] Yeah, so the question is like, is this always close to zero and why not?
+[50:51] Because you're trying to fit your value function to the sum of empirical sum of rewards and
+[50:56] And then we're taking the sum of rewards and subtracting the value from it.
+[50:59] Now, the reason why if you have a broad data set that it won't always be zero is that from
+[51:06] an individual state, you will see diverse actions.
+[51:11] And your value function is going to be maybe say this gets like plus 10, this gets plus
+[51:17] one, this gets like minus five.
+[51:19] Your value function for this estimate is going to be the average of these numbers.
+[51:24] So that is 3, I think.
+[51:29] And the sum of rewards for taking this action is going to be 10.
+[51:34] And so then the sum of rewards minus your value estimate will be 7.
+[51:38] So for this action, a is equal to 7.
+[51:44] For this one, a is equal to negative 2.
+[51:48] And for this one, a is equal to negative 8.
+[51:52] So when you have variability from a state or a state that's very similar to states in
+[51:58] your dataset, that's where you see kind of differences in outcomes and that's where your
+[52:03] advantage functions will differ.
+[52:05] Cool.
+[52:06] Now, it'd be really nice to be able to not just use Monte Carlo and be able to use TD
+[52:11] updates or use bootstrapped updates without having to query queue on added distribution
+[52:17] actions.
+[52:19] The issue that we saw with our previous objective right here was we were querying the Q function
+[52:27] audit distribution actions right here.
+[52:32] Now one very simple thing that we could do is instead of querying actions sampled from
+[52:38] the policy that we're learning, we could just sample A' from our dataset.
+[52:45] And this is a very simple modification, and this will prevent, this will make sure that
+[52:52] the A prime that we're seeing is actually always seen in the data, and we will actually
+[52:57] have supervision targets for this S prime A prime.
+[53:00] So this is a very simple modification to this objective, and the, if you estimate the advantage
+[53:11] function in this way, or estimate the Q function and then use that to estimate your advantage,
+[53:16] you get an algorithm called advantage weighted actor critic.
+[53:20] Now note this is getting rid of one of the weaknesses of the original advantage weighted
+[53:25] regression algorithm, which is that we're able to use bootstrapping, but we're still
+[53:29] going to be estimating the value function for pi beta and not for the policy that we're
+[53:35] learning.
+[53:36] So that's still one downside with this approach.
+[53:40] So from here, it'd be good to think about if we can estimate a Q for a policy that's
+[53:47] better than the behavior policy.
+[53:50] And one of the ways to think about this is that when we're trying to minimize this bootstrapped
+[53:56] objective, this target right here, this is sort of like a sample from V of S prime.
+[54:05] So like we saw here, V of S prime, we're estimating kind of the mean, the average of the outcomes,
+[54:14] the average of the expected future rewards.
+[54:18] But there's actually kind of a distribution of outcomes that's represented in the data.
+[54:24] And so if we think about that distribution, so we have our value function.
+[54:33] And if we thought about the value function for a given state, when you are taking different
+[54:41] actions you see different sums of rewards.
+[54:45] And so there's actually some underlying distribution in your data for a given state.
+[54:56] So maybe a bunch of states see a reward that's at this value, maybe a smaller number, have
+[55:08] a higher sum of rewards in them, and so forth.
+[55:12] And then when we do Monte Carlo regression, if this distribution has a mean maybe right
+[55:18] here, then this is what when we do like when we're trying to fit like the Monte Carlo estimate
+[55:27] of for our behavior policy, then we get this average right here. We're kind of averaging
+[55:34] over the rewards that we're seeing. Now, if we wanted to try to learn a value function
+[55:41] for a policy that's better than pi beta, we could think about maybe instead of trying
+[55:49] to fit the mean of the outcomes that we see, maybe we could try to fit some other percentile.
+[55:57] So this is like the mean, but maybe if instead we could try to fit the 70th percentile or
+[56:07] something like that, then maybe we could actually get a value function for a policy that is
+[56:12] better than our behavior policy.
+[56:17] So how do we do that? Maybe let's go through this on the slide. So we have,
+[56:23] when we're trying to estimate rewards plus feature Q functions, there's a sample of
+[56:30] the values. If we think about a histogram of the values for a given state,
+[56:34] When we are using this target, we're using an average of the value.
+[56:43] So the L2 loss right here is giving us that value.
+[56:49] Now the VS for the policy, the best policy in the support of the data is going to be
+[56:54] right here.
+[56:56] And so maybe there's some way to try to use a different loss function other than the L2
+[57:02] loss to get a better policy. Now, an idea for how to do this. So when we use an L2 loss,
+[57:20] We have some error.
+[57:29] And so this is the error plotted on the x-axis and then in L2 loss we have something like
+[57:35] this, right?
+[57:37] Where maybe let's call this e.
+[57:39] This is e squared.
+[57:43] And if we instead wanted to get, if we instead wanted to try to get a value estimate for
+[57:53] this, what we could do is if we instead of having this kind of symmetric loss that is,
+[57:58] symmetric if you're less than zero and greater than zero, you could instead use a loss function
+[58:13] that looks like this. And you could actually show that loss functions like this will actually
+[58:20] instead try, basically you'll be penalized less for making errors in a particular direction,
+[58:27] And this will actually give you a value function that looks more like this.
+[58:35] That's actually better than your behavior policy.
+[58:40] Now specifically what this looks like is if you think about you have some loss function.
+[58:49] We'll call this, there'll be some, maybe this is respect to error.
+[58:55] loss function is going to behave differently if the error is less than zero versus if the
+[59:02] error is greater than zero. And the, let me just remember what the direction is. So if
+[59:11] it's less than zero, so we will have, and the base case is just x squared or e squared.
+[59:21] And we'll have some hyperparameter that weights our loss by some value.
+[59:27] And if lambda is 0.5, then this is the typical L2 objective because it will be e squared
+[59:35] both less than zero and above zero.
+[59:37] And if lambda is less than 0.5, then it will be kind of down weighting the loss when it's
+[59:45] greater than zero and up-weighting it when it is above zero and up-weighting it when
+[59:54] it's less than zero, and the reverse will be true when lambda is
+[01:00:00] greater than 0.5.
+[01:00:05] So what this looks like is instead of, I guess I drew it slightly wrong there,
+[01:00:08] instead of using a loss function that looks like this,
+[01:00:10] you can use an asymmetric loss function that is penalizing errors less in one direction.
+[01:00:19] This is called expectile regression.
+[01:00:22] It's kind of a cool trick.
+[01:00:24] You can think about it in terms of like,
+[01:00:26] rather than just like error, some arbitrary random variable x.
+[01:00:31] And if you define different values of this lambda term,
+[01:00:36] then you get these asymmetric losses that look like this,
+[01:00:41] where if, again, if lambda is greater than 0.5,
+[01:00:45] then you see it as asymmetric in this direction versus if it's less,
+[01:00:48] you see it asymmetric in the other direction.
+[01:00:53] And here's kind of another visualization where,
+[01:00:55] if you're trying to, the mean of this random variable is shown in the red curve,
+[01:01:01] but then you can get different expectiles with different values of lambda.
+[01:01:08] So then kind of coming back to our algorithms, if we want to fit our value function,
+[01:01:16] function, we can use this expectile loss and basically fit a value function that is trying
+[01:01:25] to estimate a value function that's better than our, for a policy that's better than
+[01:01:29] a behavior policy. And this will be penalizing you for overestimating and underestimating,
+[01:01:35] but it won't be penalizing you as much if you overestimate a little bit, basically if
+[01:01:40] you're off by a little bit. And this means that when you have these different outcomes
+[01:01:44] and these different kind of outcomes right here.
+[01:01:48] If you get the mean, you get three.
+[01:01:50] Whereas if you have,
+[01:01:54] I haven't written down exactly what the optimum would be,
+[01:01:57] but for some value of lambda,
+[01:02:00] you might, it'll be optimal instead,
+[01:02:05] instead of outputting the mean,
+[01:02:06] you'll get, it'll be more optimal
+[01:02:08] to output something like six, for example,
+[01:02:11] where you're penalized less for,
+[01:02:14] for kind of overestimating this value.
+[01:02:17] And yeah, the outcome of the loss function
+[01:02:19] when you sum things together will be something
+[01:02:21] that's higher than the mean.
+[01:02:28] So in particular for this algorithm,
+[01:02:29] we'll use the expectile loss to fit the value function.
+[01:02:31] We'll actually also fit a Q function
+[01:02:34] with the typical mean squared error loss.
+[01:02:37] And we'll actually use the value function as the target.
+[01:02:42] So we'll be fitting both a value function and a Q function, and we'll just be using
+[01:02:47] this expectile loss for fitting the value function.
+[01:02:51] And then once we have our Q function and value function, then we can estimate the advantage
+[01:02:56] as Q minus V and use the same kind of AWR method to get a policy where we're weighting
+[01:03:04] the likelihoods by the exponentiated Q minus V.
+[01:03:09] Yeah, so the question is, will we be overestimating the value in this case?
+[01:03:14] So one thing to note about this algorithm is we're never going to be passing as input actions
+[01:03:20] that are not in the data.
+[01:03:22] And that was one of the major sources of overestimation before.
+[01:03:26] Now depending on how you set lambda, if you set lambda to be like zero, then you will
+[01:03:32] overestimate probably.
+[01:03:34] And there is a, typically you'll choose some value that's kind of maybe 0.2 or 0.2, something
+[01:03:40] like that's more in the middle that's not so aggressive.
+[01:03:44] And you will be getting an overestimate of v pi beta.
+[01:03:51] And the reason for that is you're actually trying to estimate the value of a policy that's
+[01:03:53] better than pi beta.
+[01:03:55] So you're trying to estimate vPi for a policy pi that's better than pi beta.
+[01:04:07] So you're kind of purposefully overestimating vPi beta.
+[01:04:13] The question is, because we're going to be gradually improving our policy, would it make
+[01:04:17] sense to gradually decrease lambda?
+[01:04:20] So we're not actually collecting data from our policy.
+[01:04:23] And so all the data is coming from our offline dataset.
+[01:04:27] And in that case, it makes sense to keep it constant because you always want to be a fixed
+[01:04:32] amount better than your behavior policy.
+[01:04:34] Now, if you did in principle actually do start collecting some online data, then things will
+[01:04:41] change a little bit because then you'll actually be skewing your dataset to a better policy.
+[01:04:46] And in that case, it actually might make sense potentially to bring Lambda closer to zero
+[01:04:52] because, sorry, closer to 0.5, because you'll then have data from a better policy, a policy
+[01:04:57] better than your behavior policy.
+[01:05:00] So pros of this algorithm, we don't need to query out of distribution actions.
+[01:05:04] The policy is still only trained on actions in the data, and we're decoupling actor and
+[01:05:08] critic training.
+[01:05:09] So we just do this, this critic training, we're fitting a value function and a Q function
+[01:05:14] on our data.
+[01:05:15] And then once we're done with that, and that's kind of converged or we've done enough training,
+[01:05:20] Then we train our policy.
+[01:05:23] Cool.
+[01:05:24] This is an algorithm called the implicit Q learning.
+[01:05:27] Yeah, so the question is, why are we fitting Q?
+[01:05:30] So we could also use Monte Carlo returns with this and use the expectile objective with
+[01:05:37] this term.
+[01:05:39] It's nice to use Q because Q is lower variance than this sum of rewards right here.
+[01:05:46] And we can fit a Q function using the bootstrapped backups.
+[01:05:53] All these ideas are applicable to Monte Carlo as well, but using Q functions, when you can
+[01:05:59] use this sort of bootstrapped objective, which you can only do with Q functions, then you'll
+[01:06:03] get a lower variance target.
+[01:06:06] And then I guess to summarize the point of offline URL, online data is really expensive
+[01:06:10] because we have to recollect it every time we run our algorithm.
+[01:06:14] is really, really useful to reuse offline data.
+[01:06:18] One of the big challenges with offline URL
+[01:06:19] is this shift between your behavior policy
+[01:06:22] and your learn policy.
+[01:06:23] And we talked about a filtered
+[01:06:26] or weighted imitation learning method as a baseline.
+[01:06:29] And we talked about how we can actually explicitly constrain
+[01:06:32] the policy to the behavior policy
+[01:06:35] by only supervising the policy on actions in your data.
+[01:06:38] And so that allowed us to kind of get rid of,
+[01:06:41] move away from this distribution shift problem.
+[01:06:44] And then this sort of trajectory stitching idea that we talked about before allows us to improve over vanilla imitation learning.
+[01:06:51] This example application is for the algorithm we didn't cover.
+[01:06:56] If you want to train offline, filter behavior cloning and implicit key learning are both good approaches.
+[01:07:02] But implicit key learning is going to be probably work better if you have, especially if you have a broader data set.
+[01:07:09] And if you want to do offline pre-training and online fin tuning, IQL is actually a very
+[01:07:15] good algorithm for doing that.
+[01:07:16] It can also be used with online data collection quite effectively and it works quite well
+[01:07:21] there.
+[01:07:22] There's also a variant of IQL called IDQL that uses diffusion policies for your policy
+[01:07:29] class right here.
+[01:07:31] And it also works quite well.
+[01:07:34] And so if you're interested in diving more into IQL like algorithms, I would encourage
+[01:07:37] you to check out IDQL.
+[01:07:39] It is actually, beyond using diffusion, it also is a bit different in terms of how this
+[01:07:43] update is done.

@@ -1,0 +1,1904 @@
+[00:00] Okay, we will get started.
+[00:08] Now we get to talk about some more fun stuff on optimizers.
+[00:12] But actually, we're also going to talk about hyper-cranters.
+[00:14] You can never truly escape the hyper-cranters, unfortunately.
+[00:17] So we will start talking about some much more interesting and
+[00:21] nuanced infernals of models and optimizer behavior.
+[00:26] But really, we're going to do it partially in the context of
+[00:29] type of parameter.
+[00:31] Okay, so we're going to be spending a decent amount of time on optimizations.
+[00:35] I think four lectures and two assignments.
+[00:38] And the reason why we're going to do so is because optimization is just really
+[00:42] central to machine learning.
+[00:43] Machine learning is about putting data into models and then training these models.
+[00:47] The optimizer is what makes the loss go down, right?
+[00:50] So the optimization is essentially an enormous influence on both the compute
+[00:56] savings that we get and also, as we'll see later,
+[00:59] the generalization properties of these models.
+[01:01] And so understanding optimization and optimization dynamics
+[01:04] is kind of the first step or a critical step
+[01:07] in understanding deep learning as a whole.
+[01:10] And we've seen really significant improvements
+[01:13] going from SGD to atom and then from atom to muon,
+[01:17] each one of these gains has resulted
+[01:19] in very significant improvements in compute efficiency
+[01:24] of training large scale models,
+[01:26] especially language models and other kinds
+[01:28] of foundation models where you're essentially
+[01:31] very, very compute capped.
+[01:32] And so having a slightly more efficient optimizer
+[01:34] would be very, very valuable.
+[01:37] Of course, optimization is not something
+[01:40] that's specific to machine learning, right?
+[01:42] Optimization is a very old, very well studied field.
+[01:47] In machine learning, because of various aspects
+[01:51] of machine learning, we almost always end up
+[01:53] doing first order optimization.
+[01:55] We look at the gradients and we use the gradients
+[01:57] in certain clever ways to build an optimizer.
+[02:00] So this too has a very deep and well understood field of study
+[02:06] in convex optimization.
+[02:07] This is the set of first order optimization algorithms.
+[02:11] If you're interested in this, you've got convex here,
+[02:14] which is lovely course.
+[02:15] John has really nice lecture notes on
+[02:17] what's the best achievable algorithms,
+[02:19] like minimax optimal algorithms,
+[02:21] for certain kinds of optimization settings.
+[02:24] And there's lots of really beautiful mathematical methods.
+[02:27] Miracin, Frank Wolf, all these kinds of things.
+[02:30] And then we're gonna ignore this entire literature,
+[02:32] because it turns out that you can do much, much better
+[02:35] if you're willing to do very practical
+[02:38] but very ugly, ugly things.
+[02:40] And really most of the field is just variations
+[02:43] of mini-batch stochastic gradient descent,
+[02:45] which I think if you look at it from the lens
+[02:47] of convergence rates for optimization
+[02:48] is just kind of a terrible algorithm.
+[02:51] But it's not terrible for deep learning, right?
+[02:53] And let's kind of separate things.
+[02:55] It's not like the deep learning people
+[02:56] don't really understand how to do optimization.
+[02:58] It's really that this is a very specialized,
+[03:01] narrow subset of optimization problems,
+[03:03] and it turns out that the specific things that we do here
+[03:06] turns out to be a very good idea.
+[03:09] Okay, and so I'm gonna give a very, very, very rough
+[03:13] intro to optimization, at least from the deep learning lens.
+[03:17] I'm sure all of you have taken machine learning
+[03:19] and many of you will have taken convex.
+[03:21] And so this is like not particularly, you know,
+[03:25] deep or anything like that,
+[03:26] but I'll give you sort of my view of like,
+[03:28] what are the important variations?
+[03:29] What are we gonna talk about?
+[03:30] It's gonna inform, you know,
+[03:32] why and how I'm gonna structure the rest of the lecture here.
+[03:36] Really the basic SGD update that we have
+[03:39] is extremely simple.
+[03:40] It's like really the prototype
+[03:41] of a first order optimization algorithm, right?
+[03:43] We're just gonna have our parameters
+[03:45] and we're gonna update it
+[03:45] by descending in the gradient direction.
+[03:47] Yes, this is just a gradient descent.
+[03:50] Really the only thing is just, you know,
+[03:51] their gradients are noisy in some way,
+[03:53] usually because of the sampling structure.
+[03:55] We have a big data set that's independent
+[03:57] and identically distributed,
+[03:58] and what we're gonna do is we're gonna sample
+[03:59] some random collection of those guys,
+[04:01] and then take the gradient with respect to that.
+[04:03] Cool, but then it's gonna turn out
+[04:05] that there's lots of important variations
+[04:07] for us to think about, like,
+[04:08] how do we think about this learning rate thing?
+[04:10] How do we think about the noise structure
+[04:11] coming from this mini-batch structure?
+[04:13] And then you've got lots of advanced choices,
+[04:16] like what is a preconditioner, like what do we use?
+[04:18] Or momentum, like is that good, how do we use it?
+[04:21] And they're gonna result in very different behaviors.
+[04:23] I'll go through different subsets,
+[04:25] but depending on various choices that you might have here,
+[04:28] you're gonna end up with very different
+[04:29] optimization trajectories, even on something as simple
+[04:32] as a quadratic optimization problem.
+[04:35] So today's lecture is gonna be focused on some subset
+[04:38] of these choices, and trying to have a good mental model
+[04:42] for what's happening in deep learning
+[04:44] and why we sort of do certain things
+[04:46] in deep learning optimization.
+[04:49] Okay, so the first thing that we are gonna think about
+[04:52] and something that you've already played with
+[04:54] and so you have hopefully some familiarity
+[04:56] is thinking about learning rates and batch sizes.
+[04:59] Normally if you're thinking about
+[05:00] classic convex optimization,
+[05:02] you're gonna be told something like,
+[05:03] well, there's a maximum stable learning rate
+[05:06] and you wanna pick certain kinds of learning rates,
+[05:08] schedules in order to converge in stochastic settings,
+[05:11] it's not like there's very specific prescriptions
+[05:14] for what this needs to be.
+[05:15] And then batch size, like what's the right trade-off
+[05:17] between stochasticity and sort of the compute
+[05:21] that we're gonna expend in computing gradients
+[05:24] for this batch, right?
+[05:25] And of course, we're gonna scale things up and down,
+[05:27] so these are all gonna interact somehow
+[05:29] with the scale of our model and our compute budget
+[05:31] and all these things.
+[05:32] And if you look at kind of the optimization trajectories here,
+[05:37] you can get some pretty wildly different behaviors,
+[05:39] like this purple, or sorry, this orange thing
+[05:41] that just straight up diverges is like,
+[05:43] you know, learning rate too big,
+[05:45] but everything else is gonna converge
+[05:46] in sort of different ways.
+[05:48] And you can think about like, okay,
+[05:49] which one of these is actually the right choice
+[05:51] if we're optimizing a deep neural network
+[05:53] and not like a random quadratic as we have here.
+[05:57] This is the most basic thing.
+[05:58] And maybe some of you are like,
+[05:59] I already know how all this is done,
+[06:02] but there are actually gonna be some really interesting ways
+[06:04] of thinking about learning rate and batching.
+[06:07] Okay, another thing that we can do,
+[06:10] and this is just very important,
+[06:12] both for classic optimization theory
+[06:14] and for the theory of deep learning optimization
+[06:18] is preconditioning, right?
+[06:19] We don't have to descend along the gradient
+[06:21] as it is literally.
+[06:22] We can precondition it using a matrix A,
+[06:24] that's the red letters over there,
+[06:26] and that can sort of change the coordinates,
+[06:28] so to speak, in which we're descending.
+[06:31] And so, practically, if you're thinking very algorithmically,
+[06:34] what does A let me do?
+[06:35] You can now have learning rates, so to speak,
+[06:37] that are faster or slower per parameter
+[06:39] by scaling the gradients up or down.
+[06:41] You can de-correlate the parameters.
+[06:43] Like if two parameters are in this very narrow valley,
+[06:46] you can kind of rotate the Gaussian and scale them
+[06:49] so that you're kind of going down a really nice quadratic,
+[06:51] not a really skinny one.
+[06:52] And maybe most importantly for the purpose
+[06:55] of kind of a lot of these deep learning optimizers
+[06:58] is that you can learn them on the go.
+[07:00] As you're kind of descending down,
+[07:01] you can kind of look at your gradients and say,
+[07:03] okay, does it look like I'm in a certain kind
+[07:06] of a quadratic, how should I be shaping my preconditioner
+[07:11] in order to be able to descend quickly?
+[07:13] And you can kind of see that this will have a huge impact
+[07:16] in practice, like a normal gradient descent
+[07:18] on this kind of narrow quadratic is gonna bounce back
+[07:22] and forth on one of these directions,
+[07:24] the narrower of the two directions.
+[07:27] Whereas if you precondition this thing
+[07:28] by sort of scaling the quadratic,
+[07:30] now we're gonna see some really nice sort of straight descent
+[07:34] along to the steepest direction of this actual quadratic shape.
+[07:38] I mean, this is really an idealized case,
+[07:40] but you can kind of see that if you're in these kind of narrow
+[07:42] valleys, preconditioning can really, really help you converge.
+[07:46] And it does have a huge impact in practice.
+[07:49] We'll once again see how to think about preconditioning
+[07:51] in the context of deep neural networks.
+[07:55] And A can be pretty arbitrary as long as you're
+[07:58] positive semi-definite and you've got sort of bounded eigenvalues,
+[08:01] which means that we have a huge design space of how we're
+[08:04] on a precondition gradient of the sound.
+[08:07] Okay.
+[08:09] And then finally, we've got momentum.
+[08:12] And momentum is kind of the analogy here, of course.
+[08:14] It's something like a heavy ball rolling down a hill.
+[08:16] You've probably seen this already
+[08:18] in machine learning 101.
+[08:20] The really, the thing that happens here
+[08:22] is that you can now accelerate faster
+[08:24] than just adding up your gradients
+[08:26] because you carry over state, right?
+[08:28] Like if you're moving in the same direction,
+[08:29] that sort of accumulates in the second term
+[08:31] and you go faster and faster and faster.
+[08:34] And this, both in terms of practical convergence,
+[08:37] is very helpful, but if you're looking at the theory
+[08:39] of first order optimization, and you think about things
+[08:42] like Nesterov acceleration, you can get striking
+[08:45] improvements in convergence rate.
+[08:47] You can actually go from one over T to one over T squared.
+[08:50] It's a really beautiful result.
+[08:52] As with most things in deep learning,
+[08:54] you don't actually need to use Nesterov acceleration.
+[08:56] You can just use heavy ball, which is this thing over here.
+[08:59] But this does have a huge impact in practice.
+[09:01] We do want to think about momentum and how to make good use
+[09:04] of it. Importantly, and this will come up in a few slides down in the lecture, in momentum
+[09:10] you can kind of think about two different phases. You can have an underdamped phase
+[09:15] in which you're kind of oscillating back and forth where your momentum values are very
+[09:18] high. If you make your momentum small enough, it actually won't oscillate. It'll kind of
+[09:22] go down this sort of hill sort of more smoothly. And those two phases actually have pretty
+[09:27] important implications for how we think a little bit about the role of momentum in deep
+[09:33] learning optimization.
+[09:35] Okay, so those are kind of the components.
+[09:37] Actually, if anyone has questions,
+[09:38] feel free to ask about them before I move on.
+[09:42] But we're gonna sort of think about some of these components
+[09:45] in very specific concrete questions
+[09:47] that I'm gonna instantiate over the next, you know,
+[09:50] two sections of this lecture.
+[09:54] Good, okay.
+[09:56] So, you know, the design space of optimizers is too big
+[10:01] and like the set of all training dynamics things
+[10:03] is too rich for me to cover in just two lectures here.
+[10:09] But what I'm gonna do is I'm gonna cover a few
+[10:13] of these useful and tractable questions
+[10:15] to sort of motivate us to study important phenomena.
+[10:19] So first, I'm gonna look at the batch size.
+[10:22] You've already looked at the batch size,
+[10:23] but it turns out that the batch size
+[10:26] have these really interesting interactions
+[10:28] with these other optimizer components.
+[10:30] It interacts with the preconditioner.
+[10:31] It interacts with the momentum terms.
+[10:33] And the ways in which this interact
+[10:35] actually turn out to be really cool
+[10:38] in that some very simple theoretical
+[10:40] or toy models of optimization
+[10:43] called the noisy quadratic model
+[10:45] map on very cleanly to sort of these intuitions.
+[10:48] And then we're gonna talk about
+[10:51] just kind of like the learning rate.
+[10:52] This is even more simple, but actually turns out
+[10:55] even the notion of a learning rate
+[10:57] in a real deep neural network training run
+[10:59] is actually more complex than you think.
+[11:01] And so we're gonna talk about the interaction
+[11:04] between learning rates and norms,
+[11:05] you saw this in the quiz, and all this stuff.
+[11:09] In the next lecture, I'm gonna talk about
+[11:11] some different stuff, I'm gonna talk about things like
+[11:14] varying learning rates and initializations per layer
+[11:16] to make things more stable, or more advanced ideas
+[11:20] in how to precondition our optimizers.
+[11:23] But we'll leave that for later, we'll start with the basics,
+[11:26] which is much more hyper parameters.
+[11:29] I was debating whether or not I could just skip defining Adam, but I figured that it would be good just to put it up here
+[11:35] so that you have it fresh in your mind.
+[11:38] Because I'm going to talk about Adam a little bit in the lecture, although really a lot of the ideas are abstracted out.
+[11:44] So the basic SGD is at the top right, everyone knows what that is.
+[11:47] And Adam W adds a few different components.
+[11:51] It adds a momentum term through this M of T object, and it adds a preconditioning term through this V of T object.
+[11:58] And what is it doing?
+[11:59] Well, the M of T is really tracking
+[12:01] an exponentially decaying average of the past gradients
+[12:05] plus a sort of cumulative history.
+[12:08] And then V of T is tracking kind of the second moments,
+[12:11] like the squared terms of these gradients, right, GT squared.
+[12:15] Then you're kind of dividing.
+[12:16] And so one of the intuitions that you can have about Adam W,
+[12:20] and this is not important to the lecture,
+[12:22] but general sort of ways of thinking about it,
+[12:25] is that if you're sort of unchanging,
+[12:27] If the gradients are all constant,
+[12:29] these things are kind of gonna cancel out,
+[12:30] actually that should be a square root.
+[12:33] These things should actually cancel out
+[12:34] so that you end up with kind of a sine SGD behavior.
+[12:37] So you're just gonna descend on the sine of the gradient
+[12:40] rather than on the magnitude of the gradient.
+[12:43] And we'll see how that relates to some of these other ideas
+[12:45] about sort of like norm constraint optimization.
+[12:48] Finally, the W part of Adam W comes from,
+[12:52] essentially this is what's called decoupled weight decay.
+[12:54] It's the second term where you're adding weight decay
+[12:56] as part of the update rather than rolling it
+[12:58] into the objective where you would take derivatives
+[13:01] against it and this weight decay term would normally
+[13:04] filter through all of this sort of momentum machinery,
+[13:07] but in AtomW you just kind of don't do that
+[13:09] and you add weight decay much more directly.
+[13:11] Once again, we'll talk about why this kind of
+[13:13] more specific update form is maybe an interesting
+[13:16] and important object to be dealing with.
+[13:19] Okay, so this is AtomW, probably the most popular optimizer
+[13:24] still even with things like Muon around.
+[13:27] So it's useful to understand the mechanics
+[13:29] of what this thing is actually doing.
+[13:32] So now I've sort of shown you SGD or you could even put up
+[13:37] like Adagrad or Nestor acceleration.
+[13:39] I mean that's like classic convex first order optimizer.
+[13:42] And then we had Adam on the bottom.
+[13:45] So there's I think big important conceptual differences
+[13:48] between deep learning optimizers
+[13:50] and sort of more traditional algorithms
+[13:54] derived in first order optimization.
+[13:57] And it's not that all sort of convex optimization based
+[14:01] optimizers don't follow these, but there
+[14:04] are sort of differences in the way I think people think
+[14:08] and try to get algorithms.
+[14:10] So the first one is that in a lot of these just general machine
+[14:14] learning problems, you don't really
+[14:15] want really exact solutions.
+[14:17] I think the history of operations research and things
+[14:20] is you have this epsilon, which is your tolerance
+[14:22] to which you've optimized your optimization problem,
+[14:25] and you want to send epsilon to really, really small.
+[14:27] You want to make sure that you're getting
+[14:30] the maximum profits in your linear allocation problem
+[14:33] or whatever, right?
+[14:34] You don't want to leave any profits on the table.
+[14:36] But in machine learning, basically,
+[14:39] you have an irreducible error.
+[14:41] You're sampling this data and you're training this model,
+[14:43] so you have this uncertainty about what the best predictor
+[14:46] is no matter how good your optimizer is.
+[14:49] And so you're not looking for optimizers
+[14:51] that will get you small excess error,
+[14:53] you're looking for optimizers that will get you
+[14:55] to the statistical indistinguishable regime
+[14:57] as quickly as possible.
+[14:59] And I sort of call this loose or noisy solutions
+[15:02] very, very quickly, SGD is very good at this.
+[15:04] It won't get you to these tiny epsilons very well,
+[15:08] but it will get you to a reasonable solution very, very fast.
+[15:11] The second thing, and this is a major theme
+[15:14] of today's lecture is that deep learning optimizers
+[15:16] do not need to work for everything.
+[15:18] Like they do not need to work for the class
+[15:20] of like twice differentiable convex functions.
+[15:22] They only need to work for deep neural networks.
+[15:25] And this is like an important point
+[15:26] because you can actually also change the network.
+[15:29] So you can like co-evolve both the architecture
+[15:32] and the optimizer together.
+[15:34] If the optimizer is not working well,
+[15:35] you can change the architecture.
+[15:37] And if the architecture is not working well,
+[15:38] you can also change the optimizer.
+[15:40] This co-evolution has happened over many years.
+[15:43] And so a lot of these deep learning optimization tricks
+[15:47] that we'll talk about are also exploiting specific aspects
+[15:51] of deep neural networks and training dynamics
+[15:53] and all of these things.
+[15:54] And so something I'll mention at the,
+[15:57] near the end of this lecture here called hyperball
+[16:00] is really like kind of really going to the extreme.
+[16:02] It exploits the fact that, you know,
+[16:04] transformers have these layer norms
+[16:06] and the layer norms have very particular structure.
+[16:08] And so we can design our optimization
+[16:10] to exploit that structure.
+[16:12] Okay.
+[16:13] So, you know, I think one of the differences here is, like, optimizers that we use in deep
+[16:22] learning don't have a lot of the properties, or in some ways they do, but the ways in which
+[16:27] we use them are not in the ways that we try to make them converge.
+[16:31] So it turned out that the original atom paper had a convergence-proof bug.
+[16:38] actually not that material in the sense that if you crank the beta 2 parameter
+[16:44] sufficiently I think high you can get every atom to converge on every convex
+[16:49] instance but you can actually show that for like every beta value that there
+[16:54] exists some like convex function on which this thing does not converge really
+[16:57] the failure case is that you can get it to fall into a cycle where your gradients
+[17:03] are very close to zero that blows up the second moment term and then sort of that
+[17:07] pushes the optimizer out of the bottom.
+[17:11] Like, you know, the sine SGD analogy
+[17:13] is actually not too wrong here,
+[17:15] in that normally you converge on quadratics
+[17:17] because the gradients get small as you get to the bottom,
+[17:19] but if you're doing sine SGD,
+[17:21] you're always just gonna oscillate on the bottom, right?
+[17:22] So you can kind of imagine lots of degeneracies of this form.
+[17:26] But once again, I mean, I don't think it really mattered
+[17:29] that the atom convergence proof was wrong.
+[17:32] You know, in the LLM, I don't think I've ever seen an LLM
+[17:34] trained to first-order stationarity.
+[17:36] Like, this is just not a thing that we really care about very much.
+[17:39] Yes.
+[17:39] To the point that you mentioned, like, choosing your betas
+[17:43] after you fix a problem is fundamentally
+[17:45] very different from choosing the problem
+[17:47] after you fix the parameters.
+[17:49] Sure, yeah.
+[17:49] But like, you know, you have a problem class.
+[17:51] You can pick a beta subject to like your knowledge
+[17:53] about the curvature of the problem or something.
+[17:55] So I do think like, you know, in some abstract sense,
+[17:57] like, it's fine that you can tune your, or like,
+[17:59] there exists some betas that will let you converge.
+[18:01] It's no different than like, you know, picking your learning rate
+[18:04] knowing that you have some Lipschitz smoothness.
+[18:07] So I do think this is all fine.
+[18:09] I just sort of use this not as like a complaint,
+[18:12] but more of like a difference in priorities, right?
+[18:15] Like I don't think the priority in Adam was like,
+[18:17] oh yes, it converges on every convex problem instance.
+[18:20] It was more that, well, this is a good optimizer
+[18:23] for deep neural networks.
+[18:26] And so yeah, I think one of the things
+[18:29] that we will end up seeing in quite a bit is,
+[18:31] we have architectures that are easy to optimize, right?
+[18:34] and what does it mean to be easy to optimize?
+[18:36] They're easy to optimize using first order methods
+[18:38] that we often use.
+[18:40] And so things like the residual connection
+[18:42] or layer normal, all of these things,
+[18:45] essentially make the life easier for the optimizer.
+[18:48] And then on the flip side now,
+[18:50] once we have these architecture sets,
+[18:53] now we're gonna design our optimizers
+[18:55] to accelerate training.
+[18:56] We might exploit, essentially scale and variance
+[18:59] of certain parameters and so do updates on the sphere.
+[19:02] We might notice that certain kinds of Hessians
+[19:04] of the objective have block structure, right?
+[19:07] And so we might be able to precondition in certain ways
+[19:10] and get further acceleration.
+[19:12] And so these are sort of ongoing cycles that you see.
+[19:15] And this is why I think you kind of get
+[19:17] this very different evolution for deep learning optimizers
+[19:21] compared to more general purpose, let's call them optimizers.
+[19:27] Okay, so I think optimization is just very complicated
+[19:32] because of this.
+[19:34] It's not as simple as like, oh,
+[19:35] what's the fastest converging optimizer?
+[19:38] Like what is the mathematical framework
+[19:39] under which we can derive the best optimizer?
+[19:42] This is just not really the way I would think about this.
+[19:47] In this classic framework, things like Adam
+[19:49] are not obviously good ideas, but also I think the thing
+[19:52] that makes this actually complicated is that
+[19:55] it's not that the math is not useful,
+[19:56] it's that it's sometimes useful, right?
+[19:58] So it's even more complicated.
+[20:00] It's like you can sometimes use math,
+[20:02] but you have to know which math to use.
+[20:03] And it's like, well, but which math should we be using?
+[20:06] That's the intuition part that hopefully you get partially out of this class, right?
+[20:10] So then as part of this, you know, I think an important thing for you all to do
+[20:14] is to understand the macroscopic behavior,
+[20:17] not like the bottom-up behavior of like, oh, this optimizer takes these steps.
+[20:20] You kind of want to understand like, okay, when I change the learning rate,
+[20:23] what is happening to the optimizer, right?
+[20:25] Like how does the loss curve shapes change?
+[20:27] What does that mean about the macroscopic behavior
+[20:30] that's happening with these optimizations?
+[20:32] And this is the kind of perspective
+[20:34] that we'll take in the lecture as well.
+[20:36] And once we have this view,
+[20:37] then we can go backwards to kind of the micro level
+[20:40] and say, okay, we know these top-down behaviors are true,
+[20:43] now what is actually happening mechanically
+[20:46] in the optimization updates, right?
+[20:48] So we'll answer some of these questions
+[20:50] as we go through the lecture, not all of them.
+[20:52] Like for example, this bottom one is really about
+[20:54] like mu p, which I don't talk about yet.
+[20:57] But you'll see some of these themes
+[20:58] throughout this lecture today.
+[20:59] So part one we can think of as like convex intuitions as their limits.
+[21:07] We're going to take the simplest possible convex system, add some noise to it, and then
+[21:12] we're just going to analyze it as if it was the real world.
+[21:15] But we're not going to go about it in terms of the classic kind of convergence analyses.
+[21:19] We're going to do so in this very kind of handicapped way that turns out to give us
+[21:24] the right set of answers.
+[21:26] And this is the noisy quadratic.
+[21:27] That's our first part.
+[21:28] And then the second part is going to be, we're going to drill down on that quiz question
+[21:31] that we gave you about parameter norms and them growing and how they interact with weight
+[21:36] decay.
+[21:37] And then that will lead us to a particular class of optimizers.
+[21:39] And this will be kind of almost a case study of how understanding the internals and the
+[21:45] training dynamics of a neural network can lead you to interesting new algorithms.
+[21:49] Cool.
+[21:50] Okay, any questions so far?
+[21:52] I can pause for one moment and then I'll just get started on part one if there's no
+[21:56] questions.
+[21:57] Okay.
+[22:04] So what we're gonna start with is the noisy quadratic model.
+[22:08] And this is kind of like, you know,
+[22:09] you start with the simplest possible systems.
+[22:11] Like what is the simplest possible sort of toy model
+[22:15] of the world that we could use in optimization?
+[22:17] It's the quadratic, right?
+[22:18] The quadratic is really quite nice.
+[22:21] You know, we can solve for many of the quantities exactly.
+[22:24] Like you can solve for the optimization dynamics
+[22:27] on a quadratic for SGD like almost exactly.
+[22:31] Because of this, you can sort of back out things like
+[22:33] what is the optimal batch gonna be?
+[22:34] Like how do I set my batch size or momentum
+[22:37] or any of these other parameters?
+[22:38] Like all of these are very tractable in the quadratic world.
+[22:41] So that's great, that can give us precise predictions.
+[22:45] And quadratics have been very useful
+[22:47] in just general convex optimization.
+[22:49] This is how we think about things like preconditioning, right?
+[22:52] And so I think it's very natural to take something
+[22:55] as simple as a quadratic and then say,
+[22:57] all right, can we take the quadratic
+[23:00] and then use that as a way to get intuition
+[23:02] about training dynamics in real neural networks?
+[23:05] And I'm gonna be working off of this paper
+[23:08] by Roger and Bodong and others.
+[23:11] That has really kind of stood the test of time.
+[23:13] A lot of people sort of training models,
+[23:15] like think about the noisy quadratic model
+[23:17] in terms of like rough rules of thumb and intuition
+[23:20] about how things behave.
+[23:22] Of course, one caveat is gonna be that
+[23:25] we're not gonna actually try to solve this problem.
+[23:27] If we try to solve this as a theorist,
+[23:30] what we're gonna say is something like,
+[23:31] oh yes, what you need is a very specific kind of optimizer
+[23:34] with poly-ac averaging and then we'll get these rates.
+[23:37] Turns out that's not what you wanna do.
+[23:38] You don't wanna solve this problem exactly.
+[23:40] We wanna take vanilla SGD and analyze its behavior
+[23:43] on this problem.
+[23:47] So why should we sort of think about NQM?
+[23:50] Well, it turns out the NQDA makes some very basic
+[23:53] predictions that are fairly accurate
+[23:56] and has sort of implications.
+[23:58] So we know that in some critically low batch sizes
+[24:03] where like, you know, the batch size is really teeny tiny,
+[24:06] you're noise limited, right?
+[24:07] The noise of each of the gradient examples that you get
+[24:10] is dominating kind of the curvature that you're taking.
+[24:12] So in small step size, small batch size regimes
+[24:16] on the left here, you expect actually linear relationships
+[24:19] between increasing batch size and learning rate.
+[24:22] That is what we see even in practice
+[24:24] in something like CFOC.
+[24:25] And then at a certain point,
+[24:26] this relationship just kind of starts to diverge.
+[24:29] Of course, one thing to note is that
+[24:32] this relationship continues for a little bit longer
+[24:34] if you have momentum.
+[24:35] So that's an interesting empirical observation.
+[24:37] I wonder if we can replicate it in the NQM.
+[24:40] Another thing that people talk about a lot
+[24:42] is this idea of a critical batch size, once again,
+[24:45] where the relationship between batch
+[24:48] and sort of the number of steps that you take
+[24:51] sort of starts to diverge.
+[24:52] This is like diminishing returns of increased batches, right?
+[24:55] And we can sort of model this almost exactly in the NQM
+[24:58] and you can get these sort of linear dashed line predictions
+[25:01] and they're pretty accurate, right?
+[25:02] And so you can see that maybe some of the questions
+[25:05] that we're very interested in,
+[25:06] like what should my batch size be?
+[25:08] Or how do algorithms interact with batch size?
+[25:11] Maybe they can kind of be solved out in this NQM
+[25:14] and these intuitions can inform us
+[25:16] of how to do optimization, right?
+[25:20] So what is the NQM?
+[25:21] It is kind of what you think,
+[25:22] except even simpler than maybe what you think.
+[25:25] So when I say something like noisy quadratic model,
+[25:27] probably the middle equation right here
+[25:30] is like your first instinct, right?
+[25:31] It's just like an arbitrary quadratic
+[25:33] with a quadratic term H,
+[25:37] but then we're gonna do something really simple.
+[25:38] We're just gonna diagonalize this guy
+[25:41] and put ourselves into this coordinate system
+[25:43] that's already diagonalized.
+[25:45] So it's kind of like rotating your quadratic,
+[25:47] now you only need to care about the major axes
+[25:49] of your quadratic, right?
+[25:50] And the scales here are little h of i.
+[25:53] And now what we're gonna do is we're gonna take
+[25:55] this quadratic and then our gradients, of course,
+[25:57] are gonna be, you know, just add the linear function here.
+[26:00] And then I'm gonna add some noise.
+[26:01] And I'm gonna make a very important
+[26:03] simplifying assumption here, which is that the noise c
+[26:06] is gonna be kind of axis aligned with the quadratic, right?
+[26:09] So the quadratic h has some eigenvectors, right?
+[26:12] those define the directions that we're gonna sort of
+[26:14] rotate the quadratic.
+[26:16] The noise C for the Gaussian, that's also elliptical
+[26:19] and also has major and minor axes to that ellipse.
+[26:22] So the eigenvectors associated with C,
+[26:25] we're gonna assume line up with the same eigenvalues,
+[26:27] or say eigenvectors as H.
+[26:30] So that's simultaneous diagonalizability.
+[26:32] If we have this condition, life is really, really simple
+[26:35] because this means that both the noise
+[26:37] and sort of the quadratic lives in the shared coordinate
+[26:40] They're all decomposable.
+[26:42] And so gradient descent, you can kind of actually
+[26:45] analyze coordinate by coordinate, right?
+[26:46] So each coordinate lives independently,
+[26:48] and the gradient descent you analyze one coordinate
+[26:51] at a time, this little i from one to b.
+[26:54] Great, and what does batching do?
+[26:55] Of course, batching is very important, right?
+[26:57] This is the core kind of variable
+[26:59] that we're gonna analyze in the NQM.
+[27:01] And so batching is just gonna reduce variance by b, right?
+[27:04] We assume we have an iid collection of things.
+[27:06] We average them, of course,
+[27:07] it's gonna divide the variance by b.
+[27:10] So this is kind of the NQM world.
+[27:12] And then given this, we're gonna do gradient descent
+[27:15] by following this noisy gradient.
+[27:16] And we're gonna ask, okay, what happens when we do
+[27:19] naive SGD, what happens when we do momentum SGD,
+[27:22] and we'll do some analyses of these kinds of things.
+[27:25] Everything good so far?
+[27:28] Good, excellent.
+[27:32] Yes, okay.
+[27:34] So to give some example here, right,
+[27:37] the dynamics of this thing are completely separable.
+[27:39] And so the two coordinates,
+[27:41] let's say I have a steep coordinate, which is this one,
+[27:43] and I have a flat coordinate, which is the x-axis here.
+[27:46] I rotated the quadratic already, so it's axis aligned.
+[27:50] These two are just gonna operate
+[27:52] as two different optimization problems.
+[27:54] They're independent, right?
+[27:54] They don't couple at all because the noise
+[27:57] and the quadratic are both simultaneously diagonalized.
+[28:00] And what's gonna happen is because what I'm gonna do
+[28:04] is I'm gonna have a fixed batch size
+[28:06] and a fixed step size in my gradient descent,
+[28:08] and I have a fixed amount of noise,
+[28:10] I'm going to actually eventually just converge
+[28:12] to a steady state, right?
+[28:13] This is the expected risk over here,
+[28:15] and the expected risk for both of these two directions
+[28:19] is converging to a steady state
+[28:20] where the steady state is kind of this,
+[28:22] you know, these particles like kind of mixing
+[28:27] and entering their stationary distribution
+[28:29] at the bottom here, right?
+[28:30] And this is, you know, if you're familiar with this stuff,
+[28:34] exactly Langevin dynamics, right,
+[28:36] and the stationary distribution is a Gaussian,
+[28:37] and you're gonna get some sort of steady state loss
+[28:41] that's defined by this quantity over here.
+[28:44] And we can see that we can manipulate
+[28:45] the steady state losses by either changing the learning rate
+[28:49] or changing the batch size.
+[28:51] Both of those quantities are gonna allow us
+[28:52] to exchange essentially the convergence rate
+[28:56] on the left over here in exchange for steady state losses.
+[29:01] Once again, if you were actually doing convex optimization
+[29:03] and trying to solve this problem,
+[29:05] like you would do something much more sophisticated,
+[29:07] you would try to have the right kind of learning rate schedules
+[29:10] and really try to minimize both quantities at once.
+[29:12] That's not necessarily what we're gonna do.
+[29:14] We're only gonna manipulate the coarse grain quantity,
+[29:16] which is learning rate, which is fixed, and batch,
+[29:19] and then just balance these two terms.
+[29:20] We're just gonna suffer this steady state loss
+[29:22] and we're just gonna call it a day.
+[29:24] Okay.
+[29:26] Now, what NQM suggests is that as we increase batch size,
+[29:33] what's going to happen is that sort of the amount of steps
+[29:36] that we need to hit a target loss
+[29:38] is going to sort of improve to a certain point,
+[29:42] and then at a certain point,
+[29:44] it's gonna stop improving further, right?
+[29:46] And why does that happen?
+[29:47] Well, what's gonna happen is that at some point, right,
+[29:52] as we increase the batch size,
+[29:54] the learning rate can grow and grow and grow, right?
+[29:56] We're reducing the noise,
+[29:57] so that means we can take bigger and bigger steps.
+[29:59] But even if we were completely noiseless,
+[30:01] there's a limit to the size of the steps
+[30:03] that we can take on a quadratic, right?
+[30:04] There's a stability limit which is two over h,
+[30:07] where h is kind of the narrowest direction
+[30:09] of the quadratic, right?
+[30:10] And this is the maximum stable learning rate.
+[30:12] If we exceed this, this whole thing
+[30:14] is just gonna completely blow up on us.
+[30:15] So we can't go to the right of this wall over here.
+[30:18] This is the maximum allowable learning rate.
+[30:20] At this point, additional batches don't help you at all
+[30:23] because I mean, you're gonna get a little bit
+[30:25] of reduction in the noise,
+[30:26] but you're not getting these learning rate boosts anymore.
+[30:28] You've sort of hit the wall over here.
+[30:30] And so this sort of recapitulates somewhat nicely
+[30:34] kind of these critical backside dynamics
+[30:36] based on these kind of noise to curvature trade-offs
+[30:39] is what you might call.
+[30:41] So this is like the most basic starting point.
+[30:43] This is not particularly surprising,
+[30:45] but it's just kind of validating
+[30:46] that this captures some of these things.
+[30:50] So now we're gonna move on to what I think are
+[30:52] interesting and counterintuitive observations
+[30:54] that work out in practice.
+[30:57] So first, let's study momentum.
+[30:59] What's happening in momentum FGD?
+[31:01] So I've written out a simple form of momentum-based SGD
+[31:04] on this slide over here.
+[31:06] What's happening, I think I put up momentum SGD
+[31:09] in our earlier lecture as well, right?
+[31:12] But instead of updating by the gradients directly,
+[31:14] what I'm doing here is I'm updating by m,
+[31:16] you know, my momentum terms,
+[31:18] and my momentum terms sort of accumulate over my steps.
+[31:21] And then, you know, as I accumulate,
+[31:23] I'm also accumulating noise
+[31:24] because each of my gradients also has some noise, right?
+[31:28] And in sort of the NQM paper,
+[31:30] you can sort of do some math here,
+[31:32] and you can derive an upper bound for the expected risk,
+[31:35] of as you sort of run for longer and longer,
+[31:37] what is the risk that you get?
+[31:40] We think here that once again we have a steady state risk,
+[31:43] and the steady state risk can be controlled
+[31:45] by your learning rate and your batch size.
+[31:47] If I make a small learning rate,
+[31:49] or if I increase my batch size,
+[31:50] I can send this term to zero.
+[31:52] And then I have this first term,
+[31:53] which is the convergence rate of a momentum SGD.
+[31:57] And it turns out R1 and R2, these two quantities,
+[32:00] their solutions to a quadratic.
+[32:02] And the reason why these are solutions to the quadratic
+[32:04] is because momentum SGD is kind of like
+[32:07] an oscillatory system you're solving
+[32:09] for kind of the poles of that.
+[32:11] And so in order to understand what is happening here,
+[32:16] I wanna sort of separate two regimes of momentum first
+[32:19] and then I'll walk through kind of the phenomena
+[32:21] that actually happens.
+[32:23] So as I hinted at at the beginning or earlier
+[32:26] when I was showing you momentum,
+[32:28] There are two regimes to momentum.
+[32:30] There's an overdamped regime,
+[32:32] and in the overdamped regime,
+[32:33] this looks a little like gradient descent, right?
+[32:35] Like it's sort of smoothly following the contours
+[32:37] of my quadratic.
+[32:39] There's also an underdamped regime,
+[32:41] and in the underdamped regime,
+[32:43] it's kind of like you've thrown the ball
+[32:44] into sort of this bowl too fast,
+[32:47] and sort of oscillating a little wildly,
+[32:49] and then eventually, it will go to the bottom of this bowl.
+[32:52] I'm sure you've played with all these kind of like
+[32:54] throw the ball into bowls kind of things
+[32:56] when you were kids.
+[32:57] And it's kind of exactly like this.
+[33:01] And what's gonna happen is that it's gonna turn out
+[33:03] to be the case that if you want your, you know,
+[33:07] momentum SGD to be sort of optimal in the sense of
+[33:10] balancing steady state and sort of convergence rate,
+[33:13] you need at least one of your dimensions to be over damp.
+[33:16] If they're all under damp, you know,
+[33:17] you would actually be a bill that better off
+[33:19] by making one of your coordinates actually exactly
+[33:21] in between over and under damp.
+[33:23] We'll see that in a moment, I think.
+[33:25] Yes.
+[33:26] And importantly, you're gonna be limited
+[33:29] by high curvature directions.
+[33:31] You're gonna have many directions in your quadratics.
+[33:33] Some of them will be behaving like they're underdamped.
+[33:35] Some of them will be behaving like they're overdamped.
+[33:38] It turns out that the overdamped direction
+[33:39] is the slowest converging direction.
+[33:42] Why am I telling you all this?
+[33:43] Well, it turns out that if you follow this logic,
+[33:47] the only thing that really matters
+[33:48] in some of these regimes is the overdamped regime.
+[33:51] This is the rate limiting step.
+[33:52] And so we need to study the overdamped regime
+[33:54] quite carefully in order to understand the benefits
+[33:57] of momentum SGD.
+[33:59] Okay, so this might all be a little bit counterintuitive,
+[34:03] and so I cooked up a little animation
+[34:06] to try to explain these two regimes
+[34:08] and their impact on convergence rates.
+[34:12] And so one of the things that I think is very interesting,
+[34:14] this is a prediction of the noisy quadratic model.
+[34:17] You can look at the derivations in the paper if you'd like,
+[34:20] I'm not gonna go through the actual
+[34:21] mathematical derivations here,
+[34:24] is that in the overdamped regime,
+[34:26] especially the sort of more extreme overdamped regime
+[34:28] as you approach beta equals zero,
+[34:30] there's this very interesting effect
+[34:32] where you can actually run SGD,
+[34:35] but with a faster learning rate,
+[34:36] what you might call an effective learning rate,
+[34:39] and momentum and sort of non-momentum
+[34:42] optimization trajectories coincide, right?
+[34:44] So over here, basically in the overdamped regime,
+[34:48] you're not getting much more than plain old SGD, right?
+[34:52] But as we approach sort of this region
+[34:54] between over and under damp,
+[34:56] we get improvements in convergence rates
+[34:58] and we sort of diverged or improved upon
+[35:01] what's achievable by SGD.
+[35:03] Now what happens in the under damp regime,
+[35:05] now convergence rates are falling for momentum.
+[35:08] This is what I meant by saying,
+[35:10] if all of your coordinates are under damp,
+[35:12] well, you kind of want to make them over damp
+[35:14] in order to improve convergence rate.
+[35:16] I can move to the left of this plot here
+[35:18] to actually improve my convergence.
+[35:20] So what's happening in the actual optimization,
+[35:22] this is a single quadratic, you know,
+[35:23] I'm trying to get to zero, right,
+[35:24] is that there's a point here
+[35:26] where this is converging a little faster,
+[35:28] but once you get oscillatory,
+[35:29] this oscillation is wasting time, right?
+[35:31] You're not actually converging any faster.
+[35:33] So hopefully this gives you a bit of intuition
+[35:35] about momentum dynamics and what's happening.
+[35:37] Like the two key facts maybe to remember,
+[35:40] first, if you're really overdamped, right,
+[35:43] in this regime, you're no better than SGD.
+[35:45] And the second thing is that the gains can happen
+[35:47] kind of in this regime.
+[35:49] Oh, and there's one more fact that I've already mentioned
+[35:52] that I want to reiterate again,
+[35:53] which is that there's an upper limit
+[35:55] to SGD's learning rate, right?
+[35:57] I did say that there is a correspondence
+[35:59] between SGD and momentum
+[36:01] in that you can rescale the learning rate,
+[36:03] but one really important thing is that SGD
+[36:06] does have an upper limit to its learning rate.
+[36:08] In this case, it's much higher,
+[36:09] but imagine this boundary was lower here,
+[36:12] you would get significant improvements from momentum
+[36:14] because the SGD learning rate wouldn't be able
+[36:16] to be pushed past a certain point.
+[36:19] Okay, so that's all the kind of basic phenomena for momentum.
+[36:24] This might have been a little bit much,
+[36:25] so I can pause here, take some questions
+[36:27] in case anyone has them before I kind of move on past here.
+[36:31] So this is a basic explanation for why momentum
+[36:34] might not help if you're the same as SGD,
+[36:36] or it might help if your SGD learning rate
+[36:39] can't be pushed any higher.
+[36:43] Yes?
+[36:43] How about do you think these,
+[36:44] like generalize the model things that we do in our sense?
+[36:52] Yeah.
+[36:53] So there are very concrete predictions
+[36:56] that I will get to in a couple of slides
+[36:58] that this model makes that match language models very well,
+[37:02] even at very large scales.
+[37:04] Would I bet that these kinds of phase diagram things line up
+[37:07] in language models?
+[37:09] Much less so, right?
+[37:10] Yes?
+[37:11] Why could we not just push the learning rate for NPD
+[37:14] Maybe that's the best scenario.
+[37:16] Right, so in this plot, of course,
+[37:18] SDD is doing quite well by just pushing the learning rate up.
+[37:21] But there's a stability limit.
+[37:23] Like at some point, think of a quadratic,
+[37:26] you're just gonna bounce wildly back and forth
+[37:27] and diverge off of the quadratic.
+[37:29] There's a maximum learning rate of achievable,
+[37:32] which is two over H.
+[37:35] And so this is like a hard bound
+[37:37] for all of these algorithms,
+[37:38] and once you exceed that, you're gonna blow up.
+[37:41] And so one way of thinking about momentum is,
+[37:44] You know, with SGD, there's a max learning rate that you can hit.
+[37:47] And momentum can give you effective learning rates beyond that that do not diverge, right?
+[37:54] Yes?
+[37:55] Well, the delta here looks like pretty small on the right side.
+[37:58] Here.
+[37:58] Or on the right.
+[37:59] I mean, like on the left here.
+[38:01] Yeah, I mean, this is small.
+[38:02] But imagine the upper limit of SGD was much lower in the overdamped regime.
+[38:05] Then you would get significant gains.
+[38:07] Like blue with tape rock here and orange could go higher, right?
+[38:10] Because here I'm only sweeping momentum.
+[38:12] I'm not sweeping learning rate for the orange. Yes?
+[38:17] Why does over damp the rate limiting regimes?
+[38:21] Over damp, okay, so the rate limiting regime is that if you have multiple coordinates,
+[38:26] you're going to change your beta, which is global.
+[38:28] Beta is the same across every coordinate.
+[38:31] If I'm all under damped, I can decrease beta and every coordinate would uniformly improve.
+[38:36] And so I would decrease beta, decrease beta, decrease beta, until at some point,
+[38:40] I'm gonna hit this boundary.
+[38:42] And from here, now I'm gonna keep decreasing beta,
+[38:46] which is gonna, for my high curvature direction,
+[38:48] start to decrease the convergence rate,
+[38:50] and so hurt me, right?
+[38:52] And so I need to converge on all the coordinates,
+[38:54] and so this is gonna be kind of the point
+[38:56] for at least one of the two.
+[38:58] That's not precise, because all of the losses do add,
+[39:01] but in some sense if you wanna get to low losses,
+[39:03] like the slowest converging one
+[39:05] will be the one that's exactly at this boundary.
+[39:08] It's suboptimal for all of the coordinates to be here,
+[39:10] because you can always decrease the beta to improve the convergence.
+[39:14] Yeah?
+[39:15] Why can't you make the betas separate for your string?
+[39:17] That would be like preconditioning, right?
+[39:19] And then so if you knew the curvature of the directions,
+[39:22] then yeah, you would do all sorts of more clever stuff.
+[39:24] But here, a priori, you just didn't
+[39:26] know what the structure of the problem was,
+[39:28] then you're committed to this.
+[39:30] I think one of the things about the NQM
+[39:32] is the algorithm is intentionally very handicapped.
+[39:35] There are lots of things we can do to just solve this problem.
+[39:38] if you run Newton's method, it's gonna solve,
+[39:40] you know, a quadratic, right?
+[39:41] But the point here is to say,
+[39:43] we're gonna analyze a simple algorithm on this thing,
+[39:45] and it turns out that combination is the,
+[39:47] gives us good intuition.
+[39:49] I don't know if you're going over this,
+[39:50] but it also has predictions for when you do have
+[39:52] the per coordinate, like they have the pre-condition.
+[39:54] Yeah, I'll go over pre-condition, yes, yes, good, good.
+[39:57] Excellent.
+[40:00] Right, okay, so it turns out, right,
+[40:03] that, you know, the way that this will kind of work is like,
+[40:06] you know, I have my steep side,
+[40:08] and I have my slow side, and the convergence rate
+[40:11] is gonna be dominated by the overdamp regime.
+[40:15] And the overdamp regime in this case is the flat regime,
+[40:18] and I can always, at least in this case,
+[40:21] design my SGD with the same learning rate,
+[40:23] so momentum isn't adding anything,
+[40:25] at least in this case.
+[40:26] There are other cases where momentum does add quite a bit.
+[40:31] And this is kind of where the analysis lands.
+[40:33] If you're interested in working out
+[40:35] the specifics of the math,
+[40:37] I would encourage you to look at it.
+[40:38] The math is not terribly complicated.
+[40:40] It's all like taking limits of things
+[40:41] and looking at leading order terms.
+[40:44] But really the takeaway of this analysis
+[40:47] kind of boils down to the following.
+[40:49] If you're in the small batch case,
+[40:51] my batch size is small.
+[40:52] Now, my irreducible error is very hot.
+[40:55] In order to push the irreducible error down,
+[40:57] I need to pick a small learning rate.
+[41:01] And if I need to have a small learning rate,
+[41:03] if my ability to pick large learning rates is limited,
+[41:06] then having large effective step sizes for momentum
+[41:10] can be actively counterproductive.
+[41:11] It can also force some of these problems to diverge.
+[41:15] In the large batch cases where we have
+[41:18] very low irreducible error, now I have the option
+[41:21] of taking very large step sizes up to my curvature maximum.
+[41:25] And then so now large momentum can allow me
+[41:27] to even get past that point and then start to exploit
+[41:31] the benefits of these very large effective step sizes.
+[41:34] So a concrete prediction that you might get
+[41:36] from NQM is that in small batch cases,
+[41:40] momentum, even though it's very natural,
+[41:41] is not a very helpful idea.
+[41:43] Once you get to these very large batch regimes,
+[41:45] you start to see big gains.
+[41:48] And this turns out to be true.
+[41:49] So this is from the original NQM paper.
+[41:52] And what you find, this is a language modeling task.
+[41:56] I think this is actually like one billion tokens,
+[41:58] if I remember, right?
+[42:00] And this is a slightly different visualization
+[42:04] than maybe you're used to.
+[42:05] you set a target entropy and you're looking for
+[42:07] the number of steps that you take
+[42:09] until you hit that target.
+[42:10] But this is fairly intuitive
+[42:13] once you think about it a little bit.
+[42:15] But what we find with this is SGD,
+[42:17] which is this light green line,
+[42:19] is on this sort of dashed line that we see here,
+[42:22] this batch size to steps to target trade-off.
+[42:25] And at the very beginning, adding heavy ball,
+[42:27] which is this dark green line,
+[42:29] doesn't really change this trade-off very much.
+[42:31] The curves do diverge as we increase batch size,
+[42:33] but the smaller the batch, the closer the two is.
+[42:36] And then similarly for heavy ball to atom,
+[42:40] the differences are smaller in the small batch regime.
+[42:45] One way of mentally thinking about this is maybe,
+[42:48] in the very noise limited regime,
+[42:49] where all the gradients are super noisy,
+[42:51] the optimizer, there's just not as much that you can do.
+[42:54] It's only once you start denoising these gradients
+[42:56] can you do much more sophisticated things.
+[42:58] Similarly here, it's much clearer, I think,
+[43:00] on the CIFAR-10 example, all the algorithm,
+[43:03] agree very closely, ignore KFAC for the moment here, all like the algorithms in blue and green
+[43:10] agree almost exactly and they only start diverging once their batch size gets sufficiently big.
+[43:15] Now we see this separation where the algorithms with momentum which are darker, you know, start
+[43:19] to get much better, right? So hopefully you kind of see exactly the story that I gave.
+[43:25] And I think there's been lots of interesting more recent larger scale corroboration. There
+[43:29] there was this nice paper on training transformers
+[43:32] with very small batch sizes.
+[43:34] And even SGD, which I think honestly is an algorithm
+[43:39] you really do not want to be training with,
+[43:41] at batch size one is kind of competitive
+[43:44] with much more sophisticated optimizers.
+[43:46] Like I think no one is crazy enough
+[43:48] to want to do this normally, but if you have to,
+[43:51] actually SGD is not terrible, right?
+[43:54] You know, all these sophisticated optimizers,
+[43:55] one way of looking at what optimizers are doing
+[43:58] is of course they improve convergence rates in some sense,
+[44:00] but also they really push the usable batch size
+[44:04] much further out than their predecessors.
+[44:06] And this is very useful if you're interested
+[44:08] in systems questions of like, how large can I parallelize?
+[44:11] You want big batches so you can parallelize
+[44:13] across many accelerators.
+[44:15] And if you look at kind of the training curves,
+[44:17] one thing that's kind of striking is for GPT-3 training,
+[44:21] these authors replicated the original kind of
+[44:24] Adam W settings in the GBD3 paper,
+[44:28] and they sort of match the training curve
+[44:31] using SGD with batch size one, right?
+[44:34] Which is honestly a little bit crazy,
+[44:36] but it shows that if you're in the batch size one regime,
+[44:39] you're not paying a huge cost
+[44:42] to not have a lot of these bells and whistles.
+[44:43] Like it is possible to converge at a reasonable rate,
+[44:47] which I think is a very counterintuitive result.
+[44:49] You kind of think that these advanced optimizers
+[44:51] are just better in every regime by a lot,
+[44:54] but there are kind of predictions that you get from NQM
+[44:57] that tell you maybe not, maybe less so.
+[44:59] Okay, so that was the momentum part.
+[45:02] We'll move on to preconditioning.
+[45:03] If anyone has final momentum questions,
+[45:05] I can answer them before moving on.
+[45:08] Oh, yeah.
+[45:09] So in this slide, on the other side,
+[45:11] it seems like a few more systems.
+[45:14] Yeah.
+[45:16] Well, batch equals one has this added advantage,
+[45:18] which we're not gonna talk about yet,
+[45:20] that it generalizes much better.
+[45:22] So if you're in data constrained regimes,
+[45:23] like batch size one's great,
+[45:25] you wanna create with batch size one all the time.
+[45:27] But batch size one is horrible from a systems perspective.
+[45:30] And systems is very important.
+[45:31] We're not gonna go into systems at all,
+[45:32] that's much more CS336 language models from scratch stuff,
+[45:36] but very important, you want big batch sizes.
+[45:41] Okay, cool.
+[45:43] So the other thing that the noisy quadratic model
+[45:46] can tell us is preconditioning.
+[45:48] I told you earlier that quadratics are cool
+[45:50] because that's kind of where all this convex intuition
+[45:53] about preconditioning comes from.
+[45:54] So let's do exactly that.
+[45:56] So preconditioned descent here looks like this.
+[45:59] We got our noisy gradient, which is all inside the brackets.
+[46:02] I'm gonna hit it with my preconditioner P
+[46:04] and then I'm gonna take my updates.
+[46:06] And as long as P is reasonably sane,
+[46:08] this thing will converge in basically the same.
+[46:11] Now, what should I pick as my preconditioner?
+[46:14] Well, the right thing to do or the better thing to do
+[46:16] be like model atom or something but that's a little too complicated so I
+[46:20] will just look at P equals the true Hessian to a power of P right and to
+[46:26] remind you of you know what the right preconditioner is H itself is the
+[46:30] optimal preconditioner right so if we plugged in the actual quadratic and we
+[46:33] inverse that we're gonna get the optimal preconditioner it's like doing gradient
+[46:37] descent on a unit Gaussian this we're gonna work really really well so P is
+[46:41] controlling how good the preconditioner is if P is zero no preconditioning if P
+[46:46] is one, this is perfect preconditioning,
+[46:48] and now we can reason about how does the quality
+[46:50] of the preconditioner affect convergence rates.
+[46:54] And so one thing that's kind of interesting
+[46:57] is that when we precondition, in the noiseless case,
+[47:00] this is optimal, like we're gonna converge really, really fast.
+[47:03] But in the noisy case, the preconditioner does do something.
+[47:06] Like if H is, let's say, really skinny,
+[47:08] and I blow up the skinny dimension
+[47:11] in order to make it a sort of spherical quadratic,
+[47:14] what's happening there?
+[47:15] Well, I've blown up the noise as well, right?
+[47:17] So once again, we see this trade-off
+[47:19] between the steady state in which, you know,
+[47:22] the higher P makes the steady state worse.
+[47:25] So stronger preconditioning makes the steady state worse
+[47:27] in this case, whereas this first term,
+[47:31] which is the convergence rate, strictly improves
+[47:33] as we improve the quality of the preconditioner,
+[47:35] as we make the preconditioning stronger, right?
+[47:38] So, you know, we see a very similar trade-off
+[47:41] to before in the momentum case,
+[47:42] where we have trade-offs between two terms
+[47:44] and sort of this preconditioning power P
+[47:47] is once again trading off between the two.
+[47:49] And so we might imagine very, very similar outcomes
+[47:53] as before, which would be exactly right, right?
+[47:56] So actually, let me stand this slide for one
+[47:58] a little bit longer.
+[48:00] You know, once again, the effect that we're gonna get
+[48:02] is if the batch size is small, right?
+[48:04] This is the dominant term.
+[48:06] I cannot crank up my preconditioner
+[48:08] without making this steady state term really big.
+[48:10] If B is really big, now this is small,
+[48:12] I can make my preconditioner large
+[48:14] and I can reap the benefits
+[48:15] of the convergence rate improvements.
+[48:17] And this is, I'm gonna repaste the same figures,
+[48:21] but this is what we see.
+[48:23] Now let's focus on the preconditioning effects.
+[48:26] The preconditioning effects here are kind of atom,
+[48:28] which is in the blue lines,
+[48:29] versus kind of the green lines over here.
+[48:32] And once again, we see that the gains from this
+[48:34] are much more of a larger batch effect.
+[48:36] This ideal line and the dash diagonal line,
+[48:39] all the methods are kind of on it
+[48:41] until eventually they diverge
+[48:43] because they kind of exceed the batch size
+[48:45] that they can support.
+[48:48] And also, I guess, going back to the, sorry,
+[48:52] Andrew Gordon Wilson paper, or Michael Goldblum paper,
+[48:55] we see basically the same effect as well.
+[48:58] SGD and Adam W are combining both momentum
+[49:00] and preconditioning, and these effects
+[49:02] kind of go away at batch size.
+[49:05] Cool, so NQM has been kind of this really simple,
+[49:09] but also very useful place to think about these trade-offs.
+[49:12] batch size controls noise, noise controls steady state error,
+[49:16] and we trade off steady state error for convergence rates.
+[49:19] And things that sort of affect steady state error
+[49:22] are things that are useful primarily,
+[49:25] sorry, things that sort of increase steady state error
+[49:28] can only really be used once your batch sizes are large.
+[49:32] NQM has been used for many things.
+[49:34] It's been used for improving scaling law predictions
+[49:36] where you incorporate batch size
+[49:38] into the scaling law axis,
+[49:39] and it can give you more accurate predictions.
+[49:41] If you're messing with the batch size
+[49:42] while you're scaling.
+[49:44] And so this has been a kind of surprisingly effective model
+[49:47] despite just like the incredible simplicity
+[49:50] of being a quadratic.
+[49:51] Now you might say, okay, this is,
+[49:53] let's spend the rest of the class studying quadratics,
+[49:56] but I will caution you, especially for next lecture,
+[50:00] where I'm gonna talk about kind of the limit,
+[50:03] or sorry, not next lecture, next set of optimization lectures
+[50:07] where there are gonna be limits
+[50:09] to this convex mental model.
+[50:10] And there are phenomena that I think are really cool
+[50:13] and really important that are not at all predicted
+[50:16] by quadratic behavior.
+[50:18] So one example of this,
+[50:19] I've already showed you this plot before,
+[50:21] but I want you to sort of internalize it again,
+[50:23] is this observation that as you crank up the learning rate,
+[50:27] sorry, crank up as you go upwards here,
+[50:30] your convergence rate improves,
+[50:31] but somehow your loss has become very jaggedy
+[50:34] even with full batch gradient descent, right?
+[50:37] With quadratics, you don't really expect this.
+[50:39] This is without momentum.
+[50:40] With quadratics without momentum, you don't expect this.
+[50:42] You either converge nicely or you immediately blow up,
+[50:45] or you blow up through oscillations.
+[50:47] You don't get this weird thing
+[50:48] where you get these strong oscillations,
+[50:49] but somehow you're converging very quickly.
+[50:51] And these are kind of interesting, mysterious phenomena
+[50:54] that we will see is not purely a quadratic phenomenon,
+[50:57] but also a very important deep learning.
+[50:59] So you wanna be on your toes.
+[51:01] Don't assume that deep learning optimization landscapes
+[51:05] are like noisy quadratics.
+[51:06] That's not a fully accurate model.
+[51:10] So NQM, NQM is great.
+[51:11] I think you all should roughly internalize
+[51:14] the implications of this thing,
+[51:15] because it's very simple, it's convenient,
+[51:17] it's kind of like mental math
+[51:19] for trying to work out various limits
+[51:20] and various dependencies between hyperparameters.
+[51:24] And it's given lots of great rough intuitions to people
+[51:27] for how to think about momentum or preconditioning,
+[51:29] and so knowing when to trust this is very important.
+[51:33] And if you can do this, then you'll have great rules of thumb
+[51:35] and great ways of intuition
+[51:37] for how these hyperparameters kind of affect
+[51:40] optimization dynamics.
+[51:44] Cool, okay, so that was the first part.
+[51:46] Now we're gonna talk about norms and hyperball
+[51:49] and all these other fun and interesting things
+[51:51] in your assignment.
+[51:53] So any questions about NDQM before I move on?
+[51:56] Yeah.
+[51:56] Is it ever good to add in artificial noise
+[52:00] to let you push to larger batch sizes?
+[52:02] Because from the model that you said,
+[52:04] the problem is basically that at some point
+[52:07] preconditioning gets you to the state where you're
+[52:08] able to hop from one side of the parabola to the other?
+[52:11] Noise regularizes this?
+[52:13] So I don't think you would ever add additional noise,
+[52:18] because noise only ever hurts you.
+[52:22] You can think of noise as effectively increasing,
+[52:25] always strictly increasing the steady state term.
+[52:28] And it doesn't really affect the expected convergence
+[52:31] rate of the algorithm.
+[52:34] I don't think there's cases where you would add noise
+[52:37] to increase batch, I think it's more the causality is reversed.
+[52:39] Like, if you increase batch, then you have lower effective noise
+[52:42] and you can do all sorts of things.
+[52:44] I thought that you were talking earlier about, like,
+[52:47] saturating to a certain batch size and beyond that point,
+[52:51] operate at that learning rate.
+[52:53] It's not that you can't operate.
+[52:54] Well, for batch size, so learning rate, right,
+[52:56] has an upper limit, which is kind of the curvature limit.
+[52:59] So beyond that limit for learning rate,
+[53:01] kind of all bets are off.
+[53:02] But for batch sizes, it's not that there's a hard limit.
+[53:05] The back size dependence is much softer,
+[53:07] and it looks like, let me find that,
+[53:12] this one over here, right?
+[53:14] The back size dependence is much more like this,
+[53:16] where at some point, back size just doesn't give you
+[53:19] the same payoff anymore.
+[53:21] After you hit this point where the learning rates
+[53:23] can't be increased anymore,
+[53:24] then back sizes have very strong diminishing returns.
+[53:27] So this is kind of the back size problem.
+[53:29] So adding noise doesn't help you with this,
+[53:31] because the limits here, the transition point,
+[53:34] isn't coming from noise, it's coming from stability.
+[53:37] So adding noise would make your results worse,
+[53:39] but it wouldn't move this wall.
+[53:40] This is a function of your quadratics.
+[53:43] Great.
+[53:45] One more question.
+[53:46] One more question, yes?
+[53:48] You say you have two parts of the error.
+[53:50] One is the convergence, one of the steady state.
+[53:52] But in actual training, the steady state,
+[53:54] you can have a lot of ways to always regularize.
+[53:58] But you always make it, you can always finalize it at the end.
+[54:03] So in the end, only the first part matters
+[54:06] than the first and the actual training.
+[54:08] And then you can do, for example,
+[54:09] just lower learning rate.
+[54:12] That's actually the intuition
+[54:12] for why learning rate schedules exist.
+[54:14] You can have faster conversions at the start of training,
+[54:17] and then by the end of training,
+[54:18] since you want to lower the steady state risk,
+[54:19] you can bring the learning rate down.
+[54:21] Then it makes a prediction
+[54:22] you should have a learning rate schedule.
+[54:23] That's right, that's right.
+[54:24] And we'll cover this more in the next set of results.
+[54:28] So currently, this set of assignments and lectures
+[54:31] is like this thing, these things,
+[54:33] and then also mu key and mu on and preconditioning.
+[54:35] But the ones after that are gonna be about
+[54:38] curvature and stability, and also like this
+[54:41] oscillation of river value landscape stuff.
+[54:43] And there you'll see exactly this effect
+[54:45] that you anneal the learning rate down,
+[54:46] and then your loss drops
+[54:47] because you can reduce your stays data.
+[54:50] But the theory also predicts this too,
+[54:51] like poly-act averaging and convergence results
+[54:53] for convex optimization do exactly this.
+[54:55] So it's more like a deep learning variation
+[54:57] of the same set of ideas.
+[55:00] Okay, so now the second part.
+[55:03] I think one of the things that's kind of fun or nice about the quiz is that now you all have skin in the game,
+[55:09] and so you have actual thoughts about this.
+[55:12] You're like, okay, I looked at this graph, I internalized it, and I kind of know what this is about.
+[55:18] And you might be wondering, why do we care about this norm thing?
+[55:21] Why is it so important that we predict whether this thing goes up or down?
+[55:26] And so from this plot, we do know that if we don't do anything,
+[55:28] Like we don't wait to keep it.
+[55:30] Norms tend to go and go up and they grow over time, right?
+[55:33] And so let's kind of like first dig into this phenomenon
+[55:36] of norm growth and then it's gonna kind of come back.
+[55:39] This phenomenon will come back and interact with optimization
+[55:42] in ways that are actually very interesting
+[55:44] and then have implications for kind of like frontier
+[55:47] or like state of the art training algorithms for models,
+[55:50] which is really cool interaction, right?
+[55:51] So we're gonna start with our quiz
+[55:52] and we're gonna end up with kind of the newest
+[55:55] optimization algorithm changes that we have today.
+[55:58] Okay, so we'll start with why,
+[55:59] and then I'll answer who cares afterwards.
+[56:02] Okay, so why does the norm grow?
+[56:06] The most important sort of, you know,
+[56:08] causal mechanism that you can think of
+[56:11] is the norm invariance of the transformer to many things.
+[56:15] Remember that, you know, we have layer norms
+[56:17] throughout the transformer.
+[56:19] And to stabilize training of large transformers,
+[56:22] you know, we have decided to add layer norms
+[56:24] in lots of places.
+[56:25] We have the QK norm, we have pre-norm.
+[56:27] We have post-norm?
+[56:28] We don't have post-norm.
+[56:29] Yeah, but other people also have a post-norm right after,
+[56:32] there's norms everywhere.
+[56:33] And I jokingly say in language models from scratch,
+[56:37] just add norms everywhere, they're great,
+[56:38] they don't hurt you.
+[56:39] And what do norms do?
+[56:41] Well, what norms do is that,
+[56:43] this is the layer norm operation,
+[56:45] or RMS norm to be more specific operation,
+[56:47] you basically project something to the unit ball
+[56:50] and then you decide based on a learned parameter
+[56:53] how much to scale it up.
+[56:55] Now, you immediately should notice that
+[56:59] if we scale my parameter A up or down,
+[57:03] let's say I'm in a norm, I'm linear, right?
+[57:05] And if I scale this parameter up or down,
+[57:07] my norm is gonna kill that scaling, right?
+[57:09] So this is a nearly scale invariant operation.
+[57:12] So I can scale my parameters up or down,
+[57:13] and my outputs do not change.
+[57:15] And because my outputs don't change,
+[57:16] my losses don't change, right?
+[57:18] So in other words, the loss does not care
+[57:20] about the norm of my parameters.
+[57:23] And if you think about what this means,
+[57:25] This has sort of immediate interesting implications
+[57:28] about the behavior of parameters.
+[57:30] Well, where are the gradients?
+[57:33] If I have something that's scale invariant,
+[57:35] well, what's gonna happen is that
+[57:36] my weights are somewhere on the sphere,
+[57:39] my gradients are gonna lie tangent to the sphere, right?
+[57:42] If I move along this tangent line,
+[57:44] I'm obviously leaving the sphere, right?
+[57:46] So I get norm that is slightly greater than the sphere.
+[57:49] And then if I have weight decay,
+[57:51] that's gonna pull me back a little bit.
+[57:52] So there's this kind of two forces
+[57:54] that are fighting each other, right?
+[57:55] I'm gonna move tangent, which is gonna drift me
+[57:57] off the sphere, and then I have weight decay,
+[57:59] which pulls me back into the sphere,
+[58:01] and the two forces, once they balance out,
+[58:03] will give you some sort of potential equilibrium
+[58:05] weight norm that you end up with, right?
+[58:07] So that's kind of, mechanically, we can work out
+[58:09] what might happen if we have a scale invariant loss,
+[58:12] and we apply SGD onto this thing.
+[58:15] So let's see what happens.
+[58:18] So this is a little animation.
+[58:20] There are two trajectories.
+[58:21] Dark blue starts out with high norm,
+[58:23] Light blue starts out with low norm,
+[58:25] we have the same weight decay,
+[58:27] they converge to the same equilibrium point.
+[58:29] Orange on the other hand has no weight decay
+[58:31] and we see that in this objective,
+[58:32] oh sorry, to explain the objective,
+[58:34] it's basically get as close as you can
+[58:36] to this sort of north pointing direction
+[58:40] with no sort of penalty for the norm itself.
+[58:43] So we see that what's happening is that,
+[58:46] as I sort of predicted, the norm grows
+[58:48] because of these oscillations, they're moving tangent,
+[58:50] and then the weight decay is the thing
+[58:51] that sort of brings it back to its equilibrium point.
+[58:53] I mean, you can, of course, calculate
+[58:55] what the equilibrium point is if you want.
+[58:56] And it's a function of both the learning rate
+[58:59] and your weight decay.
+[59:01] So this is kind of hopefully now fully mechanically explains
+[59:04] what you were seeing in the quiz, right?
+[59:06] If we don't have weight decay,
+[59:07] we're basically getting this orange curve over here.
+[59:09] Of course, the transformer is not fully scale invariant.
+[59:12] There are layers that are not scale invariant.
+[59:14] The output, for example, is not scale invariant, right?
+[59:16] But we can see that for the scale invariant components,
+[59:19] you're gonna get this norm growth, right?
+[59:20] and the wave decays the one thing
+[59:22] that will bring this guy back.
+[59:25] Cool.
+[59:28] And so now that was the why,
+[59:30] what's happening with the norm growth.
+[59:33] The other thing that we can do is to then ask,
+[59:36] what does this do to the model?
+[59:38] We do know that the norm grows,
+[59:40] but maybe because the loss doesn't care about norm growth,
+[59:44] maybe we just leave it be, right?
+[59:45] It's fine, it's an invariance, who cares?
+[59:47] But what's gonna happen is that bigger norms
+[59:51] is gonna then lead to smaller gradients
+[59:53] or smaller effective step sizes.
+[59:55] And this is gonna sort of mess with your training dynamics
+[59:58] in ways that are very unpleasant.
+[59:59] There's another paper by Roger and Guadong and others
+[01:00:03] where they sort of calculate out for some simple model,
+[01:00:06] what is the effective step size?
+[01:00:07] And the effective step size turns out to be
+[01:00:10] the learning rate divided by the parameter norm squared.
+[01:00:15] And so this means that the larger your parameter norm,
+[01:00:17] the smaller your effective step size is.
+[01:00:20] Right?
+[01:00:21] And so, or at least when you look at sort of
+[01:00:23] the angular updates of the parameters,
+[01:00:25] you know, you have smaller step size.
+[01:00:28] And so, you know, this is kind of the reason
+[01:00:30] why we care that the norm drifts.
+[01:00:32] Of course, from the loss perspective,
+[01:00:34] we do not care about the norm
+[01:00:35] because it's fully scale invariant,
+[01:00:36] or at least my toy problem is scale invariant.
+[01:00:39] But why we do care is because, you know,
+[01:00:41] the update sizes are drifting.
+[01:00:43] And we know from assignment one that it's very important
+[01:00:46] to tune your learning rate, right?
+[01:00:47] And if I want to tune my learning rate,
+[01:00:49] this is kind of robbing me control over my learning rate,
+[01:00:51] right?
+[01:00:52] My norm growth is not fully controlled by me,
+[01:00:54] and yet it's somehow controlling my effective step size,
+[01:00:57] right?
+[01:00:57] So if you were reasoning through it in this way,
+[01:00:58] you would then see, or you would maybe think that,
+[01:01:01] wait, maybe we don't want norms to grow uncontrollably
+[01:01:04] or without our input,
+[01:01:05] we want to control exactly what is happening here.
+[01:01:09] Cool, so let's just go back to the toy example.
+[01:01:11] And now we can also look at what's gonna happen
+[01:01:14] if I change my learning rate according to
+[01:01:15] a realistic looking schedule.
+[01:01:17] So that's the top one, that's the learning rate schedule.
+[01:01:20] The equilibrium target, if I stayed at a particular
+[01:01:22] learning rate would be kind of this dashed line.
+[01:01:25] And what happens is that the equilibrium target
+[01:01:29] that we wanna be at, this is kind of the effective
+[01:01:31] learning rates, are different from sort of the nominal
+[01:01:34] learning rates that we want.
+[01:01:35] So we wanna be on this dashed line.
+[01:01:36] This is the learning rate that I sort of put into
+[01:01:38] my hyperparameter, but actually the learning rates
+[01:01:40] are these kind of blue curves over here.
+[01:01:43] These blue curves are basically the kind of
+[01:01:45] norm modulated steps that I'm taking.
+[01:01:48] And so as these two trajectories,
+[01:01:52] they lag behind the equilibrium,
+[01:01:54] you see that their learning rates are lower
+[01:01:55] than they should be because their norms are higher
+[01:01:57] than we would want them to be.
+[01:02:00] So this is all very bad because it means
+[01:02:02] we are starting to lose control over the learning rate.
+[01:02:04] And we would ideally like to have very precise control
+[01:02:07] over the learning rate.
+[01:02:08] And so this motivates a whole class of algorithms
+[01:02:10] and also the use of weight decay in various ways
+[01:02:13] in order to try to implicitly control
+[01:02:15] or more precisely control the behavior of the system
+[01:02:18] through the effective learning rate.
+[01:02:22] Okay, any questions so far?
+[01:02:27] Oh, good.
+[01:02:28] So how does this relate to the weight equation
+[01:02:31] you have both this learning rate,
+[01:02:33] I think which is time-e-baric,
+[01:02:34] but it has this annuling structure
+[01:02:37] and then multiplied by that sort of the weight decay,
+[01:02:39] like that constant parameter.
+[01:02:41] Yes.
+[01:02:41] I'm curious how it plays into this circle.
+[01:02:45] Yeah, that's right.
+[01:02:45] So the equilibrium is changing.
+[01:02:48] So if I ran out at a fixed learning rate,
+[01:02:50] I would hit eta over 2 lambda g squared to the quarter power
+[01:02:53] here, at least for this problem.
+[01:02:55] But since the learning rate is changing,
+[01:02:57] my equilibrium is constantly shifting
+[01:02:59] while this is changing, or this is being fixed.
+[01:03:01] In the next slide, we'll talk about actually
+[01:03:03] keeping the weight decay dynamic to try to mess with this a little bit.
+[01:03:07] But for now, we're not going to think about that at all.
+[01:03:11] Yes?
+[01:03:12] The architectures we have, is the loss invariant to the norm of the parameter?
+[01:03:16] No.
+[01:03:18] There are layers that are more invariant than others.
+[01:03:21] So we have layer norm.
+[01:03:23] This is a pre-layer norm for everything, even for the final head, too.
+[01:03:27] You have the pre-layer norm for the final head, but the final layer is not norm invariant.
+[01:03:31] So we have layer norms in many places,
+[01:03:34] and because of this, for example,
+[01:03:36] this layer norm makes it invariant,
+[01:03:37] the size of the residual stream does not matter at all,
+[01:03:40] because of this layer norm.
+[01:03:41] Make sure that every x is sort of unit.
+[01:03:45] Same with the QK norms, because we norm the QK
+[01:03:48] sort of query and key vectors, those are norm invariant.
+[01:03:52] Of course, the one thing that is really not norm invariant
+[01:03:55] is the output head.
+[01:03:56] The output head linear goes straight into the softmax,
+[01:03:59] and that represents confidence.
+[01:04:01] and we do actually want to be able to control confidence,
+[01:04:03] so that's not layer norm.
+[01:04:05] So it's not fully scale invariant,
+[01:04:08] but in the spectrum of fully scale invariant
+[01:04:10] to not scale invariant, it is very close to scale invariant
+[01:04:13] because all these layer norms we've injected everywhere.
+[01:04:16] Yeah, and the other thing that I'll mention related to this
+[01:04:19] is because of all these facts,
+[01:04:22] it is quite, intuition for how models behave is like,
+[01:04:26] they're not really thinking about L2 metric
+[01:04:28] as their natural notion of distance.
+[01:04:30] Often everything is very angular, right, because of all these layer norms.
+[01:04:34] Yes?
+[01:04:35] Is there a simple intuition for why the optimal learning rate is scaled by norm squared
+[01:04:40] and by norm?
+[01:04:41] Optimal learning rate is scaled by, sorry, what do you mean by that?
+[01:04:46] The second Godong paper.
+[01:04:48] Second Godong, oh yeah, yeah, yeah.
+[01:04:51] Wait, where was that one?
+[01:04:53] Oh, right here.
+[01:04:54] Yes.
+[01:04:55] Why is it scaled by norm squared?
+[01:04:57] I would expect if you just linearly project out.
+[01:04:59] It pulls out of here, right?
+[01:05:02] Like basically you've got two angular components
+[01:05:05] and you've got two norms that then pull out of the,
+[01:05:08] because we're looking at sort of the angular components
+[01:05:11] of this like kind of Hessian like term.
+[01:05:15] Okay, all right.
+[01:05:17] So now this is a good question about like, okay,
+[01:05:22] like, you know, we keep the weight decay fix,
+[01:05:25] but like, why do we have to keep the weight decay fix?
+[01:05:28] Aaron DeFazio had this fun paper,
+[01:05:30] this one was the origin of Adam C,
+[01:05:34] where he said, okay, weight decay is actually
+[01:05:37] primarily gonna be used to control
+[01:05:38] the effective learning rate.
+[01:05:40] And the way we're gonna do that is now
+[01:05:41] we're just gonna treat weight decay itself
+[01:05:43] as a thing that changes over time,
+[01:05:46] and we're gonna set this thing via this formula,
+[01:05:48] where the formula is a ratio of the max learning rate
+[01:05:51] to the current learning rate times the multiplier
+[01:05:54] for the base weight decay.
+[01:05:56] And this now basically means
+[01:05:58] that we can sort of control the gradient to weight ratios
+[01:06:02] at a very specific constant, right?
+[01:06:03] And also, you know, looking at the previous sort of
+[01:06:08] animations, right, if we take the ratio of these two guys,
+[01:06:12] if we control lambda t to be a function of eta,
+[01:06:14] or a linear function of eta,
+[01:06:15] we've now canceled out all the dynamic components.
+[01:06:17] The equilibrium should be static now, right?
+[01:06:19] And so this allows learning rate schedules
+[01:06:21] to sort of control the norm sort of to a constant target,
+[01:06:26] And in many cases, at least in De Fazio's paper,
+[01:06:29] they show gains.
+[01:06:30] I'm not gonna go into too much detail here
+[01:06:32] because I have an alternative that I wanna talk about
+[01:06:34] instead in terms of sort of norm control.
+[01:06:38] Okay, I wanna add that the evidence for this view
+[01:06:41] goes for quite a long time.
+[01:06:44] I think reasoning about parameter norm growth
+[01:06:47] in training dynamics is not a very exciting thing
+[01:06:54] to talk about if you're thinking about
+[01:06:55] the abilities of AI or something.
+[01:06:58] But this is actually a really important
+[01:07:01] sort of component of deep learning phenomena.
+[01:07:04] Goes back to at least 2017.
+[01:07:06] Vanler Hoven had sort of this characterization
+[01:07:09] of how learning rate and regularization
+[01:07:12] and sort of parameter norm
+[01:07:13] are all very predictably linked together.
+[01:07:16] And then the Guadong paper I talked about
+[01:07:18] had three different things that weight decay does at once
+[01:07:21] of which norm control is one of them.
+[01:07:23] There's two others that we won't talk about yet.
+[01:07:26] And then for more recent work, D'Angelo et al.
+[01:07:30] sort of had sort of a study of like,
+[01:07:32] what's happening with weight decay
+[01:07:34] in one pass language model training regimes
+[01:07:36] where you don't need regularization.
+[01:07:38] They come to basically a similar conclusion.
+[01:07:41] Maybe kind of interestingly, they have this experiment
+[01:07:45] where they can show that you can make certain weight,
+[01:07:50] you can remove weight decays to zero
+[01:07:52] if you set the effective learning rates
+[01:07:55] to what the weight decay would imply.
+[01:07:56] So as we change weight decay, we have these norms
+[01:07:58] that change over the training trajectory,
+[01:08:00] and so there's an effective learning rate
+[01:08:02] associated with those.
+[01:08:03] We can record that from a single initial run,
+[01:08:06] and then copy it over to a run
+[01:08:08] that doesn't have any weight decay,
+[01:08:10] just copying the effective learning rate over.
+[01:08:12] And if you do that, the colored lines are basically,
+[01:08:15] one of them is with weight decay,
+[01:08:17] another one is without weight decay,
+[01:08:18] but copying the effective learning rates over.
+[01:08:21] And you see that the colored lines sort of line up
+[01:08:23] with each other, sort of allowing these models
+[01:08:25] to imitate a run with weight decay
+[01:08:29] as long as you sort of match the effective learning rate.
+[01:08:31] So this is a nice piece of evidence
+[01:08:33] that weight decay as an effective learning rate control
+[01:08:35] is actually doing quite a bit
+[01:08:37] to change the behavior of the model.
+[01:08:40] Cool.
+[01:08:42] So now, let's think about what this means.
+[01:08:45] We now have this interesting phenomenon,
+[01:08:47] this weight decay learning rate component.
+[01:08:50] And we know that it's important to optimization.
+[01:08:53] And so maybe we want to improve our optimizers
+[01:08:55] using this knowledge.
+[01:08:57] And throughout this lecture, you've
+[01:08:59] sort of seen Roger Gross's papers.
+[01:09:01] And he really knows his training dynamics well.
+[01:09:03] And he has a beautiful set of lectures.
+[01:09:05] If you're interested in this stuff, go look at it.
+[01:09:07] In one of his slides, he has this offhand remark
+[01:09:10] that I think is really ahead of its time.
+[01:09:12] He's like, well, we know that the norm's pretty important.
+[01:09:15] Has anyone tried just projecting all these weights to unit
+[01:09:17] norm all the time?
+[01:09:18] well, then we just perfectly control the learning rate,
+[01:09:21] so that seems good.
+[01:09:23] No one does it, but I expect it to be pretty good.
+[01:09:26] Of course, this sounds very silly.
+[01:09:27] It's like, what do you mean?
+[01:09:28] You're gonna project your weights
+[01:09:29] to the unit ball every time?
+[01:09:31] But if you do this well,
+[01:09:33] it turns out to actually be a quite good idea.
+[01:09:37] So there's a subtlety.
+[01:09:38] Just as I was saying before,
+[01:09:40] that the whole transformer is not fully norm invariant,
+[01:09:44] you know, it turns out that we do not wanna make
+[01:09:46] the transformer fully norm invariant, right?
+[01:09:48] Like, you know, the output norm, right,
+[01:09:50] that encodes confidence.
+[01:09:51] I do not want to, you know, norm that guy.
+[01:09:54] If you look at the norm, it has parameters, right,
+[01:09:56] the gamma parameters.
+[01:09:57] Do I norm the norm?
+[01:09:58] The answer is no, right?
+[01:09:59] If I norm the norm, then like, I have no control
+[01:10:02] over the output scale of any of my layers.
+[01:10:04] That's very bad.
+[01:10:05] And also the embedding, you know,
+[01:10:07] usually encodes certain kinds of features
+[01:10:10] as sort of the norm.
+[01:10:11] Like, if you've done word embeddings,
+[01:10:12] like the frequency of the word is often encoded in the norm,
+[01:10:15] So maybe we don't want to norm the embedding either.
+[01:10:19] So we're just gonna normalize all the internal weights,
+[01:10:22] things like the MLPs and the attention weights
+[01:10:24] and all these weights that are tightly controlled
+[01:10:26] by layer norms like before and after, or at least after.
+[01:10:31] And this leads to a very simple optimization algorithm.
+[01:10:34] And you know, over there,
+[01:10:36] but I'm not just putting this here because on it.
+[01:10:40] Hyperball is kind of this new set of optimization tricks,
+[01:10:44] let's call it, that's been developed.
+[01:10:47] And it's a thing that a lot of the labs are using now,
+[01:10:50] or at least they have been using before even the publication.
+[01:10:53] And it's actually very, very effective.
+[01:10:55] So the idea is very simple.
+[01:10:56] You compute your base optimizer update.
+[01:10:58] This can be any optimizer, but let's say it's atomw.
+[01:11:00] So atomw emits sort of what the next update should look like,
+[01:11:03] that's U of T.
+[01:11:04] And then I'm just gonna normalize the direction first.
+[01:11:07] So I project the update into a unit ball.
+[01:11:10] And then I'm gonna take a sort of step on my weights
+[01:11:14] using that sort of unit ball normalized update,
+[01:11:16] and then I'm gonna project that parameter back.
+[01:11:19] So both the gradient, or the update,
+[01:11:21] and the parameters are constantly being projected
+[01:11:25] back to the ball.
+[01:11:26] We're not gonna project it always back to the unit ball,
+[01:11:29] we're gonna project it back to a radius r ball,
+[01:11:31] which we define usually as the sort of
+[01:11:34] Frobenius norm of the initialization.
+[01:11:36] So this is the radius of the initial matrix that we get.
+[01:11:40] And of course you remember from
+[01:11:43] The previous talk that the initialization
+[01:11:46] has the right scale to propagate signal back and forth,
+[01:11:49] so this is a good radius to be setting
+[01:11:52] all of our matrices.
+[01:11:53] Okay, so great.
+[01:11:54] Hopefully this is like,
+[01:11:56] I mean this is a very simple algorithm,
+[01:11:57] hopefully this is quite clear.
+[01:12:01] There's tons of related ideas that have been successful.
+[01:12:07] This is probably the oldest paper of the series.
+[01:12:08] People have done things like separate out the direction
+[01:12:11] and the magnitude of weights
+[01:12:13] and reparametrized neural networks.
+[01:12:15] There was a paper that was sort of popular
+[01:12:18] a little bit before of actually basically
+[01:12:21] rethinking the architecture to basically project
+[01:12:23] all the weights column-wise onto unit norms.
+[01:12:26] This is a much stronger constraint
+[01:12:28] than constraining the weights onto the ball.
+[01:12:32] There's other kinds of ideas of projections.
+[01:12:35] Jeremy Bernstein, who's at, I think,
+[01:12:37] still at Thinking Machines,
+[01:12:38] had a nice plug on basically gradient descent
+[01:12:42] where you sort of either project
+[01:12:44] or you stay on a particular manifold,
+[01:12:46] like W transpose W is equal to I, right?
+[01:12:49] So there's a different class of constraints than spherical,
+[01:12:52] but you know, these ideas are also effective.
+[01:12:54] And then finally, like this is an idea
+[01:12:55] that's sufficiently effective
+[01:12:56] that it's been discovered sort of by multiple people
+[01:12:59] all at kind of a very similar time range.
+[01:13:02] And of course, you know, Roger Grose
+[01:13:04] was ahead of it by several years.
+[01:13:06] So does it work?
+[01:13:09] The answer is yes.
+[01:13:11] You know, you can scale this guy up
+[01:13:12] and muon H and atom H, which are the hyperbolic
+[01:13:15] equivalents, are sort of consistently better at scale.
+[01:13:17] The darker colored lines are consistently better.
+[01:13:20] And because you've gone through assignment one,
+[01:13:22] you do know that teeny tiny differences in loss
+[01:13:23] are actually pretty substantial.
+[01:13:25] These are probably statistically significant differences.
+[01:13:28] And importantly, when we look at the norm of the weights,
+[01:13:30] they don't grow uncontrollably like they do
+[01:13:32] under scale invariance, right?
+[01:13:34] Under hyperball, they're of course,
+[01:13:36] projected down to exactly the initialization because that's a hard constraint that we
+[01:13:40] enforce. And then if you actually look at training steps versus loss, you
+[01:13:45] see very nice convergence all the way to the end. Yes?
+[01:13:50] Is there a reason that LLW starts to quickly think again after step 30?
+[01:13:54] Learning grade schedule.
+[01:13:56] Oh, just talking about the schedule.
+[01:13:58] Whenever you see some strange learning curve behavior, it's usually learning grade schedule.
+[01:14:02] Maybe interestingly, and we will ask you to do this in your assignment, so you will find
+[01:14:09] out how true this result is, at least in our toy system, is that controlling the sort of
+[01:14:15] norm of the weights allows for easier hyperparameter transfer.
+[01:14:19] One of the things that happens is as you increase the size of your model, the norm of the weights
+[01:14:23] are sort of drifting, and the ways in which they drift are sort of different.
+[01:14:26] You're on a higher dimensional hyperball, and so things are sort of drifting more, and
+[01:14:30] And so the learning rate also changes.
+[01:14:31] The optimal learning rate changes
+[01:14:33] because the effective learning rate
+[01:14:34] is not under your control.
+[01:14:36] On the other hand, if you project the unit norms,
+[01:14:38] you can get some better hyperparameter transfer.
+[01:14:41] Still not perfect.
+[01:14:41] You can't use the same hyperparameters
+[01:14:43] kind of forever for every setting,
+[01:14:46] but it is certainly a lot more robust
+[01:14:47] and maybe slightly more forgiving
+[01:14:49] in terms of setting the hyperparameters,
+[01:14:51] which is quite nice.
+[01:14:55] And then finally,
+[01:14:57] I think the nice thing about the speed
+[01:14:59] of modern language modeling research is that people are,
+[01:15:03] at least for popular ideas, replicating each other
+[01:15:06] all the time, and so some folks at EPFL had this paper
+[01:15:10] where basically they had their own method,
+[01:15:13] but they also replicated a lot of the core results.
+[01:15:15] Like you can see on the left here
+[01:15:18] that the best learning rate across the sweep,
+[01:15:20] this triangle point over here,
+[01:15:22] for both muon on the sphere,
+[01:15:24] which is sort of this dark red versus the orange,
+[01:15:27] or the dark blue versus the dashed blue,
+[01:15:31] hyperball gives significant gains in sort of pre-training.
+[01:15:35] And they also sort of have nice replication.
+[01:15:37] This is their method, which is slightly different.
+[01:15:39] They both tune the magnitude and direction,
+[01:15:41] so it's not norm invariant, but very similar idea
+[01:15:44] gives nice hyperparameter transfer.
+[01:15:47] So you can go read this paper if you're interested
+[01:15:49] in this line of thing, and also the original hyperball paper.
+[01:15:52] But this is, I think, an illustrative example
+[01:15:55] of why I think it's pretty interesting to study
+[01:15:58] sort of some of these niche things, right?
+[01:15:59] At first, when you're being tested on this,
+[01:16:02] you're like, why are you testing me
+[01:16:04] on the shape of my norm curve?
+[01:16:06] It turns out to have maybe more interesting implications
+[01:16:10] than you initially realized.
+[01:16:12] And so this is kind of a lot of the interesting stuff
+[01:16:15] where the model behaviors and the optimizers
+[01:16:18] are now interacting, and of course, hyperball,
+[01:16:21] I think is a super deep learning specific optimization trick.
+[01:16:24] You can't apply this to an arbitrary
+[01:16:26] complex optimization problem,
+[01:16:28] but by figuring out what's happening
+[01:16:30] in our optimization dynamics,
+[01:16:31] you can then come up with cool new sort of optimization
+[01:16:33] tricks and then vice versa.
+[01:16:35] These optimizers can also inform
+[01:16:38] what kinds of architecture and model constraints
+[01:16:40] are potentially a good idea.
+[01:16:42] Cool, okay.
+[01:16:43] So to put it all together,
+[01:16:47] first of all, weight decay doesn't control
+[01:16:50] model complexity as you might initially think,
+[01:16:52] especially in the one-pass setting.
+[01:16:54] In the one-pass setting, what weight decay is primarily doing
+[01:16:57] is controlling the effective learning rate
+[01:16:59] of your optimization process.
+[01:17:01] And we know that learning rate's really important,
+[01:17:03] so don't let your effective learning rate drift.
+[01:17:05] Tuning your weight decay turns out to have impacts
+[01:17:08] similar to, in some cases, tuning your learning rate.
+[01:17:10] So you can exchange one for the other
+[01:17:12] and you wanna have tight control
+[01:17:13] over what's happening to your learning rate.
+[01:17:15] And then finally, there's algorithmic ways
+[01:17:17] of ensuring this control,
+[01:17:19] which turns out to give you significant gains
+[01:17:21] or stability or any of these other things.
+[01:17:25] Okay, so to put it all together,
+[01:17:26] hopefully you appreciate how kind of complicated
+[01:17:29] all this is and how messy it is.
+[01:17:30] There's like empirical stuff,
+[01:17:31] and there's like sometimes some math,
+[01:17:33] and they all kind of interact in various ways.
+[01:17:35] In our first part, right,
+[01:17:37] you know, we thought about theory intuitions,
+[01:17:39] and QM and all these things,
+[01:17:40] and they give us great intuition,
+[01:17:42] but they also have limited scope, right?
+[01:17:44] In the second part, we kind of went for more
+[01:17:47] from an empirical approach where we looked at
+[01:17:48] these sort of like norm curves and they reason about
+[01:17:51] what is actually happening.
+[01:17:52] And you know, I kinda wanna close with sort of,
+[01:17:55] you know, copying Roger Gross's lecture notes.
+[01:17:57] I wrote something similar and I was like,
+[01:17:58] ah, well, I might as well, you know,
+[01:17:59] just give citation to the original person here.
+[01:18:02] Which is really that, you know,
+[01:18:03] deep learning science is just very challenging,
+[01:18:06] not because like, you know,
+[01:18:08] deep learning is inscrutable per se,
+[01:18:10] but because it's just really difficult to know
+[01:18:12] what the right phenomenon and the right model is, right?
+[01:18:14] Like a priori, you know, norm drift might look like
+[01:18:16] arbitrary whatever kind of thing,
+[01:18:19] but it turns out to have a very important implication
+[01:18:21] and that's why if you're algorithm developers or whatever,
+[01:18:24] you still need a very good sense of what is happening
+[01:18:27] in the network, right?
+[01:18:28] You need good empirical intuition and empirical things
+[01:18:31] going on in order to be a good theorist
+[01:18:33] or a good algorithm developer.
+[01:18:35] Thanks.

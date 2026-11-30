@@ -1,0 +1,1042 @@
+[00:00] All right, while we work on getting these started, I'm just going to write a couple
+[00:08] things up about general logistics.
+[00:10] I'm going to continue to work on this for a second.
+[00:15] Thank you.
+[00:45] All right.
+[01:12] Okay, great.
+[01:13] Well, why don't we dive into this?
+[01:15] Let's see.
+[01:18] So I think everybody agreed from the first one, which is great.
+[01:23] This is true.
+[01:25] So this is true.
+[01:27] There was a bit of disagreement about this B and C, so why don't you talk to your newer
+[01:36] for a second and see if that changes your mind or resolves the communication.
+[01:41] Thank you.
+[02:11] All right.
+[02:33] So the first one is, oh, this is false.
+[02:39] And this is false.
+[02:41] So DAGR, if you think back, unfortunately required the human to keep around forever.
+[02:45] They would constantly be getting asked, hey, for the policy that the agent followed,
+[02:50] was this an optimal action or not?
+[02:52] And behavior cloning does not require knowing the dynamics model.
+[02:56] It allows us to reduce reinforcement learning to supervised learning.
+[02:59] And the idea is that we take the expert demonstrations and we just try to learn
+[03:03] state-to-action mappings.
+[03:05] And so we can just treat it as a standard supervised learning problem.
+[03:08] Great.
+[03:09] All right, so I think as we go further in the course, we get to go to more and more exciting topics.
+[03:18] And today we're really going to start to see how, skipping all the NLP side,
+[03:23] but how do we actually get to reinforcement learning that can do some of the amazing things that we see large language models doing.
+[03:29] So for example, when I was preparing this lecture, I was like,
+[03:32] please write me a program to demonstrate how RLHF works, be brief in your explanations, and then show me the code.
+[03:38] And within like, you know, about five seconds, it generated me code that used, um,
+[03:44] Q-learning and other things to generate an actual example of how RLHF,
+[03:48] which stands for Reinforcement Learning from Human Feedback,
+[03:51] which is how they trained ChatGPT, amongst a whole bunch of other things to do.
+[03:56] Um, so it could generate me a small example of how to do that in code that you can run.
+[04:01] So that's pretty extraordinary. This was not possible, um, you know, two years ago.
+[04:07] Well, I started offering this class in 2017.
+[04:09] So when I first started offering this class,
+[04:11] this was definitely not possible.
+[04:12] This only really became possible with ChatGPT.
+[04:15] So it's pretty phenomenal that we now have AI
+[04:17] that can do this.
+[04:19] And the question is how do we get there?
+[04:20] And what sort of RL techniques are being used
+[04:23] to help accomplish this?
+[04:25] So that's what we're gonna start digging into now.
+[04:28] So today what we're gonna do is we are gonna continue on
+[04:33] from imitation learning and talk a bit about
+[04:36] reinforcement learning from human feedback.
+[04:38] Then next time, we're going to have a guest lecture from one of
+[04:42] the authors of the direct preference optimization work,
+[04:45] which received best paper runner-up at
+[04:47] Neural Information Processing Systems,
+[04:49] which is the premier machine learning conference.
+[04:52] He's going to come talk.
+[04:53] He's one of the graduate students here at Stanford.
+[04:55] This has become, I guess,
+[04:59] maybe it's starting to replace or exceed performance on
+[05:02] RLHF on a lot of benchmarks.
+[05:04] That's super exciting, it'll be great to have him.
+[05:06] In fact, because everybody here always is innovating,
+[05:09] which is awesome, he was like,
+[05:10] oh, we actually have a new paper coming out in
+[05:11] an archive like next week that shows how we can
+[05:13] extend this doll in all these different ways.
+[05:15] So I asked him if he had time to cover that a little bit.
+[05:19] So there's a lot of work to be done in this space to think about how do we better use
+[05:23] RL in combination with these incredible function approximators of
+[05:26] large language models to create the amazing performance that we can see of
+[05:32] a system that could do something like this.
+[05:34] So that's where we're going.
+[05:36] What we're going to focus on today is to continue talking about imitation learning.
+[05:40] And I think imitation learning is a nice way to build into this because imitation
+[05:44] learning is one form of using human feedback to try to train reinforcement learning agents.
+[05:52] And then when we get into our LHF, well, that'll be sort of a different way to leverage human
+[05:56] expertise.
+[05:57] So to start, we're going to go back to imitation learning and to talk a lot today about max
+[06:03] entropy in birth reinforcement learning. So let's just remember where we were last time.
+[06:08] What we were talking about when we talked about imitation learning was the idea of taking
+[06:13] demonstrations from people. And these either could be explicit demonstrations, like I show
+[06:19] the robot how to pick up a cup and it records all my movements, and then you can use that for later
+[06:24] training. Or it could just be natural trajectories. So like you take electronic medical record systems
+[06:30] and you just look at the decisions that are made from doctors.
+[06:33] And we use that to try to either equal doctor performance or exceed doctor performance.
+[06:39] So often we just have observation data,
+[06:41] which may either just be done in normal sort of business as usual,
+[06:44] or that is explicitly being given as a demonstration trajectory.
+[06:48] And this is just going to be the sequence of states and actions.
+[06:52] We're not going to have rewards in general.
+[06:55] And so the idea was, well, it might be easier in some cases,
+[06:59] either because it's just sort of natural data traces that are being generated as they're part of their normal work,
+[07:05] like electronic medical record systems are,
+[07:07] or because it's hard for people to write down a reward function that kind of captures all the complexity of what they're trying to do in their objective.
+[07:18] So that was one of the motivations for this.
+[07:20] And we saw a few different ways to try to think about this setting last time,
+[07:25] including behavior cloning, where we just map things back to supervised learning,
+[07:28] and we tried to learn a policy directly to match the expert.
+[07:33] We saw DAGGR.
+[07:35] I'll put that on here too.
+[07:36] So another thing that we saw kind of in between these two was DAGGR,
+[07:41] which tried to address a challenge of behavior cloning,
+[07:45] which is that when you make mistakes in your supervised learning system,
+[07:49] you may end up in parts of the state and action distribution
+[07:53] that you don't know, you don't have good coverage.
+[07:55] So we talked about this kind of race car track.
+[07:58] example where like once you go off you've got a distribution mismatch and we'll hear more about
+[08:04] distribution mismatches um in rls later in the course and there we wouldn't necessarily know
+[08:09] what to do and so what dagger said is we have to keep an expert around and then they will always
+[08:14] tell us what you should have done so they kind of a coach go back they replay you know how you did
+[08:19] on that hockey game what you should have done at each moment and there's a lot of really interesting
+[08:24] questions of kind of thinking about those counterfactuals. And then we thought about
+[08:28] this broad question of, well, could we recover the reward from looking at these demonstrations?
+[08:35] And this could be useful within its own right to try to understand the, you know, the objectives
+[08:40] that people are using when they're making their decisions for different areas, as well as
+[08:45] potentially for learning a better policy or learning the policy. And then can we also sort of, you
+[08:51] Once we have that R, generate a good policy, or generate a good policy directly.
+[08:57] So one of the ideas that we talked about in this case is, well,
+[09:01] what is sufficient to be able to accomplish mimicking?
+[09:06] So in particular, we said, well, if we want to get a policy that matches the expert,
+[09:12] that is equivalent to generating trajectories,
+[09:16] where that distribution over those trajectories is the same as what the expert would have done.
+[09:21] So we kind of think of this strong relationship between policies to trajectories,
+[09:29] which also is to like no states and actions.
+[09:34] Because we can think of there being a policy that induces a distribution over states and actions,
+[09:41] and two policies that induce the same distribution over states and actions will have the same reward.
+[09:47] Because we're assuming that the rewards are only a function of the states and actions.
+[09:51] And so we talked about how people had sort of leveraged this assumption to think about
+[09:57] different ways to try to learn reward.
+[10:00] features. So for example, if you have a set of features determined by your policy, so this might
+[10:05] be mu, which could be things like, you know, how quickly a call service agent responds to calls,
+[10:13] how many times they use positive sentiment, things like that. And of course, in the case of a robot,
+[10:19] it might be how many times it hit a wall, how far it went, others, any of these sorts of features.
+[10:24] You could imagine that your reward function is just a linear combination of those features.
+[10:30] And so we saw-
+[10:32] So these features are just things that people can come up with for every problem?
+[10:37] Great question.
+[10:38] So, um, you know, are these features like people are writing down per problem?
+[10:42] Um, historically, yes.
+[10:43] I think one of the big things with deep learning has been like,
+[10:46] let's at least go as close to the sensors as possible.
+[10:49] So can we use like just images instead of features on images?
+[10:53] Um, but in the case of something like, say, online marketing,
+[10:56] a lot of them would be potentially predefined.
+[10:58] So you know, purchases and what web pages you looked at and what things you, you know,
+[11:02] search queries you did.
+[11:04] So you would have to still enumerate a set of features in this case that you're defining your reward over.
+[11:09] But ideally it's sort of as close to the sensor level of the data you're collecting as possible.
+[11:14] Or at least that often has a big advantage.
+[11:16] So what we saw here is that essentially because we assume if things are linear
+[11:21] and we assume there's just like this unknown weight vector, so this is a vector, this is a vector.
+[11:25] We could say if you could have, make sure that your distribution over features is really close,
+[11:31] and if you bound the norm of the weight vector,
+[11:34] then being really close in features is the same as being really close in reward.
+[11:38] Which means if your policy can induce the same features,
+[11:41] you can get the same reward.
+[11:43] This is a recap from last time,
+[11:44] but it's useful to think about as we go forward.
+[11:47] So one of the big challenges we talked about last time is that there is not
+[11:51] a unique reward function that is compatible with the observed data.
+[11:55] even if you assume your observed data is optimal.
+[11:59] So we talked about how even the zero reward is compatible with any policy you might see.
+[12:04] And so in general, it's not going to be identifiable.
+[12:06] We can't just like say,
+[12:08] oh, if we observe these trajectories and we know the policy is optimal,
+[12:11] this is what the reward is.
+[12:12] There's too many rewards that are compatible.
+[12:15] And so what we're going to spend a lot of time on now is to think about
+[12:18] one choice for how to kind of break that ambiguity.
+[12:22] Okay. This is where we left off last time.
+[12:25] And what we're going to focus on now is maximum entropy at IRL.
+[12:33] Gale is also, the second one is known as Gale.
+[12:36] This is also a popular approach.
+[12:38] This is developed by Stefano Orman's group here at Stanford.
+[12:42] But we're going to start with max entropy because also it's, there's a lot of other
+[12:46] follow-up things that could be useful from this idea.
+[12:49] Okay.
+[12:51] So we're going to talk about max entropy inverse IRL.
+[12:54] came out in 2008 and it goes first with the principle of maximum entropy.
+[12:59] Brace of your hand if you've heard of this before in the context of
+[13:02] probability distributions. Okay a few people more than I would have expected.
+[13:07] Cool. Alright so remember that the entropy of a distribution piece, so think
+[13:12] of this is a probability distribution. So remember we've got this. This is
+[13:17] something so we'd have like some overall. I see if you have a discrete state space
+[13:22] This is just a probability distribution. So the entropy of a probability
+[13:30] distribution is minus the sum over all of the states, the probability of that
+[13:35] state, times log of the probability of the state. It helps capture sort of, you
+[13:40] know, how distributed our distribution is. And what the principle of max entropy
+[13:46] says is that the probability distribution, which best represents the
+[13:52] current state of knowledge. What do we mean by current state of knowledge? Is it, is there,
+[13:56] you know, if we start, if we have some previous data, the one that we should pick is the, the,
+[14:01] so the probability distribution we should write down is the one with the largest entropy given
+[14:05] the constraints of the precisely stated prior data. So you can imagine you have your expert data,
+[14:11] and what this says is that, and we haven't talked about what these probability distributions will
+[14:17] be yet but what this says is that we're going to try to write down distributions over your-
+[14:21] we're going to look at trajectories in particular that are compatible with our observed trajectories
+[14:29] but otherwise have the highest entropy and so intuitively you could think of sort of if you
+[14:37] have some data you want to find probability distributions that are consistent with that
+[14:40] but have the highest entropy on given that they're consistent so we're going to end up
+[14:45] with something where you have constraints. Yeah.
+[14:47] I don't understand the motivation that imitation .
+[14:50] I'm trying to not because it's expensive.
+[14:55] I'm trying to distill the .
+[14:58] What are we trying to do with imitation ?
+[15:00] What's the motivation for doing this because you already have access to
+[15:03] an .
+[15:06] Well, the idea is that you have access to trajectories over the,
+[15:10] from the expert.
+[15:12] So you don't have access to the expert at all point.
+[15:14] You don't have their policy.
+[15:15] You just have observations.
+[15:17] So you can imagine something like if I'm an expert doctor,
+[15:21] you could look at all of the ways that I do surgery.
+[15:23] And you could look at all of my movements and stuff.
+[15:26] And then what I want to do is have a robot that can imitate that.
+[15:28] And so I need to distill it and make it sort of, you know,
+[15:31] into an explicit parameterized policy.
+[15:34] Is that?
+[15:35] Good.
+[15:35] Yeah.
+[15:35] Okay, cool.
+[15:37] All right.
+[15:37] So this is an interesting idea.
+[15:39] This is sort of saying this is one way to break ties.
+[15:42] Like there's a whole bunch of different reward functions,
+[15:44] there's a whole bunch of different ways you could maybe be compatible with the observed data.
+[15:47] Um, let's pick ones which have the maximum entropy.
+[15:51] Okay? So this is just a choice you can make.
+[15:54] What is the meaning for a problem that can be consistent with the answer?
+[15:59] Great question. Okay. So hold on to that for a second.
+[16:01] I'm going to say, yeah, so what question is,
+[16:03] what does this mean? Like how do we actually make this mathematically formal and algorithmic?
+[16:07] And we'll see that in like the next slide.
+[16:09] So that's a good question. We're going to write this down in a formal way.
+[16:11] But this is the principle, and so this is what Brian Zeebird and his colleagues thought about in terms of this method.
+[16:18] And I'll just say a little bit about the motivation.
+[16:20] So Brian was a grad student at the time at Carnegie Mellon, and they were interested in trying to understand taxi driver behavior.
+[16:27] And so what they wanted to do is, you know, when you're driving, there's lots of different constraints,
+[16:31] particularly if you're a taxi driver, you want to think about distance and potential traffic and, you know, tolls and all these things.
+[16:37] And so what they wanted to do is just to take trajectories of people driving through the streets of Pittsburgh
+[16:42] and then try to infer what the reward function was that taxi drivers were using,
+[16:47] as well as be able to have a policy that did as well as, like, good taxi drivers.
+[16:52] So this was sort of part of the motivation, and they weren't, again,
+[16:56] they had to deal with this question of how do you, you can't just learn a unique reward,
+[16:59] so let's just try to find something that's got maximum entropy.
+[17:03] And let's see what this means in this case.
+[17:04] All right, so in the linear reward case, what we're going to be interested in, or how we're
+[17:11] going to think about where max entropy applies, is to say we're going to have distributions
+[17:16] over trajectories.
+[17:17] So we're going to have distributions over trajectories, and we want to find a distribution
+[17:22] over trajectories that matches our observed distribution over trajectories from the expert,
+[17:29] but otherwise has really high entropy.
+[17:33] So what we're going to, what you could be learning in this case is a probability distribution
+[17:37] over trajectories that has the maximum entropy subject to the fact that it is a true probability
+[17:44] distribution.
+[17:45] So that's one constraint.
+[17:46] So this is just subject to.
+[17:48] You either think of subject to or such that, but the other ones are constraints.
+[17:52] And the other is that in this case we're going to say we're going to want to match the features.
+[17:59] And we saw before that matching the features was equivalent to being able to match the
+[18:04] rewards in the case where you have a linear function.
+[18:08] So in the linear reward case, what we want to do is we want to say, I've got my distribution
+[18:16] of trajectories.
+[18:17] Let's say mu is a function that just takes the trajectory and outputs a set of features,
+[18:21] and we'll talk about some other choices for that soon.
+[18:24] And we just want that to match what the features were we observed from the trajectories from
+[18:29] D where D is a data set from our experts.
+[18:34] This is like our, from our experts.
+[18:40] Okay, so this is how we would write that down.
+[18:43] Now I haven't told you yet
+[18:44] how we're gonna learn the reward function.
+[18:45] I haven't even told you how we're gonna learn this.
+[18:47] But it's, this is sort of,
+[18:48] this is where the maximum entropy assumption
+[18:51] is being applied.
+[18:52] It's saying what we mean by maximum entropy
+[18:54] is we wanna think about getting a distribution
+[18:56] of our trajectories that is compatible
+[18:58] with our expert data but otherwise has the maximum .
+[19:01] Yeah.
+[19:02] Remind me your name one more time.
+[19:04] Yeah.
+[19:04] When you say distribution over trajectories,
+[19:06] does that mean distribution over policies that create that trajectory,
+[19:09] or is that something else?
+[19:11] Great question.
+[19:11] That's sort of isomorphic.
+[19:12] So you can just think of it directly as being distributions over state reward,
+[19:17] state action, state action, et cetera.
+[19:19] Or you can think of it as it's implicitly going through a policy that is generating those.
+[19:23] Yeah.
+[19:24] And we'll become clearer too about like sort of where the policies come in.
+[19:28] Great question.
+[19:29] Okay, so this is what this would say, but we haven't got into rewards yet.
+[19:34] And we need to think about how do we go from this to thinking about learning reward model and learning policies.
+[19:39] Okay, so in general, we don't have rewards.
+[19:42] But if we did have rewards, what we would like to do is to get a policy that induces trajectories that match the same reward as our expert.
+[19:51] So we would like to, excuse me,
+[19:55] get a policy that has as high reward as our expert.
+[20:00] If we knew what those were,
+[20:01] like if we had a way like this r phi,
+[20:05] then we would say we want our distribution.
+[20:07] So we're gonna, let's say we're gonna learn
+[20:09] a distribution over trajectories.
+[20:10] We want this to be the same as what the expert is.
+[20:14] And I'll just highlight that here,
+[20:16] I'm using this p hat for expert, okay?
+[20:21] So this is expert, okay?
+[20:23] So this is, this looks almost the same as above,
+[20:26] except for I've said, well, let's imagine
+[20:28] that we don't necessarily have to have a linear reward function.
+[20:31] In general, we just want to say we would really like that whatever our distribution of
+[20:35] trajectories is, is that it matches the reward of the experts.
+[20:39] Because we know the experts is optimal, so if we achieve this, we're good.
+[20:42] Okay, so we would like to be able to solve this problem.
+[20:45] We don't know what R is still, so we can't do this.
+[20:47] But we're just going to look at what would be the solution to this problem.
+[20:51] So, and where we're gonna go from this is that we're ultimately gonna end up with an
+[20:59] algorithm that does something like the following. We are going to assume we have a reward function,
+[21:04] or compute one. Once we have our reward function, we're gonna learn an optimal policy, and then we're
+[21:10] gonna update our state or trajectory features to update our reward function, and we're gonna do
+[21:14] this many times. So we're gonna be thinking really a lot about the relationship between
+[21:19] reward functions to optimal policies, optimal policies to distributions over states and actions,
+[21:26] distributions over states and actions to how can we update our reward function. Okay? And we're
+[21:31] gonna step through all of those steps. Okay? And in the original paper, they're- assume the dynamics
+[21:37] reward model is known. All right, so let's step through the first part because I think it's really
+[21:43] helpful to see often when people talk about max entropy then they induce this
+[21:50] sort of exponential family and it may or may not be clear where that comes from.
+[21:53] Okay so remember that we have this constrained objective so we have this
+[21:57] thing here. All right so what we would like to understand in this case is given
+[22:09] a constrained objective. If we knew the costs, what would be the form of the
+[22:33] distribution over tau. Okay, because remember what we've got here is we have a max. So what this
+[22:46] thing is is this is an objective, this is an optimization problem that says the right
+[22:50] distribution over trajectories you want is the one that maximizes that expression there. And what
+[22:56] we're going to do now is we're going to see what would it be like if we knew all of those things,
+[23:01] what would this structural form look like?
+[23:03] Okay, and then we're gonna use that
+[23:05] to make some other steps.
+[23:06] Okay, so now this is just to get intuition
+[23:09] over this functional form.
+[23:10] What we're gonna do is we're gonna rewrite this
+[23:12] as using Lagrange multipliers, okay?
+[23:14] So we've got P here, we're gonna introduce lambda,
+[23:19] okay, and I'm just gonna write this
+[23:25] as follows.
+[23:26] And this up, over, down.
+[23:35] And I think this is illustrative
+[23:37] because it'll make it really clear
+[23:38] where these sort of structural forms come in
+[23:41] that we're gonna use.
+[23:45] All right, so I'm just writing down
+[23:46] our first Lagrange multiplier.
+[23:50] And I suspect most of you have seen this,
+[23:52] but if you haven't, feel free to come up to me afterwards.
+[23:55] Okay, we're just rewriting the constrained optimization problem.
+[23:58] Okay, so we rewrote our constrained optimization problem as a single equation,
+[24:03] and now we're going to take the derivative with respect to this.
+[24:05] Okay, because remember we want to optimize this.
+[24:08] So we're going to do D.
+[24:11] We're going to do it with respect to our trajectories.
+[24:16] And so we're just going to get log of P of tau plus P of tau times the derivative of log,
+[24:22] which is just 1 over P of tau.
+[24:25] Okay, and in the third case, the third one doesn't have any P of tau, it just this term
+[24:39] does here.
+[24:40] So you'll get lambda 1 R phi of tau.
+[24:47] Yeah?
+[24:48] Does the summation go away because we're taking the derivative with respect to one specific
+[24:54] Yeah, exactly. Exactly what I said.
+[24:56] So we're going to see when we're taking- we're trying to get what is the derivative with respect to one,
+[25:00] like this probability of this particular trajectory tau, okay?
+[25:04] That's why everything goes away.
+[25:06] And the important thing to notice here is this goes away because there's only a p hat there.
+[25:14] It was from the expert.
+[25:15] So that term just disappears.
+[25:17] It's not a function of p of tau at all, okay?
+[25:19] All right, so now we want to set this equal to zero.
+[25:23] I'm going to set this to zero because we want to find the max.
+[25:27] And then we're going to just do some algebra.
+[25:31] Now we're just going to exponentiate.
+[25:47] Okay, why did we do this?
+[25:52] Because I wanted to illustrate that what this means is that the probability distribution
+[25:58] over trajectories, which maximize the entropy subject to some constraints, is exactly proportional
+[26:05] to, this is the proportional side, the exponential of the reward for that trajectory.
+[26:17] Which means that, in general, if you observe this, you would put sort of exponential more
+[26:22] weight on things that have higher reward, subject to a constraint that you have a probability
+[26:28] distribution.
+[26:29] Okay?
+[26:30] All right.
+[26:32] So what this shows here, okay, is that if we want to take this principle of max entropy,
+[26:42] then what we end up getting is that the functional form over our trajectories is
+[26:46] this exponential.
+[26:47] It's proportional to an exponential, okay?
+[26:50] And that's an exponential family for those of you who have seen this before.
+[26:54] I've seen exponential families.
+[26:55] So this is like the structural form.
+[26:57] This is the distribution that maximizes the entropy.
+[27:01] And so once we know that, we can leverage that to now start to try to learn a reward
+[27:05] function, okay?
+[27:06] So let's see how we do this.
+[27:08] Because remember, we just did this assuming that r phi was known, like for a particular r phi.
+[27:13] We're not taking a derivative with respect to phi here at all.
+[27:15] It's just a derivative with respect to P of tau, okay?
+[27:19] All right.
+[27:21] So what this means is that we can think of maximizing the entropy over the probability distribution with respect to tau
+[27:28] is equal to maximizing the likelihood of the observed data under this particular max entropy distribution, okay?
+[27:35] So I'm going to just write out what that would be here.
+[27:39] So remember that's what we saw here.
+[27:40] We saw that if we max entropy,
+[27:42] the functional form we get looks like this normalized exponential.
+[27:46] So in particular, we'll just write that out again here.
+[27:51] Okay, so what we get is we say the probability trajectory,
+[27:56] probability of a particular trajectory tau i,
+[27:58] given some reward model phi is equal to one over z of phi.
+[28:04] And I'll define that in just a second.
+[28:05] E R phi tau i, okay?
+[28:11] Where Z of phi is our normalizing constant.
+[28:20] Because we have to have a well-formed
+[28:21] probability distribution.
+[28:24] Okay, so let's say this is structurally
+[28:25] like what it looks like.
+[28:28] And notice that we can also write this
+[28:33] in terms of states, okay?
+[28:35] So this is also equal to e to the sum
+[28:40] over all the states inside of your trajectory.
+[28:46] Okay.
+[28:47] Where I'm sort of abusing notation a little bit
+[28:50] to both use r phi of tau or r phi of state
+[28:52] just to mean the reward you get from a particular state
+[28:54] or the reward you get from a whole trajectory.
+[28:56] So notice we can use each of these.
+[28:59] And this is our thing.
+[29:01] So.
+[29:02] So why is this helpful?
+[29:04] Okay, so we don't know what the reward function is.
+[29:12] We don't actually have that, right?
+[29:17] But what this means is that since we know
+[29:20] what the functional form is of the probability of tau
+[29:24] under the max entropy principle,
+[29:26] we can now say, okay, I'm not gonna worry about this part.
+[29:29] I'm gonna assume this is the structural form.
+[29:31] Now my unknown is just phi.
+[29:33] Now I'm gonna try to maximize the likelihood
+[29:36] of my observed data by changing the parameterization of phi.
+[29:42] So this observation, and when I say this observation,
+[29:48] I mean that the probability over tau
+[29:56] that maximizes entropy.
+[30:00] constrained entropy looks like a normalized exponential
+[30:14] means we can now estimate or learn R phi by maximizing the probability of our
+[30:37] our observed data.
+[30:42] So we're going to treat this as a maximum likelihood problem.
+[30:47] All right. And I'll just note here,
+[30:50] you know, this is a really elegant observation.
+[30:53] This came all the way back from Jane's in 1957.
+[30:56] So when people were thinking about what does it mean to
+[30:59] maximize the entropy of something subject to some constraints,
+[31:02] they realized that you could make this,
+[31:04] you could convert it to this exponential family.
+[31:07] And then once you have that, now you have something where your uncertainty is only with respect to this phi.
+[31:13] And in fact, this type of insight at a very high level will be related to what you'll see next week
+[31:17] in terms of direct preference optimization,
+[31:19] where sometimes we might be able to reparametize our objective function
+[31:22] to be able to get rid of, you might call them almost nuisance parameters,
+[31:26] things that you might not care about directly,
+[31:28] where you have sort of one parameter you really want to learn.
+[31:31] Okay, so let's see how we can do the maximum likelihood.
+[31:33] So now what we're going to try to do is we're going to try to actually learn that reward function.
+[31:37] And we're going to leverage the fact that we know the structural form of this probability distribution over the trajectories.
+[31:42] So what we're going to do is we're going to say we're going to maximize phi of log the probability over all of our data.
+[31:51] This is our expert.
+[31:54] The probability of each of those trajectories.
+[31:58] So we're just saying we're going to try to maximize the probability that we observed the data that we did under our reward function.
+[32:03] Okay, and because of our structural form,
+[32:07] we can rewrite this as follows.
+[32:10] This is going to be a sum,
+[32:11] so I'm just gonna say log of product
+[32:13] is the same as sum over the logs.
+[32:18] Then I'm gonna plug in what my form told me
+[32:23] that my probability distribution has to look like
+[32:27] for my trajectories, okay.
+[32:33] All right, so this is just me plugging in that sort of max entropy form of the trajectories.
+[32:44] And now I'm just going to split that apart.
+[32:46] So I'm going to rewrite it.
+[32:54] The log and the exponential cancel.
+[32:58] and then I have log of the normalizing term.
+[33:04] Okay?
+[33:06] Now, notice that in terms of this part,
+[33:12] so notice that this is independent of tell star.
+[33:21] Okay, so this is independent of all those.
+[33:24] We end up with two things.
+[33:25] we have max over phi, sum over tau star,
+[33:29] and our data set of r minus the size of our data set
+[33:37] times log sum over tau.
+[33:44] Okay, and the reason that happened there
+[33:46] is this was all inside the sum.
+[33:48] This sum, this was completely independent of tau star,
+[33:51] so I could bring it out.
+[33:52] The number of trajectories that I have in D
+[33:54] is just the cardinality of D.
+[33:57] Excuse me.
+[33:58] All right, so now what we can do is take a derivative.
+[34:03] So I'm gonna call this whole thing
+[34:07] J of phi, because it's all parametrized
+[34:13] by my particular reward function.
+[34:15] I'm gonna take the derivative of that,
+[34:17] because in general we're gonna do everything
+[34:18] with gradient descent as usual.
+[34:21] Okay, so this is gonna look like the sum
+[34:27] for all my trajectories of my expert data set,
+[34:30] the derivative with respect to my reward function,
+[34:37] minus, let me see if I can make this
+[34:40] nice and big for this part, okay.
+[34:44] Okay, so we're gonna have two things,
+[34:45] we have this log, so we're gonna have to take
+[34:46] the derivative of that, just got so on the bottom,
+[34:49] Okay, and we're going to play a small, we're going to observe something in just a second, okay?
+[34:55] So then we're going to still have our sum over tau, e to the r5 tau times the derivative.
+[35:03] So I'm just taking the derivative of that whole term, okay?
+[35:10] All right, the important thing to notice here, so I just took the derivative of both of these parts.
+[35:15] This thing should look a little bit familiar, okay?
+[35:19] This is in fact just the exact expression we got for what is the probability of a particular trajectory.
+[35:26] Okay, let me just put that in.
+[35:29] Okay, so note this is just equal to the probability of tau.
+[35:38] Given phi, let me make sure I put given phi.
+[35:42] Right, because that's just this normalized exponential divided by that.
+[35:46] So we're gonna have this. When you put that- I shall be careful, let me just make
+[35:54] sure I write that carefully. So this is gonna go to this because this is equal
+[35:59] to e to the r phi of tau divided by the normalizing constant. So we can move
+[36:06] this- we can move this outside part into here and then that expression in there
+[36:11] which is this, is just equal to probability of tau given phi.
+[36:15] Okay, all right.
+[36:18] So this, let me go back to here.
+[36:22] Okay, so we just end up with the following.
+[36:26] We get the derivative with respect to the reward function
+[36:29] for every trajectory inside of our expert data
+[36:33] minus the number of different trajectories we have
+[36:37] times the sum over all trajectories,
+[36:39] the probability of that trajectory given phi times the derivative with respect to phi at that point.
+[36:53] Okay? And that's our gradient step. So what this would say here is if you want to take a step
+[37:02] towards optimizing, then what we would do in this case is you could compute the derivative
+[37:08] this back to your reward function. Alright, we have a few more steps to go.
+[37:13] So the next is, this is all in terms of trajectories we'd like to get in terms
+[37:18] of states. So for that we can just observe the fact that as before the
+[37:22] probability of trajectory can be broken down into its components. So this is just
+[37:30] equal to 2 equals 1 to the length of your trajectory, the probability of your A
+[37:35] given s is like your policy and the probability of st plus 1 given st and
+[37:43] at okay this is just the probability of a trajectory and we've seen this before
+[37:48] if we have that the probability of a trajectory is proportional as we've
+[37:56] seen to e to the minus r phi of a trajectory and we know that we can write
+[38:04] That also is equal to e to the minus sum over s
+[38:08] inside the trajectory of r phi of that state.
+[38:15] So then we can think of plugging that in
+[38:18] for our derivative and what we get is the following.
+[38:21] It's just the same derivative now
+[38:22] but in terms of states instead of trajectories.
+[38:25] So this is for all the states
+[38:26] inside of your expert demonstrations.
+[38:28] You take the derivative with respect to that state, minus d sum over the states, probability
+[38:41] of the state given that in the trajectory, and then the derivative with respect to that
+[38:47] state.
+[38:51] And why is this interesting?
+[38:53] This is interesting because basically what we're getting in this case is we're getting
+[38:56] stuff that looks like us trying to match the distribution over states that we see in the data set.
+[39:05] Now when we think of doing this, one other thing to note is where do these sort of state densities
+[39:12] come by come from. So essentially you could think of it as I have some observed states and actions
+[39:18] and I'm going to think about under a different policy what states and actions that will induce.
+[39:23] If you know the dynamics model and if it's tabular, so if it's tabular, so if you think back for a few weeks ago tabular and the dynamics are known, then you can actually compute the state action distribution directly using dynamic programming.
+[39:45] Okay, so and pi is given, then you can actually just directly compute the states and actions.
+[39:54] So let's see that. So you could say mu1 of s is equal to p of s.
+[40:00] and then for t equals 1 dot dot dot t so this is time indexed.
+[40:07] Okay so this is like again remember at a high level what we're trying to do here is we're
+[40:11] learning that we are getting- we're trying to match the state action
+[40:14] frequencies between our observed policy from our experts and what we induce under
+[40:19] our reward function. What this is going to say is that you're going to try to
+[40:23] estimate our reward function, you're going to try to compute an optimal policy
+[40:26] given that reward function, and then you're gonna try to count and see what your state
+[40:30] action distribution looks like under that resulting policy. If it matches your
+[40:34] experts, you're done. Otherwise you need to keep changing your reward function,
+[40:38] your policy, and the resulting state action distribution until they match.
+[40:44] Alright, so I'm just gonna go through briefly so you can see how we could, how
+[40:48] this is computable. Alright, so what this would say is that your distribution of
+[40:54] states on the next time step depends on your distribution of states on the
+[40:59] previous time step, the probability under your policy, this is your policy, I shall
+[41:09] be a little careful there, the probability of the action given the state and the
+[41:18] probability of the state given the state in action. And you could use this then to
+[41:27] sum up over all time steps what your sort of average density is for a
+[41:38] particular state. So what this means is that when you're trying to actually
+[41:44] compute the derivative of your objective function with respect to the
+[41:47] reward phone, then what you end up getting is that you can plug these in.
+[41:50] And if you have, so you can write down this.
+[42:04] I'm gonna get,
+[42:08] So you can see that it's fairly involved, but it is definitely possible.
+[42:18] So overall your states, probability of the states given by t, and your reward function.
+[42:26] And this will simplify a bit if you have, so let me just write out, if your r is equal
+[42:34] to just this times some features. Then when you take the derivative with respect to the
+[42:41] phi, you just get the features. So this would mean that dr phi of s, so if linear, just
+[42:53] equal to your features. So I know this is a lot of algebra, but what this is saying
+[43:00] is that your derivative about how you want to change your award will just end up being
+[43:03] a sum over all the features you have inside of your data minus this additional term.
+[43:10] So you sort of compute all of this with respect to your observed features and the features
+[43:16] you have in your data set.
+[43:18] All right, so how does this all work when we put this fully together?
+[43:25] What we have in this case is you give as input some expert demonstrations, you initialize
+[43:30] your phi, and then what you do is the following. You first compute an optimal policy given
+[43:37] that our phi, e.g. with something like value iteration. You compute the state visitation
+[43:43] frequencies. You compute the gradient on the reward model, and then you update your reward
+[43:49] model phi, and you repeat over and over again. Let me just...
+[43:55] Okay, all right.
+[43:57] I'll just write out what that equation is here.
+[43:59] So your derivative here would be your sum
+[44:02] over all your trajectories inside of your data set,
+[44:05] your features for each of those trajectories,
+[44:08] minus the sum over the states,
+[44:10] the probability of the state given your current,
+[44:16] current parameterization, oops.
+[44:22] And the features for those states.
+[44:25] So this is under a linear reward, which is what they derived it for.
+[44:31] Okay?
+[44:32] And so this is what you would do over and over again.
+[44:34] All right, so let's pop up a level and check our understanding.
+[44:38] Given all of this, what steps in the above algorithm rely on knowing the dynamics model?
+[44:43] Is it computing the optimal policy?
+[44:45] Is it computing the state visitation frequencies?
+[44:47] Is it computing the gradient?
+[44:49] Or nothing required of it.
+[44:50] I told you that they did say they assumed access
+[44:54] to the dynamics model, and I'll just write out
+[44:55] that gradient again right here.
+[44:59] So let's just take a second to sort of review the algorithm,
+[45:01] check in any questions we might have about it.
+[45:17] All right.
+[45:20] And all the slides are on the web so you're welcome to like go back though I guess might
+[45:37] be helpful to most of them I've just been writing out here.
+[45:41] But you can also just think back about like value iteration and how I was just starting
+[45:48] to show that we could use dynamic programming
+[45:50] to compute the state visitation frequencies.
+[45:52] So remember, you probably all remember value iteration,
+[45:57] and then this was the type of equations I was writing out.
+[46:01] So to compute the distribution over the next time step
+[46:03] of the states, we were doing things like summing
+[46:05] over the distribution for the previous time step,
+[46:08] as well as the probability of action given a state,
+[46:10] as well as the dynamics model.
+[46:14] So that's the type of dynamic programming algorithm
+[46:17] they were proposing there to be able to do this.
+[46:26] And then you can also think back to what we need
+[46:28] in value iteration to be able to do this.
+[46:41] All right, why don't you talk to a neighbor
+[46:42] and see what you got?
+[46:43] There's a lot of variance.
+[46:47] Thank you.
+[48:17] All right good so this is a nice sort of reminder of algorithms that we've seen from long ago. So
+[48:24] the answer in this case is one and two. So to compute the optimal policy generally with value
+[48:32] iteration you need to have access to both the reward model and the dynamics model. So this one
+[48:36] is true. It's true. And then the dynamics programming algorithm we looked at also required access to the
+[48:44] dynamics model in order to kind of back up and say if you're in this state now
+[48:48] what's the distribution over states you're going to be in the next time step.
+[48:50] Once you have those you don't need this for the gradient. So I'm just bringing
+[48:56] that up there. Once you have all the state, once you've computed all the
+[48:58] frequencies and you have this, you don't need it again. So assuming that you've
+[49:04] done these two things you don't need it again for the gradient. But it is being
+[49:08] heavily used and as you might imagine that's also a pretty strong assumption.
+[49:12] So like do we actually know what the dynamics is? The dynamics model is for say like a human
+[49:18] physician making decisions or a surgeon? It seems quite unlikely. You might know it for like Mujoco
+[49:24] or something but probably not in general. Okay so let me just summarize where these things are.
+[49:30] This approach has been incredibly influential. As we said the initial one used linear rewards and
+[49:36] assume the dynamics model is known. But there was a lot of follow-up work to
+[49:42] this including some really nice work by Chelsea Finn who is faculty here now and
+[49:47] have been proud as part of her PhD. She showed that you could use general
+[49:51] reward and cost functions you know like things like deep neural networks and
+[49:54] others so you can use much more complicated functions and state spaces
+[49:58] where you're not going to be able to use.
+[50:00] dynamic programming to be able to enumerate sort of the distribution over states.
+[50:05] And then also she removed the need to know the dynamics model.
+[50:08] So they had a really nice paper in 2016 showing how to do this with really sort
+[50:12] of very general rich complex state spaces, which has also been highly influential.
+[50:17] But I think this idea of saying like how at a high level that the challenge was,
+[50:21] what do we do about the fact that there are many reward models that are compatible
+[50:25] with people's behavior?
+[50:26] One thing you could do is you say, well,
+[50:28] the one we're going to learn is the one that has maximum entropy.
+[50:31] And this provides a recipe or an approach to trying to tackle that problem.
+[50:35] And it turns out that can be very effective in many cases.
+[50:39] And in Brian Zebert's approach,
+[50:41] they ended up using it for trying to model taxi car drivers, etc.
+[50:47] It's been used in many cases since.
+[50:49] So let's pop up a level.
+[50:51] We're finishing our introduction to imitation learning.
+[50:54] What we've seen is that imitation learning is this nice approach where if you have access to
+[50:59] existing demonstrations and it might be hard to write down the reward function, you could try to
+[51:04] learn from those what optimal behavior is to try to match that the behavior of access to.
+[51:12] In some cases it can greatly reduce the amount of data needed to learn a good policy.
+[51:16] We haven't talked a lot about that precisely but there's some really nice work on the theory of
+[51:21] of imitation learning in RL and thinking about some ideas we'll see later in this course
+[51:25] around sample complexity of like is it provably harder to learn from optimal demonstrations
+[51:30] versus in the RL setting.
+[51:32] So there's a lot of really nice aspects for imitation learning.
+[51:37] The things that I think you should know in terms of going forward is you should certainly
+[51:40] be very familiar with behavior cloning because it is a technique that is used very frequently.
+[51:44] So you can just reduce RL to supervised learning when you have demonstrations.
+[51:47] But it's also good to understand what this principle of maximum entropy is doing,
+[51:52] how that relates to distribution over trajectories, and how that is then sort of
+[51:56] formed into a maximum likelihood optimization problem to learn the reward model.
+[52:00] Okay?
+[52:01] And I think one thing to notice in this case is like, when they did this,
+[52:05] they are not claiming that that is actually the reward model used by people.
+[52:09] It is the reward model that is compatible with people's demonstrations that maximizes,
+[52:14] that you know and a distribution that maximizes entropy.
+[52:18] So it is not necessarily claiming that it is exactly mentioning mapping human preferences.
+[52:26] Awesome, so now we're gonna get into this is one example of human feedback or
+[52:31] human input to trying to use that to make good sequences of decisions under uncertainty.
+[52:36] But there's actually a huge number of different ways to do this.
+[52:40] And so now we're gonna this class and next class we're gonna talk some about sort of
+[52:43] human feedback and reinforcement learning from human preferences.
+[52:46] And I think you can think about this from many different levels.
+[52:48] You can think about it in terms of how could humans actively try to help reinforcement
+[52:53] learning agents that they are saying trained to do something.
+[52:56] Like maybe they want to train the robot how to clean up their counter in their kitchen
+[53:00] and they have a particular way they want to do it.
+[53:02] And so they might be actively trying to help an agent do a particular task.
+[53:07] Or we might be just trying to align, say, large language models with our values or intents.
+[53:13] And so then could we sort of provide information that's going to shape their behavior across
+[53:17] many tasks.
+[53:21] So it is relevant to both of these different types of objectives, and I'm going to go through
+[53:25] sort of some different ways that people could be using human input in terms of these sort
+[53:29] of training.
+[53:32] So one thing to note is that people have been thinking about this for quite a long time.
+[53:36] I like this work by Andrea Tamaz and Cynthia Brazile from MIT.
+[53:41] And they had this thing, it looks pretty primitive now, but this thing called Sophie's Kitchen.
+[53:46] And the idea in this case is that you would be trying to teach an autonomous agent how to do,
+[53:51] you know, like make a recipe or do some basic different tasks in the kitchen.
+[53:54] And of course, as you can see with this, we've come a long way in the last 20 years, which is
+[53:58] wonderful. But the, there's kind of key insight here was, well, maybe we could learn much faster
+[54:05] if you have a human, like instead of having an agent that's sort of trying out things like
+[54:09] epsilon greedy and sort of exploring in the world by itself, that's not how humans do it most of the
+[54:14] time. Most of the time we have things like schools or guardians or friends that are giving us lots of
+[54:20] feedback and help when we're trying to learn tasks. And so their insight was to say, well, let's try to
+[54:25] do more effective and efficient robot learning by leveraging the fact that you could have a human
+[54:30] in the loop that's sort of providing feedback to the robot. And in this case, I think one thing
+[54:35] that's important to note is that the robot is getting two different forms of
+[54:39] input that they're trying to maximize. They're both getting input from the
+[54:43] human and they're getting input from the environment. So for example, I don't
+[54:48] remember if this exactly was in that particular domain, but you could imagine
+[54:50] something like maybe there's intrinsic reward if you drop something like a big
+[54:54] cost, but then maybe the human also says that's good when like you know you stir
+[54:59] you make the right recipe. So there's two forms of signals that are being used to
+[55:03] train. So this is an example where it's more like dagger. You have a human in the loop and like they
+[55:08] are trying actively to help the robot all the time. Another version of this is the tamer frayed work
+[55:15] from Brad Knox and Peter Stone over at UT Austin. And what they were again looking at is like,
+[55:22] well, maybe we can train agents to do things much better, much quicker if we're willing to be in the
+[55:26] loop. And these are all different approaches than the dagger approach. In this approach, so what are
+[55:31] looking at? This was again, this was older, so this is looking at Tetris, a video game,
+[55:36] where you're just trying to sort of stack blocks and clear lines. And what you could see in this
+[55:42] case is a lot of the previous work, like sort of policy iteration, and it doesn't matter exactly
+[55:46] what these algorithms are, but there are other sort of competitive algorithms at the time,
+[55:49] were at game three getting nothing, like they just weren't clearing any lines.
+[55:54] But after a while, they could start to learn, you know, much better, like they could get many more
+[56:00] later. And what they found here is that by using human feedback, they were
+[56:05] taking human feedback and they were learning an explicit reward model. So
+[56:09] one thing you could imagine you could be doing is doing something like model
+[56:12] free RL, where like you're getting signals from the human and you're using
+[56:16] that to update the agent's policy but then you drop it. You're not doing any
+[56:19] parametric modeling of the reward model. In this case they are trying to
+[56:23] explicitly build a reward model from the human feedback and you can see that they
+[56:28] They could get much better performance very quickly, but you know, just like kind of maybe
+[56:32] the problem with Dagger, people aren't going to stay around for thousands of games, and
+[56:35] so you may not be able to exceed performance, at least in this case, of if you allowed the
+[56:41] agent to train for much longer.
+[56:44] But I think this is another example of where, so this is sort of a place where they're starting
+[56:47] to do model-based approaches, where you are actually explicitly training a reward model
+[56:51] from human feedback.
+[56:53] And I think it's nice to think about there being at least one sort of continuum of the
+[56:58] type of support that humans could provide.
+[57:00] Really probably is multidimensional, but at least one, which is you could think of if
+[57:05] humans are willing to provide data at all to train RL agents.
+[57:09] One might be, I'm only going to give demonstrations that I'm going to do anyway as part of my
+[57:13] normal behavior, or maybe that I'll do once.
+[57:15] And then in another extreme is something like this dagger or this constant teaching where
+[57:20] I'm willing to be a coach for my agent, and I'm just going to sit there the whole time.
+[57:26] And one of the things you might wonder is, well, what's in between? This is clearly a spectrum.
+[57:31] And one thing that a lot of people have thought about quite a bit over the last 15 years is whether
+[57:36] preferences, pair comparisons, is that sweet spot. So the idea in this case is that you're not going
+[57:43] to ask people to do constant teaching, but you are going to ask them to do a bit of
+[57:50] work and in particular you're going to ask them to be able to compare different types
+[57:54] of behaviors and which do they like better.
+[57:56] Okay?
+[57:57] And this is kind of in between on the level of human experts.
+[58:01] So one of the first places this was discussed a lot was recommendation ranking systems.
+[58:05] So Yi Song Yu, who's a professor now at Caltech, together with his PhD advisor Thorsten Joaquins
+[58:10] and others at Cornell, did some really nice early work on thinking of if you have recommendation
+[58:15] ranking systems.
+[58:16] So imagine you have two different retrieval functions, and you put in some query, and
+[58:21] this gives you this, the retrieval function A gives you this series of outputs, and retrieval
+[58:26] function B gives you the other.
+[58:29] And you'd like to learn, because you are Google or Bing or things like that, you'd like to
+[58:34] learn which of these two is better.
+[58:37] And so the idea that they came up with in this case is, well, we can ask people which
+[58:40] one is better.
+[58:41] And in particular, you could ask people to compare, say, maybe the first item returned or the second or the complete ranking.
+[58:49] Which one is better?
+[58:51] And that's something that might be much easier for people to do than to specify a scalar reward function for, like, how good it is that, like, CS159 is returned to your query.
+[59:04] Like, is that 17.3 or is that 2006 or is it minus 7 million?
+[59:09] Like it seems very hard to ask humans to do that, but they probably can do the comparison.
+[59:14] And they can say, well, it seems a little bit better.
+[59:18] So that's one area.
+[59:19] And that was sort of one of the early areas of people thinking about how could you get
+[59:22] feedback or recommendation systems so that we could make them better.
+[59:25] But there are lots of other applications.
+[59:27] And as you can see, robotics and driving is one that people have thought lots about.
+[59:31] So this is work by Dresa Zadig, another one of my great colleagues here.
+[59:34] And what they were doing here is to think about if you're training a car to have different
+[59:39] behaviors on the road, how do you get input from humans about which types of behaviors are going
+[59:45] to be acceptable? So for example, most of us would probably prefer the thing on the left than the
+[59:51] thing on the right because the thing on the left does not involve a car accident. But it is hard
+[59:56] to write down an objective function for all the things you want to do when you're driving.
+[01:00:00] driving, including like if it's hailing or if like a car suddenly stops in front of you
+[01:00:04] or, you know, it's pretty subtle.
+[01:00:08] And so what Dorsa and her colleagues showed is that people can do this sort of preference
+[01:00:12] pairs.
+[01:00:13] And in fact, she has done, she and her lab here has done lots of really interesting
+[01:00:17] work on thinking of which preference pairs do you show to people so that you can quickly
+[01:00:21] try to get a sense of what their preferences are to try to sort of respect this human effort
+[01:00:26] aspect.
+[01:00:26] So these are just sort of two of the examples of the places that people have thought about this.
+[01:00:31] Um, and of course, chat GPT is another and we'll see more about that in a second.
+[01:00:36] So in general, pairwise comparisons might be in this sweet spot because it's often easier than
+[01:00:41] writing down a reward function and it's much less work than sort of dagger and having to constantly,
+[01:00:46] you know, say you could imagine a recommendation systems like what is the perfect response to this
+[01:00:52] query of like I don't know like which courses involve this that might be
+[01:00:56] really hard for people to write down but it's easy for them to do the comparisons.
+[01:01:02] Now how do we think about this? Well one way we could think about sort of how do
+[01:01:07] we mathematically model this is the Bradley Terry model. And as we've seen
+[01:01:12] with trying to understand modeling scalar rewards when we start to think
+[01:01:17] about having people compare preferences often we will still be really interested
+[01:01:21] in understanding sort of a latent reward model. So the idea will often be that we assume that
+[01:01:27] people have some reward function in their head that maybe is hard for them to articulate. And
+[01:01:32] what they can do is produce preference pairs that are compatible with that underlying reward
+[01:01:36] function. And they might be noisy, you know, a lot of us all make mistakes, we all make mistakes. And
+[01:01:42] so we're not going to assume that necessarily what I say is perfectly corresponding to my latent
+[01:01:46] reward function, but it's going to be noisily related to that. Okay, and so Bradley Terry model
+[01:01:52] is one of these types of models that tries to relate kind of internal preferences over items
+[01:01:58] to how we might compare them. All right, so let's first start off with a simpler setting before we
+[01:02:04] get to RL of K-Arm Bandits. We're going to see K-Arm Bandits shortly in the course,
+[01:02:10] but for right now, you don't really need to know what it is except for there's only actions. So
+[01:02:14] there's no states right now just like you have k different actions, that's all.
+[01:02:18] And they all have different rewards. Okay? And what we're going to assume is that a
+[01:02:23] human makes some noisy pairwise comparisons where the probability she
+[01:02:27] preserves prefers bi, so item B, compared to bj is like the exponential model that
+[01:02:35] we saw before. Exponential models come up a lot. So it's going to be the
+[01:02:38] exponential of the reward for bi divided by the exponential reward for bi plus
+[01:02:42] the exponential reward for bj.
+[01:02:47] So what will be the probability that I prefer bi to bj
+[01:02:52] if actually their reward is identical to me?
+[01:02:55] Like if actually I'm like,
+[01:02:56] ah, I don't mind whether I have, I don't know.
+[01:02:58] Like deep dish pizza versus flat.
+[01:03:00] I actually do have preferences,
+[01:03:01] but imagine that I don't.
+[01:03:04] So what would the probability be in that case?
+[01:03:07] According to this model.
+[01:03:08] So my internal reward for both of them is like plus 20
+[01:03:11] because I really like pizza.
+[01:03:12] So what would that be for this probability if the two items are identical?
+[01:03:19] 50 percent.
+[01:03:20] 50 percent, right? Yeah. So this is automatically normalized.
+[01:03:23] Um, so 50 percent at most.
+[01:03:26] If I like one thing much more,
+[01:03:27] I do like deep-jersive picture a lot more.
+[01:03:29] So like it's probably more like that would be say,
+[01:03:31] um, a hundred versus like 10.
+[01:03:34] And in that case, my probability would be more like say 0.9 or 0.95.
+[01:03:39] Something like that.
+[01:03:41] So this is just a particular model. It is noisy. If you read the paper, if I put a link later to the
+[01:03:48] reinforcement learning from human feedback paper, they make some additional assumptions of how people
+[01:03:52] make preference pairs on top of this model. But this is the basic model that a lot of people have
+[01:03:58] been looking at recently to understand how internal latent rewards relate to external preferences.
+[01:04:05] One of the important things to note here is that this model is transitive, which means that
+[01:04:09] If I want to know what this sort of probability is between i and k, so those are two particular items,
+[01:04:16] I can deduce it from my probability for i to j and my probability from j to k.
+[01:04:21] So you can kind of chain things.
+[01:04:23] So this is a transitive probability model.
+[01:04:26] Okay, so this was, you know, introduced roughly 70 years ago.
+[01:04:30] It's a very popular model, and it came up, you know, early on in terms of recommendation systems and others.
+[01:04:35] So another thing that's useful to think about is, okay, in the setting where I just have
+[01:04:40] k different actions I can take, and I want to understand, I want to learn what the reward is
+[01:04:46] for somebody for all of them. If I want to think about kind of finding a maximum one,
+[01:04:51] you know, say like what's the best arm, what is the best action, I might want to try to understand
+[01:04:55] how under these different preference models, what it means for something to be good.
+[01:05:00] So in the class so far, we've often talked about just maximizing the value function,
+[01:05:04] and we want to find a policy that's good.
+[01:05:06] Now let's just think about if I have, you know, K arms, which of them is best?
+[01:05:11] So a condesort winner is one where for every other item,
+[01:05:15] you prefer item I to all the other items.
+[01:05:19] So like of all the types of pizza, if I like deep juice most,
+[01:05:22] that's the condesort winner, okay?
+[01:05:24] And it doesn't mean that it has to, that those probabilities have to be,
+[01:05:29] you know, probability one.
+[01:05:30] It just has to be greater than 0.5.
+[01:05:32] It means I have to beat all of the other options.
+[01:05:34] And I'm bringing these up right now because there's also been sort of some later discussion
+[01:05:39] of how does sort of all the recent RLHF work relate to ideas from social choice and computational
+[01:05:46] economics about what are we computing?
+[01:05:49] You know, what is the sort of underlying objective we're computing and how are we distinguishing
+[01:05:54] between different sorts of responses LMs could give us?
+[01:05:58] So the second thing, so this is a pretty high bar, right?
+[01:06:00] This means that there has to be one thing that beats everything else.
+[01:06:04] A Copland winner is a little bit less. It just says it's the winner if it has the
+[01:06:10] highest number of pairwise victories against everything else. So that doesn't
+[01:06:14] mean that you have to prefer it to everything else. It just that means on
+[01:06:19] average it is beaten, it beats the others. An aborder winner, if an item is a
+[01:06:28] border winner if it maximizes the expected score. Where the score for item
+[01:06:32] and Bj is one, if you prefer bi to Bj, it's 0.5,
+[01:06:38] if they're equal and it's zero otherwise.
+[01:06:40] So it's sort of like this discretization
+[01:06:42] of the wins and loses.
+[01:06:44] And typically algorithms for K-armed or dueling bandits,
+[01:06:48] again, we'll go into what bandits are more later,
+[01:06:50] what they focus on doing is trying to find this.
+[01:06:53] Now like I don't necessarily need to find an item,
+[01:06:56] you know, say like a ranking system
+[01:06:57] that is always better than everything else.
+[01:07:00] I want to find one that on average beats everything else.
+[01:07:03] And they often would construct
+[01:07:04] these kind of pairwise matrices
+[01:07:06] where you could think of do these different actions,
+[01:07:07] beat these other actions.
+[01:07:11] All right, so how would we learn these?
+[01:07:13] So the question is,
+[01:07:16] we have all of these noisy pairwise comparisons,
+[01:07:19] and what we want to do now is to see
+[01:07:20] if we can extract these underlying reward functions.
+[01:07:24] Why would we want to do that?
+[01:07:25] Well, once we have these underlying reward functions,
+[01:07:27] we could figure out which arm is best
+[01:07:29] or which action is best.
+[01:07:30] And in the reinforcement learning case,
+[01:07:32] we could try to optimize for that reward function.
+[01:07:34] Okay, so how do we do that?
+[01:07:36] What we're gonna do is we're gonna assume
+[01:07:37] we have n tuples of the following form.
+[01:07:40] We have item one, item two, so item i, item j, and mu.
+[01:07:44] Where mu is one if you prefer the first thing,
+[01:07:47] mu is zero if you prefer the other thing,
+[01:07:49] and it's 0.5 if you don't care.
+[01:07:52] So this is just like a classification task.
+[01:07:54] You know, just think back to your supervised learning.
+[01:07:56] We just have, it should look very much
+[01:07:59] like sort of a logistic regression task.
+[01:08:02] And you can maximize the likelihood with cross entropy.
+[01:08:07] So we're going to map it back to sort of a standard logistic
+[01:08:10] loss where we say these are, you know, these reward models.
+[01:08:14] And in general, we're going to parameterize
+[01:08:16] these as like deep neural networks
+[01:08:18] or some other complicated function.
+[01:08:19] Could be linear.
+[01:08:20] Just depends.
+[01:08:22] But once we have that, then we can try
+[01:08:25] to find the set of parameters that maximize the likelihood. Okay so that's
+[01:08:31] how we could fit a reward model when we are given preference pairs and observed
+[01:08:36] preferences. Now you might wonder how do we do this in RL because in RL we have
+[01:08:41] states, we have multiple actions, we have trajectories. The idea is pretty similar
+[01:08:46] in some ways to what we are seeing with max entropy and that what we're going to
+[01:08:50] do is to say well we have a trajectory. If we have a trajectory we can think of
+[01:08:53] of there being a series of rewards.
+[01:08:56] So the reward of that trajectory is just the sum.
+[01:09:00] So I plug in all of those sums,
+[01:09:02] and I prefer trajectory if I can get higher reward
+[01:09:07] for that trajectory than the other,
+[01:09:09] according to the same model.
+[01:09:10] So I essentially just map it back
+[01:09:11] to as if it was kind of like a bandit, okay?
+[01:09:14] Just now that I have like two different trajectories.
+[01:09:17] We'll see an example of this in just a minute.
+[01:09:20] Okay, so what do we do?
+[01:09:21] We now are going to ask people to compare trajectories.
+[01:09:25] We'll use that, then we're going to learn our reward model.
+[01:09:28] And then once we have our learned reward model,
+[01:09:30] we can do PPO or something with it.
+[01:09:32] So this gives us a reward model for our domain,
+[01:09:35] and now we can try to optimize our policy with respect to it.
+[01:09:40] So let's look at an example.
+[01:09:42] So in the reinforcement learning from human feedback,
+[01:09:45] more precisely called DeepRL from human preferences,
+[01:09:48] this came out in 2017,
+[01:09:50] and they wanted to train something to do a backflip.
+[01:09:53] And what they noticed here is they needed about 900 bits of human feedback in order to learn.
+[01:10:00] do this. So let's see what it looks like. All right. Okay, so what someone's going to be doing
+[01:10:06] in this case, so remember they're trying to train this sort of little Mujoko-like thing to do a
+[01:10:12] backflip. So what they're going to show people is they're going to show them little clips,
+[01:10:16] and they're going to say, is the thing on the left doing a better job of trying to do a backflip,
+[01:10:20] or is the thing on the right? And they're just getting people to click left, right, left, right,
+[01:10:24] left, right, left, right. And so they're not having to say, what is the reward function for doing a
+[01:10:28] backflip they're just saying I don't know if this one looks closer to backflip
+[01:10:31] you know better. Okay and so what you can see here is that some of them are going
+[01:10:38] to be much better at like getting close to doing a backflip right so some of
+[01:10:42] those is actually pretty good and what they are saying is that they only needed
+[01:10:45] about 900 examples in order to train it so that it could actually learn to do a
+[01:10:51] backflip which is pretty good. Particularly if you think back to sort of
+[01:10:56] of like deep Q learning and like the enormous amount of data and training that
+[01:11:01] they're often doing for say trying to learn Atari etc which is literally millions.
+[01:11:06] Okay.
+[01:11:10] So this is really cool, this is possible to do.
+[01:11:12] And this is something that you're gonna be doing in your homework.
+[01:11:15] So in homework three, you're gonna be doing both RLHF and DPO.
+[01:11:18] I'm really excited about this time, this is the first time we're doing it.
+[01:11:21] So you can actually see how this works.
+[01:11:23] So you can see how we can actually learn from human preferences.
+[01:11:26] We're not making you do the human preferences.
+[01:11:28] We're going to give you a data set for how we can actually train these agents.
+[01:11:33] Now, I know we're almost out of time, but I'll say just a little bit about this.
+[01:11:37] I'll probably have a bit of time on Monday before we have our guest lecture,
+[01:11:42] but just I want to give you at least a little taste.
+[01:11:44] So this was in 2017, that paper was.
+[01:11:47] And there was a tension to it, but I feel like in many ways there wasn't a huge amount of work on that until much more recently.
+[01:11:56] So I just want to share a couple slides from Tatsu Hashimoto's NLP class.
+[01:12:02] So if we just think back, I think I showed this slide on the very first day of class.
+[01:12:06] How is RLHF being used for chat GPT?
+[01:12:09] What they're doing there is they're getting demonstration data and they're doing supervised learning.
+[01:12:14] This is basically what we would call behavior cloning.
+[01:12:15] Then they're going to get this comparison data and train a reward model.
+[01:12:19] Now in their case they might not just use two, you could actually have people rank between like say four or something like that.
+[01:12:26] You can extend these models to do that.
+[01:12:28] So you train- you get labelers to do that, then you train the reward model,
+[01:12:32] and then you then use PPO to actually update the large language model.
+[01:12:40] Now one thing that I think is important to note in this case is that this is all really
+[01:12:45] an instance of kind of meta reinforcement learning in the sense that what they're going
+[01:12:49] to be trying to do here, unlike where we've seen like, you know, you want to train something
+[01:12:52] to do one task, like being able to do a backflip, they're trying to learn in general a reward
+[01:12:58] function that covers kind of all the tasks that people might want to do with large language
+[01:13:02] models.
+[01:13:03] And so it's sort of this multitask problem, right?
+[01:13:06] And so when they do this, they're going to give you sort of a new prompt, like write
+[01:13:09] a story about frogs and then they will want the agent to do well on that which
+[01:13:14] is likely a task it has maybe never seen before in its data. So I think that's
+[01:13:18] also another important thing to note here is that the reward models that are
+[01:13:22] being trained now are things that probably would have been considered
+[01:13:24] multitask settings before but now we're sort of lifting them and saying your
+[01:13:29] task is just to do whatever humans want to do with this chat chat GPT in terms
+[01:13:34] of answering questions and so how do you train a reward model that will be good
+[01:13:38] for any of those. So we'll continue talking about this next week. We'll talk
+[01:13:42] either before or after the guest lecture a bit about how we actually do this, but
+[01:13:48] it basically just follows exactly along the framework that we've just seen there.
+[01:13:51] And I'll see you then. Thanks.

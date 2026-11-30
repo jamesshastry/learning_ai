@@ -1,0 +1,751 @@
+[00:00] Okay, let's get started. Today we're going to be talking about exploration. We're going to be
+[00:10] starting by talking about exploration in kind of standard reinforcement learning settings,
+[00:15] actually primarily in bandit settings, and then how that might translate to robotics and large
+[00:21] language models. And then we're actually going to revisit some of the meta-learning topics that we
+[00:25] talked about on Wednesday and revisit how we might effectively learn how to
+[00:29] explore in meta RL settings. So what is the exploration problem? If we apply
+[00:37] reinforcement learning to some problems we're able to solve them quite
+[00:42] well. So for example if we try to train a reinforcement learning agent to
+[00:46] play breakout where the reward is the score of the game you get a pretty
+[00:50] performant player that's able to get a high score. But if you instead try to
+[00:59] train a reinforcement learning agent to play a game like this one on the right,
+[01:04] which is called Montezuma's Revenge, it's really, really hard for reinforcement
+[01:10] learning systems to play. Now why is there this difference? So in the second
+[01:17] game. You can get a reward if you get a key, kind of intuitively if you're getting a key
+[01:23] that's useful for being able to progress. Opening a door is also useful. And if you,
+[01:31] there's this kind of skull that's rolling around and intuitively we as humans know that
+[01:36] that's probably something you might want to avoid. Likewise, falling off of a ledge might
+[01:42] be something that you would avoid. But these are things that the agent doesn't know itself.
+[01:47] And in general, completing the game, these are very sparse, discrete events, and completing
+[01:54] the game only weakly correlates with those rewarding events.
+[02:00] And so it actually, and each of those individual rewarding events are also kind of few and
+[02:03] far between.
+[02:04] So for example, at the beginning, the agent isn't getting any reward at all, and it has
+[02:10] to figure out how to even get to the key in the first place, which requires quite a long
+[02:15] sequence of events. Now as humans, we kind of know what to do because we understand what each of
+[02:22] these sprites in the game mean, but the algorithm really doesn't know that. So if we instead try to
+[02:29] imagine ourselves as reinforcement learning algorithms, let's think about through that a
+[02:34] little bit. And we can think through that with a game called Mao. It's kind of a, it's like half a
+[02:41] game half a joke in some ways. You aren't told the rules of the game in advance and if you break a
+[02:49] rule then you get a penalty and you don't actually know you get a penalty but you don't actually know
+[02:55] what the rule is and you have to discover the rules through trial and error. And when you get
+[03:00] a penalty it's not always clear why you got a penalty. The rules don't actually necessarily
+[03:06] make sense to you. And tasks like Montezuma's Revenge are difficult because reinforcement
+[03:16] learning methods, they don't know about the rules. They know very little about what's good and what's
+[03:21] bad, what they can do, what they can't do. And when tasks become longer and longer, this also makes
+[03:29] the problem even more difficult because you have to figure out an even longer sequence of actions
+[03:34] that might lead to getting reward versus getting a penalty. And so if you think about kind of what
+[03:41] the reinforcement learning agent has to do, reinforcement learning agents are kind of
+[03:45] analogous to imagining if your goal in life was to win 50 games of of Mao and you also didn't
+[03:53] even know this in advance. You only kind of learn this from actually getting rewards from winning
+[03:59] games and getting penalties from losing games. That's kind of like what the the reinforcement
+[04:05] learning system kind of that's the the difficulty that these algorithms are faced with. It's really
+[04:12] really hard especially in sparse reward scenarios. Now if we're to think about this exploration
+[04:20] problem there's a couple different ways of looking at it. One way of looking at it is we want to
+[04:27] discover high reward strategies. We want to basically seek out rewards and find kind of
+[04:35] sequences of actions that individually those actions may not be rewarding, but when we sequence
+[04:40] them together we're able to find rewards. And another way to view the exploration problem
+[04:49] is deciding whether to attempt a new behavior or continuing to do the best thing that it knows so
+[04:56] far. You're basically deciding should I try something new or should I do something that
+[05:02] has been good in the past. These are actually kind of part of a single problem where you need to
+[05:10] there's kind of this exploitation problem which is doing what you know will yield the highest
+[05:14] reward doing kind of the things that you've seen before that have high reward acting according to
+[05:19] your Q function for example and this exploitation problem which is doing things that you haven't
+[05:25] done before in hopes of getting higher reward. And so that's kind of how we can think about this
+[05:31] reinforcement learning problem where we need to balance these two objectives if our goal is to
+[05:36] maximize a sum of rewards over time. As some examples, if you are in a new city, you kind of
+[05:47] move somewhere new, exploration would be trying new restaurants, exploitation would be going to
+[05:53] your favorite restaurant or the restaurant that you like the best. One actually very common use
+[05:59] of reinforcement learning is figuring out like which ads to place and where and exploitation
+[06:07] would be taking the ad that has been the most successful and showing that one to the user
+[06:13] and exploration would be instead trying to pick a different advertisement at random and
+[06:18] and instead showing that advertisement to the user.
+[06:24] Or as a kind of a final example in oil drilling,
+[06:27] you don't know where you're going to find oil.
+[06:31] And so exploitation would be taking the best location
+[06:34] that you've found before that is yielded oil
+[06:37] versus exploration would be drilling at a new location.
+[06:42] Okay, so exploration is quite hard.
+[06:46] And if we want to design an algorithm for exploration,
+[06:51] we might think about what is the best strategy for exploring
+[06:55] and the best way to trade off between exploration
+[06:57] and exploitation.
+[06:59] And we also need to think about what is that,
+[07:01] what is the kind of optimality and exploration even mean?
+[07:05] There's a range of reinforcement learning problems,
+[07:09] ranging from more simple problems where you could actually
+[07:13] analyze whether or not the strategy is optimal or not,
+[07:16] to more complicated problems where it's intractable to analyze whether or not it's optimal and also
+[07:24] intractable to develop algorithms that are able to do a good job at exploration. On the simple side,
+[07:31] you start with multi-armed bandits. The kind of one-step are all problems that don't have any state
+[07:39] and then if you want to make that more complicated you add context, you add some sort of features for
+[07:44] for each, for the state that you're in.
+[07:47] You could then move to small MDPs, to larger MDPs.
+[07:51] And kind of a lot of the kind of problems
+[07:55] that we've been talking about in this course
+[07:56] are large MDPs without any known structure.
+[07:59] And those are the ones that are like the hardest
+[08:01] for getting good exploration strategy
+[08:04] and also theoretically thinking about exploration.
+[08:09] So before we talk about exploration
+[08:13] the large problems let's talk a little bit about bandits for a minute because they provide a nice
+[08:18] way to think about exploration and they're actually used in practice for a variety of problems and
+[08:26] specifically the way that we can think about like what is a bandit it's not the kind of someone that
+[08:33] runs around and and maybe tries to steal stuff or something it's a form a formulation of reinforcement
+[08:40] learning where the horizon is just one time step for a single episode.
+[08:52] There is no state.
+[08:55] And unlike everything we've talked about in MVP so far, your reward is actually stochastic.
+[09:02] And so if you kind of go back to the examples before, you could think about the problem of
+[09:12] selecting a restaurant as a bandit problem where you could, for example, select to go to one
+[09:22] restaurant, you could select to go to a different restaurant, you could select to go to a different
+[09:27] restaurant and so forth. And depending on your experience in previous episodes of
+[09:33] selecting restaurants, you could inform your choice about whether you want to
+[09:37] pick a new restaurant where you know nothing about the reward or go to a
+[09:42] restaurant that you've received high reward for in the future. And the
+[09:48] reward is stochastic in the sense that your experience at that restaurant may
+[09:52] not be the same every single time.
+[09:55] And so, yeah, this is kind of what a bandit problem looks like.
+[10:00] Now, if we want to think about how good is exploration and how good is our kind of reinforcement
+[10:08] learning algorithm, we want to think about how much reward we're getting relative to
+[10:18] if we're acting optimally.
+[10:21] And so far, we've been thinking about sums of rewards, oftentimes averaged over episodes.
+[10:32] In Bandit problems, you actually are often thinking about actually the entire reinforcement
+[10:36] learning process and the optimality of the reinforcement learning process and the optimality
+[10:40] of exploration followed by exploitation.
+[10:43] And so say that you have taken capital T episodes so far, then the best you could have done is
+[10:57] going to be something like the expected reward of taking the optimal action times T. And
+[11:08] This is actually in some ways an oracle because when you haven't taken any episodes at the
+[11:15] beginning then you sort of are forced to take a random action because you don't know anything
+[11:21] about the MDP so far.
+[11:23] So this is kind of in retrospect what is the best thing you could have done and this is
+[11:27] a upper bound on the sum of rewards that you could be getting after T episodes.
+[11:36] And then if we want to think about how well we've been doing, we can think about this
+[11:42] subtracted by the sum of rewards that we actually observed from the actions that we've taken.
+[11:46] And so that would be something like a sum from t equals 1 to t of the action, like the
+[11:53] actual action that we decided to take in each particular episode.
+[12:02] And the gap between these two is going to be measuring kind of like basically a form
+[12:08] of optimality gap.
+[12:10] And this expression is something that's called regret.
+[12:15] And it's measuring like basically how much do we regret taking the action that we did
+[12:20] compared to taking the optimal action.
+[12:30] Now if you were to think about regret over time, so here actually time is indexing over
+[12:36] episodes because each episode is just a single time step.
+[12:41] So if we think about kind of as a function of the number of episodes, the regret after
+[12:51] taking those number of episodes.
+[12:55] If you were acting optimally, what sort of curve would you get on this plot?
+[13:04] Yes, I see mostly going straight.
+[13:09] So if you're acting optimally, this will be zero.
+[13:12] And it will be zero even as you have more and more episodes.
+[13:15] It will be zero in expectation.
+[13:17] There might be some randomness.
+[13:20] And so you would get a curve that looks like this.
+[13:26] And so this is like, sort of like optimal.
+[13:31] Now in practice actually achieving this is not really possible because at the first time
+[13:37] step, like I mentioned, you have to take a random action.
+[13:43] Now does anyone have thoughts on what this curve would look like if you were just taking
+[13:48] an episode at random.
+[13:50] Yeah, it'll keep increasing.
+[13:53] So if you're taking an episode at random, there will now be a gap between these and
+[13:59] you would be getting a higher reward from taking the optimal action compared to taking
+[14:03] that action at random.
+[14:06] And if, for example, you are always picking A1 and A1 is not the best action, then after
+[14:15] one episode you would expect to have some kind of non-zero regret, right? So you would have a curve
+[14:25] that looks like this and then if you took A1 again the next episode then you would then kind of incur
+[14:33] the same difference in optimal rewards versus the rewards that you took and so then
+[14:43] this would increase and you would actually get something that looks linear and that means that
+[14:49] basically every time you there's basically every at every time there's a fixed difference between
+[14:55] the optimal reward and the reward that you took and so whenever you get like a linear
+[15:03] regret increasing linearly that means that your algorithm is not actually improving
+[15:08] It's not actually using the exploration to get better rewards.
+[15:15] If instead you were...
+[15:19] The blue markers never worked that well, but we can see.
+[15:22] If instead you were actually having an algorithm that is a bit smarter, then you would expect
+[15:27] to have sublinear regret.
+[15:29] And so you would expect to actually not just linearly increase your regret over time, but
+[15:34] actually have this curve look something like this, where it starts looking something more
+[15:40] like linear, and then eventually if you then get to the optimal behavior after exploring,
+[15:46] then it flattens out to something like this. And you could imagine that this portion is
+[15:54] like you're now in the exploitation phase, and the phase before that is when you're exploring
+[16:00] and gathering information about the problem.
+[16:04] The question is, to make these curves, are we running the learning process a lot of different
+[16:09] times and then averaging?
+[16:12] So for these curves, this is actually, each of these curves is just like one reinforcement
+[16:16] learning process.
+[16:19] And I guess they're very smooth here.
+[16:21] And in practice, they'll be a little bit noisier.
+[16:26] The optimal, I guess, this is kind of an expectation and so this is going to be smooth, but you
+[16:32] might have something where, for example, in reality maybe you got unlucky kind of one
+[16:39] time step and it like this kind of went up because you got unlucky.
+[16:44] Maybe at the next time step you still took the optimal action but got lucky and so this
+[16:50] will actually have some noise in it in practice.
+[16:53] Yeah, so the question is, we have an expectation on the first part, we don't have an expectation here, why is that?
+[16:58] This is basically some measure of the optimal expected reward after t timesteps.
+[17:06] This is actually just like the actual reward that you observed.
+[17:10] You could also have an expectation over this, over reinforcement learning runs, and that would then give you like,
+[17:19] As an example here, if you run this algorithm multiple times,
+[17:23] these regret curves will actually look a little bit different depending on how unlucky you get.
+[17:26] And then if you were to then measure this in terms of expectations,
+[17:30] then that would be averaging over different runs of the reinforcement learning algorithm.
+[17:35] Yeah, so the question is, if we're taking random actions,
+[17:39] why is it linear and why is it increasing by a fixed amount?
+[17:43] So this will be noisy if you are taking random actions.
+[17:50] The if I don't know say that
+[17:58] it will be noisy if you run it multiple times in expectation that will be linear.
+[18:03] And if you have like a deterministic MDP and you always select action one
+[18:08] through like a very not smart strategy and the rewards are a bit more
+[18:13] deterministic then you might actually get a curve that looks like this. So the
+[18:17] question is if we're always taking A1 then how do we actually know how to
+[18:21] measure this formula? This is not actually a formula that like, sorry, to back up a
+[18:29] little bit, this is actually not, this is like what we're aiming to, we're aiming
+[18:32] to minimize regret. We're aiming to get something that is able to flatten out
+[18:36] but this is more of an object that's used for analysis and not our optimization objective
+[18:42] because we actually can't measure this without kind of knowledge of the of the bandit problem
+[18:49] or knowledge of the MDP. If you introduce an expectation here then you would expect it to
+[18:54] be monotonic. If not then because the reward is stochastic you could have scenarios where you
+[19:02] say that the best action is like A5 and the probability of getting like good reward is like,
+[19:14] I don't know, like 90% of the time and 10% of the time you get a bad reward, then you're going to see
+[19:21] like when you get a good reward, it will actually relative to the expert, which is averaging over
+[19:29] that it will go down. But if you write this as an expectation for the reinforcement learning
+[19:34] algorithm it would be monotonic. Cool, so this is the regret formula. Regret after doing
+[19:43] reinforcement learning for t episodes. Expected reward of the best action, basically the best we
+[19:47] could hope for in expectation if we had kind of knowledge of what the bandit is. And this is the
+[19:56] reward of the action that's actually taken.
+[20:00] There's a variety of simple strategies for exploration, including some that you can show that are optimal.
+[20:08] And you can often kind of analyze algorithms and provide theoretical guarantees on regret.
+[20:18] And then also even the algorithms that you can kind of theoretically make some guarantees about.
+[20:23] In practice, performance can vary.
+[20:26] And so to get a little bit more intuition, actually, before we do that, we're going to play a game in a minute.
+[20:33] But before we do that, let's talk about different strategies for exploration.
+[20:37] So specifically in bandits, so not in MDPs.
+[20:44] So one approach is when you're selecting different restaurants, for example,
+[20:48] if you haven't explored a restaurant, then you could choose to be optimistic about that restaurant.
+[20:55] and that will incentivize you to explore new restaurants rather than always being greedy with respect to restaurants you've tried before.
+[21:04] And so the way this could work is you could track the average reward that you have received in the past for each of the actions.
+[21:12] And then if you were to exploit, you would just take the action that has the maximum average reward for the things that you've seen so far.
+[21:22] but instead if we want to actually encourage the algorithm to visit new things then we could we
+[21:30] still want to visit actions that we think have high average rewards so that if we go to a restaurant
+[21:35] that's really bad we maybe don't go to it again but we're going to add a term that is some kind
+[21:41] of variance of our reward estimate this is basically like if this variance is high that
+[21:47] means that we're uncertain about the reward for that action. And if we're
+[21:52] uncertain, then we're going to basically give this sort of bonus, this sort of
+[21:56] reward bonus, on top of our estimate of the average reward to encourage our
+[22:01] algorithm to explore things that are uncertain or things that have high
+[22:05] variance. And so the intuition here is that we're assuming that unknown things
+[22:10] are going to be good until we actually then observe them. And if we then observe
+[22:15] them and they're really bad then um then we'll act accordingly in the future the variance will go
+[22:20] down and the reward estimate will go down and this is a way to kind of balance exploration
+[22:26] and exploitation yeah so the question is how would you choose in this case an action that you haven't
+[22:31] seen before so if you haven't seen an action before then your variance estimate will probably
+[22:36] will be something like infinite for example uh and then the um and then this will encourage it to
+[22:44] explore basically all of the actions that it hasn't explored first at least once and then from there
+[22:50] your variance estimate or your uncertainty about an action will go down over time.
+[22:58] So this is basically if you haven't done anything before it will incentivize it to visit that first.
+[23:05] Cool. This is a popular algorithm you can actually kind of derive guarantees for it.
+[23:10] it, it's called upper confidence bound or one version of it is called upper confidence bound.
+[23:15] There's another approach that you can also take that is actually hard to show guarantees for but
+[23:21] can work pretty well in practice. And we actually saw something like this in the last lecture.
+[23:27] Essentially what you're trying to do is you're trying to estimate the probability of getting
+[23:31] good rewards from each of the arms of the bandit. And so the way this would work is you assume that
+[23:39] there's some sort of distribution of rewards for each of the actions.
+[23:47] And this defines a partially observed MDP where you don't know the parameters of the reward
+[23:55] function. You don't know if you're going to get a good reward or bad reward. And so you'll then
+[24:00] actually try to model and form an estimate of the likelihood of getting rewards by trying to
+[24:06] to model these parameters and your uncertainty over it.
+[24:10] So you'll form an estimate with any data
+[24:12] that you've seen so far.
+[24:14] Then you'll actually sample an MDP
+[24:19] from your model of possible MDPs of the world.
+[24:23] And then you'll take the optimal action,
+[24:25] assuming that your sample was correct,
+[24:29] and then repeat that process to update
+[24:30] your kind of beliefs again,
+[24:32] and then sample a new MDP and repeat the process.
+[24:36] And we'll kind of walk through an example, but the intuition here is that you can kind of iteratively improve your model of the bandit and act according to one of the models that is covered by one of the potential kind of sets of probabilities that's modeled by your MDP model.
+[24:57] One last note, these are actually methods that are widely used and studied in industry for recommenders and ad placement.
+[25:06] Everything we've been talking about so far is for these sorts of small bandit problems,
+[25:12] but they are actually quite relevant for a number of practical problems, even when you don't have longer episodes or episodes with state.
+[25:22] And now let's play a little game to get some intuition for how this works.
+[25:28] So here is a little simulation.
+[25:35] Say that you were hired as the head of drug development at a prestigious research hospital.
+[25:41] Things are going well and now there is kind of some sort of plague and you need to figure
+[25:49] out what drugs are going to be effective for addressing the plague and you want to save
+[25:53] people's lives by giving them the drug that's most effective.
+[25:59] Now you can recognize this as a bandit problem where each drug you don't know how capable
+[26:07] it's going to be and we can say that maybe there's maybe there's somewhere around 5,000
+[26:12] patients and there's maybe around 10 different drugs that you're considering and your goal
+[26:18] is to try to understand, well, try to save lives, try to save as many accumulative lives as possible,
+[26:25] but also balancing kind of saving lives right now versus saving lives in the future as you
+[26:33] learn information about each of the drugs. Cool. So let's play. Who wants to suggest a drug?
+[26:42] Drug one. Okay. So we see that we prescribed drug one, the patient lived. So that's good.
+[26:49] Who wants to pick a drug? Yeah. Four. Okay. We also see the patient lived. This is good. On a good
+[26:57] track. Yeah. Ten died. Okay. Yeah. Seven lived. Okay. So one, four, and seven are looking better
+[27:11] than 10 right now. Someone else? Yeah. Six. Still exploring. Patient died. Five. Died. Okay. Not so good.
+[27:27] Who else? Yeah. Seven. Okay. Maybe we want to start exploring. Patient lived again. So that
+[27:33] seems like pretty good. Who wants to suggest? Yeah? Two. Patient died. Not so good. Yeah? Seven. Okay.
+[27:48] Patient lived again. Pretty good. What do we want to do next?
+[27:55] Seven. Okay. Do we want to keep doing seven? Patient died. Yeah? Eight. Patient died.
+[28:03] 7, patient lived.
+[28:06] Alright, should we just keep on going 7 at this point?
+[28:09] Are we happy with 7?
+[28:11] Try 9, patient lived.
+[28:15] Try 1, patient died.
+[28:19] 4, patient lived.
+[28:22] 4 again, patient died.
+[28:26] 9, patient lived.
+[28:31] three patient died nine patient lives okay we like nine cool maybe let's keep
+[28:41] on doing nine patient is living a lot great um
+[28:47] that we have one patient died so let's say that we kind of kept on going with
+[28:52] nine for a while and then we can plot actually well with five thousand it's
+[28:58] which I could just say like keep on doing nine. Maybe we'll stop there. We can actually plot
+[29:03] the regret. So this was the true efficacy of the drug. And we can see that nine actually was the
+[29:11] best one. So we actually found the best one, which is good. Seven was also pretty good.
+[29:17] And then we can also plot the number of lives that are saved by different algorithms. And so
+[29:22] higher here is better. We see that the posterior sampling approach, and in this case, what posterior
+[29:27] sampling would be doing is modeling the probability of the efficacy of each drug and then based on
+[29:32] this estimate of that picking something that's that's better and we can see that how well we
+[29:38] did right here is in purple it's a little bit hard to tell just because it's a little small
+[29:41] but we can see that generally like looks like we're doing pretty well relative to the algorithms
+[29:48] and then you can also plot regret over time and actually here we can see that we're actually
+[29:53] doing better than all the algorithms so you guys are pretty good, nice. Maybe
+[29:58] there's some luck involved there so this is just a single
+[30:00] run. And what these different algorithms are, as you see, greedy is showing green. Greedy is just
+[30:04] picking the best thing you've seen so far. And you over time, especially with more and more trials
+[30:09] that you might be running, like more and more patients, more and more ad placements, whatever,
+[30:13] it's getting a lot worse. In this case, we saw that posterior sampling yellow is like by far
+[30:18] the best algorithm. And then the other algorithms, red is showing epsilon greedy, blue is showing
+[30:25] UCB. So that's the first algorithm we talked about with being optimistic about uncertain actions.
+[30:30] So this is basically showing that kind of the trade-off between different algorithms.
+[30:34] One other thing to note that epsilon greedy, it's a bit more greedy.
+[30:37] And so we see that when you have fewer patients, it actually is doing better than UCB.
+[30:41] But then in the long run, UCB is doing better because it's actually optimizing a bit more for making sure that you're exploring more actions.
+[30:50] And so in the long run, it's able to take more optimal actions in the future.
+[30:55] Is there a mathematical reason why posterior sampling does better?
+[31:00] than UCB and epsilon greedy. Yeah, so the, I don't want to go too much into the math and
+[31:07] actually posterior sampling, for this MDP you probably could analyze it, and but in general
+[31:16] it's actually pretty, it can be hard to derive like general theoretical guarantees for it.
+[31:20] With regard to epsilon greedy, I guess some of it comes down to that value of epsilon and tuning it to be...
+[31:33] And generally with epsilon greedy, you'll often choose epsilon to be smaller and smaller over time.
+[31:39] And that hyperparameter would probably drastically impact performance because at this point in training,
+[31:47] if epsilon is constant, you're going to be keeping on, you're going to be still occasionally taking
+[31:52] random drugs, and at that point you already know a lot about the drug, and prescribing a random drug
+[31:57] is a very poor choice. Okay, cool. So if you also, if you want to play more, you can, I'll put the
+[32:06] website in the slides. Okay, so that's exploration in bandits. Now, what does this look like for
+[32:13] robotics, language models, and larger MDPs. Different people have different opinions on this.
+[32:19] I have a somewhat pessimistic opinion on it. And in particular, there's actually a lot of
+[32:25] research that try to translate these ideas to larger MDPs. For example, you can try to formulate
+[32:34] some estimate of whether you've taken an action or not and give reward bonuses for novelty,
+[32:40] for visiting new states, for taking new actions.
+[32:44] And similarly, like posterior sampling,
+[32:47] you can try to figure out models of different dynamics and so forth
+[32:51] and act accordingly.
+[32:53] But at the end of the day, when you're in a very large MDP,
+[32:57] exploration from scratch is generally intractable.
+[33:01] So for example, if you randomly initialize a transformer language model
+[33:04] and try to figure out how to make a user happy
+[33:09] or some other reward function like upvotes or something like that,
+[33:15] actually just using upvotes to train a language model from scratch isn't going to work.
+[33:20] There's just like the sheer vastness of the possible space of tokens is way too large,
+[33:27] at least relative to the patients that most users will have.
+[33:32] Likewise in robotics, if you're trying to even just learn how to, I don't know,
+[33:38] kind of pour water from one cup to another cup, you're going to be stuck in a realm where you're
+[33:43] just kind of randomly moving arms around rather than actually doing things that are useful if
+[33:48] you're starting completely from scratch. Instead, generally what exploration looks like in these
+[33:57] larger domains is to rely heavily on demonstrations or on base models that were pre-trained on data
+[34:06] and demonstrations. So for example, reinforcement learning has been quite successful in language
+[34:11] models because, particularly in scenarios where you have a strong base model that already knows
+[34:16] how to write coherent sentences and already knows kind of roughly how to approach certain kinds of
+[34:22] prompts or certain kinds of problems. And likewise in robotics, if you have demonstrations of example
+[34:28] behavior that achieve high reward, then using that as a starting point for reinforcement learning is
+[34:36] very powerful. And generally these models are providing an initialization that's really
+[34:42] excellent for exploration and seeking out potential things. Wherever feasible, it's also
+[34:49] quite useful to use shaped rewards because that can guide any sort of exploration process as well.
+[34:56] And this could be, if you're in simulations, you can hand code sparse, dense rewards, or
+[35:01] or if you're learning like single step rewards from preferences,
+[35:05] that actually also provides a fairly dense reward signal.
+[35:09] This isn't to say you can also kind of combine some of these ideas with demonstrations and base models,
+[35:14] but generally you get a lot further from starting with this kind of initialization.
+[35:23] Okay, that said, there is still like potentially an exploration problem that we started to talk about last time,
+[35:29] and I want to revisit that now that we've actually started to learn about exploration
+[35:35] in kind of standard MDPs.
+[35:39] Yeah, exactly.
+[35:40] So the idea here is that if you're in these kinds of MDPs, this state space is enormous
+[35:46] and all of the possible actions you can take is enormous as well.
+[35:51] And this is a way to bias the model towards a part of the state space that is going to
+[35:59] get high reward. Yeah, giving it bias of like these are the kinds of things I want you to do.
+[36:04] Okay, so in particular what I'd like to talk about is like say you have some model
+[36:10] that has been trained and you can do a variety of things, but there's scenarios where when you're
+[36:15] actually deploying that policy, you actually, even if you have a lot of prior experience,
+[36:20] you might need to explore at test time because you might not have all the information you need
+[36:26] to get high reward. And so we talked about a couple examples on Wednesday where, for example,
+[36:32] you might need to find ingredients in a kitchen. And to do that, you can't just like start cooking,
+[36:36] you need to open drawers, open cabinets and so forth to try to seek out information. And second,
+[36:44] in language models for reasoning, you might need to explore different strategies that might lead to
+[36:49] a solution to a problem rather than simply trying to start writing tokens that you think
+[36:56] might lead to the solution. Now we talked about this kind of meta-URL problem where we're optimizing
+[37:03] a policy with history or with memory and generally memory should allow agents to be able to explore
+[37:12] and exploit because they're able to kind of try different actions and remember what they did and
+[37:17] and then use that information about where ingredients are to then solve the problem.
+[37:21] We talked about how if we optimize exploration and exploitation together with an end-to-end
+[37:25] objective, this is hard because we have this chicken and egg problem where if we haven't
+[37:31] yet learned how to explore, then we can't actually get high rewards because we haven't found the
+[37:36] ingredients. And likewise, if we don't yet know how to solve the task, then we get a low reward
+[37:42] for any sort of exploration behavior. So there's this coupling problem and we also talked about
+[37:49] some alternative exploration strategies that are easier to optimize but can lead to suboptimal
+[37:56] performance. And what I'd like to talk about is it's actually a method that can
+[38:04] both get optimal exploration and exploitation trade-off and also be efficient to train. So
+[38:09] So it sort of gets the best of both worlds.
+[38:12] And the idea for this is actually going to build upon
+[38:15] this last alternative exploration strategy.
+[38:19] Let's write this right here.
+[38:23] So the idea here is that you can try to,
+[38:30] for different environments or different tasks,
+[38:32] you could try to fit a dynamics model and a reward model,
+[38:36] and then try to explore in ways that tell us more information about our model of the environment.
+[38:44] And this should incentivize the agent or the policy to actually seek out additional information to explore
+[38:52] in a way that's decoupled from executing on the task.
+[38:59] And so if you do this and you have different MDPs that correspond to like navigating to different circles,
+[39:08] and then you try to incentivize it to take trajectories that lead to a better model of reward and better model dynamics,
+[39:15] you'll actually get a trajectory that looks something like the purple trajectory,
+[39:18] where it's explicitly trying to visit states that allow it to learn where the reward function is going to be.
+[39:24] Now, this can learn efficient exploration strategies, but it has its downsides and it can be suboptimal in some scenarios.
+[39:34] For example, if there's distractors, like if there's pictures on the wall, for example,
+[39:40] then it's going to be looking at all the pictures on the wall to learn a good model of those different environments.
+[39:45] So we can build upon this idea and try to learn how to explore without learning a model.
+[39:55] And in particular,
+[40:00] of trying to learn a dynamics and reward model, we can instead try to be able to predict what the task
+[40:08] is. So we're going to label each task with a identifier, a mu. This could be either like a
+[40:15] one-hot like an index, or it could be a language description, or it could be
+[40:21] be kind of some more continuous description of the task, like continuous vector.
+[40:30] And then what we could do is we could try to explore in a way that allows us
+[40:36] to predict what the task is at hand. So for example, we'll have our
+[40:46] say that we have two policies, an exploration policy and exploitation policy. In practice,
+[40:51] you could combine these, but it's helpful to think about them as separate. So we'll have our exploration
+[41:00] strategy, our exploration policy. This is going to produce some experience in a particular task,
+[41:09] and our goal is for it to be able to explore to be able to discern different tasks.
+[41:13] And so we could separately train a model that's going to be predicting the task identifier from
+[41:22] the experience that we've collected so far. And if we do something like this, then this sort of
+[41:30] exploration objective is completely separate from actually executing on the task. The goal here is
+[41:37] is to be able to predict the task identifier.
+[41:40] And then separate from this,
+[41:42] we could train a policy that's trying to execute on the task,
+[41:48] just using the identifier for the task.
+[41:53] And this is just multitask learning
+[41:56] or multitask reinforcement learning.
+[41:57] And this we can train just with optimizing reward
+[42:02] and it doesn't rely on having good exploration.
+[42:05] So here we're able to decouple the objective for execution so it doesn't rely on exploration
+[42:11] and have an exploration objective just based on identifying the task that isn't dependent
+[42:17] on how well you do the task.
+[42:21] So on the slides we'll train a policy and a task identification model so that we collect
+[42:26] data that allows for accurate task prediction.
+[42:30] And then we'll also train a policy that's conditioned on the task ID in order to maximize
+[42:38] reward for each task.
+[42:40] So which part of this is the exploration?
+[42:42] Is it the model that predicts the identifier?
+[42:44] The exploration is really this policy right here.
+[42:47] And this model is actually just going to be used for the reward for this.
+[42:52] And so we're going to be...
+[42:54] reward for this policy will be basically how well this model is at is at identifying the task or
+[43:01] basically the negative error of this task identifier model. Good question. The question is do this
+[43:08] generalize to new unseen task categories. This can actually struggle with generalization and
+[43:17] we'll talk about that. Let's go through meta testing and then we'll talk about that. So
+[43:20] This is roughly how training works. And then at test time, if you've trained all of these different
+[43:26] things, then you can take your Exploration Policy, run it to collect experience, then feed that
+[43:32] experience into your Task Identifier Model to get a Task ID, and then take that Task ID and feed that
+[43:38] as input to your Execution Policy to then execute the task. So you'll then explore and then identify
+[43:45] a task and then exploit. Now getting back to that question, the upside of this is you don't need to
+[43:54] model dynamics or rewards, you're just like learning this model that's predicting the task
+[43:59] identifier. But if the task identifier is just like a one-hot vector for example, this probably
+[44:06] isn't going to generalize to new tasks very well and we'll see a solution to that on the next slide.
+[44:12] The question is, what is the main difference from black box meta-RL that we talked about before?
+[44:19] So we are still sampling different MDPs. The main difference is simply the objective for
+[44:27] the exploration part. Well, I guess there's two main differences. One is the objective
+[44:33] for the exploration part, and then the second is that here we're going to be maximizing rewards
+[44:37] similar to black box meta-RL, but we're actually going to be giving it this task identifier so
+[44:42] that it doesn't need to rely on exploration or a good exploration strategy when trying to learn
+[44:47] how to do the task. Now we have this generalization problem and we actually also have a way to address
+[44:54] this. So instead of using this task identifier directly, we can actually try to learn a more
+[45:01] compressed representation of the task that will generalize more effectively than like a one-hot
+[45:08] vector. So as an example, when we learn the execution policy we're also going to identify
+[45:14] information that's needed for solving the task. And so say that our identifier consists of a few
+[45:20] things that are relevant and a few things that are not relevant. So it contains things like wall
+[45:24] color and decorations, but then it also contains information about where the ingredients are.
+[45:28] then we'd like to use and similar if you had a one-hot vector would also contain information
+[45:34] that might be irrelevant because you might have two kitchens that have ingredients in the same
+[45:38] place but then have other things that are spurious and we'll try to then bottleneck this representation
+[45:43] to compress away the stuff that's not needed for solving the task and if we can do this then this
+[45:52] sort of representation should generalize better and then when we learn to explore instead of
+[45:58] learning to explore to be able to predict the identifier here we'll learn to explore so that
+[46:03] we can recover this compressed task representation and so try to be able to explore so that you're
+[46:12] able to predict what this z representation for the task is. Now how do you actually compress
+[46:22] representations in neural networks? So before we go into the details of this algorithm,
+[46:26] let's talk about that a little bit. So we have
+[46:31] we have our task identifier mu, mu i, and then we'd like to have a neural network that uses that to
+[46:47] predict z i, and then we'll then have a policy that takes this and the state and outputs the action.
+[46:56] and if we train this whole thing end to end it may not like it may it's not necessarily
+[47:05] incentivized to actually compress information here to actually remove information about
+[47:10] decorations for example so one thing we could do is we could simply add noise to
+[47:19] this representation. And so if you take this and instead of feeding it directly here, you could
+[47:28] take this output zi and then right here you could basically add some noise. So this would right here
+[47:36] what you're doing is you're adding some noise where the noise is kind of sampled from a Gaussian
+[47:43] distribution. And if you add noise then this is going to discard information because you're adding,
+[47:51] you're kind of corrupting the signal. But you might discard some good information,
+[47:58] especially if you do this only at test time. Now in principle you could also train with
+[48:03] this noise to encourage it to discard information from z. But if you train the policy with this
+[48:11] noise as input, then what it could just do is it could just increase the magnitude of zi here
+[48:17] so that the magnitude of the noise is a lot smaller in comparison. And so if you just add
+[48:23] noise, the model can compensate and still pass in a lot of information through this task representation.
+[48:31] So that's not a great solution, but what we can do is we can just also prevent the
+[48:38] model from increasing the magnitude. We can just add a loss that we can kind of modify our training
+[48:46] loss for the policy to include a term that's going to minimize the magnitude of z. And if you do this
+[48:56] you're kind of then now if it kind of blows up the magnitude of z then it will have a high loss here
+[49:04] and so it'll be forced to keep that magnitude down to be lower so that it is actually forced to
+[49:10] remove information that isn't needed. And any sort of magnitude it does introduce,
+[49:16] it'll be incentivized to only have information that's needed for predicting the action.
+[49:22] This is called a variational information bottleneck, which is kind of a fancy term for
+[49:28] saying that you're adding noise and then also modifying your loss term to have this L2 penalty
+[49:35] on your representation. One of the reasons why this is called a variational information bottleneck
+[49:41] is that this objective is actually equivalent to minimizing the KL divergence between your
+[49:51] if you think about this as a distribution because this is now kind of a Gaussian distribution with
+[49:55] with a mean at Zi and a variance according to the variance.
+[50:00] of epsilon. That's equivalent to minimizing the KL divergence between that distribution
+[50:05] and the unit Gaussian distribution. Yeah so the question is why are we creating a representation
+[50:12] of a one-hot vector? So if we go back to the algorithm we talked about before where we are
+[50:19] exploring to generate experience then trying to identify the task and then condition on that task
+[50:25] If we then want to quickly solve a new task, then we'll be able to use our policy to explore.
+[50:33] But then after we explore it, if our representation is a one-hot vector here,
+[50:40] if it's a new task, then that new task may not cleanly fit within one of the previous one-hot
+[50:45] vectors. And so we'd like to have a more continuous space that's more compactly representing the task,
+[50:52] and essentially learn like this latent task representation that will generalize to new tasks.
+[50:58] Yeah so the question is don't we need more information about the task like whether or
+[51:02] not two tasks are related to each other? No, I guess the so when you think about a one-hot it
+[51:11] doesn't really seem like it is necessarily capturing not much information but a one-hot
+[51:16] vector is actually less compressed than something that is more continuous or less discrete representation.
+[51:31] So say for example, let's see, let's say for example that one of your tasks is to go here.
+[51:39] this is like task one, task two is to go here, task three is to go here, and task four is to go here,
+[51:49] then task one and task four are very similar. But when you use one-hot vectors to represent them,
+[51:56] they are not, they're kind of represented completely separately. And if you try to
+[52:05] learn a task representation that's compressing these, then it will actually learn a representation
+[52:11] that puts these much closer to each other. The question is, do you need to add epsilon to the loss?
+[52:17] So it doesn't end up coming into the loss, but you do need to add it when you're actually training
+[52:25] the neural network. So you're adding the noise and you sample the noise every, like resample
+[52:30] the noise every single time. And the epsilon is sampled from this distribution and you can sort
+[52:37] of think about this distribution as coming into the loss. But you don't need to add epsilon
+[52:45] to anywhere to the loss, it just comes out to this. Okay so let's walk through
+[52:51] actually like what this algorithm looks like more completely. So you first let's talk about just like
+[53:03] executing on the task separate from exploration. So our goal is to learn this task representation,
+[53:08] this latent task representation, and how to solve the task. And to do this we're going to have,
+[53:14] we have our task identifier and we're going to have a network that produces zi.
+[53:23] We're going to add noise to get zi plus epsilon and then we're going to pass this and the state
+[53:38] into our execution policy that's going to produce an action.
+[53:48] And we can think about this as having two parts.
+[53:51] So we have the execution policy right here that takes as input
+[53:54] the noisy zi and the state to produce the action.
+[53:58] And then we also have this part right here.
+[54:00] and we'll write this as a some encoder f that maps from mu i to z i.
+[54:13] We can write this as a distribution because if you kind of fold this noise into a distribution like this,
+[54:21] this will be some distribution that is, let's now call this z bar.
+[54:29] this is a distribution that is a Gaussian with mean of z bar i and some variance.
+[54:43] Let's just write it as variance like that.
+[54:47] So these are the two things that have parameters, f and pi.
+[54:51] And we're going to train both of these neural networks to maximize reward
+[54:56] so that we're actually learning your representation such that we can solve the task and predict actions that maximize reward.
+[55:03] And then we're also going to add the regularization on Z.
+[55:08] And so our objective here will be maximizing the sum of expected rewards under our execution policy.
+[55:19] and since we're maximizing here we're also going to be minimizing this term right here which is
+[55:32] the equivalent to the KL divergence so we'll be maximizing the negative KL divergence between F
+[55:40] zI given muI and this unit Gaussian. So on the slides, there's the objective, and this is just
+[55:58] trying to solve the task and also learn latent task representation based off of the task ID.
+[56:05] It's going to be a vector. So Z is going to be a vector. And so this should be an I.
+[56:11] But yeah, it'll be a vector. And you, yeah. Yeah. So the question is, why are we adding
+[56:19] this information bottleneck or this KL divergence? The reason is that we want to learn like a nice
+[56:26] task representation that's throwing away information. And if we don't add that term,
+[56:31] then this Z right here, this representation of the task,
+[56:35] might still contain a lot of information that are irrelevant for actually solving the task.
+[56:41] And so it might contain, like if, for example, you have two tasks that have the ingredients in the same exact place,
+[56:50] but something has changed about the environment, like the wall color is different,
+[56:53] or different objects are in a different place, but those are irrelevant to solving the task,
+[56:57] then Z will include those things that are irrelevant.
+[56:59] And then when you go to explore, you're then going to be exploring things that are irrelevant to the task.
+[57:05] Yeah, so the question is, we are given the task ID during training.
+[57:12] We actually don't need it at test time.
+[57:14] So what does this look like to generalize to new tasks?
+[57:19] When you are faced with a new task, you're going to use your exploration policy to explore
+[57:23] and then predict a, instead of predicting UI, you're actually going to be predicting ZI.
+[57:29] your latent task representation, and then feeding that into your execution policy to then execute
+[57:36] or exploit on the task. The question is, can you train the execution policy to attend to the
+[57:41] relevant parts? So if you have a really good task representation that doesn't have irrelevant
+[57:51] parts of the, like irrelevant things in it, then you can skip this step and basically like zero
+[57:59] throughout those parts of the task representation.
+[58:01] This would be in scenarios where you don't have a one-hot vector,
+[58:03] but you already know.
+[58:04] Like maybe one task,
+[58:09] maybe if you have language strings, for example,
+[58:11] and one task is turn left,
+[58:15] one task is turn right,
+[58:18] another task maybe is the same as turn left.
+[58:21] It's like, and you have the task string for it,
+[58:24] it's basically the same exact task.
+[58:25] Another task is to move forward.
+[58:29] if these are your different tasks you can get away with like this is probably already a very
+[58:33] compact representation because it's telling you like are you turning are you moving and so it's
+[58:40] already telling you about the relationship between different tasks and so if your task representation
+[58:45] is telling you about those relationships then or for example if you had a task representation that's
+[58:50] like the coordinates of where you're trying to go then you're going to have a task id that's very
+[58:56] similar between these two tasks and that will already be quite compressed. In those cases,
+[59:01] you can skip this step because those representations will already exclude irrelevant information.
+[59:08] But then if you instead have a task ID that's one hot or that isn't very informative,
+[59:12] then you need to compress that out. And otherwise, this is one of the better
+[59:20] mathematical frameworks for encouraging it to attend to the relevant parts.
+[59:23] Yeah. I guess in principle if you had a way to like change the way that this is
+[59:30] making decisions based on UI you might also be able to do that. Yeah so what's
+[59:35] the advantage of outputting a distribution? So the distribution here
+[59:39] is what allows us to compress and so by adding noise or by making this a
+[59:45] stochastic neural network we're able to remove information from it whereas if
+[59:51] if you're passing a continuous vector through,
+[59:56] there are kind of
+[01:00:00] heuristic ways to try to compress, for example, like by compressing the dimensionality,
+[01:00:03] but you can still pass like infinite information through even like a one-dimensional continuous
+[01:00:11] variable. And so this is one way that can like even in theory reduce information.
+[01:00:20] So now let's talk about exploration. So our goal in exploration is to be able to try to predict Z
+[01:00:26] and the we will know what notation I used so we're going to try to be able to collect data
+[01:00:39] that's predictive of Z and practice by the way you can train both of these policies at the same time
+[01:00:46] and we need to think about how we would formulate a reward function that encourages it to be
+[01:00:54] predictive of Z. I'll just pick some notation. So say that we have, we're
+[01:01:06] gonna be learning some model that's trying to be able to predict Z from the
+[01:01:12] data that we have collected and if we have some exploration policy that's been
+[01:01:17] exploring, then we need to figure out how to reward it accordingly. And one thing that you
+[01:01:25] could do is you could collect some data and then at the end of a trajectory, for example,
+[01:01:30] see how well you can predict z and then have the reward be the negative prediction error for z,
+[01:01:38] and then zero everywhere else. But if we did that, we'd have a very sparse reward. We'd only have it
+[01:01:44] the end of the trajectory and what we can do is we could actually incrementally at each time step
+[01:01:50] look at how much information we're gaining about z and that's going to give us a more dense reward
+[01:01:56] and so specifically when we're trying to train our exploration policy pi exploration you can think
+[01:02:05] about the reward for STAT, we could have it be the negative prediction error at time step
+[01:02:22] t and that would be something that's fairly reasonable. But the action, like this particular
+[01:02:30] timestep, we're only at this time step, we're actually gaining just like one time step worth
+[01:02:37] of information. And if we wanted to quantify that information, we could actually look at what was
+[01:02:42] our prediction error at the previous timestep and look at the relative difference in the error
+[01:02:48] of the previous timestep versus the error of the current timestep. And that's how much information
+[01:02:52] we gained from taking this action. And so we could define the reward to be the prediction error
+[01:03:00] at t minus 1 minus the prediction error at time t.
+[01:03:07] And so how much, like, this is something that should be decreasing over time.
+[01:03:12] And this is basically how much, how better are we at predicting zi at the current time step relative to the previous time step.
+[01:03:20] where prediction error is something like Z hat minus the true Z i.
+[01:03:38] And so we're training this model.
+[01:03:41] We want this to be kind of per step information gain.
+[01:03:44] And so if we look at all of the states up until the current time step,
+[01:03:48] versus all the time steps of the previous time step, we can measure this notion of information
+[01:03:56] gain. I guess maybe also to make this a little bit more clear, if this is prediction error
+[01:04:02] at time t, then this means that z hat is the estimate from predicting z
+[01:04:13] from the data up until time t. So everything in the trajectory up until time t.
+[01:04:26] Cool. So this has, like many research algorithms, this has a somewhat mangled forced acronym.
+[01:04:34] So decoupled reward-free exploration and execution in meta-RL or DREAM.
+[01:04:38] And you'll be implementing this algorithm in homework four.
+[01:04:43] So we talked before about how if you train end to end, like if you train meta-RL methods end to end,
+[01:04:52] and you're trying to optimize for both exploration and execution, you have this coupling problem.
+[01:04:57] And the benefit is that you can get optimal exploration.
+[01:05:02] And the downside is that you're very, very inefficient.
+[01:05:07] And you can show that this algorithm, under fairly mild assumptions,
+[01:05:11] will actually recover optimal exploration and exploitation.
+[01:05:17] And then if you look at the efficiency, which is where end-to-end optimization struggled,
+[01:05:22] you can think about it, you can construct a simple bandit-like problem where you have these different arms.
+[01:05:32] And arm zero, instead of being a typical action, is going to tell you what is the optimal action.
+[01:05:41] And so if you, for example, learn the strategy of taking action zero and then taking the optimal action,
+[01:05:47] then that's like optimally exploring and then exploiting.
+[01:05:56] And in end-to-end optimization, you can actually quantify how many samples it needs for the meta-learning process.
+[01:06:03] You get something like a squared log a, where a is the number of arms or the number of actions,
+[01:06:08] whereas the DREAM algorithm requires only a log a.
+[01:06:11] There's some assumptions here in terms of like using Q-learning,
+[01:06:14] using uniform exploration in the outer loop of the algorithm.
+[01:06:20] And you can look at basically the efficiency,
+[01:06:24] like how efficient is the algorithm?
+[01:06:28] You can see that DREAM is able to reach the optimal behavior in many,
+[01:06:34] many fewer samples than if you're to use end-to-end optimization,
+[01:06:38] which is shown in orange as a function of the number of arms.
+[01:06:42] So as the problem gets more and more complicated,
+[01:06:46] you kind of dream is able to do kind of far, far better
+[01:06:50] than end to end optimization.
+[01:06:54] We can also kind of empirically look at things.
+[01:06:55] So here's an example of a meta RL problem where different tasks
+[01:06:59] correspond to going to different objects with different colors
+[01:07:04] and the color of the object is written on the wall.
+[01:07:08] And so an agent starts over here and it needs to walk around the wall,
+[01:07:11] rock around the wall, read the color, and then go to the correct object.
+[01:07:17] So it's exploring and then or seeking information and then exploiting.
+[01:07:21] It gets pixel rewards.
+[01:07:23] And if you compare end to end algorithms that are shown here,
+[01:07:28] they really, really struggle to do this sort of end to end
+[01:07:32] like learning to explore problem.
+[01:07:33] If you use one of the alternative strategies that we talked about on Wednesday, you can do better in theory, but you still have a suboptimal exploration strategy.
+[01:07:44] Whereas with this algorithm, you're able to actually learn how to explore, like go find the sign and then go to the correct object by actually by trying to kind of decouple exploration for identifying the task and exploitation of solving the task.
+[01:08:03] Cool. And then you can actually see this.
+[01:08:05] So here's a video of the exploration episode where it's walking around
+[01:08:10] and going to read the sign on the wall in this simple environment.
+[01:08:15] And then after it reads the sign, it's able to go to the blue key.
+[01:08:21] Yeah, that's a great question.
+[01:08:23] So the question is, this is a setting where exploration and exploitation,
+[01:08:27] you can kind of first explore and then exploit.
+[01:08:29] You might also have tasks where you need to interleave exploration and exploitation,
+[01:08:33] where you first need to find some information,
+[01:08:36] then use that to accomplish a subtask, and then find some exploration again.
+[01:08:41] We have done some work that tries to combine them,
+[01:08:43] and you can, for example, trade a single policy that uses the reward
+[01:08:47] to identify the task combined with the task reward.
+[01:08:51] And if you're interested, I can kind of point you to a relevant work there.
+[01:08:54] Okay, so to summarize learning to explore and learning policies that know how to explore,
+[01:09:02] end-to-end can learn optimal exploration and exploitation, but if exploration is hard,
+[01:09:09] it's pretty hard to optimize, and we saw an example of that where all of the methods were
+[01:09:14] kind of flatlining and not learning good exploration. Alternative strategies are easier
+[01:09:19] to optimize and can be principled but can also be suboptimal by large amounts and be very
+[01:09:25] inefficient about exploration. And this decoupled approach leads to the optimal strategy. It's also
+[01:09:32] easy to optimize so it sort of gets the kind of the best of both worlds. It does require this
+[01:09:37] this task identifier you need to at least be able to enumerate your tasks and know which of those
+[01:09:41] tasks you're in and that's kind of the the key thing that it's using in order to get the benefits.
+[01:09:47] Cool. We have a little bit of time and so you could actually, I wanted to briefly talk about
+[01:09:53] one application so you can take this algorithm and use it in a domain that's a little bit different
+[01:09:58] from what we've seen before.
+[01:10:00] And this domain is trying to find bugs in different computer programs.
+[01:10:06] And in particular, in intro computer science courses, although this probably applied to other programs as well,
+[01:10:13] it's really cool for students to be able to make computer programs.
+[01:10:19] It's very rewarding for them to write a program as they're learning how to code,
+[01:10:23] that creates a program like this.
+[01:10:26] like this. So on code.org, students code up this game called Bounce that looks a bit like Pong,
+[01:10:32] or one side of Pong, where the goal is to hit a ball into the goal.
+[01:10:37] In CS106A at Stanford, students code up Breakout, and so they might code up a program like this.
+[01:10:44] This is an example of a buggy game where the ball actually gets skewered by the paddle. It
+[01:10:51] that kind of bounces off the paddle rather than going and losing a point or losing a life.
+[01:10:57] And we can basically treat different student programs as different tasks,
+[01:11:01] where our goal is to explore and find the bugs that might exist.
+[01:11:06] And our ultimate goal is to then be able to provide feedback to the student
+[01:11:09] on the different bugs in their program.
+[01:11:13] One of the other things about this is it's really time consuming for TAs or instructors
+[01:11:16] to actually grade and give feedback on these assignments, because you often end up
+[01:11:19] playing the game in order to figure out and find the bugs.
+[01:11:22] Cool. So we can use meta-RL.
+[01:11:24] We can actually use exactly the dream algorithm and train it
+[01:11:28] to be able to identify
+[01:11:29] different distinguishing factors from different students.
+[01:11:35] It can learn exploration strategies like
+[01:11:37] what happens if the ball hits the goal.
+[01:11:39] Here it's trying to actually play the game successfully.
+[01:11:41] It can also check and act so that what happens if the ball hits the floor.
+[01:11:45] It's actually purposely trying to not hit the ball,
+[01:11:48] or also try to hit the wall instead of the goal.
+[01:11:51] I mean, this is an example of a buggy program
+[01:11:53] that creates lots of different balls
+[01:11:55] as soon as the ball hits the wall.
+[01:12:00] And then there was an experiment in 106A,
+[01:12:03] two years ago in the spring 2023 quarter,
+[01:12:06] where TAs actually used the meta-RL algorithm
+[01:12:09] and the policy to basically grade
+[01:12:11] and pre-populate the rubric for grading.
+[01:12:14] And then they kind of just verified
+[01:12:16] that the rubric answers were correct
+[01:12:18] from watching the videos of the meta RL agent
+[01:12:20] playing the game.
+[01:12:22] And it led to 44% faster grading
+[01:12:25] and also 6% more accurate grading.
+[01:12:28] And the TAs generally liked using it.
+[01:12:30] They also used it in at least one subsequent quarter
+[01:12:34] because they liked using it so much.

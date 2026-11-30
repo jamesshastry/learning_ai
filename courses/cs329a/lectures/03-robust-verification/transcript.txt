@@ -1,0 +1,783 @@
+[00:00] So, lecture three is about verification. In the last lecture when we talked about inference
+[00:14] time scaling and the generation verification gap, basically what we discussed was that language
+[00:23] model seems to be able to, seems to know the answer to many of the hard questions
+[00:30] and especially with methods such as repeated sampling or other scaling test
+[00:35] time techniques, they can generate one but a question is how do they, how can we
+[00:41] automatically select which answer is correct or guide the model throughout
+[00:47] the process of answer generation. So that leads us to verification there which we
+[00:52] are learning about today. So in today's lecture we are going to learn about the following four
+[01:00] papers and it kind of there is a progression of like how our kind of the way we approach
+[01:08] verification changed or progressed throughout the years. So let's first start with training
+[01:15] verifiers to solve math forward problems. This is a paper from OpenAI in 2021.
+[01:23] And the motivation for this work was that LLMs hallucinate and can confidently present wrong
+[01:33] solutions to the users. This still is true to this day. Four years later, of course, the model
+[01:39] have become significantly better.
+[01:42] There is also, at the time,
+[01:44] one of the contributions of this paper
+[01:46] was to introduce a new reasoning benchmark around math.
+[01:51] And you can see here in blue one of these problems.
+[01:55] This is the type of problem that, at the time,
+[02:03] it was hard for LLMs to solve.
+[02:05] And this led to this new data set.
+[02:08] And that has become kind of a big part of many of the benchmarking tasks for LLMs.
+[02:20] And even to this day, this data set is called GSM8K.
+[02:24] And even to this date, for smaller models and benchmarking, it's still a very useful...
+[02:30] language modeling evaluation, and you can consider it for the type of evals that you want to define
+[02:36] on your projects as well. So it basically consists of 8,500 grade school math problems,
+[02:45] and the goal for this was to have the quality and diversity of the problems, but also importantly,
+[02:53] there was a focus on multi-step reasoning, meaning that to solve the problems, even though the
+[02:58] problems were simple, but the model required a few steps of reasoning to get to the answer.
+[03:07] And you could also collect the solution in natural language as opposed to pure math.
+[03:18] But the other contribution of this paper, which we are going to spend more time on,
+[03:23] was to train a verification model where the verifier outputs the probability that a solution
+[03:30] is correct. So let's see about how this can be useful. For example, the model,
+[03:37] as humans, we solve problems. It would be very, very good for us to have access to kind of a
+[03:44] rubric or a way for us to tell whether we are correct or not. And we kind of want to provide
+[03:49] the same thing through this verifier for the language model.
+[03:55] So now how the verifier was trained in this case is that assume that we have a question
+[04:02] and a solution for it, then we do have a label whether it's a binary label, whether it's
+[04:09] correct or incorrect.
+[04:11] And during the training process, the generator, the language model which is in charge of answering
+[04:18] questions here produces SI, which is the solution to question QI. And then we can generate,
+[04:27] do repeated sampling and generate multiple, in this case, 100 solutions per problem. And then
+[04:33] we create these labels based on whether they were correct or not. Remember that these questions and
+[04:39] answers were selectively designed by a lot of manual human supervision. So we know what the
+[04:46] answers, the final answers to these problems are.
+[04:49] So we can just based on that create these labels
+[04:52] for these problems.
+[04:54] And then given that we can train a verifier
+[04:57] because now we have a, we have.
+[05:00] a question, we have a solution, and then we have a label for it. Now the way we
+[05:08] use it at test time is that at test time again we generate a lot of answers and
+[05:13] then use the verifier and look at the score, basically the log probability
+[05:17] that is in this model now to see which one has a higher score and use that for
+[05:23] as our final answer. So in this paper the verifier was trained not just based on
+[05:34] the correctness prediction but there was also a language modeling objective. So
+[05:41] the language modeling objective is also like given for example here given these
+[05:46] tokens corresponding to the questions the moment we get to the solution
+[05:51] solution token, we also add a loss that kind of urges, like motivates the model
+[05:57] to predict or reduce the solution kind of distance from the true labels for that
+[06:07] solution. So in this paper they said that it helped them to have two losses, one is
+[06:12] the binary loss and the other one was the normal language modeling next
+[06:18] prediction token loss. And the verifier itself, the architecture of the verifier is also a language
+[06:24] model, but also this language model has a small scalar head that outputs the binary prediction
+[06:35] on a per token basis. So basically on a per token we are saying how close was the solution
+[06:42] to the true labels generated by humans.
+[06:50] And then the tokens in questions are masked out
+[06:53] because we are not optimizing for that.
+[06:56] So we generate the question,
+[06:58] we pass in, fill in the model with the questions,
+[07:00] and we ask it to generate the solutions,
+[07:03] and we work with these two losses.
+[07:07] The way they trained the model was to fine-tune
+[07:10] the generator language model for two epochs and then sample 100 completions per question,
+[07:19] label it whether they were correct or not, and then train a verifier
+[07:25] for a single epoch on this data set. So first they did fine-tune the
+[07:30] language model on a portion of that data set.
+[07:35] And this step maybe it's debatable
+[07:38] whether we still need this step or not
+[07:42] because language models are already very good
+[07:44] at instruction following and understanding math.
+[07:47] So maybe for a lot of newer verifiers,
+[07:49] we directly go to the training, the verifier objective
+[07:53] without any supervised fine tuning first.
+[07:55] So they did a number of ablation studies. One was to create this label of correct or incorrect at the sentence level.
+[08:10] So we have a loss that only concerns at each sentence level, for example, after each period
+[08:19] looks into the previous sentence and looks whether this is a correct step, given the
+[08:24] steps of the correct step for the solution or not.
+[08:30] Or they could do at the token level.
+[08:32] So this is like very, very noisy kind of label.
+[08:35] basically we want every token to follow the pattern that leads to a final correct
+[08:45] solution at the end of this generation. And then the way this is used at test
+[08:51] time is the final solution score is the score after the last token because if
+[08:58] you have a token label prediction per, if you have a label prediction per token, at
+[09:03] At the end of the day, we want only one prediction for the entire generation, whether it's correct or not.
+[09:09] And it turns out in this case, they looked it after the last token.
+[09:14] All right, so we were talking about if you have a token, a label per token, at the end of the day, we want one token, yes or no, whether this answer was correct or not.
+[09:24] And this is done in this case by just looking at the very last token.
+[09:29] And if that was correct, then the entire answer is assumed correct, and otherwise it's assumed incorrect.
+[09:37] So we predict for S1, S2, S, M, we predict these labels, and then we only look at the very last label to generate and allocate a label for the entire solution.
+[09:50] So here is looking back at these problems.
+[09:55] When we get to the solution, we are looking at the token level.
+[10:00] prediction by the trained verifier. And if it's green, meaning the verifier has a high score and
+[10:06] the red ones means a low score in this case. And in this case, this was, there were some lower
+[10:12] scores in the middle, but towards the end, it became greener and greener. And this was a correct
+[10:18] prediction at the end. At the end, the last, the very last stage is a green one. And we assume the
+[10:24] actual score and the verifier predictions are, in this case, are matching. In this other case,
+[10:31] the last verifier is red. It starts off well, but there is something, a mistake is made,
+[10:39] which is towards the end of this generation step, and the actual score is negative,
+[10:51] when the verifier prediction is also negative.
+[10:53] So this is how basically this verifier is trained for GSM8K.
+[10:58] And then they did some ablations or comparisons with a baseline
+[11:04] where we just directly just fine-tune on this data set.
+[11:08] Fine-tune meaning with supervised fine-tuning.
+[11:11] So we just take the base model and the next token prediction
+[11:14] or we do this verification stage
+[11:18] where we generate 100 samples at each generation
+[11:23] and use the highest score of the verifier
+[11:26] as the delivered output by our system.
+[11:31] So the idea, what we can see here is that
+[11:35] for both 6B and 175B models,
+[11:40] this one is a GPT-3 model, I believe.
+[11:43] For both of these, verification seems to work better
+[11:48] especially as the training set size for the verifier increases. So the
+[11:54] verifier model eventually outperforms the fine-tuning only approach. And vice
+[12:05] versa if you have smaller data sets in this case less than a thousand for the
+[12:09] 175B, the verification is not helping much.
+[12:24] Sorry, can you speak up?
+[12:26] I would like to test the score rate of the 6B verification.
+[12:35] It's much higher than the final on the smaller bits.
+[12:42] Like the orange lines still like...
+[12:47] Isn't it lower?
+[12:49] Okay, I see.
+[12:50] Than 17 seconds?
+[12:52] Yeah, that's...
+[12:53] Okay.
+[12:54] Let me go here.
+[12:56] So this is another result which is very interesting.
+[13:00] interesting and some this is something that could potentially be a research project that you guys
+[13:06] can look into so what they did is that they tested two ideas two approaches one having a larger
+[13:12] generator and a smaller verifier and two having a smaller generator and larger verifier and what
+[13:19] they saw was that the larger generator helps i mean the smaller verifier does better than vice
+[13:26] versa. And to some extent this is intuitive, right? Because if we assume generation is
+[13:33] naturally or on average is a harder test and verification, then this might make sense.
+[13:42] But finding the Pareto optimal of how these two can kind of be the sizes with respect to each
+[13:49] other would be a very interesting research question, especially right now, as the base
+[13:57] model or generators have improved a lot.
+[14:00] And also, we have access to a lot of verifiers.
+[14:03] On Hugging Face, there's a leaderboard of verification, verifier models or reward models
+[14:08] that can be tested against.
+[14:11] So again, this was the main message from this ablation study.
+[14:18] Another result about test time scaling that they're showing is that as they increase the
+[14:27] number of completions per problem and then they use the verifier, it seems like around 400 or so
+[14:35] the verifier, that's where they get a lot of benefit, but after that they're not getting
+[14:41] a lot of benefits. So if they sample 800 solutions and they use the verifier against that,
+[14:47] the verifier kind of fails to track what's best and what's not compared to the true kind of
+[14:54] distribution of the solutions. So one question for you is that do you remember last time when
+[15:03] we talked about majority voting? What was the range that we were getting out of that? Like
+[15:08] we show that majority voting, although is useful to some extent as we increase the number of
+[15:14] samples per query, it fails after some point to track. And that's the generation verification
+[15:22] gap. Does anyone remember that? Okay. So that was, we saw that the failure happens after 10 to,
+[15:34] like we never got to 50 samples.
+[15:38] Like even though the coverage goes up,
+[15:41] the pass at one or basically how we can generate,
+[15:44] select the correct response fails for around 50 or less
+[15:50] for the majority voting approach.
+[15:52] But here they are showing that up until 400,
+[15:55] they can increase the accuracy
+[15:58] and their verifier is still useful.
+[16:04] Yes, but when they have, so they do have the true labels per problem, and then when they
+[16:14] are testing this verifier, the verifier ranks these at each point, say for 400, these 400
+[16:21] solutions, they take the highest score and they compare that against ground truth and
+[16:27] that's what they're reporting here, whether that was correct or not.
+[16:30] My question is, in the training time, is there a component of the problem with this for 100
+[16:35] confusion?
+[16:36] At test time and training time as well for the verifier but not for the generator.
+[16:41] Okay, so the training time is all of the human.
+[16:47] There's only, so for each problem the human has once generated an answer, that's offline,
+[16:53] that's done once, then you take the model, generate 100 solutions per problem, and you compare each
+[17:02] of the solutions against the ground truth, which is generated only once by humans, and you see
+[17:08] whether they match or not. That's how you create the label. Okay, any questions from this paper? Yes.
+[17:23] sense, the verifier is increasing results. But after that, why does it drop intuitively?
+[17:29] Why doesn't it stay constant?
+[17:32] Okay, so the question is why does it drop after 400? It shouldn't be constant because
+[17:38] we are not showing the coverage, we are showing the output of this entire system where the
+[17:44] verifier ranks these, say at this point, 800 different solutions and we are getting the
+[17:50] the max score of the verifier,
+[17:52] but the precision of the verifier drops.
+[17:55] Like if two solutions are too close to each other,
+[17:58] but one is correct and incorrect across 800,
+[18:01] it can't distinguish between the two
+[18:04] as well as it could do for 400, right?
+[18:07] So that's where we get the drop in accuracy.
+[18:11] And in reality, when they're outputting,
+[18:14] they created this system,
+[18:15] they said that they stopped at 100 samples
+[18:19] because that's where they get most of the gains anyway
+[18:23] and that's where they're consistent.
+[18:34] Repeated samples, so parallel.
+[18:38] So same question, you ask the model
+[18:41] a hundred different times to solve that.
+[18:47] Yes.
+[18:49] How do you distinguish one to just be a paraphrase to the other?
+[18:57] How do you match one another one?
+[19:01] Because this is trained on a larger data set, and because the verifier,
+[19:06] they consider both sentence-based and token-based, it still works.
+[19:12] Because the data that the trainer, first of all, the verifier is a language model itself,
+[19:17] So it knows a lot about this space itself, but also through this label training, it has been trained to be able to distinguish between correct and incorrect.
+[19:31] Yes.
+[19:32] Does it make sense to do test time scaling on the verification itself?
+[19:37] So the question, let me repeat the questions because not one of you asked this before.
+[19:42] So the question is, does it make sense to scale the verifier?
+[19:46] do test time scaling on the verifier. Yes, we're going to see that in the future slides.
+[19:56] Yes.
+[20:00] fine tuning, did you show that before like around a thousand steps, like a thousand training
+[20:05] size, right? The fine tuning actually is better than the verified. Does that happen again?
+[20:12] Like if you scale to higher training sizes?
+[20:15] But you mean the fine tuning versus verification, do they cross each other?
+[20:20] Yeah, yeah.
+[20:22] If you do need that much data, for example, for one task, they ever process it?
+[20:37] I think if you have a ton of data, like a whole lot of data, then fine-tuning and verification,
+[20:47] probably they're going to be the same.
+[20:49] They're going to kind of converge to the same thing.
+[20:52] But the beauty of a verifier is that you are not fine tuning your base language model.
+[20:58] You're not making it like really custom to like one data set or one specific task.
+[21:03] So that base model, the generator model, remains general.
+[21:08] And then now you have a verifier that you can kind of lead the base model.
+[21:15] Okay.
+[21:15] Now let's go through this second paper, another paper by OpenAI. Let's verify step by step.
+[21:32] And so this came about a couple years, like less than two years after that first paper.
+[21:40] again LLMs have had the same challenges. They hallucinated. If they're solving a problem step
+[21:48] by step and they make a step in a single in a step early on, it can derail the entire answer,
+[21:55] right? So the solution that they were proposing here is that they consider these two kind of
+[22:03] approaches to reward modeling. One is outcome-based reward model and the other is process-based reward
+[22:11] model. So the outcome-based one, like we saw earlier in the previous paper, it generates a reward to
+[22:18] the entire solution. It's about the correctness of the solution, of the entire solution, whereas the
+[22:25] process one assigns a different reward per step of the optimization problem.
+[22:33] And so let's take a look exactly how this training can be done for the ORM versus PRM.
+[22:42] So we have a math problem. The generator, instead of generating a hundred solutions,
+[22:47] right now we are only looking into one solution, and it has a bunch of steps,
+[22:53] step one, two, and all the way until we get to the final answer.
+[22:57] and then we have the ground truth so we can know whether the final answer is correct or not
+[23:05] because we can match the final answer against the ground truth. Now with ORM we are done there
+[23:12] because that's how we assign the label for the model but for PRM the way they did it in this
+[23:21] paper was that they looked into, they had human annotators go through the steps of the generations
+[23:30] by the model and assign a score to each step. So step one in this case was correct, step two was
+[23:38] correct, and probably because maybe all of these steps were correct, that's why we led to the final
+[23:45] correct answer. But basically they created this entire data set of human annotated stepwise kind
+[23:54] of correct or incorrect labels. And the final reward for this stepwise now can again in this
+[24:03] case could be what they propose is that could can be calculated as the product of the the stepwise
+[24:10] rewards per step of the model. So they basically train the model against this stepwise annotations
+[24:17] and then they use that, they create steps like you can even ask the model to generate the answers to
+[24:24] a solution step by step. So the steps are clear, they run this PRM against each of those steps,
+[24:30] they get a score, they multiply them with each other, they get a range of like what the the
+[24:37] the quality of the answer and they can, based on that, they can decide whether they output
+[24:44] the answer or try again.
+[24:47] So this is called process supervision.
+[24:50] Obviously there is this credit assignment and then it's the more precise way of collecting
+[24:56] data and assigning labels to different steps of the problem rather than just looking at
+[25:02] the output answer.
+[25:06] A property here that's very important, actually, this is like a really kind of, it could be
+[25:11] a pitfall for test time scaling is that with process supervision, we can manage the false
+[25:18] positives way better than we can do with just outcome supervision.
+[25:23] Why?
+[25:25] Because model might hallucinate, and this happens surprisingly, model can hallucinate
+[25:30] and get to a final correct answer while the process for it is like really wrong.
+[25:36] Whereas with process supervision, because we are supervising, we are seeing all the
+[25:43] steps and we have a score for it, it's less likely that we get into that mode where the
+[25:50] steps are wrong but the final answer is correct.
+[25:56] Also it encourages interpretable reasoning and human endorsed process of solutions.
+[26:04] human endorsed again because humans have created the labels. So this paper
+[26:11] produced this data set PRM800K. It's an open source data set of 800K step-level
+[26:20] labels. So the way they did this was a generator model against a language, they
+[26:30] took a language model and they generate a large number of samples per problem in
+[26:34] in a stepwise manner.
+[26:37] And then they also did this trick of like,
+[26:39] because they wanted to collect higher quality
+[26:43] stepwise labels, they took into what they call
+[26:47] convincing wrong kind of answers,
+[26:53] meaning that they gave higher priority to samples
+[26:59] where the final answers were correct,
+[27:03] but the intermediate steps were incorrect.
+[27:09] And this enabled them to be 2.6 times more data efficient
+[27:15] than just randomly selecting these samples
+[27:18] and give it to humans.
+[27:20] So they did it iteratively.
+[27:22] So they had like a very, you can have a step, a PRM
+[27:26] by just asking an LLM to judge a step, right?
+[27:29] You can have that.
+[27:30] So they iteratively upgraded the PRM by collecting this data and then training the PRM for it and then increasing the quality of the data.
+[27:43] So and at each step, the label that was collected was either positive or negative or neutral.
+[27:49] For example, let's take a look at this problem.
+[27:53] The denominator of a fraction is 7 less than 3 times the numerator.
+[28:01] If the fraction is equivalent to 2 over 5, what is the numerator of the fraction?
+[28:06] And then there are these steps.
+[28:08] And the first step was labeled correct.
+[28:10] Second was correct.
+[28:11] And all the way to the fifth step was correct.
+[28:14] But this last step, obviously, the model failed to do the math.
+[28:18] X should be 14, but it's 7.
+[28:21] So that was labeled incorrect.
+[28:22] So that's how they collected the labels.
+[28:29] Here is the process.
+[28:31] So they took GPT-4 as their base model.
+[28:35] They still fine-tuned GPT-4 for both the ORM and PRM training
+[28:40] on this data set first.
+[28:41] So they supervised fine-tuning first.
+[28:48] And for ORM, of course, they just have the pairs of generated samples and final correctness,
+[28:56] but for PRM, they had this generator, generate the sample, and then the stepwise correctness label.
+[29:04] For ORM, the final score was the score of the final token in the completion again.
+[29:10] They again went to the token level approach for ORM,
+[29:13] but for PRM it was the product of probabilities for every stop. Now let's take a look at some of
+[29:22] the solutions. They were showing that PRM outperforms ORM and majority voting. So again here
+[29:30] N is the number of solutions per problem. Majority voting again fails after in this case 100 or so
+[29:38] samples. The blue line is the ORM model and the orange one is the PRM approach that is doing
+[29:45] better. But they noticed that PRM detects correct solutions for some of the very
+[29:53] rare occurrences of correct answers, some problems with less than 5% correct.
+[30:00] answers in the distribution of samples. They also showed the benefit of larger
+[30:09] data and this active learning approach that they had. Again, the other
+[30:19] kind of observation that they were showing is that PRM seems to be more
+[30:23] data efficient, so the number of labels that they collected for PRM, if they
+[30:29] match that against ORM, both PRM and ORM benefit from more and more labels but it turns out that
+[30:38] the PRM is more sample efficient. So if they have a hundred solutions labeled per problem for an ORM
+[30:48] model that's kind of like having one solution per problem based on the PRM approach and so on.
+[30:59] The other interesting property, and that's what we all should strive as we are training
+[31:08] these kind of verifier and reward model is the generalizability to new domains and new
+[31:15] datasets.
+[31:16] Here, what they're showing is that majority voting actually is better than ORM in terms
+[31:22] of how it generalizes, but PRM is better than majority voting overall and it can tolerate
+[31:32] a whole lot more distribution shift than majority voting.
+[31:38] So overall this seems like a much better approach here.
+[31:43] Any questions?
+[31:44] Yes?
+[31:45] Yes.
+[31:47] PRMs obviously could lead to false credit assignment
+[31:51] if a step looks good but doesn't actually contribute to the final answer.
+[31:55] Are there domains that you would expect PRMs to actually hurt?
+[32:00] So the question is can PRM hurt sometimes
+[32:03] because the final answer might still be incorrect.
+[32:08] So the truth is a lot of the newer approaches combine the two.
+[32:13] The reality is they combine both the PRM and ORM-based solutions
+[32:17] because you want to get the benefit of both approaches.
+[32:23] And the other thing is that the threshold that you can define for PRM
+[32:28] then is also a hyperparameter that now you have introduced
+[32:32] that you have to deal with and optimize for your system.
+[32:36] And that's an additional complexity here.
+[32:38] But yes.
+[32:39] In the previous one, does it make sense to give this comparison because JARN requests
+[32:47] much more labels than ORM?
+[32:49] Did they show a bar where the access is like nibble or causal?
+[32:54] Yeah, I think they were trying to, because they also mentioned that it's hard to compare.
+[33:00] And they did manage to have, because it's true ORM needs like K labels per problems,
+[33:10] but PRM needs K times some number of steps.
+[33:14] But then it's very hard to control that number of steps of like, how do you exactly control?
+[33:18] But they did try to manage that.
+[33:20] And I believe some of the graphs, they do that.
+[33:23] But that's a good point.
+[33:25] Yes?
+[33:26] Majority voting mainly in this complex.
+[33:28] So majority voting is you have N samples. You don't have any access to any reward model.
+[33:38] You just see which sample or solution is repeated most and you take that as your final answer.
+[33:46] Are you also going to match on the reasoning process?
+[33:49] No, you look into the final answer in this case.
+[33:51] In this case, are they using the same PRM and the RIP for all of these tasks?
+[33:58] Or are they using different terms for each?
+[34:02] Because they're talking about generalization, I assume this should be the same one.
+[34:09] Yes?
+[34:14] Yes.
+[34:15] How does this avoid when the reasoning is actually bad but rated high?
+[34:20] Like for example, if you go back to slide on U of T.
+[34:25] This one?
+[34:26] Oh, yeah, this one.
+[34:29] Yeah, this one.
+[34:31] Like what if the reasoning is, let's call the numerator x and then x equals to 14,
+[34:38] and it turns immunity to dx.
+[34:40] How does that avoid like very well?
+[34:43] So you're saying the PRM can give a high score?
+[34:46] What if it's like skip all the reasoning, like let's call it a numerator x and x equals 14,
+[34:54] and how does that avoid that kind of hacking?
+[34:56] Sorry, I don't get it. Can you speak up? What's the alternative scenario you were talking about?
+[35:03] Like the reasoning stack would just be numerator x and then x equals 14.
+[35:10] And how does the PRM avoid the kind of real typing scenario?
+[35:14] 4 directly skips on steps and directly generate the answer.
+[35:20] Like change skips from all sorts of things.
+[35:23] So these PRMs are trained, like, PRMs can also see the previous steps, like the questions
+[35:30] previous steps, and here is the current steps to score it.
+[35:33] Right?
+[35:34] So if x is 14, then it's great, right?
+[35:37] It doesn't really encourage the thinking process of going to step by step.
+[35:43] It doesn't.
+[35:44] No.
+[35:45] No, it doesn't.
+[35:46] But you can prompt the model to do this because you're not changing the model, right?
+[35:50] You're not changing your generator.
+[35:52] You can't like...
+[35:54] That failure mode could be when you were fine-tuned your generator model, then the model kind of
+[35:59] stops reasoning and just generates a final answer that the PRN likes, right?
+[36:05] But you're not touching your generator.
+[36:07] The generators can still be prompted to do reasoning,
+[36:10] create these steps, and then the very part just scores them.
+[36:16] If, let's say, we want to use the PRM to train the generator.
+[36:20] Yeah, then you have to be careful.
+[36:22] Then you have to make sure that the chain of thought makes sense.
+[36:27] And your PRM, again, the way you train your PRM
+[36:31] can also be aware of that because your PRM could be as your PRM.
+[36:37] These are like human-generated labels in this case, right?
+[36:41] If we had skipped all of this and then we would go to X14,
+[36:45] probably the human says this doesn't make sense.
+[36:48] This step is lower because this step is skipping a few kind of reasoning steps.
+[36:56] Does that make sense?
+[36:57] So these labels are created by humans here.
+[37:01] So if the labels are not generated by humans, and we are going to see that in the next paper,
+[37:09] yes, that is definitely a caveat, like something that you can make sure, but there are ways to
+[37:15] handle that as well. Okay, so for now, let's assume these are human labels, so the processes
+[37:20] are labeled in a way that they make sense as well. We have so many things to encourage this
+[37:26] generation to make sense. First of all, the generator should generate the steps.
+[37:33] The PRM is trained on human annotations that also they also make sure that this
+[37:38] step makes sense given the prior steps. Any other questions?
+[37:47] Okay let's go through the next paper, Matt Shepard, verify and reinforce
+[37:54] LLM step by step without human annotation. So we're getting to what if we didn't want to
+[38:01] collect that many annotations from humans. So again motivation is that
+[38:10] having stronger wayfires shows the potential to really improve model reasoning behavior,
+[38:18] especially if you do test time scaling. PRMs have shown more potential than ORMs, but they require
+[38:26] a lot of data and it's hard to collect these data. So can we automate the process of label
+[38:33] collection for PRMs. So this paper talks about two kind of approaches. One is automatic
+[38:42] annotation and also kind of brings the reward model into the loop of generator optimization
+[38:54] via a reinforcement learning approach, which we are going to briefly mention that.
+[39:00] So in this case, the way they tried to go about this automatic kind of annotation of steps was
+[39:11] that they define the quality of the reason step
+[39:16] as the potential of this step to reach
+[39:19] to the final correct answer.
+[39:21] So let's say we are at a given step,
+[39:24] we sample n kind of completions from that given step
+[39:28] and see the potential for a correct solution at the very end.
+[39:34] So, and they introduce two ways of doing this.
+[39:37] One is the hard estimate where the step is annotated as a success if any of those n generations after that step gets to a final correct answer.
+[39:55] The soft estimate measures the frequency, like what portion of the...
+[40:00] generations after a current step reached the final correct answer. So here is like how it works.
+[40:06] Say here is the problem and this is our current state. Instead of just sampling one step,
+[40:14] we sample n is 3 in this case. So we sample three steps and then we continue
+[40:20] and we measure the frequency. In the soft estimate, we measure the frequency of correct
+[40:26] answer at the very end. In hard estimate we see whether any of these are
+[40:34] correct or not. So hard estimate would be one for step one, soft estimate would be
+[40:38] two-thirds for step one. Anyone can kind of name it a challenge or a drawback of
+[40:51] this approach? So basically this soft or hard kind of estimation is replacing the
+[41:01] human annotations. So we're getting a score per step by just rolling out more
+[41:06] samples from that step and seeing whether we reach to the final correct
+[41:11] answer or not and assume that we do have final labels for these problems.
+[41:17] Yes.
+[41:21] For unpredictable paths, I can know word, right?
+[41:29] When the unpredictable path could be the only way to solve.
+[41:35] Sorry, speak up again, if it's unpredictable...
+[41:38] Unusual approaches to solving a problem.
+[41:41] It could be scored as low, or something that in the bottom, and that might be no way to solve that problem.
+[41:47] It might be a really hard problem.
+[41:49] That might be a bit to lose that path to that solution.
+[41:53] Yeah, so that is correct.
+[41:55] So basically, say n is 3 here, maybe we needed like 100, n equal 100, to see that final correct kind of like trajectory to score this step.
+[42:08] but we won't see that if we just look into 3, right?
+[42:12] And then we give a score of 0.
+[42:15] Anything else?
+[42:23] Yes.
+[42:23] I guess this is similar, but if you're dealing with a hard question,
+[42:27] if you're taking the approach of generating a lot of samples,
+[42:30] a lot of the samples can just not be correct,
+[42:33] they're not going to correctly do it, so...
+[42:35] You don't get any signal.
+[42:37] for hard problems in this case.
+[42:41] That's right.
+[42:44] And the middle also is right
+[42:46] as an IV statin in this part.
+[42:48] Exactly.
+[42:49] I think this is probably like these two
+[42:52] that you all mentioned here.
+[42:53] One is for hard problems,
+[42:55] you don't get signaled.
+[42:56] The other one is,
+[42:57] what if there are like wrong steps
+[42:59] in the middle
+[43:00] and we got to the final correct solution?
+[43:03] We still label those steps as correct.
+[43:07] So the hope is that if you have more samples, it shows the wrongness in one of these trajectories,
+[43:15] but it's not guaranteed.
+[43:20] So here is the verification process.
+[43:27] You sample m candidate solutions, score them using the PRM, and you select the highest
+[43:35] kind of PRM score across the generated samples.
+[43:41] They also took this PRM and trained the model with this PRM to encourage the model to generate
+[43:49] steps that are scored higher and higher by PRM.
+[43:53] So PRM basically served as the reward model for this.
+[43:58] So they looked into the hard versus soft annotations.
+[44:02] and although the loss function as they increased n would be, it seemed like the soft annotations
+[44:12] were doing better, but somehow what they observed with that n equal 4, the depth of the trajectory
+[44:24] completions to collect these labels, that's where they get their best results anyway.
+[44:30] So it really didn't matter whether they used the hard estimate or self-estimate and they went with
+[44:35] the hard estimate at the very end because it was just easier to measure that. So
+[44:47] here is another comparison with baseline. So here they have SC, self-consistency,
+[44:53] is another name for majority voting. Which solution was most consistent? That's the red
+[44:59] one, ORM is the blue one and the shepherd is this PRM approach is the green one and the interesting
+[45:08] part here was that there was no human annotation, all the annotations were model generated
+[45:16] or the mechanism that they introduced. Here they also compare with PRM 800K which was the verifier
+[45:26] that in the previous paper that was trained and it outperformed that as well on math which is like a
+[45:33] much harder set of this data set is more difficult than GSM8K and they were getting even higher delta in there.
+[45:45] They also compared these results with different types of verifiers again across
+[45:56] GSM8K and MAT500 problems and you can see that the difference between these models and like these approaches and
+[46:07] There is a
+[46:09] notable difference between these models and the baselines which is self-consistency approaches.
+[46:18] And this is true across different models, LAMA, 7EB, LAMA,
+[46:23] for 34B and DeepSeq 67B. They also showed that they can get even better, they can make the model
+[46:32] even better if they RL the model against the PRMs that they trained. So in this case the Matt
+[46:38] Shepard on their approach basically taking Mistral 7B, this model, and then they PPO it against this
+[46:48] PRM they're getting much higher results compared to doing this RL with just an ORM.
+[46:59] The delta here is slightly less I would say than just the test time scaling but
+[47:05] this is also another way for the models to self-improve right you generate the annotation
+[47:12] by the model itself, you train the PRM and then use that PRM to improve the generator model as
+[47:19] where both at test time and during with this RL fine-tuning. So it's like multiple levels of using
+[47:25] the model itself to generate data and like RL reward signal for itself.
+[47:30] Yeah and then they can do RL and PPO and do verification up on top and they get
+[47:43] even better results but it seems like kind of their optimizations are
+[47:48] plateauing at some point. Any questions from this paper? Yes.
+[47:56] Are there ways to build PRMs that incentivize self-care correction, which I imagine would be a desirable thing, but if we're only rewarding each step be correct, we don't necessarily end up enforcing a lot of incorrect steps.
+[48:13] So, encourage PRMs to do more self-correction.
+[48:18] Yeah.
+[48:19] Yes, absolutely.
+[48:20] Like, for example, one of the methods that can be done is that you have a rubric or a set of rules that you give the model as your scoring step.
+[48:32] So the model can check the step against this rubric that you're designed for this data set.
+[48:38] And that can be used as extra signal whether this step makes sense or not.
+[48:44] Right. For example, the very or like use a calculator.
+[48:48] In that case, in the problem, in the equation that we are seeing, if the model could do tool use or use a calculator, in that case, it could solve that problem easily, right?
+[48:58] Could, for example, use SimPy.
+[49:02] So there are ways to bring more supervision and more signal and enable the model to use tools and test time scaling and agentic approaches to improve the verification process.
+[49:18] Yes.
+[49:20] Do they control the amount of test time compute?
+[49:25] I believe so.
+[49:30] You mean test time as when they're using the verifier, like a baseline verifier versus
+[49:36] themselves.
+[49:37] I'm actually not sure if they do that when they're doing process versus ORM because again,
+[49:42] that's really hard to do.
+[49:45] Like, but...
+[49:47] Because you're scaling things at different rates.
+[49:51] Yeah, I think that could actually be a question that you could investigate.
+[49:56] Like, you can sample more on the generator.
+[49:59] You can sample more...
+[50:00] and a verifier if you're controlling for a fixed compute.
+[50:04] How do you allocate that?
+[50:07] So one of the challenges here is that usually,
+[50:09] like, the ORM and PRM should come from the same data
+[50:12] for us to do, like, a good, like, apples to apples comparison.
+[50:17] Because if you do train a PRM and someone else train an ORM,
+[50:20] it makes things a bit harder.
+[50:21] The training data also matters a lot.
+[50:26] Any other questions?
+[50:27] Yes?
+[50:28] Can you do like the preview slide?
+[50:31] Yeah, I was just, oh no, no, it was basically for this one.
+[50:34] I was just curious as to why after using RL,
+[50:37] they stuck with evaluating performances with 3D decoding.
+[50:41] I was just curious whether or not raising the temperature
+[50:45] really made a difference, or if that's the only way
+[50:48] they could have seen the smallest delta R.
+[50:53] So the reason, so the question is why they stopped
+[50:57] why they didn't do like temperature changes
+[51:00] and the test time scaling again, right?
+[51:02] I think that's what this slide is.
+[51:04] So they then in this case,
+[51:09] the verification is done against 256 outputs.
+[51:12] So the previous one is no verification, right?
+[51:16] The verifier is just using the RL training.
+[51:18] Here it is at test time as well.
+[51:20] Yeah.
+[51:21] I think it's something that they didn't do and it would be interesting to see.
+[51:28] What if they repeat the process again? Generate another set of labels and
+[51:34] train a verifier and then but starting from this RLPPo model.
+[51:40] Okay, let's get to the last paper.
+[51:50] Shrinking the generation verification gap with weak verifiers.
+[51:55] So this is the paper from Stanford that came out a couple months ago at this point.
+[52:06] So it's a NeurIPS 2025 paper.
+[52:11] So the motivation, again, is the same.
+[52:18] We still have a generation verification gap,
+[52:21] but the approach here was a bit different.
+[52:24] Here we were not training a new verifier.
+[52:27] We were thinking, can we reduce the generation verification gap
+[52:31] by using inference compute and inference scaling,
+[52:34] and specifically by using an ensemble of verifiers because it's but when we say weak we just assume
+[52:42] that no verifier is perfect so that's the weakness we didn't purposefully choose like bad verifiers
+[52:48] these are the best verifiers that are out there but we are using an ensemble of them to create
+[52:53] a single much more capable verifier.
+[52:57] So the property of weak verifiers is that they do have, they do correlate with the true label
+[53:07] of the problem, but they have, of the solution, but they have imperfections. And there are two
+[53:13] types of these verifiers. We learned about PRMs and ORMs, but another one that we briefly discussed
+[53:19] in a few minutes ago is that we can use LLMs themselves as a judge.
+[53:25] We can show it an answer and ask it whether you think this is correct or not.
+[53:31] The prompt could be literally that or we can have the model use tools and use rubrics and
+[53:36] all that to generate a score for a model.
+[53:39] So that's a whole category of verifiers that we can use on top of just PRMs and ORMs.
+[53:46] So here this first graph just shows how ensembling and using a number of verifiers that could
+[53:55] be trained by different labs on different data sets.
+[54:00] And there are all these language models that take a query as input and give a score at
+[54:04] the output side.
+[54:05] Here we are comparing, we are seeing these four data sets.
+[54:09] So in this case, we showing the performance of top one versus top five versus top 10 verifiers
+[54:17] based on how good they are in some ranking system.
+[54:21] Overall, it seems like just ensembling them with each other and using them at test time
+[54:33] does improve things, but not necessarily in a monotonic way.
+[54:41] But the thing that always helped was that if we train a model, a way for them to add them together,
+[54:51] so assign weights for different members of the ensemble, if we have labels from them.
+[54:56] Here we have two methods, naive weights or logistic regression.
+[55:00] These are very simple methods.
+[55:02] Basically, you add a single weight per verifier to score them together.
+[55:07] And if you have a training set with labels, you can basically come up with these weights.
+[55:15] And now these results are on the test set corresponding to those tasks.
+[55:20] So you basically say for math 500, I have a set of labels.
+[55:25] I use that to average my verifiers, find the weights, and then I use these averages on test data.
+[55:33] So that does give, it seems like it does give a lot of improvement, just a simple task.
+[55:40] Now, you can do other things.
+[55:43] So the way Weber works is by this score, weight, and select approach.
+[55:47] So in the first step, we are going to score outputs of the verifiers and normalize them
+[55:56] so they're all on the same scale and filter out the low-quality verifiers.
+[56:03] So in this setup even, we are assuming we have access to very limited labels that we
+[56:08] can say, okay, these verifiers are just so bad against our labels.
+[56:11] We just remove them from our ensemble.
+[56:14] We have noticed that this is a very important step.
+[56:17] like your verifiers should be above a certain quality to be even be let in the pool of verifiers.
+[56:24] So then you have your verifiers, you have your LM judges, you have your reward models,
+[56:28] and then you get these scores from them, whether it's zero or one under the log prob of correctness per verifier.
+[56:37] And then what Weaver did was to use weak supervision to estimate kind of the
+[56:45] verifier accuracy with very small data, labeled data, and then and then use those
+[56:53] ways to combine the verifier's output and assign a score. I go briefly through
+[56:59] like how this weak to strong supervision works. Some of you if you have taken
+[57:03] deep learning courses or even CS229S last time, we talked about it, about weak to strong
+[57:12] supervision. There's a whole body of work here. Weaver was specifically kind of
+[57:18] motivated by the work by Snorkel by Alex Ratnell et al, another work from Stanford.
+[57:27] So here is how we have these weak verifiers, like weak signal from our verifiers and combine them together to get a stronger signal.
+[57:36] The setup is the following. We have n queries. For each query, we create k solutions.
+[57:43] And then let's assume we have m verifiers. So we have a total of n times k times m labels.
+[57:50] and our goal here is to create to get this probability of query i sample j equal to one
+[58:02] given all the labels that we get from all the verifiers. So how do we estimate this probability
+[58:08] correctly? The assumption in Weaver is that each verifier captures independent aspect of
+[58:16] the correctness. So this is a key assumption that we made. To some extent, the reason we get,
+[58:23] so think about it this way. If you have a pool of verifiers, if all of them agree on the score that
+[58:29] they give to any sample, then we are not learning anything new from them, right? If all of them are
+[58:34] like 100% or the same score. The signal here is on kind of similarity and dissimilarity across
+[58:42] this whole set of verifiers with each other. So under this assumption we can
+[58:47] write this probability for the response being correct given the labels that we
+[58:53] have and then we use two sets of equations. Again this the first equation
+[58:58] is we can write it this way because we assume every true verifier i and j are
+[59:05] independent from each other. The second equation is just the base kind of the
+[59:11] the way probability works there's no assumption in writing this and given
+[59:15] these two we can kind of define, we can write an optimization and come up with
+[59:23] the weights that we can assign to each of the verifiers. And here we are
+[59:31] comparing the results with a naive ensemble approach. And it turns out that it does help.
+[59:37] In some cases, the gains are more significant in GPQA Diamond and MAT and MMLU Pro. And each of
+[59:46] these problems that are relatively hard problems, for example, the GPQA, our baseline is already
+[59:55] low but the verifier this way of weak to a strong aggregation of
+[01:00:00] responses is helping getting a large boost over naive ensembling of them.
+[01:00:07] Now, there are different ways that we can scale the verification compute. We can sample more
+[01:00:12] generations. So instead of 10 samples, we can do 100 or 1,000. We can use larger models for
+[01:00:19] generation and verification. We can increase the number of verifiers in the pool.
+[01:00:25] and in general there are different ways to assign flops or inference scale inference compute for
+[01:00:34] solving a problem. Here we are comparing some of these methods with each other.
+[01:00:41] So the dashed kind of dark red line is the Passat-K oracle, meaning that if we had like an oracle
+[01:00:52] selector that would give us the correct answer. We don't have that and that's why we are training
+[01:00:59] these verifiers. The purple one is we were supervised and that's assumed that we have a
+[01:01:06] large body of label data and we can use them to learn these weights. The blue one is the unsupervised.
+[01:01:12] In this case we are using one percent of the training labels for each data set. The orange one
+[01:01:19] is the naive ensemble, meaning we just average them, average the verifiers without any special
+[01:01:27] treatment. We still are filtering and keeping the good verifiers in the loop. And then all of these
+[01:01:35] are significantly better than methods such as majority voting or multi-agent verification.
+[01:01:41] A multi-agent verification, or MAV, is just based on prompting LLMs and asking them to score a given response based on different kind of aspects that is produced.
+[01:01:56] So kind of a rubric base, which doesn't do that much better or actually worse in these two cases than majority voting.
+[01:02:03] But something to notice here is the drastic gains that the model can have going from something
+[01:02:16] like slightly over 40% to over 70% on these hard problems, and in this case matching a model like
+[01:02:26] O3 mini. So the thing that is interesting here is that we can use this
+[01:02:35] weak to strong supervision to reduce the gap between model classes. So what we
+[01:02:41] are seeing here is that if we take a generator model of LAMA 3.18B
+[01:02:47] instruct and the verifier model which is like the pool of verifiers that are 8B
+[01:02:53] and below, we get an average of 70% on these data sets and this is almost
+[01:03:01] comparable to the accuracy that we get with majority voting but when our models
+[01:03:07] and the models are at 70B. So we are kind of like making the model, making this 8B
+[01:03:16] model the same, roughly the same as the 7TB class by just doing this inference
+[01:03:25] scaling and using the verifier and in this case unlike what we saw in most of
+[01:03:30] the previous lecture we are talking about the end results, we're not talking
+[01:03:34] about the coverage, we're talking about the solution accuracy of the entire
+[01:03:38] system. And here again in this case for when we do the same, apply the same
+[01:03:45] generation and verification to 70b class of models, we are getting an average
+[01:03:51] accuracy of 86.2% on these data sets and this is very comparable to this 203
+[01:03:57] mini which is like a proprietary model and in general is
+[01:04:07] a different class of models. So this shows how much verification or this work on verification
+[01:04:14] can help with the results. Another work that was done on increasing the usefulness of something
+[01:04:21] like Weaver is that a challenge with ensembling verifiers is that you have a ton of models that
+[01:04:27] now you need to run for each solution to get a score and then to average them. That increases
+[01:04:35] the cost, especially if you instead of one sample per query you have a hundred samples
+[01:04:40] and then you want to create all these scores. So instead what the proposal here is that what
+[01:04:47] if we do train weaver once and then distill it into a much smaller model and that's how
+[01:04:55] instead of running each of these LLM judges or reward models per sample we just take this
+[01:05:01] distilled LM, which in this case we showed that it could be really really tiny like something like
+[01:05:07] 400 million parameters as opposed to the original model which was in the 70b range.
+[01:05:15] And it turns out that with this distilled model we can kind of capture 97 percent of accuracy of this
+[01:05:22] large pool of verifiers but be significantly in this case 99 plus percent use less compute at
+[01:05:32] test time. And these distilled version and the original version they're all open sourced and
+[01:05:39] the checkpoints are available if any of you are interested in working with them in your
+[01:05:46] agentic or test time scaling projects.
+[01:05:52] Here is another graph, here is the distilled one which is the light blue one and the original weaver is the dark blue one and we are comparing again the efficiency, the success rate over the inference compute, the total inference compute that we are spending on this data set and the distilled one obviously is significantly more efficient.
+[01:06:20] but even the original weaver, because it reaches higher levels of accuracy,
+[01:06:25] at those levels it becomes more flop efficient than models like naive ensemble and majority voting.
+[01:06:35] And let's do a quick recap. So here we, today we covered like four papers that also show the
+[01:06:46] trajectory of how this work on how research on verification has progressed over the last
+[01:06:52] like four years.
+[01:06:53] We talked about how verification can improve training both during, can improve the outcome
+[01:07:01] of the quality of results both during training and inference.
+[01:07:07] Process reward seems to be very useful and overall very effective and more so than the
+[01:07:15] rewards but perhaps we need to combine them to get the best results both PRMs
+[01:07:21] and ORMs. And we also in Matt Shepard learned that scaling you need a lot of
+[01:07:28] data and the more data you throw in the verifier training it becomes better and
+[01:07:32] you can use it during your RL fine-tuning to increase the quality of
+[01:07:38] your generator as well. And the Weaver work took a whole different approach to
+[01:07:45] verification was and that was just doing this weak supervised optimization on an
+[01:07:50] ensemble of verifiers and in a way we are using test time scaling but by
+[01:07:55] bringing more verifiers rather than sampling a single verifier more to to
+[01:08:01] get the results and we can turns out we can distill that and capture a whole lot
+[01:08:05] of the quality from a much smaller model. And with that I can conclude the class.
+[01:08:11] Any questions?
+[01:08:13] Yes?
+[01:08:15] The papers were on
+[01:08:17] math or reasoning
+[01:08:19] benchmark. Do you think there's anything else that could work for a project?
+[01:08:23] Other ways to evaluate the model?
+[01:08:27] Like coding, other ways to evaluate the model.
+[01:08:31] You mean other areas like coding would be a very interesting
+[01:08:35] area for reasoning. So these, like there were like some coding
+[01:08:39] problems in this VP, like in some of the benchmarks here.
+[01:08:43] So it's not just math.
+[01:08:46] But coding is also a very interesting kind of area for verification.
+[01:08:52] We will talk about CodeMonkeys.
+[01:08:55] This is a paper that instead of directly training a verifier, you can make the model, create
+[01:09:02] a test time system to make the model generate unit tests.
+[01:09:06] And those unit tests become your verifier.
+[01:09:08] So that's an entirely different approach.
+[01:09:11] But these kind of verifications should also be useful for any kind of reasoning task.
+[01:09:17] Yes?
+[01:09:18] I'm curious, how do generation verification options
+[01:09:28] Okay, so the question is that for reasoning model, how does the generation, verification,
+[01:09:42] or these kind of test time scalings work for them?
+[01:09:45] It actually helps them as well still.
+[01:09:48] But the reasoning model, like we're going to talk about them in this class, but basically
+[01:09:53] what they're doing, a big part of it is to generate these reasoning steps.
+[01:09:58] use the reward for it
+[01:10:00] and do an RL loop and generate positive trajectories
+[01:10:04] and then use that positive trajectories
+[01:10:06] as part of training for the next round, right?
+[01:10:09] So the test time scaling is inherently used
+[01:10:13] to generate data and generate the training process,
+[01:10:17] but they still would benefit
+[01:10:19] because they still could explore different parts
+[01:10:23] of the solution space with more sampling.
+[01:10:30] Do you think like, maybe like, repeat sampling
+[01:10:42] will be used for generating training?
+[01:10:45] Yes.
+[01:10:48] So the question is, would we converge to a future where these kind of tests are
+[01:10:52] scaling repeated sampling?
+[01:10:54] It's just for training time to create the data.
+[01:10:56] and then at test time we just ask the model once.
+[01:11:01] I think that's the direction we want to go, right?
+[01:11:03] We want the model to be really, really good at pass at one.
+[01:11:07] Like the first time we ask it to do something,
+[01:11:09] we want it to generate and that increases the efficiency and all that.
+[01:11:13] Like that would be the hope.
+[01:11:14] One challenge, though, with making the model too,
+[01:11:17] like to make the log problems of the model too sharp and true one answer
+[01:11:23] that the creativity and diversity of solutions may be lost somehow during the training.
+[01:11:30] So surprisingly, we still like models that have a lot of creativity and diversity in the way that
+[01:11:40] they think. And that's a good feature that we want to have in the models. Yes?
+[01:11:47] Does it matter if generator and verifiers have very different architectures? For example,
+[01:11:52] if the verifier is like a mini version of the generator versus if they're very different
+[01:11:56] architectures?
+[01:11:57] But does it matter?
+[01:12:00] Which one is empirically there?
+[01:12:03] Okay, so the question is if the generator and verifier is from the same family or not.
+[01:12:09] That's a good research question.
+[01:12:13] I think in general, it's interesting.
+[01:12:16] Models like their own generations and their own way of interpreting results much better than using a different family of models.
+[01:12:26] We are going to talk about a paper that talks about how certain models can benefit from a different class of verifiers over themselves.
+[01:12:36] But specifically, I am unaware of a study that has looked into that specific question
+[01:12:43] of same kind of size and family versus different size, different family, how that changes the
+[01:12:51] behavior of the mom.

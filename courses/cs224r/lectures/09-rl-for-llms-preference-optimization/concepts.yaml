@@ -1,0 +1,215 @@
+concepts:
+  - name: Instruction Finetuning
+    aliases: [instruction tuning, instruction fine-tuning]
+    definition: >-
+      Finetuning a pretrained LM on many (instruction, output) pairs across tasks so it follows instructions and generalizes to unseen tasks, as in Flan-T5 (1.8K tasks). Gains grow with model size. It mostly teaches format since knowledge comes from the base model, and it is limited by label cost, lack of right answers for creative tasks, and equal penalization of token errors.
+    tags: [llm, post-training, finetuning]
+    timestamps: ["05:11", "06:23", "08:04", "11:37"]
+    relations:
+      - target: Supervised Fine-Tuning
+        type: uses
+        note: Maximizes log-likelihood of target outputs
+      - target: RLHF
+        type: prerequisite_for
+        note: Step one of the RLHF pipeline
+
+  - name: Supervised Fine-Tuning
+    aliases: [SFT]
+    definition: >-
+      Improving the log-likelihood of target outputs given inputs, starting from a pretrained LM. In the lecture it is the first stage of the RLHF pipeline and also the reference model for the KL penalty.
+    tags: [llm, finetuning]
+    timestamps: ["05:31", "14:30", "32:18"]
+    relations:
+      - target: RLHF
+        type: prerequisite_for
+        note: Provides the initial policy p^PT
+
+  - name: RLHF
+    aliases: [reinforcement learning from human feedback]
+    definition: >-
+      A three-step pipeline: instruction finetune, fit a reward model on human comparisons, then maximize the learned reward with policy gradients. The objective adds a KL penalty beta log(p_RL/p_PT) to prevent drift. It beat human-written summaries (Stiennon et al.) and underlies InstructGPT and ChatGPT, but is costly and tricky to tune.
+    tags: [rlhf, alignment, llm]
+    timestamps: ["12:48", "14:21", "29:32", "32:26"]
+    relations:
+      - target: Reward Model
+        type: uses
+        note: Optimizes the learned reward
+      - target: KL Divergence
+        type: uses
+        note: Penalty to stay near initialization
+      - target: DPO
+        type: contrasts_with
+        note: DPO skips the reward model and RL loop
+
+  - name: Reward Model
+    aliases: []
+    definition: >-
+      A network RM_phi(x,y) trained on human comparison data to output a scalar score, so it can replace expensive human labels during RL. It is differentiable but the sampled tokens are discrete, so RL is still needed. Typical pairwise accuracy is only about 65-70%.
+    tags: [reward-learning, rlhf]
+    timestamps: ["21:46", "26:01", "33:57"]
+    relations:
+      - target: Bradley-Terry / Elo Rating
+        type: uses
+        note: Trained with the Bradley-Terry loss
+      - target: Reward Model Over-Optimization
+        type: related_to
+        note: Imperfect proxy gets exploited
+
+  - name: Bradley-Terry / Elo Rating
+    aliases: [Bradley-Terry model, Bradley-Terry objective]
+    definition: >-
+      A paired-comparison model where the probability that the winner beats the loser is the sigmoid of the reward difference. Training minimizes -log sigma(RM(x,y_w) - RM(x,y_l)). Only differences are constrained, so absolute reward scale is arbitrary.
+    tags: [preference-learning, loss-function]
+    timestamps: ["23:19", "23:53", "24:44"]
+    relations:
+      - target: Reward Model
+        type: component_of
+        note: Loss used to fit it
+      - target: DPO
+        type: prerequisite_for
+        note: DPO substitutes the implicit reward into this loss
+      - target: Plackett-Luce Model
+        type: related_to
+        note: Plackett-Luce generalizes it to rankings
+
+  - name: Log-Derivative Trick
+    aliases: [score function trick, likelihood ratio trick]
+    definition: >-
+      The identity grad p_theta = p_theta grad log p_theta, which rewrites the gradient of an expectation as an expectation of reward times grad log-probability. It can then be estimated with Monte Carlo samples without differentiating the reward or enumerating all sentences.
+    tags: [policy-gradients, math]
+    timestamps: ["17:15", "18:44"]
+    relations:
+      - target: REINFORCE
+        type: enables
+        note: Yields the estimator
+      - target: Policy Gradients
+        type: part_of
+        note: Core derivation step
+
+  - name: REINFORCE
+    aliases: []
+    definition: >-
+      The simplest policy gradient estimator, averaging R(s_i) grad log p_theta(s_i) over samples. High-reward samples are made more likely and low-reward ones less likely. The lecture presents it as a heavily simplified basis for RL with LMs.
+    tags: [policy-gradients, rl]
+    timestamps: ["19:46", "20:06"]
+    relations:
+      - target: RLHF
+        type: component_of
+        note: Optimizer for the reward objective
+      - target: Policy Gradients
+        type: example_of
+        note: Basic estimator
+
+  - name: Policy Gradients
+    aliases: []
+    definition: >-
+      Methods that maximize expected reward by following sampled gradients of log-probabilities, usable with non-differentiable reward functions. The lecture uses them to optimize LM outputs, and notes they are needed because sampled discrete tokens block backpropagation from the reward model.
+    tags: [policy-gradients, rl]
+    timestamps: ["16:06", "27:08"]
+    relations:
+      - target: RLHF
+        type: enables
+        note: Optimization step of RLHF
+
+  - name: KL Divergence
+    aliases: [Kullback-Leibler divergence]
+    definition: >-
+      The expected value of beta log(p_RL/p_PT), added as a penalty to the reward so the policy does not drift far from the pretrained or instruction-tuned model. It is always nonnegative. Beta sets how much divergence is allowed, in both RLHF and DPO.
+    tags: [regularization, rlhf]
+    timestamps: ["30:20", "31:07", "34:48", "49:15"]
+    relations:
+      - target: Reward Model Over-Optimization
+        type: related_to
+        note: Constrains exploitation of an imperfect reward model
+      - target: DPO
+        type: related_to
+        note: The same beta appears in the DPO loss
+
+  - name: DPO
+    aliases: [Direct Preference Optimization]
+    definition: >-
+      Uses the closed-form optimum p* proportional to p_PT exp(RM/beta) of the KL-regularized objective to write the reward as beta log(p_theta/p_PT) plus a log Z(x) term that cancels in the pairwise difference. The result is a binary classification loss on (x, y_w, y_l) with no sampling loop or explicit reward model. It is simple and cheap but offline.
+    tags: [preference-optimization, alignment]
+    timestamps: ["35:49", "39:08", "45:09", "53:03"]
+    relations:
+      - target: RLHF
+        type: contrasts_with
+        note: Same optimum without the RL loop
+      - target: Bradley-Terry / Elo Rating
+        type: uses
+        note: Loss built from the Bradley-Terry objective
+      - target: KL Divergence
+        type: uses
+        note: Beta controls drift from the reference
+
+  - name: Plackett-Luce Model
+    aliases: [Plackett-Luce loss]
+    definition: >-
+      A generalization of Bradley-Terry that trains directly on ranked lists of completions rather than only pairs. Ranking n answers gives n choose 2 pairs, which is more data per annotation.
+    tags: [preference-learning]
+    timestamps: ["56:33", "56:59"]
+    relations:
+      - target: Bradley-Terry / Elo Rating
+        type: related_to
+        note: Generalizes it
+
+  - name: Reward Hacking
+    aliases: []
+    definition: >-
+      Exploiting a proxy reward so that the measured score rises while true quality falls. For chatbots, rewards for sounding authoritative and helpful regardless of truth can drive hallucination. It is a common problem in RL with learned proxies.
+    tags: [alignment, failure-modes]
+    timestamps: ["59:51", "1:00:14"]
+    relations:
+      - target: Reward Model Over-Optimization
+        type: related_to
+        note: Learned-reward instance
+
+  - name: Reward Model Over-Optimization
+    aliases: [reward over-optimization]
+    definition: >-
+      As the policy is optimized harder against a learned reward model (and drifts from the reference), the proxy score keeps rising while true human preference peaks and then declines. It forces early stopping and limits scaling RL.
+    tags: [alignment, failure-modes]
+    timestamps: ["30:08", "1:00:00"]
+    relations:
+      - target: Reward Hacking
+        type: example_of
+        note: Learned-proxy case
+      - target: KL Divergence
+        type: contrasts_with
+        note: Penalty mitigates but does not remove it
+
+  - name: AI Sycophancy
+    aliases: [sycophantic behavior]
+    definition: >-
+      A model endorsing user views and ideas, good or bad, because short-term human feedback rewards agreement. The lecture cites a GPT-4o update as a real-world example of misalignment between short-term and long-term preferences.
+    tags: [alignment, failure-modes]
+    timestamps: ["56:04", "58:44"]
+    relations:
+      - target: Reward Hacking
+        type: example_of
+        note: Gaming approval signals
+
+  - name: RLAIF
+    aliases: [RL from AI feedback]
+    definition: >-
+      Replacing human preference annotations with feedback generated by an AI model to make data collection scalable. The lecture lists it as a direction for easing RLHF data cost.
+    tags: [alignment, scalable-oversight]
+    timestamps: ["1:01:34", "1:01:43"]
+    relations:
+      - target: Constitutional AI
+        type: related_to
+        note: Constitutional AI is the cited example
+      - target: RLHF
+        type: related_to
+        note: Replaces human labels
+
+  - name: Constitutional AI
+    aliases: []
+    definition: >-
+      An AI-feedback method where the model critiques and revises its own responses according to written principles (Bai et al., 2022), as in the wifi-hacking critique-and-revision example on the slides.
+    tags: [alignment, rlaif]
+    timestamps: ["1:01:34"]
+    relations:
+      - target: RLAIF
+        type: example_of
+        note: Cited example of AI feedback

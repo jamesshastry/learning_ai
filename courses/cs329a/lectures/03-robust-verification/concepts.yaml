@@ -1,0 +1,274 @@
+concepts:
+  - name: Verifier
+    aliases: [Learned Verifier, Solution Verifier]
+    definition: >-
+      A model trained to output the probability that a candidate solution is
+      correct, typically a language model with a scalar head. At test time many
+      solutions are sampled and the one with the highest verifier score is returned.
+      Because it is separate from the generator, the generator stays general.
+    tags: [verification, test-time-scaling]
+    timestamps: ["03:23", "05:08", "20:52"]
+    relations:
+      - target: Generation-Verification Gap
+        type: related_to
+        note: Verifiers aim to close this gap
+      - target: GSM8K
+        type: uses
+        note: First trained on GSM8K solutions labeled by final-answer match
+      - target: Outcome Reward Model
+        type: related_to
+        note: The 2021 verifier scores whole solutions like an ORM
+
+  - name: Generation-Verification Gap
+    aliases: [Generator-Verifier Gap]
+    definition: >-
+      Language models often can produce a correct answer among many samples
+      (high coverage) but cannot reliably pick it out, so selection accuracy lags
+      coverage. Majority voting stalls at roughly 50 samples or fewer. Better
+      verifiers push the useful sampling range much further.
+    tags: [verification, test-time-scaling]
+    timestamps: ["00:14", "15:22", "52:18"]
+    relations:
+      - target: Verifier
+        type: related_to
+        note: Training or ensembling verifiers shrinks the gap
+      - target: Weaver
+        type: related_to
+        note: Weaver is explicitly framed as shrinking this gap
+      - target: Self-Consistency
+        type: contrasts_with
+        note: Voting fails to track the gap beyond small sample counts
+
+  - name: GSM8K
+    aliases: [Grade School Math 8K]
+    definition: >-
+      A benchmark of about 8,500 grade-school math word problems introduced in
+      the OpenAI verifier paper. Problems are simple but need multi-step
+      reasoning, with natural-language solutions. It remains useful for
+      evaluating small models.
+    tags: [benchmark, math-reasoning]
+    timestamps: ["02:20", "02:36", "02:58"]
+    relations:
+      - target: Verifier
+        type: prerequisite_for
+        note: The verifier training data and evaluation are built on it
+
+  - name: Outcome Reward Model
+    aliases: [ORM, Outcome-Supervised Reward Model]
+    definition: >-
+      A reward model that assigns a single score to a whole solution based on
+      whether the final answer is correct. Labels are cheap because the final
+      answer can be matched against ground truth, and the score is read at the
+      last token. It cannot tell a flawed derivation from a sound one when the
+      answer happens to be right.
+    tags: [reward-models, verification]
+    timestamps: ["22:03", "23:05", "29:04"]
+    relations:
+      - target: Process Reward Model
+        type: contrasts_with
+        note: Step-level versus solution-level scoring
+      - target: Process Supervision
+        type: contrasts_with
+        note: Outcome supervision gives coarser credit assignment
+
+  - name: Process Reward Model
+    aliases: [PRM]
+    definition: >-
+      A reward model that scores each reasoning step, with the solution score
+      computed as the product of per-step correctness probabilities. It has
+      fewer false positives, is more data-efficient, and generalizes better
+      under distribution shift than an ORM. Newer systems often combine PRM and
+      ORM, and the PRM threshold becomes an extra hyperparameter.
+    tags: [reward-models, verification, process-supervision]
+    timestamps: ["22:11", "24:03", "31:16", "32:13"]
+    relations:
+      - target: Process Supervision
+        type: uses
+        note: Trained from step-level labels
+      - target: PRM800K
+        type: uses
+        note: Human-labeled training data
+      - target: Math-Shepherd
+        type: related_to
+        note: Automatic-label variant of PRM training
+      - target: Outcome Reward Model
+        type: contrasts_with
+        note: Solution-level counterpart
+
+  - name: Process Supervision
+    aliases: [Step-Level Supervision]
+    definition: >-
+      Providing feedback on each intermediate reasoning step rather than only
+      the final answer. It handles credit assignment more precisely and reduces
+      false positives where wrong reasoning reaches a correct answer. It also
+      encourages interpretable, human-endorsed reasoning.
+    tags: [supervision, reward-models]
+    timestamps: ["24:47", "25:06", "25:56"]
+    relations:
+      - target: Process Reward Model
+        type: enables
+        note: Supplies the labels a PRM is trained on
+      - target: PRM800K
+        type: example_of
+        note: Large-scale human instance
+
+  - name: PRM800K
+    aliases: [PRM800K Dataset]
+    definition: >-
+      An open dataset of about 800K human step-level labels (positive, negative,
+      neutral) from the Let's Verify Step by Step paper. Annotators prioritized
+      convincing wrong samples (a plausible answer with a flawed step), about
+      2.6 times more data-efficient than random selection. The PRM was
+      iteratively retrained in an active-learning loop on GPT-4.
+    tags: [dataset, process-supervision]
+    timestamps: ["26:04", "26:47", "27:09"]
+    relations:
+      - target: Process Reward Model
+        type: enables
+        note: Training data for the PRM
+      - target: Math-Shepherd
+        type: contrasts_with
+        note: Human labels versus automatic labels
+
+  - name: Math-Shepherd
+    aliases: [MathShepherd]
+    definition: >-
+      A method that automatically labels reasoning steps without human
+      annotation, defining step quality as its potential to reach a correct final
+      answer. The resulting PRM is used both to rerank samples at test time and as
+      the reward for PPO fine-tuning of the generator. It outperformed
+      self-consistency, an ORM, and the PRM800K verifier on GSM8K and MATH500.
+    tags: [process-supervision, self-improvement, reinforcement-learning]
+    timestamps: ["37:47", "43:20", "46:32"]
+    relations:
+      - target: Monte Carlo Step Annotation
+        type: uses
+        note: Automatic step labels from rollouts
+      - target: PPO
+        type: uses
+        note: RL against the PRM improves the generator
+      - target: Process Reward Model
+        type: composes
+        note: Trains a PRM from automatic labels
+
+  - name: Monte Carlo Step Annotation
+    aliases: [Hard and Soft Step Estimates, Rollout-Based Step Labeling]
+    definition: >-
+      Labels a reasoning step by sampling N continuations from it and checking
+      the final answers. The hard estimate marks the step correct if any
+      continuation succeeds, and the soft estimate uses the fraction that
+      succeed. It gives no signal on hard problems and can mislabel wrong steps
+      in lucky trajectories.
+    tags: [process-supervision, annotation]
+    timestamps: ["39:11", "39:35", "40:38"]
+    relations:
+      - target: Math-Shepherd
+        type: component_of
+        note: The labeling mechanism of Math-Shepherd
+      - target: Process Reward Model
+        type: enables
+        note: Replaces human step annotation
+
+  - name: Self-Consistency
+    aliases: [Majority Voting]
+    definition: >-
+      Sample N solutions and return the final answer that appears most often,
+      with no reward model and no check of the reasoning. It is the standard
+      baseline against which verifiers are compared. It saturates after tens to
+      about 100 samples.
+    tags: [test-time-scaling, baseline]
+    timestamps: ["15:03", "33:38", "44:47"]
+    relations:
+      - target: Generation-Verification Gap
+        type: example_of
+        note: Voting fails to select correct answers at high N
+      - target: Process Reward Model
+        type: contrasts_with
+        note: PRM outperforms voting as N grows
+
+  - name: Weaver
+    aliases: [Weaver Verifier Ensemble]
+    definition: >-
+      A Stanford method that shrinks the generation-verification gap by
+      combining many weak verifiers (reward models and LLM judges) with weak
+      supervision. It scores and normalizes outputs, filters poor verifiers,
+      estimates per-verifier accuracy from about 1% labeled data, then weights and
+      selects. It lifts an 8B generator to roughly 70B-class accuracy.
+    tags: [verification, ensembling, weak-supervision]
+    timestamps: ["51:40", "55:43", "01:02:35"]
+    relations:
+      - target: Weak Supervision
+        type: uses
+        note: Estimates verifier accuracies without many labels
+      - target: LLM-as-Judge
+        type: uses
+        note: Judges are part of the verifier pool
+      - target: Distilled Verifier
+        type: enables
+        note: Distilled into a small model for cheap inference
+      - target: Generation-Verification Gap
+        type: related_to
+        note: Aims to shrink this gap
+
+  - name: Weak Supervision
+    aliases: [Weak-to-Strong Supervision]
+    definition: >-
+      Combining several noisy, imperfect signals into a stronger one by
+      estimating each source's accuracy from little labeled data. Weaver adopts
+      this from Snorkel and assumes sources capture independent aspects of
+      correctness. Agreement among all sources carries no new information.
+    tags: [weak-supervision, ensembling]
+    timestamps: ["56:37", "56:59", "58:16"]
+    relations:
+      - target: Weaver
+        type: component_of
+        note: The aggregation core of Weaver
+
+  - name: LLM-as-Judge
+    aliases: [LLM Judge]
+    definition: >-
+      Using a language model to decide whether an answer is correct, either by
+      a plain prompt or with tools and rubrics, to produce a verification score.
+      In Weaver, judges form one class of weak verifiers alongside PRMs and ORMs.
+      Prompted multi-agent verification alone did no better than, or worse than,
+      majority voting.
+    tags: [verification, evaluation]
+    timestamps: ["53:19", "53:25", "01:01:41"]
+    relations:
+      - target: Verifier
+        type: example_of
+        note: A prompt-based verifier
+      - target: Weaver
+        type: component_of
+        note: Included in the ensemble pool
+
+  - name: Distilled Verifier
+    aliases: [Distilled Weaver]
+    definition: >-
+      A small model, around 400M parameters, trained to reproduce the scores of
+      a large verifier ensemble such as Weaver. It keeps about 97% of the
+      accuracy while using over 99% less test-time compute, avoiding running many
+      judges and reward models for every sample. Checkpoints are open source.
+    tags: [distillation, efficiency, verification]
+    timestamps: ["01:04:47", "01:05:15", "01:05:52"]
+    relations:
+      - target: Weaver
+        type: uses
+        note: Student of the Weaver ensemble
+      - target: Distillation
+        type: example_of
+        note: Distillation applied to a verifier ensemble
+
+  - name: Pass@k
+    aliases: [pass@k, Pass At K Oracle]
+    definition: >-
+      The fraction of problems solved by at least one of k samples. In this
+      lecture it serves as the oracle-selector upper bound against which
+      verifier-based selection (supervised, unsupervised, naive ensemble) is
+      compared.
+    tags: [evaluation, test-time-scaling]
+    timestamps: ["15:41", "01:00:41"]
+    relations:
+      - target: Generation-Verification Gap
+        type: related_to
+        note: The gap between this upper bound and actual selection accuracy

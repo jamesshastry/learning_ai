@@ -1,0 +1,632 @@
+[00:00] Okay, let's get started. As a recap of some of the stuff that we've talked about so far,
+[00:11] we formulated this reinforcement learning problem where we have states and actions.
+[00:16] We have some kind of trajectories that we might be collecting, which are sequences of states and
+[00:21] actions. We have a reward function, which tells us how good is a particular state and action,
+[00:28] and also a policy, which is usually what we're trying to learn. And this is representing the
+[00:35] behavior that we're trying to learn. And then the goal of reinforcement learning, which we talked
+[00:40] about in the first lecture, is to try to maximize the expected sum of rewards. So we want to
+[00:47] produce behavior that leads to positive outcomes. And we can actually mathematically write this
+[00:57] done as an expectation over the probability distribution over trajectories, where this
+[01:02] probability distribution is a function of the policy, which is acting in the world, the
+[01:08] environment dynamics, which might be stochastic, and of course, the reward function.
+[01:17] Last week on Friday, we started talking about one way to do this, which is if you have expert
+[01:21] demonstrations, you can try to imitate the expert by trying to maximize the likelihood of the
+[01:29] actions that the demonstrator did. So trying to actually produce a policy that leads to actions
+[01:35] that the expert would have taken. This is a very simple and scalable approach, but it cannot
+[01:40] outperform the demonstrator and doesn't allow improvement through trial and error.
+[01:44] We also introduced the notion of an offline algorithm that only uses an existing dataset
+[01:52] and no new data from a learned policy, and an online algorithm that uses new data from
+[01:57] the learned policy.
+[01:59] And today we'll be talking about ways in which we can use reinforcement learning to outperform
+[02:04] the demonstrator to improve from practice, and specifically we'll be starting to talk
+[02:08] about online reinforcement learning algorithms.
+[02:11] Particularly our first online RL algorithm will be policy gradients.
+[02:16] We'll talk about a couple different variants of policy gradients and introduce both the
+[02:22] mathematical derivation for it as well as some of the intuition behind it.
+[02:26] And policy gradients are the basis for some popular reinforcement learning algorithms,
+[02:31] including ones that are used to train legged robots, algorithms that are used to train
+[02:36] language models, and are also kind of part of the default project.
+[02:41] We won't get the complete algorithm that was used to train these today, but we'll get most
+[02:47] of, or like halfway there basically.
+[02:49] And by Friday, we'll have most of the algorithm for it.
+[02:53] Yeah, and then the key goals will be to try to get the intuition behind policy gradients,
+[02:57] how to implement them, and when to use them.
+[03:02] Okay, so the outline of an online reinforcement learning algorithm is going to look something
+[03:10] like this.
+[03:11] to initialize our policy in some way. When you train a neural network, you need to initialize
+[03:17] its weights. We could initialize the weights of our policy randomly. We could also initialize it
+[03:22] with imitation learning. We could also use heuristics. It depends on the problem setting.
+[03:29] And after we've initialized our policy, we'll run our policy to collect some data. So actually
+[03:35] try out different things in the world. Then we'll use that batch of data to improve the policy.
+[03:41] And then we will repeat that process. We'll then collect new data with our updated policy and update our policy again using that latest batch of data.
+[03:51] So we're going to attempt the task and try to get better. So what this might look like is the first iteration.
+[03:56] We kind of attempt whatever, some kind of simple 2D navigation task. The reward for some of them is bad. The reward for other trajectories is like okay.
+[04:07] And then after more iterations of this, we might have a policy that's a bit better that is able to get higher reward, but isn't perfect.
+[04:15] So sometimes it gets higher reward, sometimes it still gets lower reward.
+[04:20] Then we'll use that to improve the policy again.
+[04:22] And after more iterations, hopefully we'll get a policy that is able to succeed.
+[04:30] So this is kind of this notion of online reinforcement learning, where we're collecting data online and improving using that data.
+[04:37] So we talked about this reinforcement learning objective and say you have some policy and
+[04:45] you want to actually understand how good that policy is.
+[04:49] To do that we can't just actually look at the weights of the neural network, we actually
+[04:51] have to run the policy to understand how good it is.
+[04:55] And so what we'll do is to estimate this expectation, which is a function of the policy, we can
+[05:03] actually just run the policy multiple times, observe the resulting reward, and then compute
+[05:10] the average over the observed reward. And that's an estimate of how good our policy is.
+[05:19] So we can then sum over the samples from our policy. Now, let's start to think about how
+[05:26] we actually like so we have this trial and error process, we collect some data and we
+[05:29] improve our policy. Collecting the data is straightforward. We talked about how to run
+[05:35] a policy to get a rollout in the environment. We can kind of sample an action, observe the
+[05:39] next state, then run that through our policy again to get a new action and repeat that
+[05:44] process. But how do we actually then improve our policy after we've collected that data?
+[05:51] So we have our objective, and this can be written down as we have some policy pi theta,
+[05:58] And our goal is to maximize the expected rewards when we sample from that policy.
+[06:06] So we can consider the trajectories that are sampled from the policy as being drawn by
+[06:12] some distribution that I'll write as p theta of tau.
+[06:17] Theta because the distribution of our trajectories is a function of the policy that you're using.
+[06:24] And our goal is to maximize the sum of rewards.
+[06:28] I'm going to use shorthand here.
+[06:30] I'm going to use shorthand for R of the trajectory, where this just means R, like the sum of the
+[06:39] rewards along that trajectory.
+[06:43] So our goal is to maximize the rewards.
+[06:47] We're going to maximize this with respect to our policy parameters, theta.
+[06:53] Now how do we actually optimize this?
+[06:57] So if we want to use gradient descent, because we typically train neural networks with gradient
+[07:00] descent, we need to figure out the gradient of this objective with regard to theta.
+[07:07] And we'll refer to this term right here as j theta to be able to write it.
+[07:17] This is the objective that we're trying to maximize.
+[07:21] a little bit challenging to try to get a gradient of this thing directly because the relationship
+[07:28] that this has on theta is through the trajectories that we sampled. So we can't just like differentiate
+[07:34] through this sampling process and that sampling process also depends on the dynamics of the world
+[07:40] which we also don't know. So if we're going to think about trying to get a gradient of
+[07:46] of j theta it's helpful to write down this expectation as an integral so this expectation
+[08:02] can be written as an integral of p theta of tau times r of tau d tau so this is just from the
+[08:15] definition of an expectation. Now because an integral is a summation and that's kind of
+[08:24] a linear operation we can bring the gradient inside the integral and so in particular what
+[08:32] that looks like is the integral of the gradient of p theta of tau r of tau.
+[08:47] Now this doesn't really help us directly in any way because we don't want to have to evaluate
+[08:52] this integral in order to take a gradient and at this point there is kind of a trick,
+[08:57] a convenient trick that we can use to try to put this into a form that's more useful.
+[09:07] And in particular, the trick is that, and we'll write it over here,
+[09:14] is that if you think about
+[09:16] about p theta of tau times the gradient of p theta of tau, actually, sorry, times the
+[09:33] gradient of the log. Does anyone remember what the gradient of a log is, or the derivative
+[09:45] of log? 1 over, right? So then what this is equal to is this is equal to p theta of tau
+[09:58] times 1 over.
+[10:00] p theta of tau and then we need to use the chain rule to apply the gradient to this
+[10:06] and so with the chain rule we'll get the gradient of p theta of tau
+[10:12] and these two will then cancel out and this is equal to the gradient of p theta of tau
+[10:21] and the reason why this is a convenient equality between gradient of p theta and this is we could
+[10:28] actually then replace the gradient of p theta down here with this first thing
+[10:34] right here. If we replace this gradient of p theta of tau right here, we replace
+[10:42] this, we now get an integral of p theta of tau times grad log p theta of tau times
+[10:57] times R of tau P tau. Now this is something that's useful because we can now represent
+[11:06] this as an expectation, this first term right here. And so this is equal to an expectation
+[11:14] of tau sampled from p theta of tau of grad log p theta of tau times r of tau.
+[11:30] So what we did there is we used this log trick to then get the p theta out here and then
+[11:37] get an expectation and we're starting to get to something that's actually more like what
+[11:42] we can evaluate.
+[11:43] And in particular, this expectation is something that we can estimate with samples.
+[11:47] And now theta is actually appearing on the inside here.
+[11:51] And that means that this kind of, this is actually getting closer to something that we can evaluate.
+[11:57] We still have this term right here, which doesn't look like pi of A given F.
+[12:03] So this is not, we need to kind of work on this term.
+[12:05] But we're starting to get towards something that we can evaluate.
+[12:08] Yeah, so the question is how is this more useful than the first term?
+[12:12] because we still have the sampling and we need to, the issue with the first case was
+[12:17] that we can't differentiate through the sampling. Now the thing that's different here is that
+[12:22] theta actually appears inside the expectation. Now we're not going to be able to differentiate
+[12:26] through the sampling still, but the thing that's useful here is that we will actually
+[12:33] be able to differentiate with respect to theta and we're still not going to differentiate
+[12:38] this part but we'll be able to get an estimate that's still useful and we could potentially
+[12:43] draw many many samples and then measure this quantity to get actually a pretty accurate
+[12:48] representation of the gradient in a way that actually depends on theta.
+[12:57] Okay let's talk a little bit about this term right here.
+[13:03] So and actually maybe in case it's useful in terms of where we're at right so far we can
+[13:08] show that on the slides as well so we looked at this j of theta wrote it down as an integral
+[13:16] we found this convenient identity over here where p grad log p is equal to grad p and then we can
+[13:24] use that to derive this second equation right here and now we're right here so for this part
+[13:34] for grad log P this is something that we can write out and if we use if we remember that
+[13:42] P theta of tau equals P of s1 times pi of at given st and P of st plus 1 given st at and then
+[13:59] with a product over t, then when we take the log of this as is over there, the log of p theta of tau
+[14:14] is equal to the log of P of S1 plus the sum over T of the log of pi plus the log of the dynamics.
+[14:37] And then once we actually take the gradient of log p tau, then the gradient of this with
+[14:51] respect to theta, theta doesn't affect the initial state distribution, it also doesn't
+[14:55] affect the dynamics in any way.
+[14:57] And so the gradient of log P theta of tau is equal to just the gradient of this term
+[15:08] right here.
+[15:09] So the gradient of log pi theta of A given S. And so this is really useful because this
+[15:25] means that we could actually plug in this over there and this is actually something that we can
+[15:32] evaluate. We can evaluate the gradient of or the log with the gradient of log pi.
+[15:40] Then this is just taking a backward path through the log of the output of our neural network.
+[15:46] And so then we actually get a gradient that we can evaluate.
+[15:55] So the gradient that we get when we plug things in, the gradient of j theta, when we plug
+[16:12] this in is we have an expectation over trajectory sampled from our policy and inside that expectation
+[16:24] we will have we can bring the gradient inside that summation and so we'll have a sum over time
+[16:31] steps of grad log pi of a t given st right here and then we still have our r of t right here
+[16:45] so we can write that as r of tau we could also write it as a summation of r of st comma at
+[16:55] So this is what's called the policy gradient, or the vanilla policy gradient.
+[17:03] And this is a lot nicer than the version up there, because we can sample trajectories from
+[17:11] our policy, compute their reward, also compute the gradient of each of log of pi for each of the
+[17:20] actions and then sum those together, multiply, and we can get a gradient that we can apply
+[17:28] to the weights of our neural network that's actually leading to higher reward.
+[17:36] So again on the slides we wrote down what the probability of a trajectory is. If you take the
+[17:44] log of that you get a summation instead of a product and a log of each of the individual terms
+[17:53] then if we plug that into our gradient and we take the when we take the gradient of log p tau
+[18:03] then the first term and the last term go away because they don't depend on theta
+[18:08] and then we get this final term when we plug it in.
+[18:17] So this is the gradient.
+[18:19] When we do run policy gradient, we'll collect data
+[18:21] and then we'll evaluate this equation
+[18:24] and then we'll use that to represent the gradient
+[18:28] of the weight of the policy
+[18:29] and then run gradient descent,
+[18:32] apply that to our policy
+[18:33] and then repeat the process.
+[18:38] So, yeah, we also talked about this verbally, but in order to estimate this gradient here,
+[18:45] we'll run the policy to collect some data, we'll then improve the policy using that data.
+[18:50] In particular, you can think of this, the first summation as collecting n samples for
+[18:58] that expectation, and ideally n is larger because the higher n is, the better an estimate
+[19:03] you're going to get of the expectation of the integral.
+[19:08] And then once we evaluate this gradient that we're estimating with samples, we'll then
+[19:12] take a gradient step on our policy parameters.
+[19:18] And so the full algorithm looks something like sampling trajectories from our policy,
+[19:24] evaluating an estimate of the gradient, using those samples, and then applying that to the
+[19:31] weights and then repeating this process to collect a new batch of data, recomputing the
+[19:36] gradient and improving the policy. So the question is what does it look like to use
+[19:42] the data to estimate this kind of gradient term, right, like this first term or the second term?
+[19:48] Cool? The first term. Yeah, so when we're using the data to compute this first term,
+[19:56] what we're doing is we're getting a bunch of states and actions, a bunch of trajectories.
+[20:00] We're getting n trajectories that each, in this case, have length t time steps.
+[20:04] And we'll be taking the states and actions in those trajectories,
+[20:08] passing the state through the policy as a forward pass to get the probability over actions.
+[20:14] We'll then evaluate the action in the data, the probability of that action in the data
+[20:20] under the distribution that the policy output.
+[20:23] So if it's like a categorical distribution, we'll then get the probability.
+[20:27] we'll take the log of that probability and then we take the gradient right here which will just
+[20:32] be a forward pass through sorry a backward pass through the network um after taking the log of
+[20:38] the policy output for that action um so this is called the reinforce algorithm or the vanilla
+[20:44] policy gradient algorithm yeah so this came out this is just r of tau um so i'm using r of tau
+[20:50] as shorthand for this uh just because i didn't want to write this summation uh five times uh
+[20:56] But yeah, this is exactly R of tau.
+[21:00] Yeah, exactly.
+[21:01] So this is an estimate because we're only going to be taking n samples to estimate this expectation.
+[21:05] If you took infinite, then this would be exact.
+[21:11] Of course, taking infinite samples is not possible.
+[21:14] Yeah, so the gradient right here, this is going to depend on the architecture.
+[21:18] The question was, do we compute this by hand?
+[21:21] You can use automatic differentiation.
+[21:23] So like whatever library PyTorch or whatever that can compute that for you.
+[21:27] So you don't have to write it up.
+[21:30] Great. So let's talk about some of the intuition behind this.
+[21:32] So there's the math.
+[21:34] But what does this gradient actually mean?
+[21:37] So if you look at this, this maybe let's start by looking at the first term.
+[21:42] The first term, if we kind of think back to imitation learning,
+[21:48] this first term is actually the same as the gradient of the imitation learning objective.
+[21:52] So in imitation learning, we were trying to mimic actions from some demonstration data set by maximizing the log probability or minimizing the negative log probability.
+[22:03] And if you take the gradient of that, it's similarly going to be the gradient of the log probability.
+[22:11] You can think about this first term as saying I'm going to basically try to increase the likelihood of the actions in the online data.
+[22:19] But then for the second term, it's weighting that by the reward of that trajectory, like
+[22:27] how good was that trajectory.
+[22:28] And so you can kind of think about this as the imitation gradient, but weighted by the
+[22:34] sum of rewards seen in the data.
+[22:38] And so essentially, you're going to increase the likelihood of actions that had high reward
+[22:43] and decrease the likelihood of actions that were taken in negative reward trajectories.
+[22:49] And so you're actually going to be imitating your own data, the data that was collected by the policy.
+[22:56] But depending on whether it's high reward or low reward, you might actually have a negative gradient.
+[23:05] If it's negative reward, it's actually going to push you away from the bad stuff and push you towards the good stuff.
+[23:11] Yes. Yeah. So this is inside the first summation.
+[23:14] You can see the i comes up right here.
+[23:15] So we're subbing a bunch of directories and then yeah this is all within the summation over n.
+[23:20] So the question is, is the difference between this and imitation learning where imitation learning you're either right or wrong or here you're this amount of right or this amount of wrong.
+[23:28] So you can apply this, well in principle you can apply this in scenarios where the reward is very sparse.
+[23:37] And so you can actually apply it in scenarios where the reward is just like 1 if you succeeded and 0 otherwise.
+[23:42] wise. Now this algorithm may not do very well in those scenarios and we'll talk about that.
+[23:47] One of the key differences with imitation learning is that you're actually doing this
+[23:51] on your own rollouts because the policy is collecting its own data and then applying
+[23:56] this objective to its own data. And so that's one of the differences and then second is we're
+[24:01] actually using this reward whereas in imitation learning you're just blindly imitating all the
+[24:06] data without any notion of how good the data is and it kind of assumes that it's good data.
+[24:11] yeah how do you sample the first state um of the trajectory the um this is something that's
+[24:17] typically defined by the problem setting so in some problem settings i'm like if you're if it's
+[24:23] like you're trying to train um an agent to play like pinball or something then the initial state
+[24:28] will just be given by the pinball machine um the in other cases um in like language modeling uh the
+[24:36] The initial state or observation might be the first question that the user asks.
+[24:41] So it's kind of usually thought of as a property of the environment.
+[24:45] Yeah, so the question is, can you use this to improve imitation learning by weighting the trajectories by reward?
+[24:50] Yeah, you could definitely do that.
+[24:52] We will also talk about some of the good things and bad things about this objective in the coming slides.
+[24:59] Yeah, so the question was, in practice, does it make sense to start with imitation learning, run that for a number of iterations and then switch to this?
+[25:06] that can definitely make sense. If you start completely from a randomly initialized policy,
+[25:10] it will do random stuff. And if you have a very dense reward signal, that can be okay.
+[25:15] But in other scenarios, if you have access to demonstrations, then initializing it with
+[25:20] demonstrations can also be a very good fit. And then it will allow you to improve on top of
+[25:27] your initial policy. So the question is, if you don't have a good conception of what's good and
+[25:33] bad like what like what the reward function should be uh can you use imitation learning just to kind
+[25:37] of get an initial sense for that um we'll talk about reward learning in a few lectures um and
+[25:43] how you can potentially use expert data for that um in practice uh it's challenging yeah um so we
+[25:52] talked about how this kind of is intuitively increasing likelihood on high reward trajectories
+[25:57] and decreasing likelihood on negative reward trajectories. If we actually look at this visually,
+[26:03] say that we took a few trajectories, one of them had good reward, one of them had bad reward,
+[26:08] and this red is kind of showing our initial distribution over trajectories. What this
+[26:13] gradient is going to do is it's going to increase the likelihood on the green part, so you'll get
+[26:17] something that looks like this, and then it'll decrease the likelihood on the red part, so you'll
+[26:21] get something that looks like this. And it'll encourage the policy to take actions that are
+[26:26] more like the high reward trajectory. In even more brief terms, you can think of this as
+[26:35] trying to do more of the good stuff and less of the bad stuff that you observed.
+[26:41] Okay, and then you can also think about this as kind of a formalization of trial and error,
+[26:46] where you're actually going to try to do different things, and if you see good stuff happening,
+[26:52] then you'll try to do more of that and if you make a mistake then you'll try to stop doing that.
+[26:58] Cool, so now I have a question for you. So let's look at an example. Say that we're trying to have
+[27:05] a humanoid learn how to walk in simulation and we'll define the reward function to be the forward
+[27:10] velocity of the robot. This means that the reward function will be positive if it's moving forward.
+[27:15] It may also be negative if the robot is moving backwards. It might be zero if the robot is not
+[27:20] moving. First we'll sample from our policy. Say we have a policy that's not very good at the beginning,
+[27:28] so in the first trajectory maybe it falls backwards, in the second trajectory maybe it falls
+[27:33] forwards, which will actually technically give it positive reward, so the sum of rewards will be
+[27:38] positive. Maybe in another trajectory it manages to stand still, so the rewards would be zero for that.
+[27:45] In another trajectory, maybe it takes one small step forward and then falls backwards.
+[27:51] And so the initial reward at the beginning of the trajectory would actually be getting
+[27:56] positive rewards and then later on it would be getting negative rewards and the sum of
+[27:59] rewards would be negative.
+[28:02] And then maybe the last trajectory is it takes one large step backwards and then the small
+[28:06] step forwards.
+[28:07] And in this case, it would have kind of negative rewards and then some positive rewards, but
+[28:12] the sum of rewards would still be negative.
+[28:15] Now my question for you is what will the gradient that we defined here, what will it encourage the policy to do if this is your data set, if these are the five trajectories that you sampled.
+[28:31] sampled. This is going to be one of our simpler examples and then we'll move to more complex
+[28:36] examples in a couple more slides. So I'd encourage you to pair up for a minute, discuss it briefly,
+[28:42] and then we'll come back and share in like one or two minutes. Okay, let's come back.
+[28:49] If you want to share your answer, can you raise your hand? Okay, so the gradient will encourage
+[28:56] it to fall forwards and potentially stand still. So cool, that's mostly correct. So if we think
+[29:04] through each of these trajectories, the first one, the reward will be negative here. It'll also be
+[29:10] negative. That's kind of sum of rewards over the entire trajectory will be negative for one, four,
+[29:14] and five. It should be about zero for three, and for two it should be the sum should be positive.
+[29:21] And so what this means is it will you'll get negative gradients for any actions that were
+[29:26] taken in one, four, and five, you'll get positive gradients for all the actions taken in two,
+[29:30] and you'll get roughly zero gradients for all the actions that are taken in trajectory three.
+[29:37] And so this means that it will encourage it to fall forwards, and it'll encourage it to
+[29:42] not do the things that were in one, four, and five. So it will discourage it from taking steps
+[29:47] backwards or forwards, and will also discourage it from falling backwards. Cool. So yeah, so we
+[29:53] encourage the policy to fall forwards and not take steps. This is distressing because we don't want our
+[30:00] policy to fall forward, we want to take steps. And so this is a kind of example of how the
+[30:05] gradient that we're getting is noisy, high variance. It means that depending on what these
+[30:11] trajectories are, the gradient might vary drastically. So if you do actually have some
+[30:16] trajectories that are walking forwards, you might actually get a very different gradient estimate
+[30:20] from this set of trajectories. And so that's kind of the definition of having noise or having high
+[30:25] variance. Yeah so the question is why are we getting multiple trajectories from the same policy,
+[30:30] like why not just get one? There's two reasons for this, one is that the policy is not deterministic
+[30:36] and so if we want to explore different strategies we will get kind of different samples of different
+[30:40] strategies because it's not deterministic. And the second reason is also the environment might
+[30:44] be stochastic and so even if you have a deterministic policy you might see different
+[30:48] outcomes and that will this will help you learn about those different outcomes. There's one thing
+[30:54] that we can do about this that we can like already kind of directly improve the gradient in a fairly
+[30:59] simple way and in particular one observation that we might make is that if you're in the middle of
+[31:06] a trajectory and you take an action that action has no influence on previous states and right now
+[31:15] the gradient that is using the rewards at all states in the trajectory to update in the gradient
+[31:21] update and it's even telling us to take actions later in the trajectory if your reward before
+[31:28] earlier in the trajectory was good or bad and so one of the things that we can do is if we
+[31:33] one of our trajectories was to take a large step backwards and then a small step forwards
+[31:38] and we should actually be able to learn from this trajectory that taking a small step forward is
+[31:42] it's good. And the way that we can do that is instead of having this be a sum from t equals 1
+[31:54] to t, what we can instead do is we can actually have this summation start at t. And so we can
+[32:04] have this essentially be, let's use a different letter, so we'll have T' that is starting
+[32:16] at T and going to capital T, and now this is reward of S T' A T'. And by having it only
+[32:27] affect, by having it only look at future rewards, this means that we're now kind of incorporating
+[32:32] the fact that current actions can only affect the future and not affect the past. Oh yes,
+[32:39] sorry, one other thing that you have to do here, yes, good point, is to actually move
+[32:44] this summation inside this summation here. Yeah, why can we do this? So the reason is
+[32:51] that we know that our action at a, at, let's say our action at time equals 100, so let's
+[33:00] say like if t equals 100, so we're looking at like a 100. We know that this 100 is only going
+[33:12] to influence rewards in the future and this isn't going to have any impact on states in the past. So
+[33:19] like this is going to be completely independent of like st 50 or sorry s 50. So this doesn't affect
+[33:28] like s 50 or s 51 or s 99 and this means that the yeah because of that independence we can
+[33:39] then drop the rewards um we can kind of drop that from the equation and uh
+[33:48] yeah and only look at um when when can like when looking at like increasing the likelihood
+[33:52] of an action at time t only use the the future rewards in that influence it's a little bit hard
+[34:00] to write out like mathematically why you can do that um i can maybe think about whether there's
+[34:06] like a nice mathematical expression for that but it's really just about kind of causality in the
+[34:12] world and so basically policy behavior at time t is not going to influence for words at earlier
+[34:18] time step. Cool. I think that this equation, okay, I don't have the typo in this equation. So yeah,
+[34:26] we're bringing this summation inside the other one. And it's only going to be a factor of the
+[34:33] future time steps. And this means that for this example right here, we will be kind of decreasing
+[34:40] the likelihood of actions at the beginning of the trajectory. And then the future summations
+[34:44] will become positive because you took a step forward and then you'll actually start to be
+[34:51] increasing the likelihood of taking a small step forwards. Yeah so a very good point is it still
+[34:57] doesn't help you if you take a step forward and then you take a step backwards and the reason why
+[35:02] it doesn't the reason why that's actually a little bit difficult to handle is that it's possible that
+[35:07] the step forwards actually cause you to fall backwards or cause you to take a step backwards
+[35:12] you don't really know. A big part of reinforcement learning is thinking about
+[35:18] what influence does actions have on the future and you need to learn that from experience.
+[35:25] If you take a step forward, it means it could, from the algorithm's point of view, actually have
+[35:30] caused something bad to happen in the future and so we can't drop those rewards.
+[35:37] So the question was, if you say that you had a lot of really bad stuff at the beginning
+[35:44] and then you took a good action later on in the directory, would you have enough time
+[35:47] to accumulate that?
+[35:49] Now, so in your particular example, you started getting kind of capital T was equal to 10.
+[35:55] And you started seeing, you did something really good at time step six.
+[35:59] Now at time step 6 what this will look like is you'll have grad log A6 given S6 and then
+[36:10] you'll have a summation from T prime equals 6 to 10 of RST prime AT prime.
+[36:20] And so if you did get a high reward from that action immediately or in the next four time
+[36:25] steps then you would actually increase the likelihood on that action. Now it's really
+[36:30] going to depend a lot on the reward function. So you're saying that for short horizon for kind of
+[36:35] fixed horizon problems you're actually going to be giving it a the gradient will be different
+[36:41] if you're summing over 10 rewards versus over four rewards. So one of the things that's important if
+[36:46] you have a fixed time horizon t is for this to be a proper state and actually truly Markovian
+[36:55] you need it to contain information about the future dynamics.
+[37:02] And if it's fixed at 10 and the policy doesn't know if the horizon is about to finish,
+[37:11] then it's actually not a truly Markovian state.
+[37:13] You need to actually give it information about how many time steps it has left to succeed,
+[37:17] and then you can incorporate that into the state.
+[37:19] And so you would actually have different states in those different circumstances.
+[37:22] Okay, so now another example for you, and this actually comes back to the question that came up earlier, although it's actually slightly different.
+[37:33] So say that the robot, we now have a version that is only depending on future rewards.
+[37:40] We have the same version of the problem, but now our policy is a little bit better.
+[37:44] One of the trajectories falls forward, one of the trajectories kind of slowly stumbles forward, one of the trajectories steadily walks forward, and one of the trajectories runs forward.
+[37:52] forward. My question for you is what will the gradient encourage the policy to do in
+[38:00] this case? And we can use this version, the kind of updated version. Yeah, and so I'll
+[38:10] encourage you to pair up again and discuss this and then we'll come back in like two
+[38:14] minutes.
+[38:16] Okay, let's come back.
+[38:23] Please raise your hand if you want to share your answer.
+[38:27] Okay, yeah, so the first answer was that like it's going to get highest reward for the stuff
+[38:33] that is moving forward at higher velocity, so it's going to encourage it to do that,
+[38:37] the highest velocity stuff the most.
+[38:39] And you were saying that even if it makes any sort of forward progress, it'll still
+[38:42] encourage it to do that.
+[38:44] Yeah, so another hypothesis was that if we kind of go back to the previous example, it
+[38:48] might encourage it to fall forward and then get back up again and then fall forward and
+[38:51] get back up again, especially if it's like easy to fall forward.
+[38:55] Now getting up again is actually a little bit more challenging, so that might also be
+[38:58] a little tricky.
+[38:59] So the thoughts there was that the fourth one, if the reward is, it might dominate if
+[39:05] that one has a much higher reward than the others.
+[39:08] If they're more kind of even in terms of velocity and it's just like move forward, then it won't
+[39:12] necessarily dominate and you'll do all four. Yeah, so all of the rewards in these cases will all be
+[39:18] positive. And so even so the kind of I think what a lot of people are getting out is that the kind
+[39:23] of reward of this last one will be the highest. And so it will be encouraged to do this. But
+[39:28] because all of these also like one, two and three also have positive rewards, the policy is actually
+[39:33] also still going to be encouraged to do those things. So because basically the witness term is
+[39:39] non-negative, when it's positive, you're still going to be increasing the likelihood on the
+[39:45] actions in these trajectories. Now, it won't do it as frequently as running forward, but it will
+[39:51] still be encouraged to do that. And that might be a little bit concerning because
+[39:56] some of the time it will actually be encouraging it to stumble forward.
+[40:00] we would actually in this case want a policy that can actually have the policy run as fast as possible.
+[40:07] Yeah, so the question was, is this because of local minimum?
+[40:10] Like it seems like with this reward function, like it really the best outcome is to run forward.
+[40:15] And so like, why are we getting this kind of objective?
+[40:19] The reason for this is because the gradient is noisy.
+[40:23] It kind of comes down to variance.
+[40:25] And if you do have a policy that runs forward, it will encourage it to keep on running forward.
+[40:31] But when you have other data in there, that kind of that other data will influence it in some ways.
+[40:36] And so it won't necessarily converge to a local optimum because at this point it will encourage it to run forward more.
+[40:42] And then the next batch of data will run forward more and it will encourage it to run forward even more.
+[40:46] So eventually it will converge to the global optimum, but it will get there more slowly
+[40:53] because the gradient has a lot of variance depending on the samples that you select.
+[40:59] Will this encourage the robot to roll forward?
+[41:04] With this data, it will not encourage it to roll forward unless some weird combination
+[41:08] of gradients causes that.
+[41:11] But yeah, generally it will not.
+[41:13] If you had data of rolling forward, then it would encourage it to roll forward.
+[41:18] The question is, can the agent learn from a subset of trajectories instead of the whole
+[41:20] trajectory?
+[41:22] In this case, it will learn from all future steps in the trajectory.
+[41:25] So that is a subset, but it might not be.
+[41:28] And I guess in the next lecture, we'll talk about more sophisticated ways
+[41:34] to estimate this that are smarter, basically.
+[41:40] Cool. So the thing that we saw here is that things are sensitive to the scaling of the reward function.
+[41:44] And on the flip side, if everything was negative, like came up in the question before,
+[41:48] we would actually only be getting negative gradients
+[41:51] to our policy and no actual positive gradients.
+[41:53] And that's actually a big problem
+[41:55] with this kind of approach is that it's very,
+[41:58] it kind of depends on the scale of the reward.
+[42:02] And there's actually a very simple thing
+[42:03] that we can do to fix this.
+[42:06] And so in particular, what we can do is
+[42:09] when we are using this gradient of,
+[42:13] which is kind of the expectation of P of tau of,
+[42:20] I'll maybe do the kind of the first version
+[42:22] just to make it a bit shorter,
+[42:24] but we get the gradient of log P of tau times R of tau.
+[42:32] And what we can do is instead of having this be R of tau,
+[42:35] we can actually subtract a constant
+[42:39] where that constant could be equal to the average reward.
+[42:46] And if we subtract the average reward from this,
+[42:53] this means that things that are better than average will get a positive,
+[42:57] will get kind of, will increase the likelihood,
+[42:59] and things that are below average will actually lead us to decrease likelihood.
+[43:04] So this will be negative.
+[43:07] Now, you might be wondering, can we just add this B here? Did I just like make that up? Like, why can we do that? Why are we allowed to do that?
+[43:18] the we can see what the effect that this has on the gradient and what we can show is we can actually
+[43:30] show that if you subtract a constant in expectation this has zero effect on the gradient in a
+[43:38] particular, so this is the gradient of j. And if we look at what effect this has on the gradient and expectation, we can look at essentially the expectation of grad log p times times b.
+[44:03] and it's possible to show that this in expectation is actually equal to zero
+[44:12] and in particular if we write this out as the gradient of or sorry the integral right the
+[44:24] expectation is the integral of P of tau times grad log P of tau times V d tau.
+[44:38] The we can then use the same kind of use the same trick that we used before but in reverse.
+[44:44] This is equal to the integral of grad P theta of tau times B d tau.
+[45:01] I'm a little bit out of space, but the gradient can be moved to the outside of the integral
+[45:09] because of kind of this is a linear operation.
+[45:12] we can also move b outside the integral because it's a constant. And so this is equal to
+[45:21] the gradient b times the gradient of the integral of p theta of tau d tau.
+[45:39] Now this integral is just equal to 1, and the gradient of 1 is 0.
+[45:47] So this is 1, this is 0, and b times 0 is 0.
+[45:57] And so this means that in expectation, this is going to have 0 effect on the gradient.
+[46:05] And so just to maybe write that out a little bit more cleanly,
+[46:07] the expectation of the gradient of log p times v, so basically the effect that this baseline is
+[46:17] having on this gradient, we can write that as the integral, we can then use the log trick in reverse,
+[46:24] we can move b and the gradient outside of the integral,
+[46:28] this integral is equal to one, the gradient of one is zero, and then we get zero. So this means
+[46:36] we can add this baseline yeah so the reason why this constant term the question was like um this
+[46:41] constant term wouldn't be helpful if we could actually truly evaluate the expectation and yeah
+[46:46] that's correct so if we had this expectation and you could measure this exactly then we wouldn't
+[46:50] need this um the reason why this is helpful is because we have this expectation and um this
+[46:56] basically you can think of it as reducing it's a way to reduce the variance of your estimate of
+[47:01] of this expectation and it's an unbiased way to do that.
+[47:06] So in particular, as long as the baseline is a constant,
+[47:11] then it won't change the behavior
+[47:13] of the gradient and expectation.
+[47:14] This means that it's unbiased.
+[47:16] This is a term from statistics talking about
+[47:18] like effect on random variables.
+[47:21] And you can show that it reduces the variance
+[47:24] of your estimate of the gradient.
+[47:26] Yeah, so the question is, is B really a constant
+[47:28] and seems to depend on the trajectories?
+[47:29] We'll use the same value of B for an entire batch, for all of the examples.
+[47:38] And so we'll collect a batch of data, then we will compute B,
+[47:42] and we'll use B for all of the updates on that batch of data.
+[47:49] So how does it reduce the variance of the gradient?
+[47:52] You can write down, so this is the expectation of the gradient,
+[47:56] can write down the variance analytically and show that it reduces the variance.
+[48:03] I don't want to go through the math because we have some other stuff to get through,
+[48:07] but kind of intuitively you can think about it in terms of this example of
+[48:13] it will encourage it to do more of the good stuff, more of the above average stuff and less of the
+[48:18] below average stuff. I can also mention that average reward is actually not the optimal baseline.
+[48:25] you can actually derive the variance and then find like then take the derivative of the variance
+[48:33] side equal to zero to find the optimal baseline but average reward is pretty good the optimal
+[48:38] baseline is something like kind of it's very close to average reward but there's some additional
+[48:43] weighting terms um cool so we have one more episode of what does the gradient do uh and
+[48:53] we're going to look at a different example in this case the robot is folding a jacket
+[48:58] and the reward is one if it's neatly folded 0.5 if it's folded with some wrinkles and zero if it's
+[49:04] not folded we're going to again sample from our policy we have some samples of not touching the
+[49:11] jacket folding only the sleeves but not folding the full thing flattening the jacket but not
+[49:16] folding it and one trajectory where it does fold the jacket and my question is with the baseline
+[49:22] in here this time, what does the gradient look like? The rewards for one, two, and three will
+[49:30] be zero, and the reward for four will be positive. And so this means that because of our baseline,
+[49:36] the gradient for four will be positive and will encourage this behavior, and then we'll discourage
+[49:40] all the behavior for one, two, and three. Now, in some ways, this is good, because it means that we
+[49:45] are encouraging the good behavior. But there are also some things that are a little bit dissatisfying
+[49:50] about this. The first is that the gradient for one, two, and three is going to be identical
+[49:56] for all of them. There isn't any differentiation between
+[50:00] them and some of these are actually better than others and this is kind of in some ways a result
+[50:06] of the reward function that we're using which is more sparse than it could be and the other thing
+[50:11] is that we'll actually see some techniques in Friday's lecture that would actually be able to
+[50:17] leverage some of the good parts of these trajectories because there is a good thing about
+[50:20] folding the sleeves and it would be nice to be able to use that data to encourage the policy
+[50:25] and right now it will actually be discouraged and have negative gradients for this trajectory.
+[50:30] So in some ways this is good, so it will encourage folding, but the gradient is constant
+[50:35] for trajectories one, two, and three, and we will on Friday we'll see ways to make this a little
+[50:42] bit better. And kind of one of the takeaways here is that policy gradient is still noisy and
+[50:48] is still high variance, and it really is going to work best if you have dense rewards
+[50:53] rather than rewards that are sparse and it'll work best if you have large batches of data because if
+[50:57] you didn't actually sample this fourth trajectory and you only sampled failures uh then you would
+[51:03] have zero gradient and you wouldn't actually be able to improve um so the question was can we just
+[51:10] improve the reward function uh yes so if we had a more dense reward function um that would
+[51:17] would definitely help in these cases. There are actually scenarios still where we could do better.
+[51:26] So especially if you, for example, folded the sleeves, got positive reward for this, and then
+[51:30] dropped it on the ground or something after that, then that's still dissatisfying because we wouldn't
+[51:35] use the first part successfully. And we'll actually see how to get good gradient for that
+[51:40] first part on Friday. But yeah, if you had a more dense reward function for this particular
+[51:44] set of trajectories that would work a lot better. Oh, so the question here is when we do the baseline,
+[51:50] are we also using this trick to only use future rewards? You can combine them. You need to be a
+[51:57] little bit, you need to think a little bit potentially more carefully about what the
+[52:00] baseline will be because some of the rewards, you'll be summing over fewer things or more
+[52:07] things depending on where you are in the trajectory, but you can definitely combine them.
+[52:11] Yeah, so the question was, if we're using average reward as the baseline, do we need to keep updating the term? Do you need to use data from the policy?
+[52:19] So yes, you'll want to keep on updating it because as the policy gets better, what's above average and below average will change.
+[52:26] And you'll want to recompute it on your latest batch of data.
+[52:33] Cool. So one more thing on this version of the algorithm and then we'll move on to one last version.
+[52:40] In terms of how to implement it, we kind of derived a gradient like this.
+[52:46] And to actually implement this in practice, you could in principle actually just run a backward pass for all of these different terms.
+[52:55] But if you computed all these individually, then you'd have to do n times t backward passes, and this would be rather inefficient.
+[53:03] And it'd be nice if we could just actually do automatic differentiation on the full objective and only do one forward pass and one backward pass.
+[53:13] And we can do that. So it's possible to implement essentially a surrogate objective whose gradient is the same as this objective.
+[53:23] I'm calling a surrogate because it's not the same as the very first objective of maximizing expected rewards.
+[53:29] But you can write down a surrogate objective for this particular example.
+[53:33] This is what the surrogate objective looks like.
+[53:35] Note that I actually do have a typo on these equations where this second sum should be
+[53:41] inside the first sum.
+[53:43] That's maybe a small note.
+[53:44] I'll see if I can fix that.
+[53:46] But yeah, you can implement a surrogate objective and then use backprop and autodiff software
+[53:52] to just do one backward pass.
+[53:58] And what this actually looks like in practice is this would actually look like a cross entropy
+[54:01] loss for a discrete action policy or something like squared error for a Gaussian policy.
+[54:06] You could also use more sophisticated policies like diffusion or something like that as well.
+[54:12] Okay, so summary so far, we showed how to estimate the gradient of the RL objective
+[54:19] using this log gradient trick.
+[54:21] This corresponds to weighing the policy likelihood by future rewards.
+[54:26] found that subtracting a baseline like average reward will also further improve the gradient.
+[54:34] Even with these two things, the gradient is still noisy and so it's best with large batches and
+[54:39] dense rewards. This is also our first online reinforcement learning algorithm where we
+[54:43] iterate between collecting a batch of data with our policy and improve our policy and it kind of
+[54:49] formalizes this trial and error learning process. And the kind of intuition for everything we've
+[54:56] done so far is do more of the high reward stuff and less of the low reward stuff.
+[55:01] Okay, now the last thing we'll talk about today is what else is troublesome about policy gradients.
+[55:08] And one thing that we haven't really talked about that much is the details of the sampling process.
+[55:14] And this is what our gradient and our algorithm looks like. And note that in this gradient,
+[55:21] This assumes that we're sampling from pi theta and we change theta in step 3.
+[55:29] And this means that every single time we take a single gradient step,
+[55:36] we need to recollect data to estimate our gradient.
+[55:41] And this is kind of sad because usually we do like thousands and thousands
+[55:44] of gradient steps on neural networks.
+[55:46] And so yeah, that seems like a problem.
+[55:53] And what this is called is called on policy.
+[55:55] It means that the gradient that we are measuring is like requires data using our exact policy.
+[56:02] And we can think about this as an attribute of an online URL algorithm,
+[56:07] where on policy only uses data from the current policy,
+[56:10] and off policy means that you can reuse data from other past policies.
+[56:15] So can we derive an off-policy version of the policy gradient?
+[56:22] It's only going to be a little off-policy, and by that, I mean we're just going to try to be able to take more than one gradient step on a single batch of data.
+[56:29] To do this, we can use important sampling.
+[56:33] Important sampling is actually a really cool technique that's useful outside of reinforcement learning as well.
+[56:40] learning as well. And it's kind of thinking about this scenario where you want to estimate
+[56:46] a quantity and expectation without actually sampling from that distribution. So say you
+[56:53] have some expectation using samples from P of X and you want to estimate some function
+[57:04] f using those samples but say that you only have access to the ability to sample from q
+[57:11] so this is usually called like your proposal distribution that's able to kind of propose
+[57:18] samples to use this is like your old policy we have samples from our old policy but we want to
+[57:23] be able to estimate a function of samples of our new policy after we've taken a gradient step
+[57:29] So what you can do in this case, if you write down this expectation as an integral, it looks something like this.
+[57:39] And as long as Q of X has reasonable support, we can write this as, we can kind of add in this term that equals one into our equation.
+[57:58] And then we can now actually write this as an expectation with respect to q.
+[58:05] So this is equal to an expectation with respect to q of p of x divided by q of x times f of x.
+[58:25] So this means that we can actually estimate, we can get this expectation by sampling from Q and then weighting the quantity by P over Q.
+[58:38] So that's pretty cool.
+[58:39] And this means that we can use principal samples from our old policy Q, weight them by the probability of the sample under our new policy divided by the probability under the old policy times the quantity.
+[58:55] So we showed this for kind of this simple case of P of X and Q of X.
+[59:02] In terms of actually applying this to our policy,
+[59:08] we can take our expected rewards with regard to P of theta.
+[59:13] If we instead have some previous policy that we've collected samples from,
+[59:16] we can then measure our objective in terms of the samples from that policy
+[59:21] where we weight the reward by the new policy divided by the old policy probability.
+[59:27] Now note that this requires your proposal distribution to have non-zero support
+[59:34] in scenarios where your new policy has probability.
+[59:41] This is actually very important for it to work. If Q of x is zero, this is not poorly defined.
+[59:47] But that's really the only catch here.
+[59:49] In general, this important sampling technique is really going to work best when P and Q
+[59:54] or when your old policy and your new policy are very similar to each other.
+[01:00:00] Now there's some details, we've shown this in terms of P of tau, now how do we actually do this in terms of pi of A given S?
+[01:00:08] That actually gets a little bit trickier.
+[01:00:10] We can write down P of tau and this ratio as the product of these different probabilities.
+[01:00:19] And fortunately some of the probabilities cancel out.
+[01:00:23] But when we then try to put these probabilities into our update, we're going to get something like this, where we then have this product of these ratios, these probability ratios.
+[01:00:41] And now, unfortunately, this product can actually become very small or very large if the length of your trajectory is very large.
+[01:00:49] because you're going to be multiplying many, many numbers together.
+[01:00:53] Like if you have a hundred numbers that you're multiplying together,
+[01:00:55] if they're above one, that might start to get very large.
+[01:00:58] If they're below one, that might get to zero very quickly.
+[01:01:02] And so in practice, we often will consider the expectations
+[01:01:06] over time steps instead of trajectories.
+[01:01:09] And that also has a little bit of a hitch,
+[01:01:12] which is that this needs to be over state action pairs
+[01:01:15] rather than actions given states.
+[01:01:18] But we can often in practice, we can approximate this ratio as equal to one.
+[01:01:24] This is incorrect, but it's kind of the best that we can do.
+[01:01:27] And then we can get some final form where we get this ratio of new policy over old policy.
+[01:01:38] Cool.
+[01:01:40] The full algorithm looks the same, except now we can take multiple gradient steps on
+[01:01:43] the same batch.
+[01:01:45] is good and then we have this new form for our gradient.
+[01:01:51] Okay, we'll talk a little bit about some tricks.
+[01:01:57] We don't have time to cover KL constraints today, but to review things, we talked about
+[01:02:02] online a row, it's an on policy algorithm, we talked about baselines for reducing variance,
+[01:02:07] and we also just derived this off policy policy gradient, which uses importance sampling and
+[01:02:12] allows us to apply multiple gradient steps.
+[01:02:15] The intuition is to do more high reward stuff and less low reward stuff, and the gradient is still very noisy and best with large batches and dense rewards.
+[01:02:24] Cool.
+[01:02:25] And that's it for today.
+[01:02:26] Next time we'll talk about actor-critic methods, which we'll build closely on what we talked about today, including PPO.

@@ -1,0 +1,197 @@
+concepts:
+  - name: Retention, Mixing, and Capacity
+    aliases: []
+    definition: >-
+      The lecture's three-way view of a sequence layer through the generalized end-to-end Jacobian $M_{ts}=\partial y_t/\partial x_s$. Retention asks whether signal travels between positions, mixing asks whether the right items can be stored and retrieved and how inputs interact, and capacity asks how many items can be carried. Architectures trade these off.
+    tags: [sequence-models, signal-propagation]
+    timestamps: []
+    relations:
+      - target: Jacobian
+        type: uses
+        note: "Generalizes the depth end-to-end Jacobian to a causal block matrix"
+      - target: Associative Memory Capacity
+        type: related_to
+        note: "Quantifies the capacity axis"
+  - name: Recurrent Neural Network
+    aliases: [RNN]
+    definition: >-
+      A tied-weight recurrence $h_t=\tanh(W_xx_t+W_hh_{t-1})$ that looks like a very deep network across time with fresh inputs at each step. Its gradient across time is a product of per-step Jacobians, which is unstable, so RNNs were hard to train on long-context tasks.
+    tags: [rnn, sequence-models]
+    timestamps: []
+    relations:
+      - target: Exploding and Vanishing Gradient Problem
+        type: related_to
+        note: "Product of Jacobians across time diverges exponentially"
+      - target: LSTM
+        type: prerequisite_for
+        note: "Gated fix for the RNN's propagation problem"
+  - name: Exploding and Vanishing Gradient Problem
+    aliases: []
+    definition: >-
+      In an RNN the time Jacobian is bounded by $(\gamma\sigma_{\max}(W_h))^{t-k}$, so gradients diverge exponentially from unit singular value. As with depth there is only a narrow window of stability, made worse by tied weights.
+    tags: [rnn, stability]
+    timestamps: []
+    relations:
+      - target: Gradient Clipping
+        type: related_to
+        note: "Clipping controls only the exploding half"
+      - target: Recurrent Neural Network
+        type: part_of
+        note: "Failure mode of RNN training"
+  - name: Gradient Clipping
+    aliases: []
+    definition: >-
+      A standard RNN trick that rescales large gradients to partially control the exploding side. The gradients remain degenerate and can still vanish, so it does not solve long-range propagation.
+    tags: [rnn, stability]
+    timestamps: []
+    relations:
+      - target: Exploding and Vanishing Gradient Problem
+        type: related_to
+        note: "Addresses only the exploding half"
+  - name: LSTM
+    aliases: [Long Short-Term Memory]
+    definition: >-
+      Gated recurrence with a cell $c_t=f_t\odot c_{t-1}+i_t\odot g_t$ and output $h_t=o_t\odot\tanh(c_t)$. The cell is a constant error carousel, a residual connection in time that lets error flow back over 1,000+ steps. Sweeps found that only the forget gate and output tanh are essential.
+    tags: [lstm, sequence-models]
+    timestamps: []
+    relations:
+      - target: Residual Connection
+        type: example_of
+        note: "The time-axis analogue of a residual path"
+      - target: Forget Gate
+        type: uses
+        note: "Downscales the carried cell"
+      - target: Gated Recurrent Unit
+        type: contrasts_with
+        note: "Simplified merged-state variant"
+  - name: Forget Gate
+    aliases: []
+    definition: >-
+      A gate $f_t$ in $c_t=f_t\odot c_{t-1}+i_t\odot g_t$ that downscales the carried residual state (Gers et al. 2000). In time, dead units are dropped inputs, so being able to forget selectively matters more than in depth, where dead units only waste compute. A forget-bias of 1 makes an LSTM roughly match a GRU.
+    tags: [lstm, gating]
+    timestamps: []
+    relations:
+      - target: LSTM
+        type: component_of
+        note: "Essential piece found in ablation sweeps"
+  - name: Gated Recurrent Unit
+    aliases: [GRU]
+    definition: >-
+      A simplified LSTM that merges the forget and input gates and merges cell and output: $h_t=(1-z_t)\odot h_{t-1}+z_t\odot\tilde h_t$. One recurrent state suffices if the goal is to forget only when needed for new information. Large searches found GRU and LSTM about the best after tuning.
+    tags: [gru, sequence-models]
+    timestamps: []
+    relations:
+      - target: LSTM
+        type: contrasts_with
+        note: "Merges gates and states"
+  - name: Attention Sink
+    aliases: [attention sinks]
+    definition: >-
+      A pattern where most heads put heavy weight on a useless token such as the first token or [SEP], whose value is near zero. It arises because softmax rows must sum to one, so a head wanting a no-op must dump mass somewhere, and it comes with massive activations on that token. Evicting the sink's KV in sliding-window inference raised perplexity to 5,158.
+    tags: [attention, long-context]
+    timestamps: []
+    relations:
+      - target: Self-Attention
+        type: part_of
+        note: "Side effect of the sum-to-one softmax constraint"
+      - target: Sigmoid Attention
+        type: contrasts_with
+        note: "Removes the sink at equal loss"
+      - target: KV Cache
+        type: related_to
+        note: "Sink token must be kept in StreamingLLM eviction"
+  - name: Sigmoid Attention
+    aliases: []
+    definition: >-
+      Attention that replaces softmax with a sigmoid, optionally with no normalization so rows can sum to anything. Gu et al. 2025 report sink on token 1 falling from 18.2% to 0.4% at equal validation loss, and from 45.1% to 2.5% at 1B parameters. Related fixes include sink logits, a learnable sink token, and attention gating (Qwen3: 46.7% to 4.8%).
+    tags: [attention, gating]
+    timestamps: []
+    relations:
+      - target: Attention Sink
+        type: contrasts_with
+        note: "Eliminates the need for a dump token"
+  - name: Linear Attention
+    aliases: []
+    definition: >-
+      Attention with $\rho$ the identity, so $QK^\top V=Q(K^\top V)$ cuts cost from $n^2$ to linear in length. Its recurrent form $S_t=S_{t-1}+k_tv_t^\top$, $y_t=q_t^\top S_t$ gives parallel training and serial linear-time inference. A constant decay $\gamma$ gives RetNet.
+    tags: [linear-attention, sequence-models]
+    timestamps: []
+    relations:
+      - target: State-Space Models
+        type: related_to
+        note: "Duality between attention and recurrence"
+      - target: Gated DeltaNet
+        type: prerequisite_for
+        note: "Gated and delta extensions build on this state update"
+  - name: Gated DeltaNet
+    aliases: []
+    definition: >-
+      A recurrent mixer with $S_t=\gamma_t(I-\beta_tk_tk_t^\top)S_{t-1}+\beta_tk_tv_t^\top$. The decay $\gamma$ forgets, $\beta=0$ gives a no-input op, and $(I-\beta kk^\top)$ erases content along the current key. It beats Mamba-2 and DeltaNet on long needle-style retrieval and is widely adopted.
+    tags: [gated-deltanet, linear-attention]
+    timestamps: []
+    relations:
+      - target: Linear Attention
+        type: uses
+        note: "Matrix-state recurrence with gating"
+      - target: Hybrid Attention Models
+        type: component_of
+        note: "Used in 3:1 Qwen hybrids"
+  - name: State-Space Models
+    aliases: [SSM]
+    definition: >-
+      Sequence layers with linear temporal dependence and nonlinear input gating, e.g. Mamba $h_t=e^{-\Delta_tA}\odot h_{t-1}+\Delta_tBx_t$. Diagonal-timescale designs (S4, LRU) solved toy tasks but gave LM gains only once input-dependent gating arrived with Mamba. Their capacity is bounded by state size.
+    tags: [ssm, sequence-models]
+    timestamps: []
+    relations:
+      - target: LSTM
+        type: contrasts_with
+        note: "Linear versus nonlinear temporal dependence"
+      - target: Associative Memory Capacity
+        type: related_to
+        note: "Fixed state bounds storage"
+  - name: Associative Memory Capacity
+    aliases: []
+    definition: >-
+      How many key-value pairs a state plus readout can store before interference equals signal. With $d_k=64$: outer product about 64, best linear and ReLU MLP about 128, squared-ReLU about 2,700, cubed-ReLU about 35,000, softmax over a cache about $e^{14}\approx1.2$M. Linear readouts underuse the state, and probe benchmarks like MQAR can mislead.
+    tags: [capacity, memory]
+    timestamps: []
+    relations:
+      - target: KV Cache
+        type: related_to
+        note: "Cache plus softmax has the largest capacity"
+      - target: Linear Attention
+        type: related_to
+        note: "Outer-product store holds about $d_k$ pairs"
+  - name: Induction Head
+    aliases: [induction heads]
+    definition: >-
+      An attention head that copies and tracks earlier in-context tokens, a case of attention's ability to precisely follow past tokens. It needs scale (multiple layers and FLOPs) to learn.
+    tags: [attention, interpretability]
+    timestamps: []
+    relations:
+      - target: Self-Attention
+        type: part_of
+        note: "Heads implementing copy-and-track"
+  - name: KV Cache
+    aliases: []
+    definition: >-
+      In attention the state keeps every key and value, so it grows linearly in time ($2dt$) and total cost is quadratic. This gives unlimited precise recall, versus a fixed $d$ or $d\times N$ state for RNNs and matrix-state models.
+    tags: [attention, memory]
+    timestamps: []
+    relations:
+      - target: Associative Memory Capacity
+        type: related_to
+        note: "Largest capacity among the state types"
+  - name: Hybrid Attention Models
+    aliases: []
+    definition: >-
+      Architectures that mix attention with linear recurrent layers; the newest Qwen models use a 3:1 Gated DeltaNet to attention ratio. They aim for attention's capacity with good inference cost. Controlled ablations are scarce, with some evidence of low loss at small hybrid ratios.
+    tags: [hybrid, sequence-models]
+    timestamps: []
+    relations:
+      - target: Gated DeltaNet
+        type: uses
+        note: "Recurrent layer in the hybrid"
+      - target: Self-Attention
+        type: uses
+        note: "Periodic global-mixing layer"

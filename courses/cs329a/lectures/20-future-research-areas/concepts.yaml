@@ -1,0 +1,216 @@
+concepts:
+  - name: Multi-Agent Fine-Tuning
+    aliases: [Multiagent Finetuning]
+    definition: >-
+      Fine-tune several generation agents and critic agents, all from the same base model, on data produced by multi-round debate. Generators are trained on outputs matching the majority vote, and critics on trajectories that mix correct and corrected answers. The goal is to keep self-improvement data diverse so accuracy keeps rising across fine-tuning iterations.
+    tags: [self-improvement, multi-agent, fine-tuning]
+    timestamps: ["06:51", "08:47", "10:19", "14:30"]
+    relations:
+      - target: Reasoning Chain Diversity
+        type: enables
+        note: Multiple specialized agents keep generated solutions varied
+      - target: Rejection Sampling
+        type: uses
+        note: Outputs are filtered against the majority vote before SFT
+      - target: Synthetic Data Flywheel
+        type: example_of
+        note: Iterated generate-filter-finetune loop with diversity preserved
+
+  - name: Reasoning Chain Diversity
+    aliases: []
+    definition: >-
+      Variety across the reasoning traces used to drive the self-improvement loop. A single model sampling its own outputs yields similar solutions even at high temperature, and gains plateau after a few iterations. Measured in the lecture with embedding dissimilarity.
+    tags: [self-improvement, data, reasoning]
+    timestamps: ["08:07", "08:27", "13:06", "33:16"]
+    relations:
+      - target: Multi-Agent Fine-Tuning
+        type: related_to
+        note: One technique for producing diverse chains
+      - target: Rejection Sampling
+        type: related_to
+        note: Plateaus because filtered samples from one model are too alike
+
+  - name: Rejection Sampling
+    aliases: []
+    definition: >-
+      Generate candidate solutions with an LLM, discard the incorrect ones, and fine-tune only on the good ones. Variants such as STaR can add reasoning chains. Used with a single model it tends to plateau because of limited diversity.
+    tags: [fine-tuning, synthetic-data, self-improvement]
+    timestamps: ["07:21", "07:33", "07:43"]
+    relations:
+      - target: Synthetic Data Flywheel
+        type: component_of
+        note: The filter step of the generate-filter-train loop
+      - target: Reasoning Chain Diversity
+        type: contrasts_with
+        note: Single-model rejection sampling loses diversity over iterations
+
+  - name: Meta-Verification
+    aliases: [Meta-Verifier, Meta Verification]
+    definition: >-
+      An additional block that reviews the verifier's own analysis of a reasoning chain. It checks whether the issues the verifier identified actually exist and whether the score follows from them, which reduces fabricated errors. Experts annotate the evaluation quality and, once seeded, labeling can be automated.
+    tags: [verification, reasoning, rewards]
+    timestamps: ["17:06", "18:03", "19:09", "21:55"]
+    relations:
+      - target: Self-Verification
+        type: component_of
+        note: The meta-verifier is the extra layer in DeepSeekMath-V2's loop
+      - target: LLM-as-Judge
+        type: uses
+        note: The verifier is an LLM judge whose analysis is being audited
+
+  - name: Self-Verification
+    aliases: [Self-Verifying Proof Generation]
+    definition: >-
+      DeepSeekMath-V2's automated loop where a generator writes proofs, a verifier finds issues without reference solutions and scores them 0, 0.5, or 1, and a meta-verifier checks the verifier. Generator and verifier improve each other. Built on DeepSeek-V3 models with a GRPO-style RL loop, it reached almost 42% proof score at best-of-32 on IMO-ShortList 2024.
+    tags: [verification, theorem-proving, rl]
+    timestamps: ["15:35", "17:41", "20:39", "22:20"]
+    relations:
+      - target: Meta-Verification
+        type: uses
+        note: Adds the meta-verifier to cut hallucinated issues
+      - target: Process Reward Model
+        type: contrasts_with
+        note: Avoids building step-level reward models by training a proof verifier
+      - target: Reinforcement Learning with Verifiable Rewards
+        type: contrasts_with
+        note: Goes beyond final-answer matching to check the derivation
+
+  - name: Process Reward Model
+    aliases: [PRM]
+    definition: >-
+      A reward model that scores intermediate reasoning steps rather than only the final answer. The lecture notes these are quite hard to build, which is one motivation for training proof verifiers instead.
+    tags: [rewards, verification]
+    timestamps: ["15:10", "15:31"]
+    relations:
+      - target: Self-Verification
+        type: contrasts_with
+        note: Alternative route to step-level feedback in theorem proving
+
+  - name: Absolute Zero
+    aliases: [Absolute Zero Reasoner]
+    definition: >-
+      A self-play setup in which a single model proposes coding tasks and also solves them, with no human-curated prompts. Tasks come in deduction, abduction, and induction types, are validated by execution, and the proposer and solver are updated jointly. It reached state-of-the-art coding results and also improved math, with larger models gaining more.
+    tags: [self-play, synthetic-data, coding, curriculum]
+    timestamps: ["24:31", "25:08", "29:48", "31:12"]
+    relations:
+      - target: Learnability Reward
+        type: uses
+        note: Proposer reward favors moderate-difficulty tasks
+      - target: Task Buffer Curriculum
+        type: uses
+        note: Seeds the proposer with past validated tasks
+      - target: Synthetic Data Flywheel
+        type: example_of
+        note: Generates training tasks, not only solutions, in the loop
+
+  - name: Learnability Reward
+    aliases: []
+    definition: >-
+      The proposer's reward in Absolute Zero. It is 0 if the solver never succeeds on a task, and otherwise 1 minus the average solver success rate. This pushes the proposer toward tasks that are neither trivial nor impossible, and toward harder tasks as the solver improves.
+    tags: [rewards, curriculum, self-play]
+    timestamps: ["27:05", "27:26", "28:02"]
+    relations:
+      - target: Absolute Zero
+        type: component_of
+        note: The task-difficulty reward in the propose stage
+      - target: Task Buffer Curriculum
+        type: enables
+        note: Drives an evolving curriculum of rising difficulty
+
+  - name: Task Buffer Curriculum
+    aliases: []
+    definition: >-
+      A buffer of validated (program, input, output) triplets with success and failure counts, from which the proposer samples references. Tasks are checked for program integrity, safety, and deterministic outputs before entering training. Together with the difficulty reward, this gives a curriculum that evolves over time.
+    tags: [curriculum, data, coding]
+    timestamps: ["28:09", "28:45", "29:16"]
+    relations:
+      - target: Absolute Zero
+        type: component_of
+        note: Conditions the proposer on past tasks to promote diversity
+      - target: Learnability Reward
+        type: related_to
+        note: Difficulty reward decides which tasks matter
+
+  - name: Synthetic Data Flywheel
+    aliases: []
+    definition: >-
+      Models generate their own training data, filter it with verifiers, and train on it, producing improvements that transfer beyond the generating task. The lecture ties together SWiRL and Absolute Zero as showing transfer and a larger-model advantage. Open questions cover why it works and how best to distill successful trajectories back into the model.
+    tags: [synthetic-data, self-improvement, rl]
+    timestamps: ["31:52", "32:34", "52:29", "53:19"]
+    relations:
+      - target: Continual Learning
+        type: prerequisite_for
+        note: Lecture frames the flywheel as a clear segue to continual learning
+      - target: Test-Time Compute
+        type: related_to
+        note: Repeated sampling produces the correct trajectories that get distilled
+
+  - name: Non-Verifiable Domains
+    aliases: [Hard-to-Verify Domains]
+    definition: >-
+      Settings where rewards are very slow or subjective, such as chip design simulation, wet-lab experiments, and creative writing. RL needs hundreds to thousands of fast reward evaluations, so these domains resist it. A common workaround is a reward model trained on offline simulation data, at the risk of inaccuracy and reward hacking.
+    tags: [verification, rewards, limits]
+    timestamps: ["35:13", "36:26", "37:35", "38:16"]
+    relations:
+      - target: Reward Hacking
+        type: related_to
+        note: Slightly wrong modeled rewards invite exploitation
+      - target: Reinforcement Learning with Verifiable Rewards
+        type: contrasts_with
+        note: Outside the regime where cheap verifiers exist
+
+  - name: Intelligence per Watt
+    aliases: [IPW]
+    definition: >-
+      An efficiency metric defined as average task accuracy divided by average power draw. Accuracy is the share of single-turn chat and reasoning queries a model answers correctly. In the study it improved about 5.3x over two years, 3.1x from models and 1.7x from hardware.
+    tags: [efficiency, energy, evaluation, hardware]
+    timestamps: ["46:25", "46:45", "50:45", "58:08"]
+    relations:
+      - target: Local Inference
+        type: enables
+        note: Motivates moving traffic to edge devices
+      - target: Hybrid Local-Cloud Serving
+        type: prerequisite_for
+        note: Gives the routing rationale
+
+  - name: Local Inference
+    aliases: [On-Device Inference]
+    definition: >-
+      Running models with up to about 20B active parameters on laptops, phones, or other local accelerators. About 77% of chat requests are simple tasks, local models now answer 88.7% of the studied queries, and local memory has grown about 126x since 2012. Local chips still lag enterprise chips, for example the Apple M4 Max has about 1.5x lower IPW than a B200.
+    tags: [inference, edge, hardware, efficiency]
+    timestamps: ["43:14", "44:45", "49:38", "51:32"]
+    relations:
+      - target: Intelligence per Watt
+        type: uses
+        note: Metric used to compare models and accelerators
+      - target: Hybrid Local-Cloud Serving
+        type: component_of
+        note: The local half of a hybrid system
+
+  - name: Hybrid Local-Cloud Serving
+    aliases: []
+    definition: >-
+      Inference engines that smoothly route traffic between local and cloud models and accelerators depending on query complexity and available resources. It is a future direction motivated by the IPW trends, alongside energy-efficient architectures and kernels for local hardware.
+    tags: [inference, serving, systems]
+    timestamps: ["57:07", "57:21", "57:33"]
+    relations:
+      - target: Local Inference
+        type: uses
+        note: Routes simple queries to local models
+      - target: Intelligence per Watt
+        type: related_to
+        note: Energy-aware metric guides routing and optimization
+
+  - name: Continual Learning
+    aliases: []
+    definition: >-
+      Learning from experience on the go, as humans do, instead of the current pattern of offline data generation followed by asynchronous fine-tuning. The lecture stresses learning new skills or learning how to learn. Alternatives without weight updates include very long context and cartridges in the KV cache, though updating weights is needed for skills transfer such as across robot embodiments.
+    tags: [continual-learning, memory, open-problems]
+    timestamps: ["53:19", "54:27", "01:00:19", "01:03:30"]
+    relations:
+      - target: Synthetic Data Flywheel
+        type: related_to
+        note: The flywheel is an offline approximation of learning from experience
+      - target: In-Context Learning
+        type: contrasts_with
+        note: Long context offers a no-weight-update route to continual learning

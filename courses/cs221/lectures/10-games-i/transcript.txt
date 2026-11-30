@@ -1,0 +1,958 @@
+[00:00] So today's lecture is going to be about games.
+[00:10] Remember last time we talked about Markov decision processes and reinforcement learning,
+[00:15] and the time before that we talked about search.
+[00:18] And games will complete our tour of the state-space models.
+[00:24] And so let's dive in with an example.
+[00:28] Okay, so we're going to play a game.
+[00:30] This is called game one for lack of a better term.
+[00:33] So there are three bins here, A, B, and C.
+[00:37] So you are going to choose one of the three bins,
+[00:41] and then I choose a number from that bin,
+[00:45] and your goal is to maximize the chosen number.
+[00:48] Okay, pretty straightforward.
+[00:52] So let's do a poll.
+[00:56] How many of you would choose A?
+[01:00] Okay, a few, some people would choose A.
+[01:04] How many of you would choose B?
+[01:08] Wait, I think some of you are voting twice,
+[01:10] but okay, that's okay.
+[01:11] Maybe a stochastic policy.
+[01:14] And how many of you would choose C?
+[01:16] Okay, most of you would choose C.
+[01:18] Okay, so what should your strategy be?
+[01:22] And as posed, this is very ill-defined, right, on purpose.
+[01:27] And the whole point of games is that your strategy should depend on what I'm going to do.
+[01:34] And for example, if someone chose A, I might be lenient and I just give you 50,
+[01:40] or I could be really trying to screw you over and I'll give you minus 50.
+[01:46] So the challenge in games is that you don't know what the opponent's going to do.
+[01:50] So how do you guard against that?
+[01:54] I'm actually surprised more people didn't choose B.
+[01:57] I guess you guys don't think I'm as adversarial as I might be, but okay.
+[02:03] So in MDPs, the agent is trying to maximize utility and
+[02:08] the environment is random and unknown.
+[02:12] If it's not known, then we do reinforcement learning and
+[02:15] it becomes known either implicitly or explicitly.
+[02:19] In games, the agent is still trying to maximize the utility, but
+[02:23] But there is an opponent in the environment and the opponent strategy is unknown.
+[02:31] Okay, so here is the roadmap for today.
+[02:35] We're gonna talk about modeling for a while, what's a game?
+[02:38] We're gonna see how we play a game and what the notion of game value is.
+[02:44] And then we're gonna look at a bunch of different recurrences that are going to
+[02:47] help us understand the optimal values and optimal policies.
+[02:51] And then the last part of the lecture will be about how we speed things up,
+[02:55] either exactly or approximately.
+[02:58] Okay, so let's start with the notion of a game.
+[03:02] So the key object you should have in your head is a game tree.
+[03:06] So I'm gonna use this example throughout the lecture.
+[03:08] So let me just draw on the, this on the board.
+[03:12] So the root of the tree is the starting state of the game.
+[03:16] And each edge that's coming out of a node are the particular actions that can be taken.
+[03:24] In this case, you can go A, B, C.
+[03:28] And then now it's my turn and I choose a number.
+[03:35] And that can either end in, let me, I'll just leave the notes up there.
+[03:40] So minus 50, um, 1, 3, or minus 5, 15.
+[03:56] Okay?
+[03:57] So every root to leaf path is a rollout or a trajectory or a game, outcome of a game.
+[04:05] And each node, a player has to make a decision.
+[04:09] Some of the nodes are the agent making a decision and some of the nodes are an opponent making a decision.
+[04:16] Okay, so in this lecture and in this class in general, we're going to focus on two-player zero-sum games.
+[04:23] So what does that mean? Two-player means that the number of players is two.
+[04:28] Usually this will be an opponent and an agent.
+[04:31] And zero-sum means that the utility of an agent is equal to the negative utility of the opponent.
+[04:38] So if you add those two things together, you get zero, okay?
+[04:43] That's why it's called zero sum.
+[04:45] So in particular, if I get, if you, the agent gets utility of one,
+[04:48] the opponent gets a utility of minus one.
+[04:51] And everyone's, you assume is trying to maximize their utility, so
+[04:58] the total utility is zero.
+[05:02] Okay, so let's look at this example in more, more detail.
+[05:08] We can define this game formally.
+[05:11] So a game formally has a start state as before.
+[05:16] So this is just going to be the string root.
+[05:19] At each state, I can call a function to see if the game is over.
+[05:25] And that is end or whether it's a leaf node.
+[05:29] This is new.
+[05:30] So at every state, I also have a player function that tells me which is the player whose turn it is.
+[05:36] Okay, and that is in general gonna be a property of the state.
+[05:40] So the state knows which, whose turn it is.
+[05:42] Um, and it's either gonna be agent or op for opponent.
+[05:47] And then finally, each state is gonna give me a set of successors.
+[05:51] And I've written successors, um, for our purposes here as a mapping from an action to a state.
+[05:59] So taking action A takes me to state A.
+[06:03] Okay, so let's do one other node here.
+[06:08] So from state A, I'm not at the end.
+[06:12] So A, just to be clear, is this one.
+[06:15] Actually, let me just write this in, so for a reference.
+[06:22] Okay?
+[06:24] And so this is like choosing actions ABC,
+[06:30] and this is one, two, I'm just going to label them.
+[06:33] That's one, two, okay?
+[06:35] So the player at state A is op for opponent,
+[06:42] and the successors of this state are,
+[06:47] the opponent can choose either action one
+[06:49] to get me to A1 or action two to get me to A2.
+[06:55] Okay, and if you're in A1, the game is over,
+[06:58] and the utility is minus 50, okay?
+[07:02] So these functions I can call it on any state and that tells me what the utilities and the successors are.
+[07:09] Okay. So what's special about a game?
+[07:14] Um, one is that all the utility is at the end state.
+[07:21] So this is not a hard restriction.
+[07:25] Sometimes you have games that give you points during the,
+[07:28] during the middle and the utility is number of points, then that's fine.
+[07:32] But usually, I think in a game,
+[07:35] what matters at the end is whether who wins or not, and or whether it's a draw.
+[07:43] And so even if you have a lot of points, you might still lose the game.
+[07:46] And generally, the utility is trying to capture what you want, okay?
+[07:51] So this is gonna make things challenging.
+[07:54] This is in the context of reinforcement learning.
+[07:56] This is known as a sparse reward problem because you don't really know what's going to happen until you get to the very end.
+[08:02] You might seem like you're doing really well and then everything crumbles.
+[08:07] And then the more important thing is that different players are in control at different states.
+[08:12] So in Markov decision processes, we saw this a little bit.
+[08:16] Remember there were agent control nodes, which are ones where the agent is trying to make a decision.
+[08:22] And that goes to a chance node where the environment transitions to a successor state.
+[08:29] So now we're gonna see many other types of nodes where the opponent is controlling some of the nodes now.
+[08:36] So just in terms of notation, a policy is still a mapping from states to actions.
+[08:43] So deterministic policy pi sub p of s is the action that a player p will take in state s.
+[08:52] And a stochastic policy, which in general we're going to assume,
+[08:56] is this is going to be the probability that a player P takes an action A and state S. Okay?
+[09:04] And we'll see some examples of this.
+[09:09] Okay. So here's another example of a game.
+[09:14] So this is a very simple called a halving game.
+[09:18] So I'm gonna start with a number N,
+[09:20] like let's say 11, and the agent and opponent are going to take turns choosing actions,
+[09:27] and an action can be either decrementing n or replacing it with having it rounded down.
+[09:36] And the person who is left with zero wins.
+[09:41] So what this might look like is, so you start at the starting state, n is 11, it's the agent's turn.
+[09:49] So here we're seeing that the state marks whose turn it is explicitly as a field.
+[09:56] The player here is obviously the agent.
+[10:00] The successors of this state are,
+[10:03] I can decrement and that takes me to this state,
+[10:06] where n is now 10 and its opponents turn,
+[10:08] or I can have where I take 11 divided by 2,
+[10:12] floor it, and that gives me 5.
+[10:14] And then here I haven't ended yet.
+[10:17] Okay, so you can think about what is the optimal strategy here.
+[10:23] I don't think it should be obvious unless you're able to,
+[10:27] you know, do the minimax recurrence in your head.
+[10:30] Um, but, uh, this is just an example which we'll come back to.
+[10:38] All right. So now you know what a game is.
+[10:41] The question is, do you have to consider discount when you're considering utility?
+[10:46] So in this lecture, we're going to assume all the utilities at the end,
+[10:51] which means that there's just one number.
+[10:54] And so discounting makes sense when you're accumulating rewards over time and you're discounting the future.
+[11:00] But there's only one number, so that's just the number.
+[11:02] That's the utility.
+[11:04] So let's talk about game evaluation here.
+[11:08] So given a game, which we've defined, and a policy for each player,
+[11:15] the value of the game is expected utility over all possible rollouts.
+[11:21] So this should be very familiar from MDPs where we define the value at a particular
+[11:27] state of a policy is essentially what the expected utility is.
+[11:33] So let's look at a particular policy.
+[11:36] So we're still on this, this game here, the game one.
+[11:41] We're gonna assume the agent always chooses A.
+[11:44] And here, because in general I'm gonna consider sarcastic policies,
+[11:48] this is going to return a dictionary mapping each action
+[11:52] to the probability of that action.
+[11:54] Okay, so if I'm a deterministic policy,
+[11:56] I just see the action colon one.
+[11:58] So with probability one, I'm choosing A.
+[12:02] The opponent, let's say, chooses randomly between one and two.
+[12:07] So that's gonna be represented by one has probability 0.5
+[12:11] and two has probability 0.5.
+[12:15] Okay.
+[12:16] So now I just gonna pack these policies into policies
+[12:21] and that's gonna determine the policies of all the players.
+[12:25] And now let's play the game.
+[12:27] So gameplay is going to be given by the simulate function
+[12:34] which is very similar to what we've seen in search problems
+[12:37] as well as for MDPs.
+[12:40] And you start with a start state
+[12:43] and then while the game is not over,
+[12:46] You see whose turn it is, and then you get the policy of that player.
+[12:54] You pass in the state, and you get a distribution over actions.
+[12:59] And then you sample an action given that distribution.
+[13:04] And now, once you've chosen action, the game dynamics take over,
+[13:08] and you look at the successors of that state,
+[13:12] which, remember, is a mapping from action to successor state.
+[13:15] and you pass in the action and that gives you a new state.
+[13:21] And then you just keep track of all the steps.
+[13:25] So at the very end, you get a utility
+[13:29] which corresponds to a particular rollout.
+[13:33] So in this one, this case,
+[13:36] that corresponds to choosing A
+[13:40] and then, um, the random policy is gonna do a coin flip,
+[13:45] and it happened to choose, uh, two here, and that gave me a utility of 50.
+[13:53] Okay, so that is one, uh, rollout.
+[13:57] Um, and if I do a multiple times in average,
+[14:01] you'll see that sometimes I get minus 50, sometimes I get 50,
+[14:04] and the average of all that is 15.
+[14:10] Okay. Um, so now 15 is not the actual value of the game because there's sampling error.
+[14:17] I'm only trying it 20 times.
+[14:19] If you increase, uh, this number to, let's say,
+[14:23] a million, what, what is the mean,
+[14:26] what do you think the mean utility will turn out to be?
+[14:30] It should be 0, right?
+[14:32] Because half the time you're choosing minus 50 and half the time you're choosing 50.
+[14:36] Okay, so can we compute the game value exactly without simulation?
+[14:42] And the answer should hopefully be yes,
+[14:45] because we can just define a recurrence to do this.
+[14:49] Um, so I'm gonna use this picture to denote,
+[14:53] uh, a pictor- be a pictorial representation of what the recurrence is doing.
+[14:57] So here's some schematically it represents,
+[15:01] um, at a particular state,
+[15:03] I'm gonna- the agent is gonna move,
+[15:05] and then the opponent's gonna move, and then the agent's gonna move, and so on.
+[15:09] Okay? And we're gonna see variants of this.
+[15:12] So given that, I can just define the recurrence as follows.
+[15:16] So V eval of s is going to be the game value at state s,
+[15:21] and with respect to the policies PiAgent and PiUp.
+[15:26] And then so if the, I'm at an end state, then the,
+[15:30] I just return the utility of that state.
+[15:34] Okay, that's the base case.
+[15:36] If it's the agent's turn to move,
+[15:39] then what I do is I look at all possible actions that the agent could take.
+[15:48] What is the probability of that agent taking that action?
+[15:53] And I recurse on what is the game value of the successor state.
+[16:02] Okay?
+[16:02] And then if it's opponent's turn, I basically have the same sum, sum over all actions,
+[16:11] the probability that opponent takes action times the game value of the successor state.
+[16:15] The only difference is agent versus opponent here.
+[16:18] Okay?
+[16:22] So this should hopefully seem familiar from MDPs where I also had a sum over actions.
+[16:32] And also a sum over successor states multiplied by the probability.
+[16:37] So this is essentially doing a very similar calculation.
+[16:42] So let's see how this looks like in code.
+[16:46] So this is VEval.
+[16:49] If I'm at the end, I return the utility.
+[16:55] Otherwise, I see whose turn it is, get the player, look at the policy.
+[17:02] And then I'm just gonna look over all the actions where for every action with probability prob,
+[17:11] I'm gonna see where the game takes me.
+[17:15] If I take action in this particular state, what happens?
+[17:19] And I'm going to recurse on the game value of the successor state multiplied by the probability.
+[17:25] And if I sum up all these values, then I get the expected value.
+[17:33] Okay, so this is just the same thing but in code.
+[17:40] All right, so one node is that this computation will be exact,
+[17:45] but it could take exponential time.
+[17:48] So in particular, if at every node you have two actions
+[17:53] and the game runs for 100 steps, then you take two to the 100th time,
+[18:01] which is not great, but that's what it is.
+[18:09] So let's look at this example now.
+[18:12] So here the agent always chooses A,
+[18:15] and the opponent is going to be this random policy that chooses
+[18:18] one or two with each with probability half.
+[18:23] So conceptually what the recurrence is doing is that for every node from the bottom leaf to the top,
+[18:29] it's going to compute a value which I have to note it in green here.
+[18:33] So for this node, the value of this node is going to be 0.5 times minus 50 plus 0.5 times 50.
+[18:42] That's going to be 0.
+[18:44] Here it's 0.5 times 1 plus 0.5 times 3.
+[18:47] That's going to be 2.
+[18:48] And here it's 0.5 times minus 5 plus 0.5 times 15.
+[18:53] That's going to be five.
+[18:55] And then finally, this is just going to be choosing the action according to policy.
+[19:02] The policy always chooses A.
+[19:04] So it's going to be one times zero plus zero times two plus zero times five,
+[19:10] which gives me zero here.
+[19:13] So if I hand you a policy for an agent, a policy for an opponent in a game,
+[19:18] you should be able to compute at the root node what is the value of the game,
+[19:22] which is the expected utility of the agent.
+[19:25] And remember it's zero sum,
+[19:26] which means that expected utility of opponent
+[19:28] is just minus that.
+[19:30] Okay, so summary.
+[19:32] So value is the expected utility of the game, of the agent.
+[19:37] We can simulate the game by just rolling out
+[19:40] and average the utilities,
+[19:42] and this provides us with a Monte Carlo estimate of the value.
+[19:46] You can also compute the value exactly,
+[19:48] but this could take exponential time.
+[19:51] And this is analogous to policy evaluation in MDPs.
+[19:58] Remember, policy evaluation, you're given...
+[20:00] a policy of the agent.
+[20:02] You're also given the environment transition dynamics,
+[20:07] which you can think about as the opponent if you want.
+[20:10] And then you're just computing the value.
+[20:14] So now you might wonder why would you ever do this?
+[20:17] Because it takes exponential time.
+[20:19] And probably you wouldn't actually do this for game evaluation.
+[20:22] You would just sample a bunch of rollouts and average,
+[20:25] that'll be, um, converge, uh, you know, relatively, uh, quickly.
+[20:30] But we'll see later, um, that you can't always, um, sampling doesn't, uh, won't work.
+[20:39] Okay, so now we know how to evaluate a game given fixed policies.
+[20:43] Let's try to actually compute optimal policies.
+[20:47] So, um, so this is gonna be called expected max.
+[20:51] So instead of evaluating a fixed agent policy,
+[20:55] we're going to find the optimal agent policy, but with respect to a fixed opponent.
+[21:01] So the schematic looks like this.
+[21:04] I'm gonna use triangle to denote a max node where the agent is in control, and
+[21:10] a circle to denote a node where there is a fixed policy that's being run here.
+[21:17] here. So the agent goes first, then opponent, and then the agent and so on.
+[21:23] So here, um, the expectum x value of a state,
+[21:29] I'm gonna have a very similar recurrence.
+[21:32] And the only thing that's changed is the part that's in red, okay?
+[21:36] But just to go through everything, if I'm at the end state,
+[21:39] then I'm just gonna return the utility.
+[21:41] This is the base case.
+[21:42] If I'm- it's opponent's turn, then this is the same thing as before.
+[21:48] I just consider the probability of the opponent's policy taking various actions,
+[21:54] use that to weight the value of the successors.
+[21:59] Um, and then- but if it's agent's turn,
+[22:02] instead of taking a sum over actions,
+[22:06] I'm taking a max because the agent wants to maximize the expected utility.
+[22:12] So therefore, I want to, uh,
+[22:14] the agent should choose the action that maximizes the game,
+[22:18] uh, expected max value of the successor states.
+[22:21] Okay? So that's, that's it.
+[22:27] And you can see that for the expected max,
+[22:31] you can't just sample, um,
+[22:35] naively and get a Monte Carlo estimate because of this max.
+[22:39] Okay? When you have a sum,
+[22:40] you can sample and that gives you unbiased estimate.
+[22:43] Max, uh, you, you can't.
+[22:45] Okay. So let's, uh,
+[22:48] see what this looks like, um,
+[22:50] um, for our particular example.
+[22:53] So I'm gonna bring back this random policy which chooses,
+[22:57] um, one or two with probability half.
+[23:00] So that corresponds to this opponent policy down here.
+[23:04] And intuitively, expect to max basically says,
+[23:10] at the opponent nodes, I'm doing the same thing as before, I'm just averaging.
+[23:16] But at a max node, I'm just gonna take the maximum value.
+[23:20] In which case here it's a five, which is larger than zero or two.
+[23:28] Okay, so some of you were doing expect to max.
+[23:31] expectamax, the people who said, I'm gonna choose C, you probably thought I was just
+[23:37] gonna do a coin flip. So 15 seems pretty good, minus five, well, hope that doesn't
+[23:43] happen, and you chose C. Okay, so in code this is what this expectamax looks like.
+[23:52] Um, um, once you see these recurrences they're going to be very, um, somewhat
+[23:57] repetitive but hopefully it'll, um, the marginal cost of understanding a new one
+[24:03] should be going to zero. So expect a max if the game is ending, um, at the, a
+[24:11] particular state then just return the utility. Um, otherwise see whose turn it
+[24:17] is. And if it's an agent's turn, I'm going to remember choose the action that
+[24:23] maximizes utility. So I'm gonna look at the next, uh, states, um, here. In this game,
+[24:29] it's, um, A, B, or C. I'm gonna recurse and figure out what the expected max values of
+[24:37] those states are. And then I'm gonna just choose, um, the maximum one. Okay. Um, and
+[24:50] then I'm not gonna go- so the opponent is the same thing as, uh, before.
+[24:56] I've written it slightly differently but it just takes an average, uh,
+[25:00] with respect to the opponent policy.
+[25:05] Okay. So the optimal action is to choose, uh, C in this case.
+[25:12] Okay. So expectamax finds the optimal agent policy with respect to a fixed opponent policy.
+[25:19] And this is analogous to value iteration and MDPs.
+[25:23] Game evaluation was analogous to policy evaluation.
+[25:26] Expectamax is analogous to value iteration.
+[25:30] Okay. So, so far I haven't actually done anything interesting.
+[25:38] This is essentially all really MDPs but just described in the game language.
+[25:46] Okay, but now I'm going to do something different and this is where I'm going to talk about minimax.
+[25:52] Okay, so before the opponent policy was known, but the whole point of games is that we don't know the opponent's policy.
+[25:59] So what should we do?
+[26:01] So there is a principle here that we can follow called minimax.
+[26:06] And this is to assume that the opponent is out to get you. The opponent will play their best possible strategy and is going to minimize your utility.
+[26:16] Okay, so here is the minimax recurrence that describes this principle.
+[26:24] So now I have, as before, I have an upward triangle to denote where I'm taking a max
+[26:31] and a downward triangle to denote where I'm taking a min.
+[26:35] So first, the agent moves, that's a max.
+[26:37] The opponent moves, that's a min.
+[26:39] The agent moves, that's a max, and so on.
+[26:42] And the recurrence is actually fairly simple.
+[26:46] It's actually simpler than the other recurrences we've shown.
+[26:51] So the value, the minimax value of a state is if I'm at the end, I get the utility.
+[26:59] If I'm the agent, then I take the max overall actions of the minimax value of the six states.
+[27:05] And if the opponent is taking a turn, then I take the min overall actions.
+[27:14] Okay, and that's why it's called minimax because I have max and I have min.
+[27:22] So this is what it looks like for, um, game one.
+[27:27] So if I have these opponent nodes, which are now min nodes,
+[27:34] then I take the min over minus 50 and 50.
+[27:37] I get minus 50.
+[27:38] Take the min, I get one.
+[27:40] Take the min, I get minus five.
+[27:41] And then the agent is gonna choose the max over these min values, and the max is 1.
+[27:50] So for those of you who chose minimax, chose B initially,
+[27:58] you're probably running minimax in your head.
+[28:04] And those of you who chose A, well, I don't have an explanation for that.
+[28:07] All right, so this is what it looks like in code.
+[28:13] Minimax, compute the value, minimax value of a state.
+[28:19] If I'm at n, I return the utility.
+[28:22] Here I'm gonna take a little bit of liberty and
+[28:23] I'm also gonna return the associated action, not just the value,
+[28:27] because I'm gonna want to actually know what to do.
+[28:31] So whose turn is it?
+[28:33] Is I'm getting the player.
+[28:36] I'm gonna recurse on all possible next states and get a set of values.
+[28:47] So that's gonna be minus 51 and minus five.
+[28:52] And then if I'm the agent, I'm gonna take a max over all these values.
+[29:00] Um, and if I'm the opponent, I take a min over those values.
+[29:07] And that's gonna give me in this case,
+[29:10] action B, which gives me value 1.
+[29:14] So minimax value of a state is what the expected utility for the agent would be,
+[29:20] if the agent played optimally and maximize utility and
+[29:23] the opponent played optimally and minimize the utility.
+[29:27] Okay. So let's see what happens with a halving game now.
+[29:30] Um, so first of all, I'm gonna turn this minimax recurrence into a policy.
+[29:38] And the way I do that is fairly simple.
+[29:42] A policy, remember, takes a state and returns, um, a distribution over actions.
+[29:49] And so the policy is going to say, I'm going to take the state and
+[29:55] And I'm gonna compute the minimax value of that, uh,
+[30:00] state and associate action and just return that action.
+[30:05] Okay?
+[30:07] And let's say I'm gonna play the random policy.
+[30:11] Okay, the random policy is just going to choose decrement or
+[30:15] half each with probability half.
+[30:19] Okay, so now when I simulate, I get something that looks like this.
+[30:26] So the agent decremented, now we're in 10,
+[30:31] and now it's opponent's turn.
+[30:33] The opponent decided to halve, now I'm five.
+[30:35] Agent is going to decrement, opponent decrements,
+[30:42] agent is gonna halve, and then the opponent
+[30:47] is going to have to decrement, and I get zero,
+[30:50] and now the agent wins.
+[30:53] Okay, so this shouldn't be surprising
+[30:54] because the agent should, well, win if it's possible to win.
+[31:00] Okay, so let's see what happens if I'm going to simulate 10 times and see what happens.
+[31:11] And the agent crushes the random policy.
+[31:14] It wins every time.
+[31:17] Okay?
+[31:18] Um, so a few notes here.
+[31:26] One is that the policy is, um, when you're actually using the Minimax policy,
+[31:36] you are actually, um, computing this recurrence at every state.
+[31:42] Okay?
+[31:43] And so here, just for fun, I can show you for each of the first 11 states what the minimax value is.
+[31:59] So the minimax value is, for 11, is 1, which means that the agent will win, assuming the agent plays optimally,
+[32:07] and even if the opponent plays optimally, and the best action is decrement.
+[32:11] And this minus one, what does a minus one minimax value mean?
+[32:19] So the opponent is guaranteed to win if the opponent plays optimally.
+[32:24] But it doesn't mean that all hope is lost because if you're playing a weaker opponent, you might still win.
+[32:33] And then on these states, the agent is going to win.
+[32:37] And then six, the opponent, if it plays optimally, it's gonna win and so on.
+[32:46] Okay, so what can I say here?
+[32:49] If the value is one, the agent is guaranteed to win no matter what the opponent does.
+[32:55] And we'll make this a bit formal later.
+[32:58] And the value is minus one, the opponent is guaranteed to win if they play optimally.
+[33:07] Okay?
+[33:12] Okay, so a few notes, just as this is kind of a more of an aside.
+[33:18] When the agent and opponent are playing optimally, this is known as perfect play.
+[33:24] And you might have heard people saying, you know, checkers is solved or a game is solved.
+[33:32] And what that means is that the outcome of the game under perfect play is known.
+[33:40] Okay?
+[33:41] Which means that we know the minimax value of the root.
+[33:44] That's what solving a game means.
+[33:46] So there are some games which are strongly solved,
+[33:51] which means that we know basically the minimax value for every single state.
+[33:57] Tic-tac-toe, NIM, connect four.
+[33:58] Weakly solve means that from just the initial position,
+[34:04] I know that what the minimax is.
+[34:08] And then there are also games that are unsolved, like chess and go, right?
+[34:15] So there's an important distinction between people think that chess and
+[34:19] go are quote unquote solved because we have computers that can beat humans.
+[34:25] Um, but that could be true, but we don't know, uh, the minimax, uh, value of a node.
+[34:32] And we don't, we don't have the optimal policy.
+[34:35] We just have policies that are better than, um, humans.
+[34:40] Okay.
+[34:41] To summarize here, the agent, in minimax, the agent maximizes utility.
+[34:46] Opponent minimizes the utility.
+[34:49] Unlike the expected max, there's no fixed policies given.
+[34:54] Expected max is only optimal with respect to a fixed policy.
+[34:59] Mini max as we'll see is agnostic to any sort of prior over what the opponent is doing.
+[35:04] And this is the part that is unique to games.
+[35:07] There's no analogy to MDPs because MDPs we only max and average we don't min.
+[35:12] Okay.
+[35:15] So this next part is going to be taking account of,
+[35:22] look at all these policies that we can compute and drawing some relationships between them.
+[35:29] So this part is going to be a little bit more involved and we'll have to do a bit more thinking.
+[35:35] But hopefully it'll be, give you a lot more insight into the relationship between expected max and game values and minimax.
+[35:45] Okay, so, so far what we've done is we computed these recurrences and
+[35:51] the recurrences give us policies.
+[35:53] So V min max, the mini max value will give us the pi max,
+[36:00] which is the optimal agent policy,
+[36:03] and pi min, which is the optimal opponent policy.
+[36:08] Okay? So these are basically,
+[36:12] Remember in minimax we have min and max, and if we take the argmin and argmax,
+[36:17] that corresponds to the pi max and pi min.
+[36:22] We also could do expected max, and that gives us an expected max policy.
+[36:31] I'm using parentheses 7 here.
+[36:34] So pi 7 I'm going to assume is an arbitrary fixed policy that the opponent is playing.
+[36:39] And expected max seven means I'm expected max with respect to pi seven.
+[36:47] Okay, so you have to be very careful when you talk about optimal policy.
+[36:52] You always have to ask optimal with respect to what?
+[36:55] Because each optimal policy bakes in some assumptions about how the other player is playing.
+[37:02] So in minimax, we have that pi max is optimal against pi min.
+[37:09] Okay?
+[37:12] And we also have that pi min is optimal against pi max because the min and
+[37:17] max are symmetric.
+[37:20] And we know that expected max, the pi expected max seven is optimal against
+[37:27] whoever we're computing expected max with respect to, which is pi seven.
+[37:34] So what happens, so we have four policies here.
+[37:38] We have pi min, pi max, pi expect to max seven, and pi seven.
+[37:42] And what happens when we play these policies against different policies?
+[37:50] So I'm going to use the notation V of a particular agent policy
+[37:55] and a particular fixed opponent policy to be the value of a game when pi agent plays pi op.
+[38:03] Okay?
+[38:03] And we can play the policies against each other.
+[38:08] So there's two agent policies, pi max and pi expectamax.
+[38:12] And then there's two opponent policies, pi min and pi seven.
+[38:16] And for each cell here,
+[38:19] I have a particular value which is what happens when the row policy plays the column policy.
+[38:27] Okay. So the question is,
+[38:29] is there any relationship between these values?
+[38:33] Um, and let me actually just draw this on the board, um, as, and I'll try to mark things off as we go.
+[38:41] So we have, um, pi max, pi expect, expected max, um, and then pi min, um, and pi 7.
+[39:03] Okay? And each of these has some value and I'm trying to find the relationship between these values.
+[39:10] Okay. So what can we say? There's three properties here.
+[39:16] So the first property, remember, is pi max is the best policy against pi min.
+[39:23] Okay? In particular, this is saying that this value is at least as great as if I had substituted any other agent.
+[39:32] agent, okay? In particular,
+[39:35] this is the pi max policy.
+[39:37] If I substitute pi agent that does something else,
+[39:41] it can only decrease the value, okay?
+[39:47] So using that fact,
+[39:49] then we can conclude that V of pi max is,
+[39:54] pi min is greater equal to this other policy.
+[39:58] If this is for all other policies,
+[39:59] Thank you.
+[40:00] this is just another policy.
+[40:01] So this right-hand side is greater than left-hand side.
+[40:05] Okay, which means that this holds.
+[40:12] Okay, so this value is greater than that value.
+[40:18] Okay. So second property,
+[40:23] pi min is the best policy against pi max.
+[40:27] Okay, so that means if I'm the opponent, I shouldn't choose anything other than pi min if I want to minimize the utility.
+[40:36] This also, another way to interpret this is that this provides a lower bound against any other opponent,
+[40:44] which means that if I'm playing pi max, this playing the pi min is going to be the worst I do.
+[40:52] If the opponent does something else, I can only get better.
+[40:57] Okay, so meaning here, this, I'm guaranteed a one, right?
+[41:04] If the opponent does something different, like if the opponent happens to do a 15,
+[41:09] then I'm still gonna get, I can't,
+[41:15] opponent choosing 15 isn't gonna decrease this one.
+[41:20] And it might go make it go up because if the opponent chooses three here,
+[41:23] then I get a three here, okay?
+[41:27] So applying this, uh, property,
+[41:31] then I see that if I change the opponent's policy to something else,
+[41:37] I can only increase the value, okay?
+[41:40] So which means that, um,
+[41:43] this, uh, this is the relationship between this number and that number.
+[41:49] All right.
+[41:52] So this hopefully should make sense if I'm at mini, this minimax value.
+[42:03] If I make the agent worse, then it's gonna get smaller.
+[42:08] If I make the opponent worse, it's gonna get bigger.
+[42:10] So one important corollary of this is that if the minimax value is one,
+[42:20] That means the agent is guaranteed to win no matter what the opponent does.
+[42:25] I claimed this earlier, but now you can see formally why this is true.
+[42:29] Because if the agent does something else, it's going to be at least one.
+[42:35] And well, I guess in these games there's only one, so it has to be one.
+[42:40] And then so I'm guaranteed to win.
+[42:41] That's why you can say with confidence that if you computer,
+[42:46] you're playing the minimax policy and you return the value and it's one,
+[42:51] then you're just guaranteed to win.
+[42:56] Okay, so property three.
+[43:00] So remember what expected max seven is.
+[43:04] Expected max is optimal against pi seven.
+[43:09] So one consequence of this is that the minimax value is not optimal against the,
+[43:20] if the opponent is known.
+[43:23] So, I mean, just to understand this.
+[43:26] So expect to max is optimal against pi 7, which means if I change expect this agent
+[43:31] policy to be something else, in particular like pi max, which is just another policy,
+[43:38] then this can only go down.
+[43:43] Okay, and you can see this here.
+[43:46] Expected max, remember, was choosing C.
+[43:49] And if I decided, well, I'm just going to play the minimax policy,
+[43:54] I would choose B, and 2 is worse than 5.
+[44:00] Okay, and this is because I'm assuming I'm playing pi 7,
+[44:04] which is going to be the random policy.
+[44:08] Okay, so based on that, this, um,
+[44:12] pi max is, pi seven is going to be less or equal to this value here.
+[44:22] So an important realization is that you can actually do better than
+[44:28] mini max if you know your opponent.
+[44:30] If you know you're playing a weak opponent,
+[44:33] you can do all sorts of things that you wouldn't dare do if you're playing,
+[44:37] um, a really strong opponent.
+[44:42] Okay. So putting everything together,
+[44:46] this is what we have, um,
+[44:48] you know, on the board.
+[44:50] So the minimax value is, is 1.
+[44:55] Um, this, this value,
+[44:59] if you play pi max against pi of 7,
+[45:01] that's a 2.
+[45:03] If you play expected max,
+[45:05] which will choose this branch against pi min,
+[45:10] you're gonna get minus five.
+[45:11] And if you play expect to max against pi seven,
+[45:14] you're gonna get five.
+[45:16] Okay, and it checks out that minus five is less than one,
+[45:20] which is less than two, which is less than five.
+[45:26] I think it's really cool how all of these values
+[45:29] are actually kind of related together.
+[45:32] Okay, so let's summarize.
+[45:37] So when you think about optimality, you should also be very careful about what you're optimal with respect to.
+[45:45] Minimax provides two interpretations.
+[45:49] One is that it is the optimal policy against pi min, the worst possible opponent.
+[45:57] However, another way to think about it is a lower bound against any unknown opponent.
+[46:05] The way I've sort of introduced games is you don't know your policy.
+[46:12] And I think that's, I generally like that interpretation better because it's, I think,
+[46:17] generally perhaps rare that you're going to get the absolute worst opponent.
+[46:22] But you still wanna use minimax when you want guarantees against anything that could happen.
+[46:31] Okay, so now I'm gonna talk about expected minimax.
+[46:36] This is in some sense going to be like a dessert.
+[46:41] It's not that deep, but hopefully it'll just give you another example of what you can do with recurrences.
+[46:48] So suppose you have this game.
+[46:52] You have the three bins, A, B, C.
+[46:55] And now you choose one of them.
+[46:58] But now I'm going to flip a coin.
+[47:00] And if it's heads, then I'm going to move one bin to the left, wrapping around.
+[47:05] And I'm going to choose a number from that bin.
+[47:08] So if it's tails, then I stick with the same bin.
+[47:10] And your goal is still to maximize the chosen number.
+[47:16] So to model this game, we can just draw the game tree.
+[47:21] I'm gonna introduce a quote unquote policy called COIN which chooses one action with,
+[47:32] left with half and, sorry, tails with half probability and heads with another half probability.
+[47:40] So what's happening here is that suppose you choose A,
+[47:45] then this, this is a fixed policy.
+[47:49] That's why it's a circle.
+[47:50] I'm gonna choose either heads or tails.
+[47:53] And if it's heads, I move one to the left
+[47:59] and I end up in C, which is why I have minus five and 15.
+[48:04] And then if I choose heads, then I, sorry.
+[48:09] If I choose tails, then I stay in the same bin
+[48:15] and I have A here, okay?
+[48:18] And if I choose B, then I either stay or move to the left, um, stay or move to the left.
+[48:27] Okay.
+[48:27] By now, hopefully if I gave you this tree, you should just be able to compute the value at the top.
+[48:33] This is known as an expected minimax, uh, because there's expectations, there's mins, and there's maxes.
+[48:42] You have everything here.
+[48:43] And I think it's pretty self-explanatory.
+[48:50] So the min nodes, you min.
+[48:51] These nodes, you take the average.
+[48:54] And then at these max nodes, you max.
+[48:59] So here's the recurrence.
+[49:01] There's three recursive cases now.
+[49:05] If it's the agent's turn, you take the max.
+[49:08] If it's the opponent's turn, you take the min.
+[49:10] And if there is the coin's turn, then you compute the average, weighted average,
+[49:18] with respect to Pi coin.
+[49:24] Okay.
+[49:25] So in general, you might imagine all sorts of different recurrences.
+[49:30] Hopefully this will, you know, unlock your imagination.
+[49:34] So you might imagine more than two players.
+[49:36] So in the Pac-Man assignment, you're going to have a Pac-Man and multiple ghosts.
+[49:40] and you're gonna have to, uh, reason about the multiple ghosts.
+[49:44] Um, you can also have multiple agents, um, in, in the setting.
+[49:49] Um, but in some sense, it's all,
+[49:52] can be handled, uh, by this general recursion, uh, framework.
+[49:57] You can even do things like players can take extra
+[50:00] returns or choosing who to go next or losing a turn.
+[50:03] And this is just because all this we're doing is transitioning,
+[50:09] taking a state and transitioning to some successor state.
+[50:13] And the player whose turn it is embaked into the state.
+[50:16] And you can transition to any state you want.
+[50:20] Okay, so, you know, if I, you can brainstorm a game with some crazy rules with it.
+[50:27] you can just define your recurrence like we've done before and you're off to the races.
+[50:33] There are a few things that aren't covered by this kind of game tree recurrence framework.
+[50:40] And this includes things like games with imperfect information,
+[50:45] such as poker or most card games, I think.
+[50:49] And the reason this is not included is that if you think about these game trees,
+[50:55] everything passes through the state and the state has to have all the information.
+[51:01] This is the distinctive property of MDPs and search problems and also these games.
+[51:06] So if you have different players with different information,
+[51:13] you can kind of represent this in a tree because, you know,
+[51:17] as you pass from a min to a max node, there's no way to, like, bypass the state,
+[51:22] if that makes sense.
+[51:25] Um, there's also, we're considering only zero sum games,
+[51:30] but there are also non-zero sum games such as,
+[51:34] uh, Prisoner's, uh, Dilemma.
+[51:36] And there's also collaborative games and so on.
+[51:39] And there's also non-turn based games.
+[51:41] So here, it's turn based.
+[51:44] So someone takes a turn,
+[51:45] it's someone else's turn,
+[51:46] someone else takes a turn.
+[51:48] And then there's some games like rock,
+[51:50] paper, scissors, which are simultaneously.
+[51:52] If you did turn based rock or paper scissors,
+[51:54] that would be pretty boring.
+[51:58] Okay. So now we've concluded the,
+[52:02] the modeling section of, uh,
+[52:06] the lecture. Now I'm gonna focus on Minimax and try to speed it up.
+[52:12] So let's talk about alpha beta pruning.
+[52:15] So let's revisit the basic Minimax formulation.
+[52:19] No dice, no, um, weird stuff.
+[52:22] It's just a classic minimax game.
+[52:26] And so there are max nodes, min nodes.
+[52:31] You max at the max nodes.
+[52:32] You min at the min nodes.
+[52:34] And now this takes exponential time in general.
+[52:40] Exponential in the depth, that is.
+[52:42] Linear in the number of nodes,
+[52:43] but the number of nodes can be exponential.
+[52:45] So how can you speed this up?
+[52:47] The key behind this technique is a very classic technique from games called alpha beta pruning,
+[52:54] is that you don't have to visit all the states before you know that some are just, like, not worth looking at.
+[53:03] Okay?
+[53:04] So now the key is going to figure out how do we know when something is suboptimal if we don't even look at it.
+[53:10] It seems maybe a little bit kind of magical that you can just prune out parts of your tree.
+[53:16] maybe there's like actually the optimal policy or optimal action sitting there.
+[53:21] Who knows?
+[53:23] So to give an example of why this might be possible,
+[53:26] considering the following case,
+[53:28] suppose you have two possible actions, A and B,
+[53:33] and I tell you A can give you utility something between 3 and 5.
+[53:37] I don't know what exactly, but something between 3 and 5.
+[53:40] And then B is going to deliver a value somewhere between 5 and 100.
+[53:46] Okay. Which one would you choose? How many of you choose A? B. Okay.
+[53:54] So why do you choose B? Well, it turns out you don't need to know what the exact value
+[54:01] or utility of A and B are. You know that, you know, A, no matter what happens,
+[54:08] B will be better or at least is good. So there's this idea called
+[54:14] branch and bound, which is the general IED principle, which are used in combinatorial optimization,
+[54:21] which says whenever you have, you're going to maintain some intervals that keep track of where particular values might lie.
+[54:30] And then you can prune out things where if you have an interval that, you know, is strictly larger than some other interval.
+[54:39] Okay, so here is an example.
+[54:43] Let's consider the following game tree.
+[54:46] So I have, let's imagine I'm searching, okay?
+[54:51] So I'm doing minimax search, I do a depth first search traversal.
+[54:54] So I come down here, I have a three and a five.
+[54:57] Take the min of three and five, I get a three.
+[54:59] I go up here, and at this point, you know, this is, my best so far here is three.
+[55:07] and I come over here, come down and find a 2, okay?
+[55:13] So what can I do at this point?
+[55:19] So I can prune, I claim that I can prune this off
+[55:23] and I don't need to explore anything over here, right?
+[55:28] And the reason is that the root is the max between 3
+[55:32] and whatever's over here.
+[55:34] this is min of 2 and some x.
+[55:39] And this is going to be 3 no matter what x is.
+[55:42] This can be a million.
+[55:45] This is still going to be, this is 2.
+[55:47] And this is going to be 3.
+[55:49] This could be minus a million.
+[55:51] And then this is minus a million.
+[55:53] And this is still 3.
+[55:56] Okay, so in this particular situation,
+[55:59] I've given you one example
+[56:00] where hopefully you can convince yourself
+[56:02] you don't need to look over here.
+[56:03] no matter what this value is.
+[56:07] Okay, so let me try to generalize that principle a bit more.
+[56:13] So in general, when we're doing a search, we're computing min max,
+[56:22] I'm gonna be at some node here.
+[56:26] And I'm gonna intuitively think about for every node,
+[56:30] I'm gonna have an interval or a bounds.
+[56:33] And for the max nodes, I'm gonna have a lower bound.
+[56:38] And for the min nodes, I have an upper bound.
+[56:40] Okay, and this is because if I've discovered a six,
+[56:44] that max value can only increase.
+[56:46] And here, if I discovered an eight,
+[56:48] that number can only decrease.
+[56:50] Okay? So in max nodes,
+[56:53] I have these lower bounds.
+[56:56] Min nodes have upper bounds.
+[56:58] All the way down for every node in the tree.
+[57:02] Now, think about where the min max value comes from, right?
+[57:08] It must have come from some leaf because I'm just taking max and
+[57:12] mins of successor states.
+[57:16] And so there's some leaf that must have given rise to that value.
+[57:23] And so I'm gonna talk about the optimal path is a path that's taken by
+[57:28] these min and max policies to that leaf.
+[57:32] That is the thing I'm trying to find.
+[57:36] Okay?
+[57:38] And so this path needs to be within the lower and upper bounds that I have.
+[57:48] So, which means that if a node gives me bounds that don't overlap with every ancestor's bounds, then I can prune that away.
+[58:02] Okay, so for example, this is greater than 6, less than 8, greater than 3.
+[58:11] If this is somehow, let's say, less than or equal to 2, then I can prune that away.
+[58:19] Right, because this is greater than or equal to 3, and this is, if this is, the value of this is less than or equal to 2,
+[58:26] then there's no way that this can be on the optimal path.
+[58:29] So the question is, can you prune this?
+[58:32] Uh, because this says it's greater than 6 and this says it's greater,
+[58:35] less than equal to 5.
+[58:37] And the answer is yes.
+[58:38] Right?
+[58:39] Because this interval does not overlap with this one.
+[58:43] And I have to look at the entire, um, ancestral path.
+[58:47] Okay.
+[58:49] So let's do an example on the board here.
+[58:52] Um, let me see here.
+[58:57] and try to remember what nine's.
+[59:03] Okay, so I have three nodes,
+[59:11] nine, seven.
+[59:13] So notice that a tree doesn't have to have
+[59:15] the same number of levels either.
+[59:17] So six, three, four, seven, nine,
+[59:22] three, whoops, right.
+[59:25] 6, 3, 4, 7, 9, and then over here, 8, 3.
+[59:36] Okay, so suppose we're doing minimax or alpha beta pruning.
+[59:42] So here, initially the intervals, we don't know anything.
+[59:46] So we're gonna go over here, come down here, discover the 9.
+[59:52] So now at this point, I pop, come up here and I say this has to be.
+[01:00:00] at most nine.
+[01:00:03] Come over here, I see that's a seven.
+[01:00:06] I update that to be less or less than seven.
+[01:00:09] Actually, this is just equal to seven
+[01:00:11] because I explored everything.
+[01:00:13] So now I come back here.
+[01:00:16] Sorry, I can't move this up anymore.
+[01:00:19] But this is going to be,
+[01:00:22] I'll just write it down here, at least seven.
+[01:00:25] So this is the alpha,
+[01:00:27] so I forgot to say this.
+[01:00:29] So let me just write this.
+[01:00:33] So each node,
+[01:00:38] so for the max nodes, I have alpha values
+[01:00:44] and the alpha values are going to be essentially
+[01:00:48] lower bounds, lower bound on the value.
+[01:00:54] And then for these nodes, I have beta values
+[01:00:58] which are upper bounds.
+[01:01:04] Okay, so here, this is greater or equal to seven.
+[01:01:08] Come down here, I found a six.
+[01:01:12] And I come up here, this is at most a six.
+[01:01:19] So what does that mean?
+[01:01:22] Can I prune something?
+[01:01:24] Should be able to, right?
+[01:01:25] So in this case, I can actually prune out,
+[01:01:29] I can just stop.
+[01:01:30] I can just prune out everything here.
+[01:01:35] Right, because this is already greater than seven,
+[01:01:39] this is less than six,
+[01:01:40] then no matter what happens over here,
+[01:01:42] I can't actually change the value here.
+[01:01:48] Okay, so then I come over here, greater to go seven,
+[01:01:51] I find the eight.
+[01:01:53] So this is now lesser equal to eight.
+[01:01:57] Can I prune this?
+[01:02:00] I can't, right?
+[01:02:01] Because these intervals still overlap.
+[01:02:04] So I don't have enough information.
+[01:02:06] So I have to explore this.
+[01:02:08] I find that's a three.
+[01:02:09] And then I have three.
+[01:02:12] And then finally update that to seven.
+[01:02:16] And I'm done.
+[01:02:17] So notice that alpha, beta is- can be pretty powerful because it's not just pruning one node,
+[01:02:28] you prune an entire subtree if you're lucky.
+[01:02:31] Yeah, so the question is does this work for expected max?
+[01:02:36] Um, the- not the- let's see.
+[01:02:42] Short answer is no, because when you have an expectation, you have to consider all the possible things that could happen.
+[01:02:56] You might still be able to do some alpha beta.
+[01:02:59] You can definitely do some pruning.
+[01:03:00] I think there are cases maybe when, like in expected max,
+[01:03:08] if you have bounds on the utility,
+[01:03:10] then you can still control how much even the utility could be.
+[01:03:16] I'll have to think about this exactly,
+[01:03:18] but that's a good question.
+[01:03:20] How did I get the lower bound greater than equal to seven here?
+[01:03:24] Because when I saw this, this value of this subtree is seven.
+[01:03:28] So whenever I am at a node,
+[01:03:32] I'm going through each of the children and updating the max.
+[01:03:38] Yeah, so it's a top-down recurrence,
+[01:03:43] but you sort of go to the bottom and then you come up.
+[01:03:49] Yeah.
+[01:03:54] Okay, so how do you get lucky?
+[01:03:57] So let's talk about ordering.
+[01:04:00] So the order in which you visit the successors of a state matters for how much you prune.
+[01:04:09] So for example, in this case that we saw before, let's see.
+[01:04:17] So we had, so if we had 3, 5, 2, 10, then this 10 would get pruned.
+[01:04:25] However, if we have 2, 10, 3, 5,
+[01:04:30] now when you're computing this, you get a 2.
+[01:04:33] And now when you go over here, this is greater than a 2.
+[01:04:38] This is a 3.
+[01:04:39] So you won't be able to prune this.
+[01:04:44] Okay?
+[01:04:46] So in practice, what you want to do is to go through the child node.
+[01:04:53] if you're at a max node, you want to go through the child nodes that are more likely to be large.
+[01:04:59] Because the larger they are, the tighter the bound is, and then the more you can prune.
+[01:05:06] Okay, so if I were able to do this one first, three first, rather than two,
+[01:05:10] then I could have pruned it, but not the other way around.
+[01:05:14] So in practice, you can use a heuristic evaluation function,
+[01:05:19] which we'll talk about shortly, to order the children.
+[01:05:24] You can decrease, for max nodes, you order the children by decreasing value.
+[01:05:31] And for the min nodes, you order by increasing values.
+[01:05:35] In other words, you're really trying to find this optimal path, kind of guess the heuristic.
+[01:05:41] And if you guess well, then you are, you can be faster.
+[01:05:46] So this is like, you know, just maybe a general comment.
+[01:05:51] We've seen many cases in this course where you can have exact algorithms still,
+[01:05:59] even with a heuristic.
+[01:06:02] And if your heuristic is good, for example, like in A star,
+[01:06:05] if your heuristic is good, then it's great.
+[01:06:07] You are very fast.
+[01:06:09] And if your heuristic is bad, then you're not so fast, but you're still correct.
+[01:06:12] Okay, so to summarize alpha beta pruning, we speed up minimax search.
+[01:06:18] It's exact.
+[01:06:20] Um, and your compute, how much you save is going to be,
+[01:06:26] depend on, you know, your ordering and your problem.
+[01:06:29] In general, it's still going to be exponential time.
+[01:06:32] So it's not like we've, you know, solved p equals np.
+[01:06:35] Um, and the intuition is that you wanna order your actions to shrink the,
+[01:06:41] actions to shrink the bounds as fast as possible.
+[01:06:46] Okay. So now let's talk about final thing for today is evaluation functions.
+[01:06:54] This is going to be an approximate way to speed up search.
+[01:06:58] So here's the minimax recurrence again.
+[01:07:02] Um, and one idea, the idea of an evaluation function is that you just say forget search,
+[01:07:11] I'm just gonna take a wild guess, say how good is this state?
+[01:07:16] Okay, um, so it is true that in a game, the only thing that matters is who wins at the end,
+[01:07:24] but nonetheless, you can still, like if you're playing chess,
+[01:07:28] you kind of know in some cases who's doing well and who's not doing well by just looking at it.
+[01:07:35] And so the evaluation function is trying to capture this prior knowledge about what might be good.
+[01:07:41] So in the case of chess, here is an example of a type of evaluation function you might have.
+[01:07:47] So in general, evaluation function is going to be a sum of different terms.
+[01:07:51] Each term captures some intuitive property.
+[01:07:54] Think about it as a feature if you want.
+[01:07:56] so um so you want a lot of pieces that's material you want you know mobility to be able to move or
+[01:08:04] you don't want mobility um king to be safe you want to control the center of the board
+[01:08:09] and and so on and so forth and for material you might think that like well uh the number of kings
+[01:08:17] i have versus the number of kings opponent has kings are very important um queens are worth nine
+[01:08:23] works out with five, and so on.
+[01:08:30] Okay?
+[01:08:31] So what do you do with an evaluation function?
+[01:08:34] So you could just choose the action that, you know,
+[01:08:40] produces a state that gives you the highest evaluation function.
+[01:08:43] This is, well, it depends on what evaluation function you are,
+[01:08:47] but if it's something like this,
+[01:08:48] this is probably not going to be a very good chess player.
+[01:08:51] It's just going to probably be too greedy
+[01:08:53] and try to save your pieces and not really do very well.
+[01:08:59] But you can actually use it in evaluation function and search.
+[01:09:05] And the way to do this is called depth-limited search.
+[01:09:10] And it basically says, take minimax, I'm going to have a depth,
+[01:09:16] which is an integer, let's say five,
+[01:09:19] and say I'm only going to search five steps.
+[01:09:22] And then once I, if depth is zero, which means I've, then I'm just going to call the evaluation function.
+[01:09:32] I'm just like, okay, I'm not going to search anymore.
+[01:09:34] I'm just going to, you know, vibe check and just give me a number.
+[01:09:40] And then if I'm, I still have search budget, if the depth is not zero, then when I recurse,
+[01:09:49] If I'm the agent, then the depth is D.
+[01:09:56] And if I'm the opponent, the depth is D minus one.
+[01:10:00] And this is just to make sure that depth,
+[01:10:04] unit of depth corresponds to both the agent and opponent going.
+[01:10:07] So I don't subtract twice here.
+[01:10:13] Okay, so that's basically it.
+[01:10:15] Hopefully you've seen, this is like the sixth recurrence you've seen.
+[01:10:18] So hopefully you're used to seeing these things.
+[01:10:22] There's no guarantees that you'll find the optimal policy.
+[01:10:24] It's a complete heuristic.
+[01:10:26] And how effective it is is going to depend on how good your evaluation function is.
+[01:10:34] But the nice thing is that you have a bit of this kind of control.
+[01:10:40] The deeper you search, the more, uh, the less sensitive you are to the evaluation function being bad.
+[01:10:48] Whereas if you do a shallow search, your evaluation function better be good.
+[01:10:51] Okay, evaluation function, prior knowledge that evaluates a state quickly.
+[01:11:01] Do search to a certain depth and then use the evaluation function.
+[01:11:07] This is depth limited search.
+[01:11:08] And the analogy is a bit like, you know, future costs in search problems where you look, you know, a step forward and then you approximate.
+[01:11:27] Okay.
+[01:11:29] So to wrap up here, actually, one other note about evaluation functions, just to prime for next time,
+[01:11:36] Is that if you think about what does evaluation functions remind you of?
+[01:11:42] Maybe something in reinforcement learning.
+[01:11:46] Yeah, so Q values or just more simply values, right?
+[01:11:50] So values are basically meant, so Q values in reinforcement learning,
+[01:11:57] let's just go with that since that's what we studied,
+[01:11:59] is a sort of approximation of the true value.
+[01:12:04] And so what this is gonna allow us to think about is,
+[01:12:10] well, this evaluation function can also be learned.
+[01:12:12] It can be learned from supervised data,
+[01:12:15] it can be learned from reinforcement learning, and
+[01:12:18] that's exactly what we're gonna do next lecture is to learn the evaluation function.
+[01:12:25] Okay, but now to just summarize.
+[01:12:27] So we've introduced games.
+[01:12:29] Here, the agent is still trying to maximize utility,
+[01:12:31] but the opponent's strategy is unknown.
+[01:12:33] The minimax principle says just assume the worst case the opponent is trying to get you and to minimize utility.
+[01:12:41] Um, we define a bunch of different recurrences.
+[01:12:45] Um, given a game and a policy, we can do game evaluation, expected max, minimax, expected minimax.
+[01:12:53] And you can imagine others expected mini, mini, expected max or whatever, whatever you want.
+[01:12:58] And we look at two ways to speed things up, alpha beta pruning,
+[01:13:04] which is exact, and evaluation function, which is, um, approximate.
+[01:13:10] And, uh, next time, we're gonna look at how you can do learning in the context of games,
+[01:13:16] and we're gonna look at something called TD learning.

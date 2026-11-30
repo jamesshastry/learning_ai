@@ -1,0 +1,1042 @@
+[00:00] So today's focus will be very much on improving the models using search.
+[00:11] And there can be two kinds of search that we will see.
+[00:14] One in code models where we are sampling a lot and then we are searching based on that.
+[00:20] And then deep research style search, which you will see in homework three.
+[00:24] So a lot of what we will cover in alpha code and alpha code two,
+[00:27] Those kind of search patterns you will use also in homework.
+[00:32] Your homework two is focused on human eval.
+[00:35] So this will give you an overview of what to expect in simpler problems
+[00:42] and then even more complex problems.
+[00:44] And then the agentic search, this will be closer to what we will give you in homework three.
+[00:52] I think the broad thing that I want to say with these models is that
+[00:56] We kind of know that the solutions lie in the search space of the models, but how do you curate the answer out of the search space of what the model outputs is roughly what we are covering today.
+[01:11] So let's start with alpha code.
+[01:13] So the problem we want to solve here is a more complex version of the simple coding agent problem.
+[01:22] So if you use a coding agent, what you often get is some form of an autocomplete where you have a line and then the coding agent will complete the line for you.
+[01:33] So this is closer to a competitive programming problem.
+[01:36] We're given a programming problem, like competitive programming problem,
+[01:40] you're given a problem description, and then you're given some input and outputs.
+[01:44] So you have some sort of a contract in that programming problem,
+[01:49] which says that if you give this set of inputs, you should get these set of outputs.
+[01:55] And what you want to really solve for is how do we solve these competitive programming problems
+[02:01] so that, so the kind of things that we already are able to do is code completions, but when we try to
+[02:07] do blocks of code or like solve real problems end to end, that starts to be a much harder problem,
+[02:13] as you'll see in the ways that this problem gets solved. So just to give you a preview of what,
+[02:20] how AlphaCode came about and like what it achieved, and it was, this is an older paper,
+[02:26] but it's worth remembering that at that point in time when AlphaCode was released, which is almost
+[02:31] like four years ago, it ranked top 54% among the contest participants in 10 contests.
+[02:40] And this was the first time it was shown that AI can generalize beyond just narrow tasks
+[02:44] and solve problems end to end.
+[02:47] And this was a much harder problem than what you could do in just human eval, where you
+[02:53] basically are given a very small problem like complete this function or you're given instructions
+[02:58] to exactly solve what you want to solve,
+[03:00] and you don't have to reason about understanding the problem
+[03:03] and then figuring out what it would take to solve the problem.
+[03:06] So this was definitely longer problem descriptions,
+[03:08] longer solution lengths,
+[03:10] and you were having to understand from the doc string
+[03:13] what is the right solution approach
+[03:14] even before going and solving that.
+[03:16] So it's not just like taking the problem description
+[03:19] from the programmer and then just coding it up.
+[03:21] And I think this is well understood that when the models are generating suggestions in one single line,
+[03:33] it's much easier for us as software developers to interact with that,
+[03:38] and you get much higher success rates, for example, in Copilot and equivalent functions.
+[03:44] But when you have to solve problems end-to-end, that ends up being a much harder problem.
+[03:48] So if you look at, and I'll go through each of these block diagrams one by one.
+[03:54] So this is pre, this is pre having a large model.
+[04:00] So they actually were pre-training their own models.
+[04:02] The pre-trained models in the next report will get replaced.
+[04:06] So what you see here is that you have a stage where you are basically coming up
+[04:09] with a model from which you are going to sample.
+[04:12] Now this model we will later replace with a large language model.
+[04:17] So here they're also doing pre-training and fine-tuning.
+[04:21] And the data that fed, that data that really helped this model train
+[04:25] was GitHub data and then Code Contest.
+[04:28] What Code Contest is basically a large chunk of problems and solutions
+[04:33] that come from competitive programming.
+[04:35] So once they trained the model here,
+[04:38] they're basically going to do a large...
+[04:41] They're going to sample a lot of solutions.
+[04:43] So we have seen repeated sampling before.
+[04:46] So this is repeated sampling, but at a massive scale.
+[04:50] So you will end up with a lot of solutions.
+[04:52] And then you're going to play some tricks to figure out which set of solutions should we even run tests on.
+[04:59] So far, we've just been closing the loop where we take whatever set of solutions the model outputs and then running tests on them.
+[05:08] In this particular case, you are actually going to select.
+[05:10] So there is a selection stage before you're going to complete and execute and evaluate.
+[05:16] So just to walk through things step by step.
+[05:20] So the first step is pre-training.
+[05:23] You're going to pre-train a model.
+[05:26] In this particular case, they're going to use
+[05:28] mass language model loss.
+[05:30] You can also have a decoder-only model,
+[05:32] which we'll see shortly.
+[05:33] And the model is trained on GitHub code,
+[05:36] about 700 gigabytes of that,
+[05:38] trained with next token prediction.
+[05:42] What's interesting is that when they fine-tune it,
+[05:44] they are using some tricks.
+[05:46] So they're using regularization
+[05:48] so that they can assign higher probability
+[05:50] to more meaningful patterns.
+[05:51] This is interesting in code.
+[05:53] And then they're doing something called
+[05:55] as value conditioning and prediction.
+[05:59] So the thing that I want to highlight in this slide
+[06:00] is that in the regularization technique
+[06:04] when they're doing fine-tuning,
+[06:05] they assign higher weight to higher likelihood tokens
+[06:08] so that there are certain tokens
+[06:10] that will have higher likelihood,
+[06:11] and then they're putting lower weight
+[06:12] to lower likelihood tokens.
+[06:13] So this is called as gold.
+[06:15] So it will help improve the precision.
+[06:17] So in the next token prediction loss,
+[06:22] they are basically adding a weighting mechanism
+[06:24] to take into account the likelihood of the tokens also,
+[06:28] which helps in certain ways
+[06:31] and helps to assign higher probabilities
+[06:33] to more meaningful patterns.
+[06:35] So this is done in the fine-tuning phase.
+[06:38] So once you get this model that is able to...
+[06:41] And this was an encoder-recoder model
+[06:43] that they were initially using,
+[06:44] and then they also tried with decoder-only models in AlphaCode 2.
+[06:47] Once they get this model, they are going to try large-scale sampling.
+[06:52] They generate 1 million.
+[06:55] 1 million is a large number.
+[06:56] They generate 1 million diverse sample programs per question.
+[07:00] So if you have a question, a combative programming per question,
+[07:02] they're generating 1 million solutions,
+[07:05] half in Python, half in C++.
+[07:07] So machines can do that.
+[07:08] and they randomize the problem tags and the ratings in the prompt
+[07:13] and they use a high sampling temperature.
+[07:15] So it's like the solutions are going to be diverse.
+[07:20] And once they generate these set of solutions,
+[07:23] what they're doing is they are doing some amount of filtering and clustering.
+[07:26] So they filter the samples to only those that passed tests
+[07:30] given in the problem statement.
+[07:32] And then they are clustering them so that they're syntactically different
+[07:36] but semantically equivalent.
+[07:38] So they differentiate between that.
+[07:40] So they are basically using a clustering mechanism
+[07:46] where they use a separate test input generation model,
+[07:49] train it to predict test inputs given problem descriptions,
+[07:52] and then create these new test inputs for unseen problems.
+[07:55] So they're basically trying to figure out different tricks to cluster this.
+[08:01] This test inputs, the semantic equivalence being one way to do that.
+[08:06] Now, the reason this clustering is important is it is effectively providing a way for us to select which set of solutions are diverse enough for us to then evaluate to close the loop.
+[08:20] So now what you can do is you can submit only a subset of solutions to the CodeForces platform, which is the actual competition platform.
+[08:30] So, and that will check the program correctness.
+[08:33] it will benchmark against other performers,
+[08:36] best performers on this task, like human competitors.
+[08:39] But the challenge here is that you cannot submit all the solutions.
+[08:42] So one million solutions cannot be submitted to this platform.
+[08:46] So they have done a curation phase,
+[08:49] a filtering and clustering phase to get to this stage.
+[08:54] And then there's also evaluation on CodeQuantus.
+[08:56] Remember that CodeQuantus was used to train the model.
+[08:59] So there's a test set that they hold out,
+[09:01] which will basically give them a signal.
+[09:05] So this is the data set that is created by authors,
+[09:07] but they can also measure signal on this particular data set
+[09:12] to figure out if their solution is supposed to do well or not.
+[09:17] So when they first did evaluation on CodeForce's platform,
+[09:23] they took their model, ran it live, generated samples,
+[09:27] filtered with example tests, clustered to get some submissions,
+[09:30] and then submitted it to the platform.
+[09:32] And they ran this with,
+[09:34] they submitted it in 10 competitions,
+[09:36] which each had 5,000 participants.
+[09:38] And what they found was that their solutions
+[09:42] with this alpha code actually had an average ranking
+[09:46] of 54.3, assuming 10 submissions per problem.
+[09:49] So not 1 million.
+[09:51] And it was competitive with 28% of the competitors
+[09:56] in the last six months.
+[09:58] So this table is showing you
+[10:00] that if you looked at a certain contest ID,
+[10:03] how was the alpha code model doing?
+[10:05] What was its percentage ranking, the best ranking,
+[10:08] and the estimate ranking, and the worst ranking
+[10:09] relative to other programmers?
+[10:13] This is more of a ranking base,
+[10:14] as to once you submit a solution,
+[10:16] you're ranked based on the efficiency of your solution
+[10:20] and the correctness of your solution.
+[10:26] Before I move further, questions?
+[10:30] Yes, if you go back to the previous page, it seems like the numbers, if you look at the
+[10:43] performance of different data sites, it seems that...
+[10:46] This is different context.
+[10:48] Yeah, it seems they did pretty well in the final one, six, two, three.
+[10:51] Even the worst one is like 53, 50,000, sometimes one, six, one, eight.
+[10:56] I'll ask you that question back. What do you think? I mean, this is your pipeline, right?
+[11:26] Where will the variance come from?
+[11:31] So different contexts will have different problem inputs.
+[11:34] Maybe it's the two contexts.
+[11:37] So the two contexts perform well is the context that's similar to the test that has to be
+[11:42] had for the initial.
+[11:44] But there are other tests that are in the new algorithm or new contexts.
+[11:50] and I always want to be able to first travel to concert
+[11:54] because it's that I'm moving to India.
+[11:57] Okay.
+[11:58] So the large scale, I mean, so what, what,
+[12:04] what's your name again?
+[12:07] What I was asking is that why do we get variants
+[12:10] across different contest IDs,
+[12:12] and it does well in one contest and does not do well in another.
+[12:15] So at the end of the day, you are depending on
+[12:18] how close are these, say, contest problems,
+[12:23] how in-distribution they are.
+[12:25] So that's one possible hypothesis.
+[12:27] The other possible hypothesis is that our ability to...
+[12:31] So in the large-scale sampling, that would control, like,
+[12:34] is one of the solutions correct?
+[12:36] But then our ability to select the right set of candidate solutions
+[12:40] might also be affected in different contest IDs, right?
+[12:43] So the selection stage can also be a bottleneck here.
+[12:48] There can be solutions that are almost correct, but not completely correct.
+[12:55] Yes?
+[12:56] One unit of samples seems like a very arbitrary one.
+[13:00] Do you have an experiment that shows how the model has to create scales as a number of samples?
+[13:08] So I think they basically went...
+[13:10] So they do have some experiments that they did, but I think it's sort of order of magnitude.
+[13:15] So with this particular model size, and there is some results I'll show you, with this particular
+[13:20] model size they had to go for a much larger number of samples.
+[13:24] I think if you remember from earlier slides on test time compute, when you have smaller
+[13:28] models you do have to go for a much larger number of samples to get the same pass at
+[13:34] k.
+[13:35] So let's look at the results and then come back to that comment.
+[13:44] But I think on the question around why is it different in different contexts, I mean,
+[13:48] the inputs are different, and then the pipeline will, the selection stage can be a bottleneck.
+[13:52] So both of those influence where it does well and where it doesn't do well.
+[14:01] So there is two things worth noticing.
+[14:03] So when we compute solutions with repeated sampling in test time compute,
+[14:11] and this is something that you're definitely using in homework too,
+[14:14] you have this notion of pass at case.
+[14:16] So that's the percentage of problems.
+[14:18] So if you get the model to generate case samples
+[14:20] and you submit all of them for evaluation on the hidden test,
+[14:24] how many problems will actually solve the problem description that was given?
+[14:31] It measures how good is the search aspect of the sampling process.
+[14:35] So it's basically coverage in the lectures that we covered before.
+[14:38] So what this particular benchmark measures is 10 at K, 10 being the number of submissions
+[14:47] that you're going to go submit for evaluation.
+[14:50] So even if you get the model to output K samples, in this particular case, 1 million,
+[14:56] you don't have the ability to measure correctness on all the samples for the final set of solutions.
+[15:03] so you do have to do some selection or scoring to decide which set of solutions I'm going to submit.
+[15:09] So it measures also the filtering process of how well the model will behave when you have a very large number of samples.
+[15:17] So you're not just generating samples, but you have to do some search yourself before you can submit the solutions for evaluation to hidden tests.
+[15:26] Now, why does this matter?
+[15:28] So this is validation set, and that's test set.
+[15:32] And they train different model sizes.
+[15:34] So this is 9B model, 41B model, so that's a larger model,
+[15:39] and then 41B with clustering.
+[15:41] And what they're presenting is validation set results for 10 at 1K.
+[15:48] So this is the question you were asking me.
+[15:50] They're basically going to submit 10 solutions out of 1K generated outputs
+[15:55] and then keep increasing that to 10K, 100K, and 1 million.
+[16:00] And then they are going to do a similar set for test set as well.
+[16:06] And what you will notice is that typically the larger model size consistently will do better than the smaller model size.
+[16:13] I think that is something we have talked about before.
+[16:15] But the other thing to notice is that as you go for a larger number of samples,
+[16:20] which is something we have seen as well, you are able to do better.
+[16:23] So like going from 10 at 1K to 10 at 1 million, you're clearly doing better.
+[16:29] The same on the test set side.
+[16:31] And the clustering.
+[16:33] So typically we had covered this slide with pass at number of samples.
+[16:40] In this particular case, even clustering is consistently...
+[16:45] So 10 at 1K will definitely also improve, similar to pass at 1K.
+[16:50] and then if you look at the last row here, which is 41B plus clustering,
+[16:54] you see that that's consistently better.
+[16:56] So like 9B versus 41B versus 41B plus clustering.
+[17:00] The 41B plus clustering is definitely going to still be better than the one before
+[17:05] because it definitely provides an improvement.
+[17:09] And the reason for doing that is because if you were to measure
+[17:12] the set of solutions that the model has output
+[17:15] and you wanted to measure their diversity,
+[17:16] the customer provides you a way to submit only the diverse set of solutions
+[17:21] if you can only submit 10 problems.
+[17:24] And since competitive coding problems are quite difficult,
+[17:27] you don't get much benefit out of submitting the same set of solutions
+[17:31] to the evaluation process.
+[17:33] So if you can choose which set of problems to submit, that helps.
+[17:37] And if we were to measure just 10 at k and pass at k, if you had, so pass at k would be unlimited
+[17:51] attempts and 10 at k would be 10 attempts on evaluating per problem. On the x-axis you have
+[17:59] the sampling budget and on the y-axis you have this accuracy in terms of how many attempts you
+[18:05] to solve the problem, the solve rate definitely scales log linearly with more samples. So this
+[18:10] is very much in line with what we had seen for passet K in repetitive sampling. So even after
+[18:14] the selection stage, we definitely see the same log linear trend with more samples. And better
+[18:21] models have better slope. So in this particular case, you see that 41B, which is the blue curve,
+[18:28] sorry, the purple curve of 41B has better slope compared to the 300 million parameter model
+[18:34] at the bottom. And same applies even for pass at K. And then the final thing is that when only
+[18:41] 10 samples are submitted, then you do get bottlenecked in certain ways. So you have to,
+[18:49] you can get higher accuracy. So if you compare the y-axis, 10 at K versus pass at K,
+[18:55] if you have unlimited attempts for a problem, which is a synthetic scenario, you are almost
+[19:01] getting to something above 40% and here you are only getting to 30%. So there is
+[19:06] definitely some bottlenecking happening in the selection stage. So you are
+[19:10] bottlenecked by how you filter and cluster in some ways when you have to
+[19:14] choose which set of solutions will pass the test.
+[19:20] Yes?
+[19:22] I'm just wondering if this trend continues, do you really get it to another six or more?
+[19:30] more than one trade.
+[19:33] If you really get one trade,
+[19:34] the score is a trend that you know will be kind of double.
+[19:37] So my question is that if we really need you
+[19:40] like if we just make it one trade,
+[19:43] we can just double the performance.
+[19:47] Well, we're going to Alpha Code 2.
+[19:49] Making the model better is a slightly easier access
+[19:51] than scaling the number of samples that you're going after.
+[19:54] So in Alpha Code 2, the model performance improves
+[19:59] and that helps you reduce the number of samples
+[20:01] to get the same performance,
+[20:02] or at one million you'll get a much better performance.
+[20:05] So this is an older model, but it's a weaker model,
+[20:08] but the trends generally hold.
+[20:12] And in some ways, there's a,
+[20:16] I mean, the larger models have done better,
+[20:18] generally speaking, but there's a model capability gap.
+[20:21] So if the base models are not strong enough,
+[20:24] they're gonna hit limits at a certain point.
+[20:27] If you really have a log-inient trend
+[20:30] so you can really become the compiler
+[20:32] in the whole process,
+[20:34] you can just really do one B
+[20:37] or the tree, so forth.
+[20:39] If this graph continues.
+[20:40] If the log-inient trend continues, then yes.
+[20:43] That might be a project idea worth exploring
+[20:45] if the costs are not prohibitive.
+[20:54] Yes?
+[20:54] I just want to say,
+[20:55] I think that could be really useful if you think that one problem is really important.
+[20:59] You can support your...
+[21:01] Audio computer solving that problem.
+[21:06] I think the challenge with that, which is something that is worth also, that's a good comment.
+[21:12] So one of the challenges with solving it that way is that you kind of assume that if we sample more,
+[21:18] the diversity continues to increase.
+[21:20] One of the challenges that we will see in Alpha Code 2, and I'll emphasize again, is
+[21:25] that you do have to ensure that as you sample more and more, you are getting more diverse
+[21:30] solutions.
+[21:31] And part of the process of clustering is that it's effectively figuring out which are the
+[21:35] diverse set of solutions.
+[21:37] So if you sample 10x more than what was sampled here, but you don't end up with more diverse
+[21:42] solutions, then you're actually not going to improve.
+[21:46] Is there a reason why we have a long linear relationship here?
+[21:50] Why is it not any other modeling of Y versus Plex?
+[21:54] So this was covered earlier.
+[21:56] I think the pass at K versus unlimited attempts,
+[22:00] this is theoretically derivable.
+[22:03] And I think the main thing that I'm emphasizing is that
+[22:06] even after the selection phase, that log-linear trend holds.
+[22:10] The pass at K versus sample budget, this was covered in,
+[22:14] I don't know the lecture number, but Azalea covered this,
+[22:16] and that paper actually theoretically derives it.
+[22:18] This is the large language monkeys paper or the one right after that.
+[22:24] Yeah, but if you look at the derivation, we can work through that offline.
+[22:36] Okay, so if we look at takeaways, I think the fun aspect here is that we can get high coverage by sampling.
+[22:45] and then so this large scale sampling, this filtering and the clustering approach, you can get
+[22:50] higher coverage. And they were able to actually also make sure that the model is not just copying
+[22:58] existing solutions, it actually reasons. So they did some search over the training data and actually
+[23:02] saw that there was the generated code had some novelty. So this was actually generalization out
+[23:08] of distribution. The challenge with these particular set of approach that they noticed
+[23:13] that's worth highlighting is that they were training the model on loss,
+[23:17] and loss is often a poor proxy for solve rates
+[23:19] because there are many solutions that could have solved the problem.
+[23:24] So they did see that this model did not do well on, say,
+[23:28] dynamic programming or constructive algorithms in some ways.
+[23:31] So it was not the strong in certain domains.
+[23:35] And then the other aspect was that it was requiring
+[23:38] a large-scale set of sampling.
+[23:39] So that was not ideal in terms of like how practical this is to be used everywhere.
+[23:48] If there was a time bound, then you can imagine.
+[23:54] So if you basically was just examining accuracy, then you want to make unlimited attempts.
+[23:59] But if you want to do like time limited bound in terms of efficiency,
+[24:04] then you do want to like rank acceptable solutions as they get generated.
+[24:07] So that becomes really important.
+[24:10] And as I already mentioned,
+[24:13] the more difficult domains required more experiments.
+[24:16] So this was not like,
+[24:18] this solution approach actually wasn't working well on difficult problems.
+[24:22] And in fact, there, it's both a matter of like,
+[24:26] you might need more steps to solve the problem.
+[24:28] So this particular approach in one shot did not do a reasonably strong job.
+[24:32] So multi-step solution approaches would do better here.
+[24:37] So this was Alpha Code summary.
+[24:41] Now let's see what can we do better.
+[24:43] So this was like 2022.
+[24:45] If you look at the next set of paper, which is Alpha Code 2,
+[24:48] they improved upon this substantially, and that was really helpful.
+[24:53] And we can also learn what were the differences,
+[24:56] and that really helps us understand what pushes the frontier even further.
+[25:01] So Alpha Code 2 started with a hypothesis of what if you don't pre-train your model,
+[25:06] you use an existing LLM. So in this particular case, this work was at Google. So they decided
+[25:11] to use Gemini Pro instead of like using and training their own model. And then they want
+[25:19] to customize it to get better performance on this particular problem set on competitive
+[25:25] programming. So the first set of changes that were made were that instead of pre-training,
+[25:31] you basically are just going to fine tune Gemini Pro. So it's not just prompting, they
+[25:35] are fine-tuning the model. And then in terms of sampling and evaluation for the large-scale
+[25:41] sampling, they want to ensure diversity. So for diversity, they actually had multiple Alpha
+[25:47] Code 2 models that allow for massive sampling. So when they did go and do fine-tuning, they
+[25:52] actually had multiple variants of this model so that they get diversity in the output sampling.
+[25:59] And then the third thing they did was that to select the subset of candidates, they had a
+[26:03] scoring model. So you can see that as a reward model, which was used for obtaining the best
+[26:10] candidates. So it's not just based on clustering and filtering, which is a heuristic for saying,
+[26:15] okay, this would be semantically equivalent, but there's diversity in syntax.
+[26:24] They are actually now going for a scoring function, which can learn that function. So it's a learned
+[26:30] approximation of what should be given high score and what should be given low score.
+[26:36] So the new ideas here, as I highlighted, was A, that they are going to fine-tune a Gemini Pro
+[26:44] model to score correctness before submitting. So that's a reward model. And they also had a family
+[26:50] of models based on different hyperparameters, so different difficulty levels, different tags.
+[26:54] So they fine-tune several models with varied hyperparameters,
+[26:58] and then that maximizes the diversity of the number of samples they generate.
+[27:02] And they also improve their data sets.
+[27:04] So the data set that they fine-tune on is a V2 version of CodeQuantus,
+[27:09] which is actually open source,
+[27:10] and then they had another high-quality data set for scoring purposes.
+[27:16] So going back to this diagram, what changes next?
+[27:21] So let's take a more detailed look.
+[27:24] So here, if you look at the input model on the fine-tuning stage, you have this new data set called CodeContestV2, which is going to be used to generate.
+[27:38] Now, you're going to do some tagging.
+[27:39] So there's some amount of just like take your CodeContestV2 data set and put a bisected or rather segmented into different data sets to fine-tune different versions of models that are going to generate samples.
+[27:52] So that's one set of intermediate Alpha Code 2 models that they will generate.
+[27:58] And then they had another high-quality data set they're going to use to make this even better.
+[28:02] And this same set of data will also be used to generate a scoring model from the same model.
+[28:10] And based on that, they're going to...
+[28:12] So this is basically a notion of like the data set is segmented
+[28:18] and used to tune multiple models to get more diverse samples.
+[28:24] What's different about the data set is that the problems and solutions are higher quality
+[28:30] and vetted and scored better.
+[28:33] And the scoring model is able to estimate the correctness of the code sample between 0 and 1
+[28:39] based on this higher quality data set.
+[28:41] So they manually curated this data set, got more human annotators in place
+[28:47] so that they could train the model to estimate correctness better.
+[28:54] And then the other aspect is that they had this family of models
+[28:57] instead of having just one model.
+[29:00] Now, on the sampling and evaluation side,
+[29:05] they split the sampling across models.
+[29:08] They, in fact, went to only C++.
+[29:10] Earlier, it was C++ and Python half samples,
+[29:13] so they split the sampling across models but only C++.
+[29:15] And when they generate the samples, they are randomizing the temperature and the metadata
+[29:21] so that they can get diverse outputs.
+[29:23] So this is the massive sampling pipeline.
+[29:27] For each output, they're going to execute on test input, and they're filtering out anything
+[29:31] that's incorrect or doesn't compile.
+[29:34] So they remove 95% of the samples.
+[29:36] At this point, they're left with about 50k samples.
+[29:38] and then after that process, they're going to aggregate
+[29:43] and keep the top 10 largest clusters.
+[29:47] There's re-ranking on top of that based on the scoring model
+[29:50] to say how likely is it to be correct.
+[29:54] So they score each code sample and pick the best candidate per cluster
+[29:58] and once they have that, that's when they're going to submit
+[30:00] and say that did it win or did it not win.
+[30:04] The eval is going to be the same as alpha code.
+[30:06] So if we are to compare results now, this is comparing alpha code 2 versus alpha code.
+[30:13] So alpha code, so on the x-axis you see the sampling budget.
+[30:19] Alpha code we were doing 1 million samples.
+[30:21] Here we are going to vary the sampling budget per problem.
+[30:25] And on the y-axis you have solve rate.
+[30:28] As you can see that once you get to 100 samples, you basically,
+[30:34] so alpha code was using 1 million samples.
+[30:36] for Alpha Code 2, once you get to 100 samples, you are achieving the same solve rate as Alpha Code.
+[30:43] And if you want to go beyond that, you can use more samples. So the solve rate is still improving
+[30:49] with the increase in sampling budget. And if you were to basically say what is the maximum
+[30:55] performance achieved, Alpha Code 2 with 1 million samples was solving 43%. It was getting 43%
+[31:02] solve rate, while alpha code was only getting 25%.
+[31:05] So in this particular case, even though they're using the same number of samples, a better
+[31:12] base model, better diverse solutions, and then better scoring is giving them, so this
+[31:17] whole system is giving them performance gains, which is almost 2x relative to where the previous
+[31:24] system was.
+[31:27] Questions?
+[31:31] Yes.
+[31:32] 95% of sampling wasted on not compiling or poor answer seems like a very high cost.
+[31:42] Were there any other studies to see if there could be better methods of sampling more reliable answers,
+[31:48] maybe by better prompting or, I mean, like they mentioned randomized temperature,
+[31:53] were there any other approaches?
+[31:57] So in this particular case, this paper did not.
+[31:59] But if you are to refer to some of the work that we have discussed before,
+[32:04] what would you need to do to improve that?
+[32:09] This is an older piece of work, right?
+[32:11] Yes.
+[32:12] I would try the approaches we took in homework one.
+[32:18] Like?
+[32:19] Like better prompting or better maybe using,
+[32:24] instead of wasting all of the compute on one million sampling,
+[32:28] maybe I would try to self-iterate based on one of the sampling at least once,
+[32:32] or maybe at least try to have a better method of aggregating some of the information
+[32:36] from the various sampling.
+[32:38] Right. So I think what you're saying, so just to repeat the answer,
+[32:43] in homework one, you had done some form of self-refinement.
+[32:46] So this is essentially parallel search in some ways.
+[32:49] You've generated a lot of solutions, and then you are clustering on top of that.
+[32:52] if you do a refinement process
+[32:55] where you have generated some solutions
+[32:57] and then you're saying,
+[32:58] okay, if I can get any feedback on top,
+[33:00] then can I improve these solutions better?
+[33:02] That's one approach that would cut down
+[33:04] the number of samples,
+[33:05] but increase the time if you can collect any feedback.
+[33:10] The question I would ask is that
+[33:11] how would you collect feedback?
+[33:12] What would be feedback in this particular case?
+[33:15] That's worth thinking through.
+[33:18] I think the other comment would be that
+[33:20] if you can get the model to do slightly better with RL,
+[33:24] so like if it can get better at solving things
+[33:28] with the RL loop in between when we cover train time scaling,
+[33:32] then that can help cut down how much we need to put in test time.
+[33:36] So both those approaches can reduce the cost on the sampling side.
+[33:46] Let's try that one.
+[33:47] So when it comes to practical applications, so when we are using everyday kind of thinking
+[33:55] models, we are still talking about a couple of dozens of samples, right?
+[33:59] I mean, when it comes to timescale.
+[34:01] And when we hear about this open AI, 20K per month researcher, those are the multi-thousand,
+[34:11] multi-hundreds of cases of samples applied in production.
+[34:17] So I think the way to look at the system is more of how you would build the system
+[34:22] that is generating those dozen of samples, right?
+[34:25] I think we have discussed this before.
+[34:28] For us to think about these systems, I think the big question you're asking is,
+[34:34] how would you build the system to begin with that can reason well, that can close the loop?
+[34:40] So I think there is a line of research which has tried to answer that question.
+[34:45] And what this is covering is that if you started with an LLM and you wanted to solve these complex problems,
+[34:51] how would you build a system that can solve that problem?
+[34:54] And then if you can distill all of that knowledge into a single model, then that becomes a large reasoning model.
+[35:00] But this is more of a multi-agent system in almost some ways,
+[35:06] where you're basically having one model produce outputs and then another model score it.
+[35:11] and then here a family of models is producing outputs
+[35:14] and then there is another family of models that's scoring it.
+[35:17] So that gives you more tricks up your sleeve
+[35:20] if you had to re-architect the system from scratch
+[35:23] as opposed to depending on what the current generation of models can or cannot do.
+[35:28] And the paradigm, I believe, because at the end of the day,
+[35:32] when we are saying in test time compute,
+[35:34] there should be a solution in the space of what model outputs generated,
+[35:38] the paradigm is effectively that you should be able to search
+[35:41] that solution. So what this is roughly answering is how would you search for a
+[35:46] solution in the output space of what models output?
+[35:54] Still a question? Yes? So why is the screen model...
+[36:01] Say that again? Why is the screen model
+[36:07] code contest V2?
+[36:10] Why is the scoring model
+[36:12] only desirable?
+[36:15] So I think the way to
+[36:16] we can just advise the scoring model not
+[36:18] using code contest V2,
+[36:20] I mean you can train your,
+[36:22] so the code contest V2,
+[36:24] there would be contamination, right?
+[36:26] The scoring model should not see exactly
+[36:28] the same data, but it does need to see
+[36:30] some data in the distribution, right?
+[36:33] It's basically
+[36:34] a matter of, you're training the
+[36:36] scoring model not necessarily on the same problems, but you want to, if you're
+[36:40] designing that system from scratch, how would you train a reward model? What you
+[36:43] want to show it is that for this kind of problems, if you had these two solutions,
+[36:47] which solution should you prefer? That's what you're teaching, the scoring model,
+[36:52] or what ranking should you apply to that?
+[37:06] I mean, you could mix those data sets and then done the same thing.
+[37:15] Yes, but that is a doable exercise.
+[37:18] It's just multi-stage.
+[37:21] It's not the same in the sense that when you do any kind of fine tuning,
+[37:27] if you're changing the quality, then the model,
+[37:29] and if you're not mixing the previous version,
+[37:30] then the model is forgetting some of the previous information
+[37:34] when it's tuning in the last stage.
+[37:39] Okay?
+[37:46] So if you were to look at the aggregate results of AlphaCode 2
+[37:49] in terms of the normalized score versus how it would compare
+[37:56] to human contestants there, and the way you would do that
+[38:00] is you would basically compare the percentile of contestants
+[38:03] who score at a certain level.
+[38:06] What Alpha Code 2 was achieving is 85th percentile
+[38:09] between the expert and the candidate,
+[38:13] the master candidate solutions.
+[38:15] While the human, and it was,
+[38:18] while Alpha Code was outperforming 46%,
+[38:20] Alpha Code 2, if you took top two performance,
+[38:24] like if you took top two solutions,
+[38:26] then it was actually outperforming 99.5%,
+[38:30] But overall, it was basically scoring closer to 85th percentile across human contestants.
+[38:35] So that was a big deal.
+[38:36] It was like, okay, in this particular code contest problems, in this competitive programming,
+[38:41] it's doing very well in some way.
+[38:43] So that was a big accomplishment in one single year, just with an improved system.
+[38:51] And I think for us, what's worth learning here is that we are increasing the performance
+[38:57] with less number of samples.
+[38:58] so we didn't have to necessarily scale the number of samples,
+[39:02] but we had a better foundation model.
+[39:04] And then the scoring model that is selecting the best candidate
+[39:07] is also helping the solution.
+[39:10] The experimentation is still quite costly,
+[39:12] and then as one of our classmates pointed out,
+[39:16] this is very specific to code,
+[39:18] and then a lot of the computer is wasted
+[39:20] in generating samples that might have bad syntax,
+[39:23] and so on, that you have to go and filter out.
+[39:25] So one set of questions that I have for the class at this point in time is that,
+[39:32] how would you change these methods based on task complexity, for example?
+[39:39] So actually, I will pose that question.
+[39:42] And then the other question I will pose is,
+[39:44] how can we embed reasoning directly into these models?
+[39:48] Take a minute to talk to folks next to you or somewhere in the vicinity.
+[39:54] and then let's come back and discuss those two questions.
+[40:01] Let's tackle the second question.
+[40:03] So how can we change these methods based on task complexity?
+[40:06] So if I have easy problems versus hard problems.
+[40:10] Any takers for that?
+[40:20] Okay.
+[40:20] What you can do is you have a separate model of the other should judge each question based off it being easy, medium or hard.
+[40:29] And you create your data set where you're sampling from also has those labels.
+[40:34] And if you declare a question as easy, you sample more from the easy bank.
+[40:38] So it's a better sample in the start of the way.
+[40:41] Okay. So is it more on the training side you will change or is it more on the sampling side that you'll make this change?
+[40:46] More on the samples.
+[40:49] Okay, so you're saying that if you have a simpler problem,
+[40:57] then you will sample more from...
+[41:01] Simpler problems, yeah.
+[41:03] Okay.
+[41:04] So in Alpha 4.2, basically, you will use the model
+[41:08] that's trained on perhaps simpler problems.
+[41:10] Is that the suggestion?
+[41:11] Okay.
+[41:14] Other ideas?
+[41:16] The solve rate did improve with model size.
+[41:21] That's...
+[41:22] If you can identify a simple problem, maybe you can run with less samples.
+[41:37] Yes, exactly, right?
+[41:39] So if the model...
+[41:41] So this is something that was probably seen in the repetitive sampling
+[41:44] in the test time computer as well as to like if you have simpler problems, then it's likely
+[41:48] that you can get coverage with fewer number of samples. So you don't have to go to one
+[41:53] million samples every single time. It's almost like saying the model is more likely to generate
+[41:59] the solution in the search space of what it outputs. So it should be easier to like sample
+[42:05] or its initial set of solutions with some iteration,
+[42:11] with some iterative refinement,
+[42:13] should be easier to correct
+[42:15] as opposed to having to generate a lot of different solutions.
+[42:18] One of the gains that you get
+[42:19] if you generate a lot of parallel solutions
+[42:22] is that you're trying to get the model
+[42:25] to provide diversity in the approaches
+[42:28] and you're not trying to get it to fix what it already output.
+[42:31] What about the question four? How can we embed reasoning directly into the model?
+[42:39] Okay, let's try out.
+[42:45] I think one way is that you can put more on the training side.
+[42:48] Like in the training side, you can take all the problems off. You've done enough problems,
+[42:54] so you know in this step one, how it feels like the framework of the solution. Like in step one,
+[43:01] One we know is that it provides a problem, so we need to take the work and the second step
+[43:07] will be slightly different than the standard of programming.
+[43:10] So we need to change a little bit, so we have the final solution.
+[43:16] So if we don't have enough common data, we can use the LLM to class the code,
+[43:23] to see the first section is about what is the second section, what is the second section, what is the second section.
+[43:29] is the training data, so it's that part of the training,
+[43:32] the data is only the free mode.
+[43:34] Like, this is what we're saying.
+[43:38] Okay.
+[43:40] Okay.
+[43:42] So what he's roughly saying is that you add hints
+[43:44] in your training data set around the solution
+[43:47] of, like, what kind of algorithm is being used
+[43:49] to solve the problem.
+[43:50] What's a more generic version of that?
+[43:53] What have you already covered in that line of work?
+[43:59] As programmers, you think before you write the answer.
+[44:03] What if that thinking could be captured?
+[44:08] If you added those chain of thought as part of your training set,
+[44:12] or if you remember the star approach where you're getting the model
+[44:15] to generate the solution and then give the hint as the answer
+[44:20] and then ask it to come up with that reasoning,
+[44:23] then that can also be part of how the model embeds it, right?
+[44:29] Any other ideas?
+[44:33] I think the other interesting thing that was mentioned, which is probably worth highlighting,
+[44:39] is that if you have a more complex problem, then you might want to decompose the problem into subparts
+[44:45] and add hints for subparts as opposed to trying to solve the problem in one go,
+[44:51] because these are hard problems.
+[44:53] Yes?
+[44:57] Yes?
+[44:57] I wonder when you tackle that for products that are not like that sequential,
+[45:01] like maybe you get like a, you succeed on the first intermediate output,
+[45:06] and you have something flawed that is never going to make the second part work.
+[45:10] So how does that sequential, or like how can you decompose that work?
+[45:15] So I think all of these are hinting at like we do need to close the loop at some point
+[45:21] in a multi-step fashion, and almost want like a tree search style of solution
+[45:25] where you basically want that I basically sample for, say, the first step,
+[45:31] and is that roughly correct?
+[45:32] And you want to sample for the second step,
+[45:34] and then you want to be able to backtrack.
+[45:36] So it's roughly heading in that direction,
+[45:39] but it's kind of early work that gives you hints.
+[45:44] So it's basically got in your thinking,
+[45:45] and then perhaps that's your project, right?
+[45:48] But your question is very relevant as to, like,
+[45:51] what happens if your answer is correct in the first step,
+[45:55] but then the next step is not correct.
+[45:59] And the task decomposition is often relevant
+[46:03] in that most problems have a certain way of solving.
+[46:06] So if there is common abstracted patterns, then that's doable.
+[46:09] But if you do expect patterns that are out of distribution,
+[46:12] then maybe you do need human in the loop.
+[46:17] That's like AI scientist style of work.
+[46:20] That folks covered last lecture.
+[46:25] Okay.
+[46:31] Okay.
+[46:32] Let's come to the last part.
+[46:35] So we spent a lot of time on just code and how to select a set of code samples that can
+[46:45] pass and solve competitive coding problems.
+[46:49] Now let's look at how would you do something like building a deep research agent.
+[46:54] So Search01 is basically going to use large reasoning models as the base and then try to build deep research agents on top of that.
+[47:03] And it's worth paying attention because you will use this in homework three.
+[47:08] So the key idea here is that you want to use large reasoning models to retrieve based on a query that you want to give the model.
+[47:16] So large reasoning models have impressive reasoning, but as you know, that most of these models are trained on with some knowledge cut off dates.
+[47:25] So they typically will not have the freshest knowledge.
+[47:28] If something happened yesterday, the model will need to go look up that data.
+[47:32] It's not going to be there in the model.
+[47:35] The other challenge when you work with reasoning models per se is that they will go and output a lot of tokens in long form reasoning.
+[47:44] but when they have knowledge gaps, they will be using terms that are expressing uncertainty.
+[47:51] So one example is that if you go use benchmark on GPQA data set, you will see the term perhaps
+[47:59] in the reasoning chains a lot, or you will see the term alternatively or weight.
+[48:06] So they're basically expressing that the knowledge gaps will show up as uncertainty
+[48:11] in the way the model is thinking.
+[48:12] So you want to bootstrap that in some way because otherwise those knowledge gaps will continue to propagate through the entire reasoning chain.
+[48:21] Now, one simple solution based on learning from feedback or learning from tool calls is that why don't we just like take this query and get a relevant document.
+[48:32] So you take this query, pass it to a search tool and get the relevant document and then put that document in the prompt and then get the model to output based on that.
+[48:42] Why is that not enough?
+[48:44] So that would be more like retrieval augmented generation.
+[48:47] So whatever is your question, you generate a query and you get a document and you put it in the prompt.
+[48:54] And then that's what you use to retrieve the answer.
+[48:58] Now, the challenge with that sort of simple approach is that you retrieve once at the beginning.
+[49:04] So you don't have the ability to tweak things.
+[49:06] and it's possible that if your search problem is complex enough,
+[49:11] then each reasoning step will need different piece of information.
+[49:15] So if you have a problem which is asking just the weather,
+[49:18] then maybe a single search call is enough.
+[49:20] But if you're asking to solve a complex problem which has multiple parts
+[49:25] to solving it, then after it gets through a certain amount of reasoning,
+[49:28] it needs to go look up additional information.
+[49:30] So for complex reasoning, it's extremely hard to get it right.
+[49:34] And same for multi-step reasoning.
+[49:36] So typically retrieval augmented generation will show improvement over direct reasoning,
+[49:43] but in multi-step reasoning it definitely suffers. So the solution that SearchOwen proposes is that
+[49:51] the model generates the queries on the go. So whenever it sees these knowledge gaps,
+[49:57] it will trigger a query, it will generate a search query of what tool calls to generate
+[50:04] and go search things over.
+[50:06] And there will be multiple iterations in a single reasoning session
+[50:10] of fetching these documents.
+[50:12] And the second thing it will do differently,
+[50:14] and I will show examples of that,
+[50:16] is that it will analyze the retrieved documents.
+[50:19] So instead of just dumping what it retrieved as the document,
+[50:22] it will analyze the retrieved document
+[50:24] and extract relevant chunks of information from there.
+[50:28] And it will only put these relevant information into the
+[50:34] prompt so that it integrates well into the reasoning chain.
+[50:40] So just to reiterate how this works.
+[50:44] So this is an original question, which is a chemistry question,
+[50:46] which is talking about it wants to get the carbon atoms count of
+[50:51] product three, which is output of a bunch of different chemical reactions.
+[50:56] So if you were to use a large reasoning model,
+[50:59] you will ask the model to start thinking.
+[51:01] It looks at this term, which I don't understand,
+[51:04] and perhaps the model doesn't understand.
+[51:06] So it will go ask, look up, what does it mean?
+[51:10] Now, one trick is that it doesn't go look up,
+[51:12] so it makes a guess and comes up with whatever is in its knowledge base
+[51:16] in the stored weights and provides a final answer based on what it guessed.
+[51:20] But if there is a guess here and it got the answer wrong,
+[51:24] then those things will cascade as errors into whatever is the final answer.
+[51:28] So all the perhaps or all the uncertainty will basically cascade into the final answer.
+[51:33] So your certainty for the final answer is low.
+[51:36] Now, one possibility is that you basically, whenever you encounter unfamiliar knowledge,
+[51:41] you can now do web searches.
+[51:42] So that would be a simple scenario of like, okay, unfamiliar term,
+[51:47] basically go and do a tool call for search,
+[51:50] return the document that basically has that search tool
+[51:54] for perhaps there's a Wikipedia page
+[51:56] or there's a web page that has that information
+[51:58] and put that in the reasoning chain
+[52:01] and now put that in the prompt
+[52:03] and then do the call again
+[52:05] and then provide the final answer based on that.
+[52:08] The only challenge with this is that
+[52:10] as you basically increase your amount of content
+[52:14] you're putting there,
+[52:14] there might be not as much relevant content
+[52:17] and these documents,
+[52:18] like if you went and fetched like 10 documents that were related to the information, there's too
+[52:24] much information for the model to process. So it might actually not still give the correct answer.
+[52:28] So in this particular case, it was like 10 carbon atoms in product three. Here's like 14 carbon
+[52:34] atoms that still got it wrong. What Search Owen is proposing is that now you have, whenever you
+[52:42] get the unfamiliar knowledge, it will go and search for helpful information. So that's still a tool
+[52:48] call to your search, but then it will reason within the documents. So it will try to look at
+[52:55] these documents and see if this is helpful information or not, extract the relevant content,
+[53:00] and then put it back in the next prompt, like what is the relevant chunk of information to put,
+[53:06] and that will allow the model to continue coherent reasoning and provide the final answer here. So in
+[53:11] this particular case, basically the ability to do
+[53:15] the summarization of information or reason
+[53:18] within the document really improves the quality of
+[53:21] like how it gets to the final answer instead of
+[53:23] like clustering the prompt with like 10 documents
+[53:26] or 20 documents.
+[53:29] Questions on what's the difference
+[53:31] between the three approaches?
+[53:37] Yes?
+[53:37] in the first one it says
+[53:40] perhaps
+[53:42] a bigger guess why is it
+[53:44] because it's being given the information right
+[53:48] so the uncertainty has reduced
+[53:49] it is actually being it's not even
+[53:52] saying that in the middle one which
+[53:54] because it's being given the right information
+[53:56] in the prompt
+[53:56] I think the harder
+[54:00] part is how does it know what
+[54:02] to search for
+[54:02] it needs to know which
+[54:06] keywords it does not know
+[54:07] That's the question I would ask.
+[54:15] The answer is I think you basically need to break down what are the key.
+[54:22] So there is different ways to tackle that question, right?
+[54:25] If you're building a real application, you want to identify which parts you don't want
+[54:32] to rely on the knowledge base of the LM, and you actually do want to do a tool call because
+[54:37] that information is likely not what you want to trust the weights of the LM for.
+[54:43] It's almost like you're finding the key entities in your question and fetching information on those.
+[54:59] Okay, so there were two things that we are covering here. So one is the agentic rag and
+[55:04] and one is search O1, so I'll cover both here.
+[55:07] Let's first understand agentic rack,
+[55:09] because then we build on top of that in the search O1 process.
+[55:13] In agentic rack, what you're doing is you're basically,
+[55:16] every time you are hitting entities that you care about,
+[55:21] you are basically going to insert special tokens
+[55:23] where you are going to trigger a search,
+[55:25] and then when you get that document,
+[55:27] you're going to insert those results.
+[55:29] So model is generating some output tokens.
+[55:32] when it's seeing a certain amount of uncertainty
+[55:34] in its output tokens,
+[55:36] it's generating these search queries
+[55:37] between the special tokens.
+[55:39] And based on that, it goes and does the tool call
+[55:41] and the retrieval tool will essentially
+[55:44] return those documents,
+[55:45] which will then be inserted into the reasoning chain.
+[55:47] So this is happening in large reasoning models
+[55:50] as part of the whole reasoning process
+[55:52] of like it's also calling tools
+[55:53] as part of the reasoning process.
+[55:56] So that's one way to solve it.
+[55:59] but the documents can be lengthy and they can contain noise and oftentimes depending on how good
+[56:07] the long context understanding and reasoning of the model is they might actually like if you put
+[56:11] 10 or 20 documents it might actually not be able to do a good job at reasoning over them.
+[56:17] So the reason in documents module of search 01 will allow you to do analysis of each of the
+[56:22] documents of like how relevant the content is and then it considers the current query
+[56:27] what it was reasoning previously,
+[56:29] plus like this chunk of information that it extracted
+[56:32] and appends that to the prompt
+[56:35] to allow the model to continue reasoning based on that.
+[56:39] So it's essentially a multi-step process
+[56:42] within that retrieval tool function itself
+[56:45] because it's basically getting that document information
+[56:47] but then also doing an extraction process on top of that.
+[56:50] It's almost like as humans,
+[56:52] you don't want to just like go and curate
+[56:54] all the possible references.
+[56:55] you also want to take notes on those references so that you have some way of like doing a better job
+[57:01] understanding and synthesizing that information.
+[57:04] And this allows the model to do a better job at reasoning when we are adding external knowledge.
+[57:10] And especially for complex queries, this becomes quite important.
+[57:14] Yes?
+[57:15] How is it focusing on previous reasoning?
+[57:18] And if there's any corrections needed for the previous reasoning, how does it handle corrections?
+[57:23] So there is an assumption that there is a state or there is a memory buffer that's keeping that.
+[57:31] It's not obvious in the way this is structured but there is a basically some form of like
+[57:36] notion of like this is the search query I'm trying to answer this is
+[57:39] and some buffer of like where is the previous reasoning and so on.
+[57:44] Yeah.
+[57:46] Yes.
+[57:53] on top of that, to just ask the model to do some summation and then continue reasoning.
+[58:00] So, then directly transfer to the second group.
+[58:06] So, like, I mean, to, like, because it's directly mixed method to be the method proposed in this particular.
+[58:18] Say that again.
+[58:19] Are you going to speak up louder?
+[58:21] I mean, if you just like modify the prompt in the HNT graphic module,
+[58:26] like you ask the model to do some summation and then continue the reasoning,
+[58:32] does that produce the same resembles?
+[58:37] So I think that's a great question,
+[58:39] and I would encourage you folks to actually try that out in homework 3.
+[58:43] I think the assumption there is that if you were to issue that prompt,
+[58:47] you are assuming that the context length of the model and the reasoning over that context length
+[58:53] is working really well. This is basically agent context engineering style paper. So it's basically,
+[59:00] there's a recent paper called agent context engineering. So essentially the limitation
+[59:05] here is coming from what can you put in context length that the model is going to do a really
+[59:09] good job at. In ideal world, we will want that. That's where we want to shoot and hopefully by
+[59:18] the end of the year, that's where we will be. Okay, so let's look at the examples. So we were
+[59:26] covering this example of like carbon atom count and product three based on a bunch of different
+[59:30] chemical reactions. In vanilla reasoning, the challenge was that it was guessing the structure,
+[59:35] so it definitely got a wrong answer. In agentic rag, because you were just retrieving the documents,
+[59:40] they ended up being too lengthy, so it did disrupt the reasoning. In search over process,
+[59:45] it did search for this particular formula, and then it refined it to a certain structure, and then
+[59:53] that integrated cleanly into reasoning. So essentially, the notion of like extracting
+[59:58] the right information from the documents really helps search over and get to the correct answer
+[01:00:03] in this particular case. Now if you were to like go beyond the example to results, what we're
+[01:00:10] plotting is different domains, physics, chemistry, biology, and overall, and you're plotting pass at
+[01:00:16] one on y-axis and then you're plotting the number of documents that you get on x-axis. So typically
+[01:00:25] as you increase the number of documents for direct reasoning and for RAG, the accuracy does not go up,
+[01:00:33] but in this particular case, as you increase the number of documents,
+[01:00:36] you are actually able to do better because you can summarize
+[01:00:40] what is relevant information or not in this particular case,
+[01:00:43] assuming that fetching more documents gives you more relevant information
+[01:00:46] related to the problem that you're solving.
+[01:00:51] So this is basically another axis of, like,
+[01:00:54] instead of doing iterative refinement, you can do parallel refinement
+[01:00:56] because you can basically go fetch more information
+[01:00:59] and then chunk it down to put it in the model context.
+[01:01:03] Now, if you were to compare the performance on GPQA dataset, so if you just compared GPQA
+[01:01:16] dataset in physics, chemistry, and biology, I was showing you a plot in the last slide,
+[01:01:21] human experts in physics, chemistry, and biology on GPQA would score this much.
+[01:01:26] If you look at the reasoning models and you build search over and on top of them, what
+[01:01:30] you notice is that, for example, in physics and chemistry,
+[01:01:37] search Owen actually is quite competitive, sometimes even better than what human experts
+[01:01:41] would do. These are hard problems, by the way. So, and in biology, it's almost competitive to
+[01:01:49] say that biologists solving the problem. One comment I want to make is that you want to focus
+[01:01:54] on physics, physicists solving physics problems, so you want to focus on the diagonal here.
+[01:01:58] it's maybe not obvious.
+[01:02:01] Like if you change the domain then,
+[01:02:03] that's the number you're comparing to.
+[01:02:05] So the search O1 is doing pretty well in physics here
+[01:02:09] and in biology here and in chemistry, not so much.
+[01:02:14] Maybe they didn't do a good job sourcing the physicists.
+[01:02:33] I think we're definitely getting to a point where the models are able to do well in certain
+[01:02:38] domains more than the...
+[01:02:40] But this is not to say that you're outperforming human experts.
+[01:02:43] It's more to say that you're competitive with the human experts for this class of problems.
+[01:02:49] Yeah.
+[01:02:51] So there's still a lot of headroom in chemistry.
+[01:02:56] Yes.
+[01:02:57] I have a question for the chemistry.
+[01:02:59] Yeah.
+[01:02:59] You've seen about even how it's chemistry.
+[01:03:01] Like, once I'm watching you show the chemistry formula can be more.
+[01:03:05] Yeah.
+[01:03:05] I'm just wondering whether it performed worse in the chemistry.
+[01:03:09] just becomes the chemistry part, how to tokenize it is kind of complicated.
+[01:03:14] You want to preserve the meaning of self-organization, but you just change one thing.
+[01:03:21] The total chemistry, like, the behavior can change dramatically.
+[01:03:26] So I'm just wondering whether it's just because how do you better preserve part of the, like,
+[01:03:33] how to tokenize it is the problem.
+[01:03:37] It might be. I will let you actually go try to evaluate on GPQA and see if the chemistry segment, if that hypothesis applies.
+[01:03:47] It is possible. I mean, in every subject, when you go and prompt these models, the level of expertise kind of varies for different reasons, right?
+[01:03:58] It's also possible the training data set was not that strong. So it's out of distribution.
+[01:04:03] And the other comment that I was making earlier, if you basically, as you increase the number of documents, this particular technique is able to leverage the fact that as you increase the number of documents, you can improve the performance.
+[01:04:18] Just because you're not just making the context longer, you're actually providing relevant context from each of those documents.
+[01:04:26] The other big thing that I want to highlight is that in multi-hop question answering,
+[01:04:32] this is particularly relevant because in multi-hop question answering,
+[01:04:35] you do tend to hit some amount of saturation in terms of performance with standard RAG.
+[01:04:44] And even with agentic RAG, you do tend to hit some amount of saturation.
+[01:04:49] So in like HotPod QA, in 2Wiki, Music, or Bamboogle, for example,
+[01:04:53] if you just did RAG, for example, you would not hit the state-of-the-art numbers, but with
+[01:05:00] SearchOwen, in a lot of these cases, you are hitting the highest numbers, the bolded numbers
+[01:05:06] across that particular line are coming from SearchOwen as a process. So it is providing a lot
+[01:05:14] of value, even like in the multi-hop question answering across multiple documents. Yes?
+[01:05:18] What are the precision and recall
+[01:05:24] the retrieval systems?
+[01:05:26] That's a great question.
+[01:05:28] Like, you know, precision is the bottom,
+[01:05:30] or, like, the retrieval itself is the bottom,
+[01:05:32] not the bottom.
+[01:05:34] So, I think there's an assumption here
+[01:05:36] that you did, at least for the way I am explaining,
+[01:05:40] I mean, it's possible that you didn't
+[01:05:42] retrieve the right documents,
+[01:05:43] but if you look at the set of questions,
+[01:05:45] I think the main claim that this paper is making
+[01:05:47] is that if you find multiple relevant documents
+[01:05:49] that are loosely correlated to what you're querying about,
+[01:05:53] even then, like once you put all of those documents
+[01:05:55] in the context line, then that's,
+[01:05:57] you're asking the model to do a lot
+[01:05:59] in terms of reasoning over that many documents.
+[01:06:01] So that's the claim that this particular paper is making.
+[01:06:09] So in terms of like,
+[01:06:10] if you were to look at the takeaways here,
+[01:06:13] the gains are definitely coming from the fact
+[01:06:16] that it's able to reduce the uncertainty.
+[01:06:19] And the document quality
+[01:06:22] or what you basically refine knowledge,
+[01:06:25] both of those improve.
+[01:06:26] And in the multi-turn scenario,
+[01:06:28] once you can figure out what you don't know,
+[01:06:33] it's able to, even after refining across documents,
+[01:06:36] it can do this iterative loop of improving upon that.
+[01:06:39] So it can construct better searches
+[01:06:41] over multi-turn scenarios.
+[01:06:43] So in this particular case,
+[01:06:45] the reasoning quality improves substantially because you're providing more relevant documents
+[01:06:51] and then you're also figuring out where the uncertainty is over multiple steps.
+[01:06:56] So effectively, you have the right documents and then you can correct yourself because
+[01:07:01] when you put the documents in there, if you're still seeing uncertainty, then you have additional
+[01:07:05] searches to go for. So there were some numbers that the paper gives of like the number of perhaps
+[01:07:11] or weight or likely basically anything that quantifies uncertainty in the reasoning chains
+[01:07:16] goes down substantially in this particular approach.
+[01:07:19] So they're basically analyzing the reasoning chains of the model.
+[01:07:24] So just to summarize what we covered here is that when we are building deep research
+[01:07:32] sort of agents on top of, say, the large reasoning models, that's a very effective way to, like,
+[01:07:38] bridge the knowledge gaps that exist in large language models, but just doing simple
+[01:07:43] retrieval augmented generation is often not enough. And even with just fetching the documents
+[01:07:49] using tool calls is not enough. You need to be able to do that effectively over multiple turns
+[01:07:54] and then identify the relevant information to refine which set of documents to keep.
+[01:07:59] So the large reasoning models by themselves often don't do a good job in scaling well if you put a
+[01:08:07] of documents in there. So this particular approach allows you to improve on that. And larger models
+[01:08:13] often do better. And then, okay, there's another paper that I wanted to cover but like didn't end
+[01:08:20] up covering. So the search R1 stuff effectively varies from search 01 in that it teaches the
+[01:08:27] model how to go search in an automatic way. So what I wanted to say here was that search R1
+[01:08:33] versus search O1. Search O1 is closing the loop with a prompting based approach. Search O1 can
+[01:08:38] actually teach the model to do this with a reinforcement learning based loop.
+[01:08:45] We will not cover this paper today because we are basically at the end, but it's worth
+[01:08:50] going and taking a look at that paper. Questions? Yes.
+[01:08:58] I'm just wondering, considering the definition of a language model, so when we generate an
+[01:09:05] answer, we suppose the ability to put a probability of the answer, right? And I'm just wondering
+[01:09:14] that when we have this, let's say, 1000 generations, each generation has a kind of different probability,
+[01:09:24] or at least in some extent.
+[01:09:26] And has there been some correlation between the right answers and the probabilities,
+[01:09:32] or they are, by definition, they are absolutely uncorrelated?
+[01:09:37] And also, same question to reg, that when we have a reg augmented generation,
+[01:09:47] I can imagine that some of the, maybe it messes up some of the definitions, but is there any difference in the probability of the answer?
+[01:10:01] I mean, that's a great experiment to go do, right?
+[01:10:04] So let me answer the first question, and the second question you will have to go experiment yourself.
+[01:10:09] So in the first question, typically, so there's a lot of studies, but if you were to just like take the output generation
+[01:10:16] and compute the log probabilities of the output tokens
+[01:10:18] and aggregate them in some meaningful way,
+[01:10:22] like not just sum them.
+[01:10:23] You'll have to do some averaging
+[01:10:24] or some geometric product or something.
+[01:10:26] What you'll find is that the models tend to be overconfident
+[01:10:30] about what they, like overconfident.
+[01:10:34] So if you were to calibrate that to the right answer,
+[01:10:36] often you find that the correctness is,
+[01:10:41] like if it's 50% correct, it will still be overconfident.
+[01:10:44] It will be like 80% very confident.
+[01:10:46] that this is correct. And this kind of shows up in the ways in which if you try to correct the
+[01:10:51] model outputs, it will sometimes be pretty strong and like, no, this is the right answer and will
+[01:10:57] not change its mind, right? So in some ways, the model outputs do tend to have exhibited
+[01:11:03] not high calibration and like more, are more on the overconfident side. And there have been
+[01:11:10] research to try to get the model to estimate the confidence, say, in a second pass or in
+[01:11:16] and try to do RL or RLHF on top of that to get the model to calibrate and do things so that it doesn't actually emit answers that it has low confidence over.
+[01:11:30] So there has definitely been efforts in that direction.
+[01:11:33] Different models exhibit different behaviors.
+[01:11:35] We don't know which lab did what.
+[01:11:38] So we just get these notions of like, oh, the model is hallucinating.
+[01:11:42] There is no correlation between the actual right answer out from the 1000 and the...
+[01:11:48] There is a correlation in that if the answer is correct, then the model will likely get it correct.
+[01:11:56] But if the answer is incorrect, the model might be overconfident in feeling that it knows the answer.
+[01:12:01] That's been the observed pattern, but I think this is worth studying.
+[01:12:07] The hallucinations and just the ability of the model to know what they know is an active area of research.
+[01:12:15] And it's actually a great set of research projects if someone wants to pursue it.

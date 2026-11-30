@@ -1,0 +1,657 @@
+[00:00] Okay, let's get started for today.
+[00:07] Let's start with a recap of what we covered last time because we're going to be building
+[00:11] very heavily on Wednesday's concepts.
+[00:16] So we talked about online reinforcement learning where we collect a batch of data with some
+[00:21] policy by running that policy in the environment.
+[00:25] And then we try to use that data to improve our policy.
+[00:28] And then we repeat this process in order to continue to improve from practice.
+[00:36] We talked about an online reinforcement learning algorithm called policy gradients.
+[00:41] And the update for our policy looks something like this, where we first take samples from
+[00:48] our policy.
+[00:49] This will give us n different trajectories sampled from our policy.
+[00:54] We will evaluate the log likelihood of the policy.
+[00:57] And so this pie here is representing a distribution
+[00:59] over actions given states.
+[01:02] And so this is looking like the gradient of the log
+[01:04] probability of the actions under the policy.
+[01:09] And this log likelihood is weighted by the reward
+[01:13] that the agent got.
+[01:15] And so if you have higher rewards as an outcome
+[01:19] of your actions in the future, then
+[01:21] you're going to be encouraging the policy
+[01:23] increase the likelihood of those actions. And then lastly, we introduced a baseline which was
+[01:30] which we could define to be the average reward such that we're increasing the likelihood on
+[01:35] futures that were above average reward and decreasing the likelihood on actions that led
+[01:42] to futures that were below average reward. So you can think of this sort of as doing,
+[01:49] encouraging the policy to do more of the above average stuff less of the below average stuff
+[01:53] and then repeating that process to get better and better.
+[01:59] Cool. We also talked about how this algorithm is fully on policy. So we need to, in order to
+[02:07] evaluate this, we actually need to have samples from pi theta from our current policy. And this
+[02:12] meant that we could only take one gradient step per batch of data, which is disappointing because
+[02:17] because then we'd have to collect a ton and ton of data
+[02:19] in order to improve.
+[02:21] This kind of brings up this notion of having on-policy
+[02:23] versus off-policy algorithms that can reuse data
+[02:26] from other past policies.
+[02:29] And we started to look at ways to make an algorithm off-policy.
+[02:34] And in particular, we talked about using importance weights,
+[02:37] where if we weight the objective by the probability
+[02:41] of the actions of the new policy divided
+[02:45] the probability of the actions under the old policy this is a way to get a estimate of the
+[02:51] gradient for the new policy. I should also mention that importance weights the math behind it is
+[03:00] very simple and very nice but it's important to remember that this isn't a silver bullet
+[03:05] this sort of approach is only suitable when the policies are very similar to one another
+[03:11] and if the policies are very different then this ratio will get very large or very small
+[03:16] and you'll also just have a worse estimate of your gradient.
+[03:22] Okay so today we're going to be talking about a form of algorithms called actor-critic methods
+[03:27] that build on policy gradients and we'll talk about as part of this we'll be talking about how
+[03:33] to estimate the value of a policy and then we'll introduce an off-policy variant of the algorithm.
+[03:40] And these aftercritic methods are the basis for algorithms like PPO, which are used to train
+[03:48] language models and that are used to train like humanoids and simulation and so forth.
+[03:56] So very, very useful RL algorithms. And then the key learning goals for today is how to estimate
+[04:03] how good a state in action is for a policy. This is called policy evaluation. It's
+[04:09] very critical aspect of actor critic methods but also useful more broadly and then also
+[04:15] talk about how to use those estimates to form a better reinforcement learning algorithm
+[04:21] cool um so let's get started and to talk about these algorithms we need to revisit
+[04:28] some very useful objects that we talked about in the first lecture and specifically this is
+[04:35] value functions. And so a value function is representing how good a state is if you're going
+[04:45] to follow a policy starting from that state. And you can think of it as the sum of rewards
+[04:52] starting from, you still write ingredients, starting from some states. So we'll write this as
+[04:59] as the Pi of s. This means that we're going to be starting at state s and then running
+[05:04] Pi. And for a given state, this is equal to the sum of rewards if we were to start at
+[05:20] t and go to the end of the trajectory and here's the sum of rewards now this sum of rewards is going
+[05:33] to differ depending on what state we start at and depending on what policy that we're running and
+[05:39] And so this is going to be an expectation under our policy.
+[05:49] Actually, maybe it's easier to write this as expectation on the inside.
+[05:53] So this is an expectation over the state's S-T prime and actions A-T prime that will be visited under our policy.
+[06:05] and conditioned on the fact that we're starting at state st.
+[06:13] So we can think about the value function as this.
+[06:17] Just in terms of math, what you can think about this as is,
+[06:21] or just in terms of like conceptually or in terms of intuition,
+[06:24] if you have some trajectory and you're thinking about the value of this state,
+[06:28] you can think of it as if we were to collect a lot of different trajectories
+[06:33] starting from that state from our policy and then we just summed up the rewards from this time step
+[06:40] to the end and then averaged over these trajectories that would define the value of
+[06:46] the state or how good the state is for the policy. Another useful quantity that we'll be making use
+[06:54] of is called the q function and this is slightly different from the value function but very closely
+[06:59] related and the difference is that instead of just thinking about the value of a given state
+[07:05] we're going to be thinking about a value of a given state and action and what this is referring to is
+[07:13] if you were to instead of starting at s and then running pi from there if instead we were to start
+[07:19] at s take a particular action a and then run the policy what is our expected sum of rewards
+[07:25] And so then you can think of this as instead of a picture like this, say we had some state
+[07:36] s that we considered, and first we're going to take some given action. This may or may
+[07:41] not have been what the policy would have been likely to choose. This action could actually
+[07:47] We also lead to different states because the environment is stochastic and then it's the
+[07:57] sum of these rewards on average.
+[08:03] This is what V looks like.
+[08:06] This is what Q looks like for a given action.
+[08:14] So here are some pictures on the slide.
+[08:16] So if we take start from state s, run our policy, we compute the expected sum of the
+[08:22] rewards along these trajectories, then that gets us the value of a state.
+[08:28] And then if instead we take action a first and then run pi, then we get the key values
+[08:33] and it's just the sum of the rewards if we had started with action a.
+[08:42] Now one last, one thing that's useful to think about in terms of how these two relate to
+[08:47] each other is you can think of the value of a state as if you take an expectation over
+[08:53] the actions that the policy would have taken, you can think of it as the average or the
+[08:58] expectation of the Q values over all the actions that the policy would have taken.
+[09:05] And then one last object that we'll use today is thinking about how good is a particular
+[09:12] action relative to other actions that we might take.
+[09:18] And for this we can think about what is, if you consider the Q value minus the value function,
+[09:29] that's going to tell you how good is it to take action A versus following the policy
+[09:33] at a given state. And this is kind of like, what is the advantage of taking one action
+[09:39] versus following the policy? Good question. So the question was, is there a normalization
+[09:48] between V and Q? You can think of an expectation as an average. And so in that sense, there
+[09:57] is going to be a normalization because
+[10:00] If you were to, for example, try to estimate this expectation with samples, you would take
+[10:05] some number of samples.
+[10:06] If you only use these two samples to estimate Q, then you would divide by two, versus here
+[10:10] if you're using five samples, you would divide by five.
+[10:14] Is there a way that you can get from this equation to the useful relation on the slide?
+[10:18] Is that what you're asking?
+[10:20] Yeah.
+[10:21] So if you write out the, so if you write out, we can write out first what Q pi looks like.
+[10:31] So Q pi of a given state and action, we're going to assume that we, we're going to condition on STAT, because that's where we're starting.
+[10:45] And then this is the expected sum of rewards.
+[10:48] If we, so a sum over T prime equals T to T.
+[10:57] And then we're going to have an expectation of running the policy here.
+[11:03] And then a sum of rewards.
+[11:08] and then in terms of seeing um the like how to get between these two things uh this is a um
+[11:24] you can think of this as a sum of rewards of um under uh at sampled from or kind of future actions
+[11:32] sampled from pi, whereas this one at is not sampled from pi, but all future actions are
+[11:39] sampled from pi. In this case we're kind of conditioning on the action that's kind of
+[11:45] provided as input, in this case we're sampling from the policy, and so if instead you sample the
+[11:52] the action from the policy and then feed that in to here, then you'll get this right here.
+[12:05] Okay, so to help you start thinking about some of these quantities, let's look at an example.
+[12:10] And so say that you are this person right here, you really want to learn how to play the drums,
+[12:19] and your reward is one if you can play the music in a month and zero otherwise, so capital T is a
+[12:28] month from now. And your action space, you have three different possible actions in your action
+[12:34] space. One action is to like sit on the beach, another action is to watch tv, and another action
+[12:42] is to practice playing the drums. And say that your current policy right now is just to sit on
+[12:48] the beach, and you do that for all states. Now my question for you to think about is
+[12:57] what are each of these quantities for the action of A1, for the action of A2, and for
+[13:04] the action of A3? And so specifically you want to think about what is the value function of your
+[13:10] current state for this policy? What is your Q function for if you were to follow each of these
+[13:19] actions once and then follow this policy? And then what is your advantage function
+[13:28] for the current state that you're in and for each of these actions? And you can assume that
+[13:34] in the current state that you're in, you do not know how to play the drums.
+[13:39] What was described is for the value function. For this particular policy that's always sitting on
+[13:44] the beach, the value is zero because the person would not learn to play the drum. So that's the
+[13:51] sum of expected rewards for this policy for vPi. For the Q function, if you sit on the beach at
+[13:58] the current time step or watch TV, the Q function will be zero for those actions. Whereas the Q
+[14:07] function for playing the drums at the current time step would be one if that amount of practicing
+[14:14] is sufficient. It's also possible that it would be a bit lower than one if you, for example,
+[14:18] practice for like an hour and then sit on the beach by following the policy afterwards. It
+[14:23] kind of depends a little bit on what the time, kind of how long a given time step is. And then
+[14:29] the advantage function is going to be q minus v, and so it's going to be a positive number
+[14:35] for the action of practicing and it'll be zero for the other two actions.
+[14:41] Yeah, so the question is if practicing is not enough to actually learn, would it be one?
+[14:46] Would it be between zero and one? Would it be zero? It basically actually represents the probability
+[14:53] in which you would be able to play this given that you had practiced for that amount of time.
+[14:57] And that probability, it could be zero, like maybe this is really hard after just practicing once.
+[15:05] It could also be for someone who's extremely talented, they only need to practice once,
+[15:10] and that could be a bit higher for someone who's a bit more talented.
+[15:13] It depends on various factors like that.
+[15:17] Along those lines, if you think about the value function,
+[15:20] if you're playing a game of chess, for example,
+[15:23] the value function is the probability that you're going to win for a given person and for a given game state.
+[15:32] So it's kind of evaluating how good is the state for a particular person.
+[15:38] That's another way to think about it.
+[15:42] Okay, cool.
+[15:43] So those are the objects that we're going to be using quite a bit today.
+[15:49] Now let's go back to policy gradients and see how we can use value functions to make this algorithm better.
+[15:55] So we talked about a couple examples on Wednesday of some scenarios that were dissatisfying about
+[16:04] policy gradients. And the first was that if we are trying to learn how to walk and we have a policy
+[16:10] that takes a small step forwards and then falls backwards, we will push down the likelihood of
+[16:17] taking a step forwards because we don't necessarily know that that might have led it to fall backwards.
+[16:22] Now, if we actually had some understanding that taking a small step forward was making
+[16:28] progress was actually good, was advantageous, then we might be able to actually increase
+[16:33] the likelihood of that.
+[16:35] And so this is starting to hint at some of the intuition behind actor critic methods.
+[16:41] And likewise, we talked about this example of trying to fold a jacket.
+[16:45] And we found that if you have a sparse reward, and you only do part of the task, like folding
+[16:52] only the sleeves or flattening the jacket but not folding it, you aren't really utilizing
+[16:58] the trajectories that are getting zero reward. And kind of similar to this case, if we instead
+[17:05] kind of understood that these actions are advantageous for making progress on the task,
+[17:10] then we might actually be able to figure out how to use these trajectories in a positive
+[17:14] way. And so kind of to summarize here, policy gradients don't always make an efficient use
+[17:20] of data that we've collected. And if we can try to figure out what actions are advantageous
+[17:25] versus not advantageous, we might be able to make better use of that data. So the question
+[17:31] was, if it's not clear if a positive step, if a step forward is helpful or not, is that
+[17:36] going to be negative or neutral? In the case of the policy gradient, in case of this policy
+[17:42] gradient algorithm, this, the trajectory that we considered here in the context of the batch
+[17:48] trajectories was kind of net negative was below average because the reward to go is quite negative
+[17:55] it's actually making backwards progress uh in the um in this trajectory and so it actually is going
+[18:02] to be pushing down the likelihood of taking a step forward uh because the future reward to go is
+[18:08] negative um and what we'll talk about today is uh algorithms that in principle could actually
+[18:14] increase the likelihood for taking the step forward and decrease the likelihood for falling backwards.
+[18:22] Okay, so how do we do that? A lot of what we'll focus on today is this piece right here. This is
+[18:30] what's actually telling us that we should push down the likelihood if we have negative rewards
+[18:35] in the future. And this quantity, it's estimating the future rewards if we take action A in state S.
+[18:47] And so we can kind of think about it as in this picture right here. It looks a lot like
+[18:54] what is the sum of rewards if we started right here with state S and action A.
+[19:01] And then if we think about this picture, we were looking at this quantity in terms of
+[19:08] like what we observed in trajectories, but what would be an even better version of this
+[19:14] quantity would be to actually use the Q function.
+[19:18] And if we could replace this with the Q function, then we would be able to get a much better
+[19:24] estimate of whether or not we should push up the likelihood or push down the likelihood.
+[19:29] And so looking at the slides right now, what we do is we, for like a single trajectory,
+[19:34] we sum together the rewards that we saw, which was in the case, the example before, the rewards
+[19:39] were negative because we took a small step forwards and then fell backwards.
+[19:44] But if instead what we could do is actually run the policy many, many times and get a
+[19:50] Q function for the state, that would be the true expected rewards to go under the expectation
+[19:58] of our policy on
+[20:00] And this would be way better, we'd be able to get a much better sense for how good it
+[20:06] was to take that action in that state.
+[20:13] So essentially the form of the gradient would be able to get a much better gradient if the
+[20:19] form of the gradient looked like this, where we increase the likelihood of the actions
+[20:24] for things that have high Q values, and we decrease the likelihood of the actions for
+[20:28] for things that have low Q values.
+[20:33] So that's kind of a first step.
+[20:37] Now, taking things one step further,
+[20:40] we also talked about baselines in the previous lecture
+[20:42] where the baseline was the average reward.
+[20:46] Should we use a baseline here?
+[20:49] So before the baselines were the average reward.
+[20:52] And so in this case, if we were to introduce baselines,
+[20:55] we could think about what we might use.
+[20:58] And if we use the same thing that we used before,
+[21:03] we could use the average Q value in this case.
+[21:08] So we could use an average, maybe we
+[21:14] sample some SI and AI, and we average over those.
+[21:23] And what we had talked about a few slides ago is actually,
+[21:29] this is actually looking a lot like the value function.
+[21:32] So we talked about the value of a given state is an expectation over actions sampled from the policy
+[21:43] for that given state of the Q function for those actions.
+[21:52] This is v pi. And so a natural baseline would actually be to use the value function.
+[22:00] And so we could have, instead of having this be q values, we could actually use q minus v.
+[22:08] And q minus v is what the advantage function is.
+[22:12] And so putting this together, we would be increasing the likelihood for actions that have a high advantage
+[22:22] and decreasing the likelihood for actions that have a low advantage. And so then if you think
+[22:27] back to the example of learning to practice playing the drums, we would be increasing the
+[22:34] the action of practicing had a high advantage relative to the current policy. And so then we
+[22:41] would choose to increase the likelihood for practicing and decrease the likelihood for the
+[22:46] the other for the other actions.
+[22:52] Cool. And another way to think about this is that better estimates of this advantage
+[22:56] function will lead to less noisy gradients.
+[22:59] And if we knew the true advantage function, then we would be able to get a very, very good gradient.
+[23:05] Unfortunately, we don't know the true advantage function.
+[23:08] And so the next question that we'll talk about over the next several slides is how can we estimate the advantage function?
+[23:16] Right. So the question was, how is this different from how we're sampling in the original policy gradient?
+[23:25] And so what we're using before is we were doing this, we would take kind of one sample, and then for a given state in action in that trajectory, we would sum the rewards just for that individual thing.
+[23:42] And now what we're saying is that instead of, and this is going to be like a very noisy estimate because we just have one trajectory here, we just have one data point to estimate these rewards.
+[23:51] And now what we're saying here is that we're going to try to get a sense for what the advantage of this action is.
+[23:57] Now, one way, we'll actually start to talk about how we do that in a minute.
+[24:04] But if you want to think about what is the true advantage of this action, conceptually, if you were to take this state in action and then roll out the policy an infinite number of times for this action versus for following the policy in other scenarios, that's what would give us the advantage.
+[24:24] Yeah, so the question is, in policy gradient, we got to where we were by optimizing the expected sum of rewards.
+[24:34] Does this also optimize some objective?
+[24:36] So this is also optimizing the expected sum of rewards.
+[24:40] It's actually optimizing the same exact function.
+[24:45] We haven't talked about how to get A yet, but if you had a perfect A,
+[24:48] this would also like this would be giving you the correct gradient for that objective.
+[24:56] Modulo kind of the sampling here being used to sample states and actions.
+[25:01] Is the baseline an average over the current trajectory or an average over all trajectories?
+[25:07] Yeah.
+[25:09] So if we set it to be the value function v,
+[25:15] that would be like an infinite number of samples.
+[25:19] We haven't yet talked about how we're actually going to estimate A
+[25:22] or estimate Q versus V.
+[25:25] So we'll talk about that in a minute.
+[25:28] But yeah, for V, conceptually, that would be like over an infinite number.
+[25:33] But I'm talking about like this is the true value so far.
+[25:36] We haven't talked about how to estimate the value yet.
+[25:39] Yeah, so the question is, is this unbiased?
+[25:42] It is unbiased.
+[25:43] You can go through the math. I won't go through that today for the sake of time, but yeah, this is an unbiased estimate of the gradient if you have the true advantage.
+[25:53] Now, we will see things that are biased later today.
+[25:57] Okay, so let's actually talk about how do we use this.
+[26:01] And actually, just as a quick overview of what the algorithm will look like for this form of algorithm.
+[26:09] Before, we had this loop between running the policy and improving the policy.
+[26:13] Now we're going to have an additional step where we're going to fit a model that's going to estimate the expected return.
+[26:20] And essentially it's going to try to estimate this A right here.
+[26:26] And so our new algorithm will have a few different steps. One is to run the policy. One is to try to estimate values.
+[26:33] And then the last will be then to use that estimate and the data that was collected to improve the policy.
+[26:39] And so this step will involve estimating either v pi, q pi, or a pi.
+[26:47] And this step will be kind of similar to before, except it's going to use these estimates right here.
+[26:57] Okay, so let's get to how do we actually estimate these values.
+[27:02] So we want to estimate this, this quantity right here.
+[27:05] And to start out, we need to think about how we want to get to A pi.
+[27:15] And we could try to directly fit A pi, although it's actually a little bit challenging to get direct supervision for the advantages.
+[27:25] And so we're actually going to try to fit V pi.
+[27:29] v pi. And the way that we're going to get there is we let's see where do we want to go.
+[27:41] We know that a pi of st at
+[27:51] is equal to the q value
+[27:55] minus the value.
+[28:01] And so one option is we could try to estimate these two,
+[28:06] although then we'd still have to estimate two objects.
+[28:09] And there's actually a way to turn this into an equation
+[28:13] that actually only depends on v pi.
+[28:16] And that would be nice because then we could just only fit v pi
+[28:19] and then derive a pi from there to get the gradient.
+[28:25] And so to do this, we can think about QPY right here.
+[28:32] And this Q function,
+[28:37] this is the value of starting at S,
+[28:40] taking A and then summing the rewards.
+[28:42] And so you can think of it as the reward
+[28:47] at the current time step that you got,
+[28:52] plus the rewards that would come after that.
+[28:55] And in terms of the rewards that would come after that,
+[28:59] you'll have some next state, s t plus one.
+[29:04] And so you can think of it as,
+[29:08] there's some next state,
+[29:10] there's actually some,
+[29:11] this next state could be a few different things
+[29:13] depending on your environment.
+[29:15] So this would be sampled from the dynamics
+[29:19] of the environment.
+[29:20] And then after this state, it's essentially going to be the sum of rewards starting at ST plus 1 and following your policy.
+[29:34] And the sum of rewards starting at, sorry, this should be ST plus 1.
+[29:39] The sum of rewards starting at ST plus 1, that's equal to the value, right?
+[29:44] The value of ST plus 1.
+[29:45] So we can write this Q value as the reward at the current time step plus the value at the time step after that.
+[30:00] Now we can't sample from these dynamics, but when we ran our policy to collect data, we
+[30:08] did actually see one outcome, one st plus one.
+[30:12] And so we can approximate this as the reward at the current time step plus the value at
+[30:21] the next time step.
+[30:25] And then if we want to estimate the advantage, we can write it as the reward at the current
+[30:30] time step plus the value at the next time step minus the value at the current time step.
+[30:37] And so maybe I'll give this a different color to differentiate it.
+[30:43] So now A pi can be written as of STAT can be approximated as the reward that you saw
+[30:57] plus the value at the next time step minus the value at the current time step.
+[31:05] And so if we then have an estimate of V for our policy, then we can estimate the advantage
+[31:14] and we can just try to directly fit V. And so on the slides what this looks like, we
+[31:21] have Q. Q can be written as the expected future rewards, which is the reward at the current
+[31:28] time step plus the future rewards. These future rewards can be written as the value, and so
+[31:33] We can think of Q as the reward at the current time step
+[31:37] plus the value at the next time step.
+[31:43] Yeah, so why is the second to last line,
+[31:45] why is this an approximation?
+[31:48] The reason for this is that the next state,
+[31:52] there's actually multiple possible next states.
+[31:54] And we're just going to use one sample from this expectation,
+[31:59] which is the sample that we saw when we rolled out
+[32:01] trajectory in our data and if you want an exact thing you would need to estimate this expectation
+[32:08] with like infinite sample. How good of an approximation is this? So it is going to be a
+[32:12] single sample approximation. The good news is that later on we'll see ways to use lots of data to do
+[32:22] this and so it's in general well so I guess the first thing is if you're if this is very
+[32:29] deterministic it's going to be first it's going to be a good estimate because there aren't that
+[32:33] many futures um if it's more stochastic then it's going to be a worse estimate and then we'll see
+[32:39] ways in which we can use uh data and take lots of gradient steps uh in a way that makes it not too
+[32:43] bad so the question is is there any new uh interaction with the environment so um i guess
+[32:50] we haven't yet talked about how to fit vpy uh so we will talk about that uh in the next slide
+[32:55] Yeah, so you'll have some if you have some trajectory, the this will be like the STAT and ST plus one in your trajectory from the same trajectory.
+[33:05] Yeah, so you need to use the same trajectory for this.
+[33:08] And I sometimes I forget to put the pie on here.
+[33:12] And there is a lot of reinforcement learning work that drops the pies just for simplicity.
+[33:17] But it is actually in some ways very important to have a pie there because it is estimating a value for a particular policy, not for any policy.
+[33:25] So the question is, why are we choosing to estimate V versus Q versus A?
+[33:30] It's just a little bit simpler in practice, but you can also, there are also ways to directly
+[33:37] estimate Q, and actually we'll talk about some of those ways next week as well.
+[33:45] Okay.
+[33:48] Cool.
+[33:49] So we're just going to fit V pi, and then once we fit V pi, we can get the advantage
+[33:53] and then plug that into our gradient for our policy. We can represent vPy as a neural network
+[34:01] and what this will look like is we'll pass as input a state and then it will output a single
+[34:07] scalar value, not as pictured here, a single scalar value that represents the value of that
+[34:13] state for that policy. This neural network will have some parameters. So how do we do this? So
+[34:20] So there's a few different ways to estimate bPi.
+[34:27] The first version, so in the very, very initial version
+[34:33] of vanilla policy gradients, we just
+[34:35] used a single trajectory, a single sample.
+[34:39] And instead of actually learning a model,
+[34:42] we just used that sample.
+[34:43] In principle, we could also use many samples and then use many samples.
+[34:55] Unfortunately, if you were to try to go to a particular state and then take many samples from that state,
+[35:00] that means that you would have to be able to reset the world to that state
+[35:04] and see what happens if you took many different rollouts from that same state.
+[35:11] uh and unfortunately in many scenarios it's very hard to reset the state um if you are in kind of
+[35:17] simulated settings uh sometimes you can actually reset the simulator uh so there is sometimes
+[35:22] scenarios where you can do this but in practice uh we typically don't do this
+[35:30] um so since we can't like kind of directly reset and take lots of samples uh what we can do is we
+[35:37] can use multiple trajectories that we had sampled and just train a single model on the original
+[35:42] single sample estimate and because our kind of the trajectories that we have they will have
+[35:49] some states in them that are similar you'll be able to essentially learn how to kind of like
+[35:57] amortize the the data so you'll see you'll see some examples in the environment that have very
+[36:04] similar states and have kind of corresponding future rewards in them. And with that repetition
+[36:13] in your data, a neural network can actually learn, kind of have a little bit more density
+[36:18] in terms of the rewards that you'll see for a given state. And so what this is going to
+[36:24] look like is you can take your data set and for all of the you'll have like i equals one to n
+[36:38] trajectories and each trajectory will have time steps in it and for all of those
+[36:45] trajectories and timestamps, you'll also have some sum of rewards that you observed for that.
+[36:56] So you'll have some sum of rewards that started at T to the end of the rewards of the states
+[37:08] and actions that you visited. And for if you aggregate kind of all the trajectories in your
+[37:16] data set, you can train a model to go from the state that you saw to the sum of rewards that was
+[37:24] observed when you ran the policy. And you can with this you can kind of form a supervised learning
+[37:31] data set where this is the label in the data set and you can train with supervised learning a model
+[37:40] to take us and put this and output this quantity right here and the number of data points in your
+[37:46] data set will be the number of trajectories times the average number of time steps yeah so the
+[37:52] question is each time your policy changes do you have to kind of recollect the data and refit this
+[37:57] with this approach yes we will see approaches later this is like the the simplest and kind of
+[38:04] dumbest approach you can use to fit a value function and we will see approaches where you
+[38:10] can kind of reuse other data yeah so the question was if we're going to be running a lot of kind of
+[38:15] simulations or rollouts of our policy is it like unreasonable to try to learn some estimate of like
+[38:20] future states given the current state in action.
+[38:27] Two things here, if you have a very simple state space, a very small state space,
+[38:33] you might be able to kind of store some things and kind of form an estimate just from storing things.
+[38:39] You could also in principle train a neural
+[38:41] network to predict what future states would be given current states and actions.
+[38:46] There are a set of approaches that use those that do that, and they're called
+[38:49] model-based approaches and that they're learning a model of the world. And we will talk about those
+[38:54] approaches in a few weeks. Okay, so this first approach is just to aggregate, kind of run a
+[39:06] bunch of samples, aggregate a data set of our future rewards, and then run supervised learning
+[39:14] to fit an estimated value function where you can form a kind of a an l2 error between
+[39:22] your predicted value and the observed sum of rewards and then minimize that with respect to
+[39:30] the parameters of your value function
+[39:35] and so what this objective looks like is minimizing with respect to your parameters
+[39:42] the difference between your predicted value and the example, or the sum of words that you saw in the dataset for a given i.
+[40:00] and you'll do this for all of the data points in your data set.
+[40:09] And so this actually can also be a sum over i and t just for completeness.
+[40:15] So that will be kind of the objective,
+[40:17] and you can run gradient descent on this objective
+[40:19] to fit a value function on your data point.
+[40:23] Do we need to train a neural network for every gradient step in this case?
+[40:27] So this is actually different from policy gradient,
+[40:29] where we, when we change, the gradient steps here that we take are going to be trying to fit a value
+[40:37] function, and the value function isn't changing the policy. And so you can actually take many
+[40:42] gradient steps on this objective to learn a value function without having to recollect your data.
+[40:51] Cool. So this is the simplest approach for training a value function. It's called Monte
+[40:55] Carlo estimation where essentially you're just running lots of simulations, running lots of
+[41:02] rollouts, and then trying to learn how to predict the outcome of the future rewards.
+[41:11] Now there's actually an approach that's better than this. And in particular,
+[41:20] when we think about these sum of rewards, maybe it's helpful to draw a picture in this case,
+[41:25] So we have a bunch of trajectories that we have sampled.
+[41:35] And in this case, what we're doing is when we have a state right here,
+[41:45] we are summing the rewards here as the value.
+[41:51] and as we're learning this we're kind of starting to learn what the value is like what the value of
+[42:00] a given state is and this means that the um like maybe halfway through training when we're regressing
+[42:07] to future rewards uh we and if we start to get kind of what is a good value of like this state
+[42:13] right here then we could actually try to use our own estimate of this value as the supervision target
+[42:21] And in particular, if we know that the reward, we got a reward at this time step right here
+[42:28] to then get to here, then we could actually use that reward plus our estimate as the supervision
+[42:35] target rather than just using the sum of future reward.
+[42:43] And so in particular, the ideal target is the sum of, like the true sum of expected rewards.
+[42:52] This is equal to the reward at the current time step plus the expected rewards at the
+[42:57] next time step.
+[43:00] And this is equal to, the sum of rewards at the next time step is equal to the value of
+[43:09] the next state.
+[43:13] And so in principle, what we could do is instead of trying to regress to future rewards, we
+[43:19] could regress to the reward at the current time step plus the value at the next time
+[43:29] step.
+[43:30] And so we're actually going to be, in this case, using our estimate of the value at the
+[43:35] next time step as part of the supervision target.
+[43:38] So this would be, these are all for a given trajectory, and this would be your new label
+[43:48] for your data set for a given date.
+[43:56] Yeah, so the question is, how often do you update these vpys?
+[44:00] In practice, you can update them every single iteration.
+[44:05] If it's really expensive to update them, you could update them less frequently, like if
+[44:10] you have a really huge neural network.
+[44:12] But in practice, typically we update them every single gradient.
+[44:17] So we have these kind of bootstrapped estimates.
+[44:20] We refer to this as bootstrapping because we're actually kind of bootstrapping off of our
+[44:23] own estimate of the value function as part of the learning process.
+[44:28] We formulate our training data.
+[44:30] We're then going to use the same exact objective to fit a value function, just regressing to
+[44:34] these targets we just have different labels in our data set now and these labels are changing
+[44:41] as we are changing our as we kind of run gradient descent on our objective and so
+[44:48] you often will update your labels every single gradient update so the question is is this based
+[44:54] on like one trajectory or is this based on um kind of multiple trajectories where things are
+[45:00] close together. So this data set will be over multiple trajectories where I is indexing over
+[45:05] trajectories and T is indexing over time inside those trajectories. In terms of this label,
+[45:13] this will be for a given data point and it will be, you're not going to be running multiple
+[45:21] simulations from that data point, but you're going to be kind of estimating what would have
+[45:26] have happened from your future state,
+[45:28] rather than a single sample of what
+[45:30] happened in that trajectory.
+[45:32] And so with this, you're actually able to get a better
+[45:34] estimate of all of the possible outcomes that might have
+[45:37] happened at the next state, rather than just one outcome.
+[45:41] So you're asking, why is the input to the value function
+[45:45] just S and not including previous timestamps?
+[45:50] Oh, so in this expectation, this is representing.
+[45:55] And so the ideal target for our value function is the sum of future rewards.
+[46:04] And you can think about this sum of future rewards as the reward at the current time
+[46:08] step, which is a deterministic quantity, plus the future rewards for our conditioned on
+[46:16] our current state.
+[46:18] And so this is conditioned on the current state because the future rewards is a function
+[46:24] where we are right now and it's actually only a function of where we are right now and not anything
+[46:29] else yeah so the question is does this require that you have like a good initial value estimate
+[46:35] um because if you if it's really bad at the beginning then your targets will be really bad
+[46:42] there are some considerations when initializing it although oftentimes you don't need to do
+[46:46] anything like super fancy to initialize it and you can just get started training on this directly
+[46:51] you probably don't want to initialize your neural network such that like the values are like negative
+[46:56] a thousand or something like that would be bad but usually we don't initialize our neural networks
+[47:01] that way anyway the if if I don't know if I've acted like in practice seen any issues with this
+[47:11] but in principle you could also start with a Monte Carlo objective just to get it in the right
+[47:15] ballpark, and then continue with this update after that. So is
+[47:21] this part of backpropagation? And is there a better way than
+[47:24] updating the labels every step? So the we'll be using back
+[47:28] propagation to optimize that objective right there. You could
+[47:31] also think about this as like propagating information
+[47:34] backwards in time, which is distinct from like propagating
+[47:38] gradients through the network. The one other name for this is
+[47:43] called temporal difference learning where we're like looking at the difference between the kind
+[47:48] of future time step and the current time step. But it is like generally like kind of propagating
+[47:56] information through time is like fairly distinct from backpropagation. To summarize what we've
+[48:02] talked about so far Monte Carlo we're supervising with the rollout summed rewards whereas bootstrapping
+[48:08] we're supervising using the reward plus the current value estimate of the next state.
+[48:13] And if we look at an example, and actually, yeah, I'll give another kind of exercise for you to figure out.
+[48:24] So let's look at an example.
+[48:25] So we have, we've run the policy, maybe we just have two trajectories.
+[48:28] In practice, we'll have more than this.
+[48:30] But say we have two trajectories.
+[48:32] One of these trajectories, the final reward was negative one.
+[48:36] The other trajectory, the final reward was one.
+[48:39] And along this directory, before the final state, the reward is zero.
+[48:43] My question for you is, what estimate would we get for two different states for the value
+[48:54] function?
+[48:55] And in particular, if we were training on just these two trajectories, and we use Monte
+[49:01] Carlo versus using temporal difference or bootstrap learning, what would we estimate
+[49:06] the value to be for the blue state for these two?
+[49:10] And what would we estimate the value to be for the pink state for these two?
+[49:15] So for Monte Carlo in the blue state, it's going to average out the minus one and the
+[49:19] plus one.
+[49:20] And so this prediction will be zero.
+[49:24] Does anyone want to share another one?
+[49:27] Yeah.
+[49:28] So for the Monte Carlo for this one, this will be negative one because it will be kind of
+[49:34] supervised to predict the sum of rewards for the future for this trajectory.
+[49:39] want to share? But we should wait maybe before we do that let's let's talk about
+[49:44] do you do this one? It's a little bit more intuitive to go this way.
+[49:49] Okay yeah so this will also be zero and then does anyone want to do the back
+[49:54] right? Yeah so for this one it'll see this kind of blue one in the future.
+[50:00] this will have a zero and then this will also be assigned the hat of zero.
+[50:06] And so this is an example of where Monte Carlo and the bootstrap estimate are going to be different
+[50:12] and arguably we get a more accurate estimate from the kind of bootstrap value because it's able to
+[50:20] kind of look at its estimated value and actually aggregate information across trajectories more
+[50:25] effectively. Why the Monte Carlo is minus one by the top right. Yeah. So the value for this one is
+[50:33] going to be minus one because the Monte Carlo objective is supervising to the sum of future
+[50:37] rewards that are observed for each trajectory. And so for this trajectory, which is black,
+[50:42] it only sees the sum of future rewards along this trajectory. So it only sees negative one.
+[50:49] And anything over here along this trajectory for Monte Carlo would have a target of one,
+[50:54] because it only sees the future trajectories here and it doesn't bootstrap off of its estimate
+[51:01] that was using all of the trajectories. Yeah, so the Monte Carlo blue state,
+[51:06] it's going to be that exact state is in your data set for both trajectories, and so it's going to
+[51:14] average the reward for them, but this is the only scenario where Monte Carlo is going to
+[51:21] is going to get information from both trajectories because you have the same exact state
+[51:26] in your data sets with two different labels. Why is the bootstrapped blue state zero?
+[51:32] So this is also going to be averaging the future rewards. It doesn't have anything necessarily
+[51:37] special to bootstrap off of. And so kind of for the same reason that Monte Carlo is zero,
+[51:44] this will also be zero. So basically everything after the blue state will have a value estimate
+[51:50] of negative one here and everything after the blue state on the black trajectory is going to have an
+[51:56] estimate of negative ones. Okay we should move on. So kind of one question you might ask kind of
+[52:07] looking at this is there might also be a middle ground. So Monte Carlo is going to have high
+[52:14] variance but it is completely unbiased whereas the bootstrapped estimate has much lower variance
+[52:22] but it actually can be incorrect because your current estimate of the value function is going
+[52:26] to have inevitably at least a small amount of error in it and so maybe there's a way
+[52:34] there might be a way to potentially balance this bias and variance a bit more and one way that we
+[52:42] can think about this is if we have our trajectories, we can think of the Monte Carlo version as using
+[52:48] the sum of rewards average over those trajectories. Whereas the TD version is going to be looking at
+[52:55] the first reward plus the value right after that. So it's kind of r plus v for like,
+[53:02] just like a temporal difference of just one time step. And you can actually sort of like
+[53:08] interpolate between these two estimates and instead of using just one time step you could
+[53:12] use n time steps so you could look at the reward for n time steps some of the rewards for n time
+[53:18] steps in the future before the variance has increased substantially and then use your
+[53:24] value estimate after those n time steps and what this would look like is an equation like this
+[53:32] where instead of summing instead of just using one reward right here and instead of using all
+[53:37] of the sum of rewards you can sum over um you can sum over the the the next uh n minus one rewards
+[53:48] and then use your value estimate at t plus n and so this looks like a sum over from t
+[53:58] t to t plus n minus 1 of r of s a plus your estimated of the value at t plus n. And this
+[54:16] would be, in this case, it's going to have less, a lot less variance than the full Monte
+[54:21] Carlo, especially if you have smaller n. And it's going to be potentially a little bit
+[54:27] like less biased than just using a one step temporal difference
+[54:31] bootstrap. And so you're going to have more information about
+[54:37] the rewards that were directly observed. So this can be written
+[54:43] as this. And in this case, this now becomes your target for
+[54:48] supervised learning. And yeah, this is often called n step
+[54:54] returns because you're summing over n times step.
+[54:57] In practice, often using, if you set n equals one, this is just the bootstrap version.
+[55:04] If you set n equals t, this is full Monte Carlo.
+[55:07] Oftentimes, somewhere in between one and t works the best in practice.
+[55:12] And this can be especially useful in scenarios where you have very small time steps.
+[55:17] Because if your time step is like, I don't know, 10 milliseconds or something like that,
+[55:21] then very little will have happened in between those time steps.
+[55:27] If you have a very long time trajectory, can you use like both of these you're asking?
+[55:34] Oh, yeah, yeah, yeah.
+[55:39] You could also like add to your data set, like you could add all of these to your data
+[55:46] set in principle.
+[55:48] I think that typically like the high variance like labels, like the things that are like
+[55:55] high variance can deteriorate learning because it, yeah, it needs to more stochasticity and
+[56:02] likewise, like having like if your values are like not very good, then this can also
+[56:06] be a challenge. And so in practice, you'll usually just pick one of these versions and
+[56:12] supervise with that. In principle, you could combine them. But yeah, in practice, usually
+[56:19] you don't. Okay. One aside here. So, so far, we've been summing rewards. And we actually
+[56:28] talked in the first lecture about how in some cases, we might not want to just blindly sum
+[56:35] all rewards in the future. And in particular, if you think about scenarios where the length
+[56:40] of the episode is like, like infinite, like, like, or very, very long, then your estimate
+[56:48] of the value can get very large in those cases. And so you might not want to just be summing
+[56:55] over all of the rewards in the future. And so a simple trick to handle the fact that
+[57:02] your estimates of the value can get very big is to weight your objective, weight the sum
+[57:09] of rewards to be biased towards the earlier rewards. And the way that you can write this
+[57:16] is instead of having r plus v you can add a coefficient right here where this if this
+[57:25] coefficient is one it's the same as before but you can set it to something like 0.9 or 0.99
+[57:32] and what this is going to do is it's going to say that i care more about
+[57:35] the rewards at the current time step and less about the rewards at the future time steps
+[57:40] The adding this discount factor that's discounting future rewards is actually can be viewed as
+[57:53] changing the decision process slightly. So it's actually equivalent to saying that
+[58:00] there is kind of some probability that you will, that the agent will kind of die at any given
+[58:06] point in time. And so this is equivalent to saying that with some probability, so say like, say gamma
+[58:13] is like 0.99. In this case, using this form is equivalent to saying that there's a 1% chance
+[58:24] that the agent will enter some state that has zero reward and stay there forever.
+[58:28] and so if you have like some original mdp right here uh the way that that this discount factor
+[58:38] would change the mdp is it would say that with some probability uh with a probability one minus
+[58:44] gamma you enter this uh this kind of death state that doesn't uh where you can't start you can't
+[58:50] do anything else after that um and the probability of the original probabilities and the rest of the
+[58:56] MDP are all multiplied by gamma. The question is, is there a relationship between gamma and
+[59:04] like these n-step things? Like if gamma is small, would that change like what you do?
+[59:10] The way that you would modify this objective would be gamma to the n.
+[59:19] Possibly, I mean, I think that they're all interconnected in the sense that the choice
+[59:23] of gamma might depend on the environment. And generally, if you're going to be looking
+[59:29] further into the future, maybe that's because you're going to be in an environment that's
+[59:32] more deterministic or a smaller time steps. And that would also affect the choice of gamma.
+[59:38] So the question was, in terms of choosing how far you look ahead, does that affect whether
+[59:42] you're prioritizing short versus long term? In this case, it is more a factor of, so it
+[59:50] It doesn't actually affect how greedy you are because the value function is representing
+[59:56] the sum of rewards, and so these are still estimating.
+[01:00:00] same exact quantity um it's more a factor of like how far in the future are you looking ahead in
+[01:00:06] terms of the rewards and it's more a factor of like how much how much is the variance increasing
+[01:00:11] and if the variance increases kind of somewhat slowly then you can look further ahead in the
+[01:00:16] future if it increases very very quickly then you might want to use a smaller n
+[01:00:25] cool um so let's walk through the full algorithm now so we talked about estimating value functions
+[01:00:30] Now let's actually put this into practice.
+[01:00:33] So what we can do is we can sample a batch of data from our policy.
+[01:00:37] Then we will fit our value estimate to the sum rewards in the data.
+[01:00:42] And we can do this by looking at the rewards for a short period of time and then the value.
+[01:00:49] So this would be the equation for end step returns.
+[01:00:52] And then when we fit this,
+[01:00:54] we'll run multiple gradient steps on this objective that's trying
+[01:00:57] to minimize the difference between our estimates and the observed future rewards.
+[01:01:02] Then once we have our estimate of the value, then we can use that to estimate the advantage
+[01:01:09] of a particular action by looking at the reward plus the value at the next time step minus
+[01:01:15] the value at the current time step.
+[01:01:17] This is telling us how, according to our value function in the reward we saw, how good is
+[01:01:22] the action that was taken in the dataset.
+[01:01:27] And then we can use this to get a gradient for our policy, where we will be increasing
+[01:01:31] the likelihood of actions that are estimated to be advantageous and decreasing the likelihood
+[01:01:37] for actions that are not advantageous.
+[01:01:41] And then lastly, we'll update our policy by applying this gradient step to our policy
+[01:01:47] parameters and then we can repeat this process to then sample a new batch of data for our
+[01:01:52] policy.
+[01:01:53] Now, note here we have two neural networks, one is for the policy and one is for the value function.
+[01:01:59] This is called an actor-critic algorithm because one of the networks is the actor, one of the networks is the value function, which can also be called a critic,
+[01:02:07] because it's criticizing how good a state and policy is.
+[01:02:12] Yeah, and that's our algorithm.
+[01:02:15] And coming back to the examples that we saw before, this is something that's able to actually make use of data, for example, that takes a step forward,
+[01:02:23] and then fall backwards because you can actually learn from the data, especially when you use
+[01:02:28] bootstrapped estimates, that taking a step forward is advantageous and has a positive
+[01:02:33] advantage compared to other actions that you might take.
+[01:02:37] And this is going to be making much more efficient use of the data that we've collected.
+[01:02:43] Cool.
+[01:02:44] So review so far, we've talked about policy gradients, which is trying to do more of the
+[01:02:48] good stuff, less of the bad stuff based on what you observe.
+[01:02:51] Your critic are learning to estimate what's good and bad and then doing more of the good
+[01:02:55] stuff according to your estimate.
+[01:02:59] And we can get a better estimate by using a neural network to try to explicitly estimate
+[01:03:05] the value function.
+[01:03:06] And then we introduced kind of this third step where we are fitting this model as part
+[01:03:10] of the improvement process.
+[01:03:13] We talked about three different ways to estimate value, either directly looking at summed rewards,
+[01:03:18] dropping off the value function and this hybrid and this is often referred to as policy evaluation.

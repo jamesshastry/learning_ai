@@ -1,0 +1,954 @@
+[00:00] So we're in the midst of talking about reinforcement learning.
+[00:08] Last time we introduced the basic reinforcement learning algorithms.
+[00:12] And this is going to be the second lecture on reinforcement learning,
+[00:15] where we generalize to larger state-based models and
+[00:19] we explore policy-based algorithms that will allow you to learn policy directly.
+[00:24] So this is going to bring us closer to the state of the art of what people are
+[00:27] actually doing a reinforcement learning. We started with MDPs. We understood what they are.
+[00:32] We looked at Q-learning and SARSA and all these things. And now we're building up to hopefully
+[00:37] by the end of this lecture, you'll have the key ingredients to understand basically any sort of
+[00:43] cutting edge RL algorithm. Okay. So let's start by reviewing reinforcement learning.
+[00:50] So remember, reinforcement learning is more of a setting than necessarily a particular algorithm.
+[00:56] And the setting is very elegant.
+[00:59] It's, in some sense, the most general way to, I think, think about AI.
+[01:03] You have an agent.
+[01:05] The agent takes actions in the environment.
+[01:07] And the environment gives rewards and observations back to the agent.
+[01:10] And along the way, the agent is meant to make sense of the reward and observations
+[01:14] and choose better actions for subsequent iterations.
+[01:20] So in what we'll study, the environment is defined by a Markov decision process.
+[01:26] Remember the flaky tram MDP problem where the goal is to go from location one to location six in this case,
+[01:32] where the tram can fail with probability 0.1.
+[01:35] Walking goes you from i to i plus one.
+[01:38] Tram goes from i to two times i.
+[01:41] Okay.
+[01:43] And the agent in this setting is going to be an RL algorithm.
+[01:49] And we looked at multiple RL algorithms last lecture.
+[01:51] In particular, we looked at Q-learning, where you define some sort of exploration policy,
+[01:58] which might walk or tram randomly.
+[02:01] And then we looked at Epsilon greedy, where the exploration, the get action function would
+[02:09] either choose to explore according to this policy or exploit the policy that it's learning
+[02:16] along the way.
+[02:17] And then the learning rate governs how quickly the RL algorithm is taking steps to estimate
+[02:24] its Q values.
+[02:27] Okay, so the RL algorithm, and here's what an example interaction looks like.
+[02:35] This is from the agent's perspective.
+[02:37] So remember last time there was a simulate function which called the environment and
+[02:42] called the agent.
+[02:43] I'm sort of inlining this trace to see what the agent would be called with. So initially you start
+[02:53] in state one. So the environment says, give me the action at state one. Okay. And then the action
+[03:00] goes into the environment and then the environment comes back with says, okay, here's what happened.
+[03:04] You were in state one, you walked to state two, you got a minus one reward and you haven't ended
+[03:11] yet. Okay, so now
+[03:13] the environment calls the agent
+[03:15] with getActionAtState2
+[03:17] and
+[03:19] then the
+[03:21] agent might go
+[03:22] and
+[03:25] return,
+[03:28] let's say it returns walk
+[03:29] and ignore
+[03:31] this tram that's out of date.
+[03:34] And the
+[03:35] environment would say, okay, agent,
+[03:37] here's what happened. You were in state 2, you walked,
+[03:39] You got into state three, reward minus one, you still haven't ended.
+[03:44] And then it will call the agent again and say, agent, in state three, what would you do?
+[03:50] And the agent might say, I'm going to take the tram now.
+[03:54] And then the environment update and say, okay, agent, in state three, you took the tram, you end up in state six, and you got a reward of minus two, and now you're done.
+[04:07] Okay?
+[04:07] So this is a particular rollout.
+[04:08] and each rollout generates a utility, which is a number,
+[04:12] which represents the discounted sum of rewards.
+[04:14] So you take these rewards, and if the discount is one,
+[04:18] then the utility is minus four, minus one, minus one, minus two.
+[04:24] Okay?
+[04:25] Okay, so in particular, it's important to remember the isolation here.
+[04:30] The RL algorithm doesn't see the MDP.
+[04:33] We're not passing the MDP into the RL algorithm.
+[04:36] it just sees everything it sees is through get action and incorporate feedback.
+[04:42] And particularly incorporate feedback, that's the glimpse of the world it sees.
+[04:46] And it's using that feedback to try to figure out what to do next.
+[04:52] Okay, so if you generate a ton of rollouts, let's say 20 rollouts,
+[04:57] and you average the utilities of all those rollouts,
+[05:02] that defines the value of this RL algorithm against this MDP.
+[05:11] Okay?
+[05:12] So remember, a policy is a fixed mapping from states to actions.
+[05:16] An RL algorithm is a dynamic object that will update its internal policy
+[05:21] as it learns from interacting with the environment.
+[05:26] All right.
+[05:27] So that's the RL setting.
+[05:29] Um, in order to define algorithms, RL algorithms, it's useful to define a bunch of, uh, different types of values.
+[05:38] We saw all four values.
+[05:40] Let me just put them here just so we have a reference here.
+[05:44] And a value is synonymous with, um, expected utility.
+[05:48] So we first saw v pi of s.
+[05:51] This is a number that represents the value of following policy pi from state s.
+[05:56] If I got dropped into state S and I follow policy pi and I did, you know, infinite number of rollouts, what would be the expected utility?
+[06:04] That's what that number represents.
+[06:07] Q pi SA is the value of, in state S, of first taking state action A and then following policy pi.
+[06:18] Remember, these are, the Qs are on those chance nodes and these are on the state nodes.
+[06:26] And now if you replace the pi with stars, we're basically saying take the optimal policy and do that.
+[06:33] Okay, so V star is the value of following the optimal policy from state S.
+[06:38] And Q star is first taking an action A and then following the optimal policy.
+[06:48] Okay.
+[06:50] So now we define all these values.
+[06:54] there's a question of how do you,
+[06:59] what is your R algorithm,
+[07:01] to model or not to model.
+[07:03] So if you're model-based,
+[07:06] that means you first estimate the MDP,
+[07:09] and we saw how to do that last time.
+[07:11] You just count the number of transitions
+[07:12] and record the rewards that you see along the way.
+[07:16] And then you compute the optimal policy
+[07:18] using value iteration.
+[07:20] And then what we saw was the first type of model free method, which is a value-based approach, where we don't bother to estimate the transitions and rewards directly.
+[07:33] We don't estimate the MDP.
+[07:35] Instead, we estimate the Q values directly.
+[07:39] And then once you have the Q values, if you have this Q value, you basically look at the action that gives you the highest Q, and that's your policy.
+[07:47] So going from Q to policy is relatively straightforward.
+[07:53] Going from reward or MDP to Q values is not as straightforward.
+[08:00] Okay, so for the value-based methods, the general form of the algorithms,
+[08:08] and this applies to Model Free, Monte Carlo, Sarsa, and Q learning,
+[08:12] is we're estimating QSA.
+[08:22] And when we get a piece of feedback,
+[08:25] we have some sort of new point of view
+[08:28] on what Q of SA should be.
+[08:30] No one tells us QSSA directly,
+[08:33] but we have some sort of noisy estimate.
+[08:35] And we're going to call that a target.
+[08:37] And a target is an estimate of the utility.
+[08:41] And then when we do the update, we basically simply take our old QSA and we move it in the direction of the target by amount that depends on the learning rate.
+[08:55] So if the target is already QSA, then this doesn't do anything.
+[08:58] But if the target is above QSA, then we're going to nudge it towards target in that direction.
+[09:04] Okay, so a few more things.
+[09:11] So there's a question of on policy or off policy.
+[09:15] Okay, so what does this mean?
+[09:18] So in general, in our algorithm, you are following some policy,
+[09:23] let's call that the exploration policy, to generate rollouts.
+[09:27] This is a policy that is giving rise to the feedback.
+[09:31] Now, using that feedback, the algorithm is going to estimate the Q values of a policy, which we call the estimation policy.
+[09:41] So in on policy, all it means is that the exploration policy and the estimation policy are the same.
+[09:48] So the data that you get comes from the policy that you're trying to estimate.
+[09:53] And off policy just means that the data that you generate...
+[09:58] Um...
+[10:00] is from a policy that's not the estimation policy.
+[10:04] So when we looked at Sarsa, that is an on-policy algorithm
+[10:08] because Sarsa tries to estimate q pi,
+[10:11] which is the values, q values of the policy that you're following.
+[10:17] And q learning was off policy because you're trying to estimate q star.
+[10:23] So in q learning, the really interesting thing is that
+[10:26] you could be following a random policy,
+[10:28] But you're estimating the Q values corresponding to the optimal policy.
+[10:36] So off-palicy algorithms are very, very nice because then in some sense,
+[10:42] you can take data that comes from some source and then use it to estimate a policy that you want,
+[10:50] which is often going to be the optimal policy.
+[10:53] Okay, so what to use as targets.
+[11:00] So remember the general form of the algorithm is that you're going to estimate Q and you're
+[11:04] going to update towards the target.
+[11:07] So there's two things we looked at.
+[11:09] One is full rollouts, which is means that from state S you actually roll out all the
+[11:15] way to an end state and then you take the discounted sum of rewards and that's a utility
+[11:20] and that number is what you use.
+[11:23] But the problem with that is that you have to wait until the end to get a number that you can estimate earlier on.
+[11:30] And bootstrapping says, let's not wait until the end.
+[11:33] I'm just going to get initial reward.
+[11:36] And then instead of rolling out to the end, I'm just going to use my current estimate to estimate what kind of future utility I'm going to get.
+[11:44] Okay, so I'm bootstrapping my utility from a model estimate.
+[11:54] Okay, so in light of all these concepts, we can now think about the four algorithms that
+[12:01] we looked at last time.
+[12:04] We first looked at model-based value iteration, where we estimate the MDP first and then compute
+[12:10] the optimal policy using value iteration.
+[12:14] We then looked at model-free Monte Carlo.
+[12:18] And this says, basically, you follow some policy pi.
+[12:24] We're going to just look at the full rollouts
+[12:28] from a particular state and taking a particular action
+[12:32] and set target equal to that utility.
+[12:34] So there's no bootstrapping.
+[12:35] I'm just using the Monte Carlo estimate of the utility.
+[12:40] Sarsa says, I'm going to still try to estimate q pi.
+[12:44] So I'm on policy, but I'm going to use bootstrapping,
+[12:47] where instead of using the utility,
+[12:48] I'm going to take the initial reward and then a discounted,
+[12:52] and I substitute here the Q value of the successor state.
+[12:58] So I don't bother to roll out and figure out what happened at the end.
+[13:01] I'm just going to use the Q value.
+[13:05] And then Q learning is almost the same thing,
+[13:08] but with one small change,
+[13:10] now I'm estimating the value of the optimal policy,
+[13:14] So this is an off-policy algorithm.
+[13:16] It's still using bootstrapping, which is why it looks like Sarsa.
+[13:19] And the only difference is I stick a max over A here
+[13:22] instead of letting A prime be pi of S prime.
+[13:31] Okay.
+[13:34] So I know that was a lot.
+[13:36] Hopefully, what I'm trying to do is try to break it down
+[13:40] into essentially the principal components,
+[13:43] off-policy versus on-policy, model-based versus not model-based, bootstrapping versus not bootstrapping, and so on,
+[13:52] so that you can see each of these algorithms not as an isolated thing, but see the kind of rich interconnections between them.
+[14:02] Yeah, so the question is, when would you choose Sarsa, let's say, versus Q-Learning?
+[14:07] Okay, so the difference between them is on policy versus off policy.
+[14:15] So I think the short answer is it depends on your particular application.
+[14:22] But the nice thing about off policy is that you can explore more aggressively and still be guaranteed that you're estimating the optimal policy.
+[14:32] Whereas if you use SARSA, as you kind of run the algorithm,
+[14:37] you essentially have to play much closer to the optimal policy
+[14:41] because otherwise you would be estimating the Q pi of the wrong, not the optimal pi.
+[14:50] So the question is, yeah, what's the difference between SARSA and Q learning?
+[14:53] And what does this really mean?
+[14:56] So remember this target is what is computed in the, when you do incorporate feedback, right?
+[15:09] And incorporate feedback, you compute the target and then you update the Q values, okay?
+[15:14] The get action is actually the same for SARSA and Q learning.
+[15:21] If you do Epson greedy, you either explore or you take the current Q value and choose the best action from there.
+[15:29] So now if you look at this, in some sense, it's the same difference as if you remember when we looked at policy evaluation and value iteration.
+[15:39] In policy evaluation, the recurrence is essentially taking the single action that is given by the policy.
+[15:50] And in value iteration, you're taking a max over possible actions.
+[15:55] And this reflects the objective here.
+[15:59] So if you're interested in what is the target supposed to represent?
+[16:03] The target represents, okay, I'm at a particular point, I get some reward,
+[16:08] and then I'm going to, Q pi means I'm following the policy pi.
+[16:15] So that's why A prime has to come from policy pi.
+[16:20] Whereas Q star means I'm going to follow the optimal policy.
+[16:27] And that's why there's a max over A prime.
+[16:30] Because if this were the really true Q star, max over A prime would be the best action.
+[16:38] And that would be the action taken by the optimal policy.
+[16:42] So Q learning is trying to estimate the optimal Q star, Q values.
+[16:46] Yeah.
+[16:46] And the actions it takes, well, it depends on the exploration policy, but it need not be optimal.
+[16:57] Okay, let me move on.
+[17:01] So, so far, we're estimating a Q value for every state action pair.
+[17:09] So this is called the tabular setting in reinforcement learning.
+[17:13] and the reason it's called a tabular setting is essentially you have a lookup table,
+[17:18] literally a dictionary, how we implemented it last time, for every state action pair.
+[17:24] Okay?
+[17:25] But now, in real world settings, you can't do this.
+[17:29] For example, if you're trying to learn a robot policy,
+[17:34] your state might be an image of what the robot sees
+[17:37] and your action is going to be how you're going to move the robot arm.
+[17:43] Or if you're doing things with language models, your state might be an entire sentence or a paragraph, let's say, and then your action is to generate the next token.
+[17:56] Okay, so in each of these cases, the state space is huge.
+[18:01] It's all possible images or all possible sentences, so you certainly can't have a lookup table for that indexes by an image.
+[18:09] It just makes no sense.
+[18:10] So how should we deal with this?
+[18:14] Any ideas?
+[18:16] Yeah, so the suggestion is you have to reduce the state space.
+[18:19] Yes, yeah, you definitely have to reduce the state space to maybe some smaller
+[18:24] amount and then you could do, you know, Q learning or whatever on top of that.
+[18:30] That's certainly one thing you could do.
+[18:34] I think what we're gonna do is to try to get even more directly at the problem.
+[18:42] But I think the intuition of state-space reduction is right.
+[18:47] Okay, so function approximation in the context of reinforcement learning
+[18:52] is used to contrast with tabular learning.
+[18:56] So nowadays, with deep RL and all these things,
+[19:00] function approximation is already just a given
+[19:03] because whenever you have a large status stage,
+[19:06] there is no other choice.
+[19:08] So remember the tabular setting is you have a lookup table
+[19:11] for every S, A pair, you have a number QSA
+[19:14] that you're storing.
+[19:16] And function approximation says, wait a minute,
+[19:19] what do we learn from machine learning?
+[19:22] What we learn from machine learning is that
+[19:24] you can actually learn very complicated functions
+[19:29] of very high dimensional inputs.
+[19:33] So S and A, let's say they're an image or a sentence,
+[19:36] they're very large things,
+[19:38] we know how to map that into a number, right?
+[19:43] So why don't we just parameterize this function
+[19:47] with some parameters theta,
+[19:50] and then try to estimate the parameters theta directly
+[19:55] instead of, or estimate the parameters theta
+[19:58] instead of trying to
+[20:00] estimate Q directly.
+[20:02] Okay, so this is the idea behind
+[20:05] function approximation.
+[20:07] So we'll see some examples.
+[20:10] So now, recall the machine learning lecture.
+[20:13] Okay, so what do we have to figure out?
+[20:14] We have to figure out what are the possible functions.
+[20:18] That's a hypothesis space or hypothesis class.
+[20:22] How do we know whether a particular Q theta is good or not
+[20:27] in the context of reinforcement learning now?
+[20:30] and what algorithm do you use to reduce the loss?
+[20:35] Okay, so this should all seem familiar.
+[20:37] And essentially, we'll be able to incorporate many of the ideas for machine learning now into the RL context.
+[20:45] So if you can extrapolate, take everything we learned from RL and everything we learned from machine learning,
+[20:52] and we're just going to put them together now.
+[20:54] Okay. So what possible functions can you choose here?
+[21:05] You know, S and A are, can be, you know, sentences.
+[21:11] They could be images.
+[21:12] So typically what we're going to do is we're going to map this into a vector of features
+[21:19] because machine learning likes taking vectors and matrices and tensors.
+[21:24] And then we could use a linear function, simply a dot product between some parameter vector theta and a feature vector phi of S A.
+[21:36] Or we can use a multilayer perceptron, which we saw before.
+[21:40] We simply take this vector, we multiply by a matrix, and then we apply some nonlinearity, and then we multiply by another vector or matrix and keep on going.
+[21:51] I'm not going to talk too much about what are the choices here,
+[21:55] but just think about this as a place where you drop in your favorite model architecture.
+[22:04] Okay, so let's try to work an example of this.
+[22:08] So define the same environment as before with this MDP.
+[22:14] And now we're going to define the same exploration policy,
+[22:19] and now we're going to do parameterized QLearning.
+[22:24] And for this, so what I'm going to do is just for simplicity,
+[22:31] we're going to assume that the state action pair just maps into indicator features.
+[22:39] So we have one feature for every state action pair.
+[22:42] So this will allow us to use machine learning to simulate the tabular settings.
+[22:47] so we can just check that everything is working.
+[22:50] But just then hopefully you can use your imagination
+[22:52] to drop in other more powerful machine learning models.
+[22:58] Okay, so here in the class,
+[23:00] I'm going to have my linear model here,
+[23:03] which maps from number of features
+[23:05] to a single scalar representing the Q value.
+[23:09] And I'm going to have my optimizer handy.
+[23:12] Okay, it's just going to be SGD.
+[23:13] Okay, so let's figure out what this feature vector should look like.
+[23:21] So conceptually, I'm just going to map the state action pair into a,
+[23:29] essentially, a number between zero and the number of states times number of actions minus one.
+[23:36] Okay, so that's all this is doing.
+[23:38] states are number one through six, so I'm gonna make it through zero through five,
+[23:44] times number of actions plus the integer representation of that action.
+[23:52] So in that case, this is zero.
+[23:54] I create a one hot vector of length number of features.
+[23:58] So this is gonna be the feature representation of one walk.
+[24:04] This is gonna be the feature representation of one tram,
+[24:07] two walk, two tram, and so on until I get to six tram.
+[24:12] Okay, so every state action pair is just a different feature vector.
+[24:18] Okay, so this is all hand coded, no learning here.
+[24:23] All right, so now I have, I'm going to compute q values of a state and action pair.
+[24:34] And to do that, I'm first going to map this into feature vector space.
+[24:41] And then I'm just going to pass it through the model and I get some number out.
+[24:46] Okay, so that's going to be how I compute the Q value of a particular state action pair.
+[24:53] Okay, so now given that I can Q and I know how to compute Q values, I can compute policies.
+[25:00] And the policy that I get at state one is going to be compute q values for all the actions.
+[25:12] And then choose the action that has the highest q value.
+[25:16] And that's going to give me my action that I return for my policy.
+[25:23] Okay, I'm showing you essentially how to compute the feature vector, the q, and the pi,
+[25:29] given a fixed set of parameters now.
+[25:32] Okay, so now we have the building blocks.
+[25:34] Now we can implement getAction and incorporate feedback,
+[25:39] which is what every RL algorithm needs to do.
+[25:43] Okay, so what happens now in getAction?
+[25:48] This is the same as actually before,
+[25:50] where I run epsilon greedy with probability epsilon.
+[25:53] I explore.
+[25:55] and with one minus probability epsilon,
+[26:00] I don't explore.
+[26:03] And now let's incorporate the feedback.
+[26:05] Environment says, I walked to state two.
+[26:08] What should I do with it?
+[26:09] Okay, so now I'm going to compute the target.
+[26:14] So in order to compute the target,
+[26:16] I'm going to look at self.pi of next state.
+[26:23] Remember, pi is going to take the argmax over the q values, and that's going to give me the optimal action given my current q estimates.
+[26:34] And then I'm going to compute the target to be the immediate reward plus the discounted, and I'm using bootstrapping, so I'm just plugging in the q value of the next state and the next action.
+[26:49] Okay.
+[26:50] So now I have the target.
+[26:54] I also have the predicted value of if I'm in state and action and take action, what is the value that I expect?
+[27:05] And I want this to be close to target, right?
+[27:08] And remembering regression, what do we do when we want two things to be next to each other?
+[27:12] we define the loss to just be the standard square loss,
+[27:17] which penalizes deviations between the prediction value and the target.
+[27:25] So now that I've defined a loss,
+[27:28] I can just compute the gradients with respect to that loss.
+[27:31] This is just standard PyTorch, and I update the parameters.
+[27:38] Okay.
+[27:39] So hopefully you can see now how the machine learning enters the reinforcement learning.
+[27:46] Basically, all the skeleton of, you know, get action, incorporate feedback,
+[27:52] and how to cue learning is basically specifying the target.
+[28:00] Now, given the target, now all this loss calculation and model architecture,
+[28:05] that's just within the realm of machine learning.
+[28:07] So now I did this for Q-learning.
+[28:11] You could imagine doing this for Sarsa or model, you know,
+[28:15] based model-free Monte Carlo as well.
+[28:18] And it would just, it sort of plugs in.
+[28:22] Okay, so now maybe you go back and you say get action.
+[28:26] And now one minus epsilon probability,
+[28:29] I'm just going to choose the optimal action
+[28:31] that I have so far.
+[28:32] And then I incorporate feedback, compute the target,
+[28:37] compute the predicted reward, form the loss,
+[28:40] compute the gradient, update the parameters.
+[28:43] And then get an action.
+[28:47] This time I'm also exploiting.
+[28:49] And then incorporate feedback.
+[28:53] I'm at the end, so there's no next state,
+[28:55] no next action, so that's just the reward.
+[29:00] But nonetheless, that's still the target
+[29:02] that I can update against, compute the loss,
+[29:05] compute the gradient of the loss, and update the parameters.
+[29:10] Okay, and if you simulate this 100 times,
+[29:17] then you get some weights and you get some value.
+[29:22] Let's look at the optimal policy that has been computed.
+[29:27] So what I'm doing here is for every state,
+[29:31] I'm going to call the RR algorithm's pi function
+[29:36] to get me what is a policy that has in store for me.
+[29:40] And I guess this time it didn't, okay.
+[29:46] Maybe I got unlucky here.
+[29:50] So this is stochastic, so it didn't actually end up
+[29:52] with the right policy here,
+[29:56] because it should have walked, walked, walked,
+[29:58] and then took the tram.
+[30:00] but it didn't do that.
+[30:05] But if I ran it for longer,
+[30:06] it should do something reasonable.
+[30:10] Okay, so what I'm doing here with this policy
+[30:13] is I'm also looking at the estimate of the optimal values,
+[30:19] which is taking Q state and pi state,
+[30:24] and I get these values.
+[30:26] Let's compare it with the true values by solving MDP.
+[30:30] So remember I had the original on the MDP,
+[30:32] I just call it value iteration on it.
+[30:36] Original MDP is not available to our algorithm.
+[30:38] So I can't do this actually in our algorithm,
+[30:41] so I'm doing outside.
+[30:43] And I get the result.
+[30:45] And the result, if you look at the actual values,
+[30:48] these are the true optimal values of MDP.
+[30:51] This is what the RL algorithm came up with.
+[30:54] It's sort of kind of doing something reasonable, but it's sort of off.
+[31:02] And this is the actual optimal policy.
+[31:05] Okay.
+[31:06] Well, I think I got unlucky here because in the previous iteration,
+[31:09] it did get the optimal policy.
+[31:12] So to summarize, what we're talking about is function approximation.
+[31:18] You have large state or action spaces, and you can't use the tabular setting.
+[31:22] You can't just look up all possible images or sentences.
+[31:28] So what we're going to do is parameterize the Q func value.
+[31:32] You buy some, you know, either linear or nonlinear mapping from state actions to some value number.
+[31:42] We're first going to map a state action pair into a vector of features.
+[31:47] And then we're going to define either a linear function or MLP to map the feature vector into a single number.
+[31:55] When we do incorporate feedback, we're going to define the square loss between the predicted Q value and a target,
+[32:04] which is given to us by the virtue of doing Q learning.
+[32:08] And then we're going to take a gradient of this loss function with respect to theta and take a step in that direction.
+[32:20] So the question is, why is the loss function the square difference between the prediction and the target?
+[32:29] So the intuition here is that the target is, okay, so let's see.
+[32:39] Maybe the easy way to explain this is that suppose your target in model free Monte Carlo is just a utility that you get from a full rollout.
+[32:52] Okay?
+[32:53] So if you did that a million times and took the average,
+[32:58] that average would be the value you would want.
+[33:04] And now, so target in some sense is representing a noisy version,
+[33:09] in general, a noisy version of what you want.
+[33:14] So when you form the square loss, it's saying like you're doing regression.
+[33:19] You're saying, I want the value to be close to target.
+[33:26] So now when you update the parameters of the model,
+[33:31] after you update the parameters, the loss goes down.
+[33:34] And the only way the loss can go down is value moves closer to target.
+[33:40] So the question is, does this method converge to the optimal value?
+[33:46] In general, no.
+[33:49] In the tabular setting, there are some conditions in which Q-learning will converge.
+[33:56] Usually these things look like your exploration policy needs to just be everywhere.
+[34:02] And if that's the case, then I think generally it will be fine.
+[34:06] But now if you put in function approximation, in general there's no guarantees.
+[34:12] You might be able to get show convergence to a local optimum,
+[34:15] But that's maybe less exciting than showing that it's finding the optimal policy.
+[34:22] So now we're gonna move on to a different way of doing RL, okay?
+[34:30] And this is the space of policy gradient or policy based methods.
+[34:35] So if you remember where we started, we started with model based RL,
+[34:41] which means we estimate the MDP first and then use that MDP via value iteration to compute the optimal policy.
+[34:48] And then we said, wait a minute, we don't need the MDP.
+[34:52] Why don't we just compute the Q values directly,
+[34:55] and then using the Q values, we can just get the policy by taking the action that gives us the largest Q value given a state.
+[35:04] These are called value-based methods.
+[35:07] But now if you're paying attention, you said, wait a minute.
+[35:10] actually we don't even need the q values.
+[35:13] We can just directly estimate the policy.
+[35:16] Why don't we just do that?
+[35:18] Okay, am I just wasting your time here?
+[35:22] The short answer is no,
+[35:23] but the long answer hopefully will become clear later.
+[35:28] So the way to think about a policy
+[35:30] is it's just a classifier, right?
+[35:34] What is a classifier?
+[35:35] It maps inputs to outputs.
+[35:37] So everything's a classifier in some sense.
+[35:40] So the input here is a state and the output is an action.
+[35:47] Okay?
+[35:48] So if you remember the machine learning linear classification lecture,
+[35:53] we said that, well, these classifiers are actually really hard to optimize
+[35:56] because you end up with like 0, 1 loss and the gradient 0 everywhere.
+[36:01] You can't do that.
+[36:03] So what do we do?
+[36:04] We made probabilistic classifiers.
+[36:05] So we have a probabilistic classifier that takes an S, a state S,
+[36:12] and then defines a distribution over possible actions.
+[36:16] And distributions are continuous, and therefore we can optimize them.
+[36:23] Okay?
+[36:24] Okay.
+[36:26] So that's the prelude.
+[36:29] Now let's talk about imitation learning for a little bit.
+[36:33] so if we had demonstrations of that policy this would be actually we could just go home
+[36:42] and what is the demonstration it's it's basically having an expert that gives you a rollout of
+[36:51] so a desk expert came along and said okay here's what you do you walk to state two you walk to
+[36:58] state three, you take the tram to six. Okay? And then if you had that data, you could say, okay,
+[37:07] well, I'm going to turn that into a bunch of examples for my training algorithm. I said,
+[37:15] hmm, if the input is one, I want to walk. If the input is two, I want to walk. If the input is three,
+[37:21] I take the tramp.
+[37:22] Three examples.
+[37:23] And then you could say,
+[37:26] I'm going to define an objective function,
+[37:32] J of theta,
+[37:34] which sums over all the examples
+[37:36] and looks at the log probability of an action
+[37:41] given the corresponding state.
+[37:47] Okay, so this is called imitation learning
+[37:49] because you're having an expert that shows you what to do,
+[37:54] and now you just train the classifier to slash policy
+[37:58] to just do whatever the expert said.
+[38:02] Okay, so for example, this is actually done
+[38:05] in context of what would otherwise be RL problems.
+[38:11] So in robotics, you have people that tell or operate a robot
+[38:15] that says, okay, here's how you pick up the cup
+[38:17] and put it on the counter without breaking it.
+[38:20] And in math, companies will hire people who know math
+[38:26] to go and solve a bunch of math problems
+[38:28] and write nice solutions.
+[38:30] And those are demonstrations of what an expert would do
+[38:33] in a given state.
+[38:38] Okay, so you don't need our algorithms
+[38:40] for imitation learning.
+[38:41] It's just supervised learning.
+[38:47] Okay, well, that was easy.
+[38:50] But the problem is what happens if you don't have demonstrations?
+[38:55] Remember the RL framework?
+[38:56] The environment's not nice enough to give you here's what you should do.
+[39:02] The environment is cruel.
+[39:03] It'll just give you reward or no reward.
+[39:06] So all we have is this reward function.
+[39:09] So what should we do?
+[39:12] Yeah, you can explore.
+[39:13] Great.
+[39:14] So all you can do essentially is roll out your policy, get some data,
+[39:21] but you don't want to just roll out and then just clone that data.
+[39:26] You don't want to do whatever that data tells you.
+[39:30] But along with that data, it told you essentially how good that outcome was.
+[39:39] And so a crude thing you might think about is, well, I'm going to roll out,
+[39:43] and some of the trajectories are going to be good
+[39:46] and some of them are going to be bad
+[39:47] and I'm just going to take the good ones
+[39:49] and then do imitation learning.
+[39:51] And you wouldn't be too far off from what actually happens.
+[39:56] So if you remember, if you just want to remember
+[39:58] like kind of the...
+[40:00] zeroth order thing, in policy gradient,
+[40:03] you basically just roll out your policy,
+[40:06] you collect a bunch of rollouts,
+[40:09] and you take the ones that have high reward
+[40:11] and you do imitation learning on them.
+[40:14] Okay?
+[40:14] In the rest of the lecture,
+[40:16] I'm going to give you something a bit more nuanced than that
+[40:18] with more math, but the intuition hopefully is clear.
+[40:24] All right, so let's get going here.
+[40:26] So we have this rollout, okay?
+[40:30] There is gonna be more math in this section
+[40:34] than in previous sections, just so you're aware.
+[40:39] Put on your math thinking caps.
+[40:42] Okay, so we have this rollout.
+[40:43] I'm gonna use tau to denote, tau stands for trajectory.
+[40:48] I'm using the term rollout.
+[40:50] I think rollout trajectory episode,
+[40:52] you can maybe think interchangeably.
+[40:54] So rollout says, it's basically state, action,
+[40:59] reward state, action, reward state, action, reward state.
+[41:03] Okay, so our concrete rollout looks like the thing
+[41:05] that we've been looking at before
+[41:07] where you have walk, walk, tram.
+[41:11] And remember each rollout produces a utility.
+[41:16] Okay, so that's standard.
+[41:18] Now what is a probability of a rollout?
+[41:23] Okay, what I mean by this is what is a probability
+[41:25] that this thing happened?
+[41:29] And by the chain rule, we can write this down as a set of conditional probabilities.
+[41:36] It's the probability of starting S0.
+[41:40] In our settings, it's been deterministic.
+[41:42] So this is just one for, you know, assuming the first element of tau is S0.
+[41:49] And then the first thing is that there is a policy pi theta.
+[41:54] What is the probability of taking the first action given S0?
+[41:57] and then times the transition probability
+[42:01] of from S0 and A1 transitioning into a state S1.
+[42:08] And now it's agent's turn, probability of A2 given S1
+[42:12] and environment's turn, probability of S2 given S1 and A2.
+[42:18] And then there's agent's turn and environment's turn and so on.
+[42:21] Okay, so the probability of a trajectory
+[42:24] is this interleaved sequence of probabilities of the agent policy,
+[42:32] the environment transition, agent transition, agent transition.
+[42:36] Okay?
+[42:37] So the components are, just to say it again,
+[42:41] there's a policy term, and then there's the transition distribution term.
+[42:47] Okay.
+[42:47] Okay, so now if you just think about what we're trying to do in reinforcement learning,
+[43:02] all we're doing is trying to find a policy that maximizes the expected utility of a rollout, right?
+[43:13] So I can just write that down directly.
+[43:22] So V stands for value of theta,
+[43:27] and theta, remember, are the parameters of a policy,
+[43:30] is equal to the expectation of the utility of tau.
+[43:39] Okay, expected utility.
+[43:41] And if I write that down, it's basically thinking, well, what is the expectation over?
+[43:48] It's expectation over all possible trajectories tau, and the probability of that trajectory times the utility of that trajectory.
+[44:01] Okay?
+[44:05] So there could not possibly be a more direct statement of what RL should be doing.
+[44:11] You're literally saying expected utility and we just want to optimize this.
+[44:22] So no MDPs, no Q values.
+[44:25] This is in some sense the most direct thing you can do.
+[44:29] Now, how do you optimize this?
+[44:35] We've only learned one way to optimize a function.
+[44:38] Gradient descent.
+[44:39] Okay, so let's just take the gradient.
+[44:43] Okay, you know, there's this expectation here.
+[44:46] That might be a little bit annoying, but let's do it anyway.
+[44:50] Okay, so let's take the gradient of V theta with respect to theta.
+[44:55] Okay, so gradient V.
+[44:59] I'm just writing out the definition of V.
+[45:02] So far, so good.
+[45:04] I'm going to expand the definition of expectation
+[45:07] to be this explicit sum over p theta of,
+[45:14] let me just make this larger,
+[45:16] help the audience in the back.
+[45:20] So this is the expectation over all trajectories.
+[45:24] So this is summing over all trajectories,
+[45:27] probability of that trajectory times utility of that trajectory.
+[45:30] Okay, so these are just definitions.
+[45:31] I'm going to move the gradient inside the expectation or the sum
+[45:39] because gradients are a linear operation.
+[45:44] Okay, so now I'm going to do something.
+[45:47] Okay, so what is the gradient of p theta?
+[45:53] Okay, and you're probably like, well, I mean, it depends on what p theta is.
+[45:58] It's just like sum is the gradient of p theta.
+[46:00] But what I'm gonna do is something that might look a little bit strange at first.
+[46:06] I'm going to rewrite it as p theta times the gradient of log p theta.
+[46:13] Okay?
+[46:16] So, okay, just so you're wondering, okay, where did that come from?
+[46:22] It comes from, let's see.
+[46:27] Let's do it this way.
+[46:29] Okay, so what is the gradient of log of,
+[46:36] okay, let me just write it down.
+[46:41] Okay.
+[46:43] So what's the gradient with respect to this?
+[46:47] So remember, the gradient of a log is
+[46:52] one over that quantity
+[46:56] times the gradient of whatever's inside, right?
+[47:04] And then all I do is move this over here,
+[47:07] and that's how I write this in terms of P theta times this.
+[47:17] Okay, and there's a reason to this madness.
+[47:20] Why am I doing it like this?
+[47:21] It's because now I have something that's sum over trajectories,
+[47:26] times p theta of that trajectory.
+[47:30] And I can neatly wrap that back in into expectation.
+[47:36] So whenever you see this expectation,
+[47:39] you should think about it as summation over trajectory
+[47:42] times probability of that trajectory.
+[47:45] Okay.
+[47:48] So now I have the gradient of this thing above,
+[47:55] which wasn't maybe obvious how to differentiate.
+[48:02] Now I've written it into this expectation
+[48:04] where I have the gradient of this quantity.
+[48:09] And this identity is now called the policy gradient theorem,
+[48:13] but I mean, it's sort of elementary,
+[48:15] so I just call it the identity.
+[48:16] It's not really a,
+[48:17] it doesn't deserve to be called a theorem.
+[48:22] Okay.
+[48:23] So this is actually good because in general,
+[48:31] whenever you see an expectation and you want to compute it and you can't because it requires summing over all possible trajectories,
+[48:41] you can think maybe I can just take a random sample from that.
+[48:47] Okay? So that's what we're gonna do here.
+[48:50] We're going to replace this expectation with just a sample.
+[48:55] So instead of summing over all possible trajectories and weighting by the probability of that trajectory,
+[49:00] I'm just going to sample a trajectory.
+[49:04] And then I'm going to define an objective function, J now, which is just this thing on the inside, log p theta tau times utility tau.
+[49:17] and then I can just update data
+[49:23] by taking a step in the direction of this gradient.
+[49:30] Okay, let me just pause here.
+[49:32] I'll just kind of summarize.
+[49:35] We started with this undisputable goal
+[49:39] of maximizing expected utility.
+[49:42] I did some, took the, said, okay,
+[49:44] We only know how to optimize things by taking the gradient right now.
+[49:49] So let's just take the gradient.
+[49:51] The gradient is actually an expectation of stuff.
+[49:54] And it said, hmm, you can just take a sample to approximate the full expectation.
+[50:00] expectation, and now we're going to define this objective function whose gradient is exactly the thing kind of inside.
+[50:11] So maybe just to foreshadow some stuff, what this is basically saying is that go ahead, explore, do your rollouts.
+[50:20] Once you get a rollout, I'm looking at basically this term and weighting it by the utility of that,
+[50:28] and then just updating it.
+[50:31] So if I didn't have this utility,
+[50:33] I would just be doing imitation learning, right?
+[50:36] Just maximize the probability of the trajectories I saw.
+[50:39] But now with the utility,
+[50:41] it's sensitive to essentially how good this trajectory is.
+[50:46] Okay, so I think something got a bit messed up
+[50:52] in the formatting here.
+[50:53] But if you think about unpacking this gradient term, this is going to be utility times a summation over all time steps of the probability of an action given the preceding state of overall time steps.
+[51:17] And this is known as a reinforcement learning, sorry,
+[51:22] reinforced algorithm, which comes from Williams 92,
+[51:26] is an instance of this general class of policy gradient algorithms,
+[51:31] but reinforces perhaps earliest and simplest one.
+[51:34] And like I said before, the intuition here is that we're essentially performing
+[51:42] essentially performing imitation learning on demonstrations, which we know and understand.
+[51:49] Demonstrations come from our own policy, but they're weighted by the utility.
+[51:55] And if the utility were just zero or one, basically success or failure, then this is
+[52:02] just imitation learning on the successful demonstrations.
+[52:07] So the intuition that I mentioned earlier, which is do a bunch of rollouts of your policy,
+[52:13] and then just take the ones that are good and do imitation learning, is exactly what
+[52:19] reinforcement do in this special case where all the utilities are 0 and 1.
+[52:25] Okay?
+[52:26] Now, if they're not 0 and 1, then you have a little bit more.
+[52:29] If it's like the utility is 0.5, then it's saying, well, I'm sort of having a weight of 0.5 on that.
+[52:35] example, a trajectory, and if the utility is minus 10, then I'm like running away from,
+[52:43] I'm saying like, don't do that, don't do that. So yeah, what is this utility, where is it defined?
+[52:49] So the utility of a rollout, if you remember, is the sum of the discounted rewards. So when you
+[52:59] have a rollout. It's just minus 1 times discount times minus 1 plus discount squared times minus 2.
+[53:08] Okay, so hopefully this should be pretty intuitive policy gradient.
+[53:14] You know, just to summarize, optimize policy directly to maximize expected utility.
+[53:21] Due to the policy gradient theorem or identity, we can compute an unbiased estimate of the gradient by sampling a single trajectory and then just updating that.
+[53:36] And the algorithm is, you know, you sample a rollout, which means that you're on policy.
+[53:45] And then updating each state action pair in the rollout weighted by the utility.
+[53:59] Okay.
+[53:59] Okay, so now that we've gone through the math, let me try to implement it now.
+[54:06] Okay, so we start with the same MDP, and now I have reinforce.
+[54:13] Note that we don't need the, okay, so reinforce.
+[54:17] Now I have a model that is going to essentially classify from, map from states to actions.
+[54:26] So it's a probabilistic classifier over number of actions.
+[54:30] So that's why it's a matrix now because I'm multi-class.
+[54:33] And then I have the optimizer as before.
+[54:37] Now, like in model-free Monte Carlo,
+[54:41] we're going to keep track of the current rollout as we get incorporate feedback.
+[54:47] Because in the current algorithm as I defined,
+[54:50] you have to wait until you get the utility.
+[54:52] Okay?
+[54:54] So notice that we don't need an explicit exploration policy.
+[55:00] we're defining these probabilistic policies now, um, and that should give us some exploration.
+[55:06] Now, you could also add additional exploration as you want, but we're- we don't absolutely need to here.
+[55:15] Okay, so let's define- let's peek at what GetAction and incorporate feedback do. So GetAction, um,
+[55:24] I'm going to compute a feature representation of the state, okay,
+[55:35] which is going to be a one-hot vector representing the state here.
+[55:42] I'm going to pass this feature vector through my linear matrix,
+[55:47] and that's going to give me some logits.
+[55:49] And then I'm going to take the softmax.
+[55:53] that's gonna be giving me a probability distribution
+[55:56] over these actions,
+[55:58] and then I'm gonna sample according to those probabilities,
+[56:03] and then I'm gonna get the action and return it.
+[56:07] So all getAction is doing is,
+[56:13] you know, what you would do in classification
+[56:15] where you compute the logits, get the distribution,
+[56:18] and now I'm sampling from that distribution.
+[56:23] So now what does incorporate feedback do?
+[56:27] Like in Model Free Monte Carlo,
+[56:29] we're just going to remember the rollout for, you know, in general.
+[56:33] So remember the start state, keep track of the utility, add to the rollout.
+[56:39] If I'm not at the end, I don't do any updates.
+[56:43] I'm going to get action, incorporate feedback, get action.
+[56:49] And now the last time when I incorporate feedback, I'm at the end.
+[56:56] So here is my rollout.
+[56:59] And now I want to update the parameters.
+[57:02] Okay?
+[57:02] So I'm going to keep track of the loss.
+[57:06] I'm going to go through each step of the rollout.
+[57:09] Each step of the rollout goes from some state to a particular action.
+[57:15] So the first time it will be state one to taking a walk.
+[57:20] So remember this is the input and this is the output of the classifier.
+[57:26] So I'm going to now compute the model's prediction of the action given the state.
+[57:39] So compute the feature vector, compute the logits.
+[57:42] And now remember in multi-class classification, I compute the cross entropy between the logits and the target, which is just a one-hot encoding of the action, in this case, walk.
+[57:56] And then I have, I add that loss.
+[58:01] Okay?
+[58:01] So I want these logits to match the target here.
+[58:06] The form of the algorithm is the same.
+[58:09] So you go through the second step.
+[58:13] You add your cross entropy term for the second step.
+[58:19] And then you go through the third step.
+[58:21] And then you add the cross entropy term for the third step.
+[58:27] Okay?
+[58:27] I should be multiplying the loss by the utility.
+[58:32] So now you update your parameters, compute the gradients of this loss, and then take a step.
+[58:37] and now these are updated parameters.
+[58:43] Okay, so let's see what happens if I run it.
+[58:51] And so I get some, here are the weights, get some value.
+[58:58] I think it seems to have worked
+[59:03] even though I messed up the algorithm.
+[59:06] Interesting.
+[59:06] Okay, so I learned a distribution where in state one I should walk, state two I should walk, state three I should take the tram, state four walk, state five walk, state six walk.
+[59:23] Or I guess state six is the end state, so these values are just kind of arbitrary.
+[59:28] Okay, so in summary, getAction just samples from the policy and incorporate feedback,
+[59:42] updates the parameters, stateAction in the rollout, and waiting by utility, which I didn't do,
+[59:50] but you should do. Yeah, this is online. All RL algorithms are generally online,
+[59:56] unless it's offline our algorithm because
+[01:00:00] Whenever you're doing this, it's online.
+[01:00:03] You're getting an action.
+[01:00:04] You incorporate the feedback.
+[01:00:05] You get action, you incorporate feedback, and so on.
+[01:00:08] And here, this is just one rollout, and I'm already updating the parameters.
+[01:00:14] Sometimes you might want to batch, like, have a bunch of rollouts, and you batch them up.
+[01:00:18] So it looks a little bit more offline, but the spirit is online.
+[01:00:24] So the question is, does initialization of theta matter?
+[01:00:27] In general, it does.
+[01:00:29] Even in the standard supervised learning case, if you're training a neural network that is nonlinear, then initialization will affect the outcome.
+[01:00:42] I think in reinforcement learning it matters even more because as currently implemented, the initial exploration policy is given by pi theta.
+[01:00:52] So the data you collect will also be governed by the goodness of your initial policy.
+[01:00:59] And in general, you want datas to be set probably small so that you get a kind of a uniform distribution of reactions.
+[01:01:11] Okay.
+[01:01:13] So let me talk through a bunch of bells and whistles here.
+[01:01:18] So recall the objective.
+[01:01:19] Maximize expected utility.
+[01:01:21] So we're going to just write it down.
+[01:01:24] And the Paulson gradients theorem says,
+[01:01:28] here is the gradient.
+[01:01:32] And we can't compute the gradient exactly
+[01:01:35] because that would involve summing over all possible trajectories.
+[01:01:38] But what we've done is use reinforced to say,
+[01:01:43] I'm going to get an estimate of that gradient
+[01:01:46] by just taking one sample and computing the gradient of that, this one sample.
+[01:01:54] Okay, but can you get better estimates?
+[01:01:58] So to talk about what better means,
+[01:02:02] I'm going to go through this quick detour of talking about variance reduction.
+[01:02:08] Okay, so let's consider a simple setting
+[01:02:12] where you're just trying to estimate the mean over a set of numbers.
+[01:02:17] Okay, so I is the index into the list.
+[01:02:22] Every number has, you know, a particular probability.
+[01:02:27] So there's four numbers.
+[01:02:29] Okay, this should be 0.25, 0.25.
+[01:02:32] Probability is due sum to one.
+[01:02:34] And the points are minus four, minus six, six, and eight.
+[01:02:40] And so you want the true mean to be the, you know,
+[01:02:48] basically the dot product between these vectors.
+[01:02:51] And we'll just pretend these sum to one for now.
+[01:02:55] I'll fix that later.
+[01:02:58] Okay, so an estimate, estimator to be formal, is any random variable that tries to get close to mu.
+[01:03:10] So remember, mu is this thing that you, let's say it's expensive to calculate.
+[01:03:15] Here, it's easy to calculate because you sum over four things.
+[01:03:18] In general, you're taking the mean over all possible trajectories, which is hard.
+[01:03:22] So each estimator has some sort of bias and variance and maybe some also computation cost in computing it.
+[01:03:30] So the simple estimate of mu is you just sample a single index and you return the point at that position.
+[01:03:40] Okay?
+[01:03:41] So you might sample an index, and then you get the point, and then you return it.
+[01:03:51] So every time you compute the estimator, you might get a different value.
+[01:03:57] And then how do we know if the estimator is good?
+[01:03:59] We have to compute its bias and variance.
+[01:04:02] So we're gonna, let's just try 1,000 times.
+[01:04:06] We're going to call the estimator function, and then we look at its mean and variance.
+[01:04:13] Okay?
+[01:04:14] So here, for this particular estimator, the mean is 1, which is what it should be.
+[01:04:24] So I guess everything normalizes.
+[01:04:25] So just imagine this is 0.25, 0.25.
+[01:04:28] And then the variance is 36, which is not great if you think about it.
+[01:04:36] So normally if you're doing stochastic gradient descent,
+[01:04:39] high variance means that it's just going to take more iterations to get to the right answer.
+[01:04:45] Okay, so here's another estimator.
+[01:04:48] Why don't we just sample two points and then just average them?
+[01:04:56] Okay, so if you look at that estimator, the mean is roughly the same,
+[01:05:04] but the variance is a lot smaller.
+[01:05:05] So in some sense, this is a better estimate of the mean.
+[01:05:11] You can also make it worse if you, let's say, you choose a point and then you just add some random noise to it.
+[01:05:20] So if you do that, then the mean will still be roughly right.
+[01:05:25] It's unbiased.
+[01:05:27] But the variance is going to be worse, even worse than the original one.
+[01:05:30] Okay, so now, here's the fun part.
+[01:05:35] So now suppose I have this magic function, offset i, okay?
+[01:05:40] And this is going to have mean zero, which means that if I subtract this offset,
+[01:05:47] this is the same as this by linearity of expectation.
+[01:05:54] And then this part is 0, so that is the same, it has the same mean.
+[01:06:01] Okay?
+[01:06:03] So let's suppose I just define this offset to be minus 6, minus 6, 6, 6.
+[01:06:13] Okay?
+[01:06:13] So I'm going to sample a particular index.
+[01:06:16] And instead of taking just that point, I'm just going to remove that, remove an offset.
+[01:06:21] set. Okay? And I'm going to return it. So if I do this one, you'll notice that the mean
+[01:06:32] is good and the variance suddenly goes down a lot. Okay? So this is magic, right? So I
+[01:06:41] managed to reduce the variance by a huge amount without affecting the mean, right? It's easy
+[01:06:48] to make the variance go down if you don't care about the mean.
+[01:06:50] You just return zero.
+[01:06:52] And then that's going to give you not a correct answer.
+[01:06:56] But here, as long as I pick some function that where the mean is zero,
+[01:07:02] I can add it to my estimator and hope that I can reduce the variance.
+[01:07:07] So this is, in statistics called control variance,
+[01:07:10] this is a general idea that's quite powerful.
+[01:07:12] Okay, so let's see how, so going back to a reinforcement learning setting, how do we find an offset that has zero mean and hopefully can reduce the variance?
+[01:07:29] Okay, and just to provide some intuition, why is this working?
+[01:07:34] This is working because if you think about it, the mean is one, right?
+[01:07:38] So the ones over here are sort of too far down, and the ones that are over here are too far up.
+[01:07:45] So what this is doing is it's sort of pulling up the ones that are sort of like too far down
+[01:07:52] and pulling down the ones that are too far up.
+[01:07:55] So I have some prior knowledge about where the mean might be relative to my points,
+[01:08:01] then I can hope to reduce the variance.
+[01:08:04] Okay.
+[01:08:05] Okay, so here's the key identity.
+[01:08:10] Okay, so I'm gonna claim that I'm gonna define a function B of S.
+[01:08:17] It can be any function that only depends on the state, but not the action.
+[01:08:22] Okay, then I'm gonna claim that this quantity holds.
+[01:08:27] So what is this?
+[01:08:27] This is, remember, this is the expectation of the gradient of the log policy.
+[01:08:35] times this baseline.
+[01:08:38] Okay?
+[01:08:39] And this holds for all S and A that's drawn from this policy.
+[01:08:45] I haven't proven this, but I'm just wanting to stare at this for a moment.
+[01:08:52] And if you think about why this is helpful,
+[01:08:56] if you look here, the policy gradient theorem is this thing, right?
+[01:09:01] So that means if this is zero,
+[01:09:02] I can just add this or subtract this from that.
+[01:09:07] And I don't affect the mean, but I have the chance of reducing the variance.
+[01:09:14] So if you remember A star, there is this idea that the heuristics in A star are using domain knowledge to improve the algorithm.
+[01:09:23] And if I can estimate the future cost, I can really get a very fast algorithm.
+[01:09:29] So this is kind of an analogy here where if I can figure out the right baseline,
+[01:09:38] this is called, this B is gonna be called the baseline function,
+[01:09:41] I can actually vastly reduce the variance as well.
+[01:09:46] Okay, so the proof is fairly straightforward.
+[01:09:52] It goes like this.
+[01:09:54] Okay, so let's just take the explication of B of S.
+[01:09:57] That is some constant.
+[01:09:59] Thank you.
+[01:10:00] Okay, that doesn't depend on, in particular, it doesn't depend on theta.
+[01:10:06] And now I'm going to take the gradient with respect to theta of this quantity,
+[01:10:14] and the gradient is zero.
+[01:10:20] And now, actually, in the interest of time, I'm just going to skip this
+[01:10:25] and just trust me that this works out.
+[01:10:28] that basically it's the same math as used for the policy gradient theorem,
+[01:10:34] but just going in the other direction.
+[01:10:39] And so using this idea, there are a few things.
+[01:10:45] I just want to highlight them.
+[01:10:46] I'm not going to have time to go into them in detail.
+[01:10:50] The first is that using baselines.
+[01:10:53] So I can just subtract a baseline from the utility.
+[01:10:56] And as long as that function doesn't depend on the action, then I'm free to do whatever I want.
+[01:11:02] And I can come up with, it can be a model, it can be some sort of heuristic, and that can reduce the variance.
+[01:11:09] Another thing I can do is instead of using the utility, at each step I can use only the rewards from that point on.
+[01:11:21] And this is valid because the previous, the past doesn't depend,
+[01:11:29] it doesn't affect the future.
+[01:11:33] And then finally, I can also plug in a bias estimate of the value function.
+[01:11:38] So I'm going to estimate, I'm going to bring back queues.
+[01:11:42] I'm going to say, I am doing policy gradient,
+[01:11:46] but instead of using the actual utility,
+[01:11:51] which is what I did in model free Monte Carlo,
+[01:11:53] I'm going to bring back the cues,
+[01:11:55] which is what I did in these bootstrapping methods.
+[01:12:00] Okay?
+[01:12:01] And these methods are called actor-critic methods
+[01:12:03] because they allow you to estimate a value
+[01:12:05] and also estimate the policy at the same time.
+[01:12:08] And in deep learning,
+[01:12:09] you can even tie the parameters together.
+[01:12:13] Okay, to summarize,
+[01:12:16] The game here is to find an estimate of this,
+[01:12:22] the gradient of the expected utility that has low bias and low variance.
+[01:12:27] So by using baselines, this is a pretty general purpose strategy
+[01:12:32] to reduce the variance, but it's still unbiased, which is good.
+[01:12:37] Bias is zero.
+[01:12:39] And you can also use bootstrapping to reduce the variance
+[01:12:43] at the cost of some bias.
+[01:12:46] And then finally, let me summarize this whole lecture on MDPs and RL.
+[01:12:54] So we looked at three classes of methods for doing reinforcement learning.
+[01:13:01] Model-based, estimate the MDP, compute the optimal policy.
+[01:13:06] Value-based, directly estimate the Q values and derive the optimal policy.
+[01:13:11] Policy-based, just directly estimate the policy.
+[01:13:14] The form of the algorithm is similar in all three cases.
+[01:13:18] You roll out with some exploration policy.
+[01:13:21] You form some sort of loss function.
+[01:13:24] It could be in terms of the parameters of MDP,
+[01:13:27] Q values, or the policy.
+[01:13:31] And you update the parameters using a gradient step.
+[01:13:36] Okay, so that concludes MDPs and RL,
+[01:13:39] where we're trying to maximize the expected utility.
+[01:13:42] So what we're going to look at is what happens if there are adversaries in the environment
+[01:13:47] and you can't really use expectation anymore.
+[01:13:53] You have to consider what happens in the worst case.

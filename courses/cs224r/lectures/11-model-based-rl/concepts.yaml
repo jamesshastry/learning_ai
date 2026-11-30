@@ -1,0 +1,223 @@
+concepts:
+  - name: Model-Based Reinforcement Learning
+    aliases: [model-based RL, MBRL]
+    definition: >-
+      RL that learns a predictive model of the environment (a "simulator" of s_{t+1} given s_t, a_t, plus a reward model if needed) and uses it to choose actions via planning or to generate data. It can be layered on any family of RL methods. Its appeal is data efficiency and task-agnostic reuse of the model, while its weaknesses are model error and compute.
+    tags: [reinforcement-learning, model-based]
+    timestamps: ["04:47", "05:51", "08:41"]
+    relations:
+      - target: Dynamics Model
+        type: uses
+        note: The learned simulator at the center of the method
+      - target: Model-Based Planning
+        type: uses
+        note: First of the two ways to use the model
+
+  - name: Dynamics Model
+    aliases: [transition model]
+    definition: >-
+      A function f_theta(s_t, a_t) that predicts the next state (or its distribution p(s_{t+1}|s_t,a_t)), typically a neural network trained with an L2 loss on dataset transitions. It may be fully learned, or partially known with only unknown parameters (such as friction) fitted. A reward model is usually learned alongside it.
+    tags: [model-based, supervised-learning]
+    timestamps: ["09:25", "13:37", "19:26"]
+    relations:
+      - target: Model-Based Reinforcement Learning
+        type: component_of
+        note: Core learned component
+      - target: Latent Dynamics Model
+        type: related_to
+        note: Variant modeling in an encoded space instead of raw observations
+
+  - name: Latent Dynamics Model
+    aliases: [latent-space dynamics]
+    definition: >-
+      Instead of predicting future pixels, encode the observation into a low-dimensional z_t and learn a model predicting z_{t+1}. This reduces compute by discarding irrelevant detail such as exact road texture, but loses information and requires learning a good representation.
+    tags: [model-based, representation-learning]
+    timestamps: ["16:51", "17:54"]
+    relations:
+      - target: Dynamics Model
+        type: related_to
+        note: Compressed alternative to modeling in image space
+
+  - name: Model-Based Planning
+    aliases: [planning with a learned model]
+    definition: >-
+      Choosing a sequence of actions a_t..a_{t+H} that maximizes the model-predicted sum of rewards, with no stored parametric policy. The optimization is re-solved at every state, so the "policy" is an iterative process and costs test-time compute. It works for short horizons with dense rewards.
+    tags: [planning, model-based]
+    timestamps: ["20:00", "29:22", "41:01"]
+    relations:
+      - target: Backpropagation Through Dynamics
+        type: uses
+        note: Gradient-based way to solve the optimization
+      - target: Sampling-Based Optimization
+        type: uses
+        note: Gradient-free way to solve it
+
+  - name: Backpropagation Through Dynamics
+    aliases: [gradient-based planning, backprop into actions]
+    definition: >-
+      With differentiable dynamics and reward models, compute the gradient of the summed reward with respect to the actions by the chain rule (dr/ds times ds/da) and ascend it, a_hat <- a_hat + alpha grad. It backpropagates into actions rather than network parameters, and assumes continuous actions and deterministic models. It exploits errors in both dynamics and reward models.
+    tags: [planning, optimization]
+    timestamps: ["21:41", "25:03", "26:14"]
+    relations:
+      - target: Model-Based Planning
+        type: component_of
+        note: One optimizer choice for the planning step
+      - target: Sampling-Based Optimization
+        type: contrasts_with
+        note: Needs gradients and smoothness but scales to high dimensions
+
+  - name: Sampling-Based Optimization
+    aliases: []
+    definition: >-
+      Optimization that evaluates many sampled candidates and uses their values rather than gradients. It parallelizes easily and handles discrete or non-differentiable objectives, but scales poorly with dimensionality, which for planning is action dimension times horizon. Random shooting and the cross-entropy method are examples.
+    tags: [optimization, planning]
+    timestamps: ["33:45", "37:06", "43:41"]
+    relations:
+      - target: Random Shooting
+        type: composes
+        note: Simplest one-round version
+      - target: Cross-Entropy Method
+        type: composes
+        note: Iterative refinement version
+
+  - name: Random Shooting
+    aliases: [random sampling planner]
+    definition: >-
+      Sample many candidate action sequences from a fixed distribution, evaluate each in the model, and execute the sequence with the highest predicted reward. Its weakness is that the fixed distribution may be poor, so it fails on hard tasks where iterative refinement is needed.
+    tags: [planning, sampling]
+    timestamps: ["34:38", "46:47"]
+    relations:
+      - target: Cross-Entropy Method
+        type: contrasts_with
+        note: CEM iteratively improves the sampling distribution
+
+  - name: Cross-Entropy Method
+    aliases: [CEM]
+    definition: >-
+      Iterative sampling optimizer: sample from a distribution, rank by objective, fit a Gaussian to the top samples, and resample, repeating and returning the best sample. Not the cross-entropy loss. In planning it is fast when parallelized and simple, but best with low-dimensional action sequences.
+    tags: [optimization, planning]
+    timestamps: ["37:35", "47:15"]
+    relations:
+      - target: Sampling-Based Optimization
+        type: example_of
+        note: Concrete algorithm for iterative sampling
+      - target: PDDM
+        type: prerequisite_for
+        note: PDDM uses a modified CEM planner
+
+  - name: Open-Loop Control
+    aliases: [open-loop planning]
+    definition: >-
+      Planning an action sequence from s_t and executing all of it without using the intermediate observed states. It breaks down when the environment is stochastic or the model is wrong, since the agent cannot react. Closed-loop control replans from observed states instead.
+    tags: [planning, control]
+    timestamps: ["52:55", "53:45"]
+    relations:
+      - target: Model Predictive Control
+        type: contrasts_with
+        note: MPC is the closed-loop alternative
+
+  - name: Model Predictive Control
+    aliases: [MPC, receding-horizon control]
+    definition: >-
+      Plan an H-step action sequence, execute only the first action, observe the new state, and replan. This corrects for stochastic dynamics and for model errors, which makes it much more robust, at the cost of planning at every step. It is widely used in robotics, including legged robots.
+    tags: [control, planning]
+    timestamps: ["54:41", "55:30", "56:42"]
+    relations:
+      - target: Warm-Starting Plans
+        type: uses
+        note: Reduces replanning cost
+      - target: Model-Based Planning
+        type: part_of
+        note: Closed-loop form of planning
+
+  - name: Warm-Starting Plans
+    aliases: [plan warm start]
+    definition: >-
+      Initialize the plan at t+1 with the previous plan minus its first action and a randomly initialized last action. This shortens the optimization and helps commit to the earlier plan, reducing oscillation between modes. Noise can be added to the sampling distribution to avoid collapsing onto the old plan.
+    tags: [planning, efficiency]
+    timestamps: ["57:30", "58:08"]
+    relations:
+      - target: Model Predictive Control
+        type: component_of
+        note: Makes per-step replanning cheaper
+
+  - name: Model Exploitation
+    aliases: [model error exploitation]
+    definition: >-
+      The planner or policy seeks out regions where the learned model (or reward model) is wrongly optimistic, giving plans that fail in the real environment, especially where data coverage is poor. Fixes include adding executed data and refitting, replanning with MPC, and using ensembles.
+    tags: [failure-mode, model-based]
+    timestamps: ["10:00", "28:44", "49:51"]
+    relations:
+      - target: Distribution Shift
+        type: related_to
+        note: Model is inaccurate off the data distribution of the base policy
+      - target: Probabilistic Ensemble Dynamics
+        type: related_to
+        note: Ensembles reduce exploitation of any one model
+
+  - name: Distribution Shift
+    aliases: [data distribution mismatch]
+    definition: >-
+      The learned policy or plan visits states not covered by the base-policy data the model was trained on, as in the cliff example where going right looked good in the data. The fix is to append newly executed data and refit the model iteratively.
+    tags: [failure-mode, data-coverage]
+    timestamps: ["10:36", "49:51", "50:08"]
+    relations:
+      - target: Model Exploitation
+        type: related_to
+        note: Both arise when the model is queried off-distribution
+
+  - name: Probabilistic Ensemble Dynamics
+    aliases: [dynamics ensemble, ensemble of dynamics models]
+    definition: >-
+      Train several dynamics networks with different random initializations and minibatch orderings, so one model's optimistic error is counterbalanced by others and the planner cannot exploit a single model. The case study used three networks with two hidden layers of 500 units, and ablations showed the ensemble was needed.
+    tags: [model-based, uncertainty]
+    timestamps: ["1:08:23", "1:08:43"]
+    relations:
+      - target: Model Exploitation
+        type: related_to
+        note: Mitigates it
+      - target: PDDM
+        type: component_of
+        note: Part of the PDDM method
+
+  - name: Planning with a Terminal Value Function
+    aliases: [value-augmented planning, planning with value function at horizon]
+    definition: >-
+      Extend planning to long horizons by optimizing the sum of the next H predicted rewards plus an estimated value of the state reached after H actions. This combines model-based planning with value-based RL but requires learning both a model and a value function. It is mainly worthwhile with a good model, as in games.
+    tags: [planning, value-function]
+    timestamps: ["1:04:25", "1:04:44"]
+    relations:
+      - target: Model-Based Planning
+        type: related_to
+        note: Extends the finite-horizon objective
+      - target: Value Function
+        type: uses
+        note: Bootstraps beyond the planning horizon
+
+  - name: Policy Distillation
+    aliases: [distilling the planner into a policy]
+    definition: >-
+      Store the actions chosen by the planner and train a policy network to match them. This makes acting a single forward pass (fixing test-time compute) but does not solve the short-horizon limitation.
+    tags: [distillation, planning]
+    timestamps: ["1:03:09", "1:03:20"]
+    relations:
+      - target: Model-Based Planning
+        type: related_to
+        note: Amortizes the planner's cost
+
+  - name: PDDM
+    aliases: [Deep Dynamics Models for Dexterous Manipulation]
+    definition: >-
+      Model-based method for five-fingered hand manipulation (24 joints) combining an ensemble of three dynamics networks with a modified CEM planner (reward-weighted soft mean and temporal smoothing), run with MPC. It solved hard tasks like Baoding ball rotation with about 100k timesteps, versus about 500k for SAC and natural policy gradient, and worked on a real hand in about four hours of data.
+    tags: [case-study, robotics, dexterous-manipulation]
+    timestamps: ["1:06:58", "1:10:13", "1:12:40"]
+    relations:
+      - target: Probabilistic Ensemble Dynamics
+        type: uses
+        note: Ensemble of three models
+      - target: Cross-Entropy Method
+        type: uses
+        note: Modified CEM planner
+      - target: Model Predictive Control
+        type: uses
+        note: Replans in the loop of execution

@@ -1,0 +1,282 @@
+concepts:
+  - name: ReAct
+    aliases: [Reasoning and Acting]
+    definition: >-
+      A prompting abstraction that interleaves verbal reasoning traces with
+      actions (tool calls) and observations: thought 1, act 1, observation,
+      thought 2, and so on. It runs on a frozen LLM with few-shot examples and
+      keeps thoughts in language space so they do not affect the environment.
+      It grounds answers in external information and gives interpretable traces.
+    tags: [agents, tool-calling, prompting, reasoning]
+    timestamps: ["01:56", "05:05", "09:00", "17:21"]
+    relations:
+      - target: Grounding with Search
+        type: enables
+        note: Observations from search calls anchor later reasoning
+      - target: Chain of Thought
+        type: contrasts_with
+        note: CoT reasons from internal state only, ReAct adds actions and observations
+      - target: Self-Consistency
+        type: composes
+        note: ReAct and CoT-SC hybrids fall back on each other and beat both alone
+
+  - name: Grounding with Search
+    aliases: []
+    definition: >-
+      Using tool calls such as Wikipedia search or lookup to fetch real-world
+      information so the model's reasoning rests on external observations rather
+      than internal state. Search-grounded hallucination is much easier to
+      control than ungrounded generation. Tasks like HotpotQA, FEVER and WebShop
+      cannot make progress without it.
+    tags: [grounding, tool-calling, agents]
+    timestamps: ["03:36", "05:26", "15:38"]
+    relations:
+      - target: Hallucination
+        type: contrasts_with
+        note: Grounding reduces the hallucination that dominates CoT failures
+      - target: ReAct
+        type: component_of
+        note: The act/observe half of the ReAct loop
+
+  - name: RLEF
+    aliases: [Reinforcement Learning from Execution Feedback]
+    definition: >-
+      An end-to-end RL fine-tuning framework for coding LLMs that grounds them in
+      execution feedback. The action is generated code, the observation is test
+      output, and the reward is binary pass/fail, optimized with PPO. It uses
+      feedback at inference time (multi-turn repair) and at training time, and it
+      generalizes from CodeContests to other code benchmarks.
+    tags: [code-generation, reinforcement-learning, execution-feedback]
+    timestamps: ["27:31", "28:37", "35:19"]
+    relations:
+      - target: Execution Feedback
+        type: uses
+        note: Test results drive both repair turns and the reward
+      - target: Two-Tier Test Strategy
+        type: uses
+        note: Public tests for iteration, private tests for reward
+      - target: Hybrid Token and Turn-Level Policy
+        type: uses
+        note: Token-level policy with turn-level value and reward
+      - target: PPO
+        type: uses
+        note: The RL algorithm used for the policy update
+
+  - name: Execution Feedback
+    aliases: []
+    definition: >-
+      Pass/fail results and error messages (wrong output, timeout) from running
+      generated code against tests. For code, unit tests are one of the best
+      sources of verifiable feedback, so the model can iterate on its own
+      mistakes and make targeted edits instead of just sampling more.
+    tags: [code-generation, feedback, verification]
+    timestamps: ["28:49", "31:04", "01:02:02"]
+    relations:
+      - target: RLEF
+        type: component_of
+        note: Provides the observations and reward in RLEF
+      - target: Pass@k
+        type: related_to
+        note: Solve rate across sampling budgets is the reported metric
+
+  - name: Two-Tier Test Strategy
+    aliases: [Public and Private Tests]
+    definition: >-
+      Split a problem's tests into a small public set that supplies immediate
+      feedback during iterative generation and a hidden private set that
+      determines the final reward. Keeping private tests out of the generation
+      loop stops the model from memorizing test outputs and keeps training
+      signal on held-out tests.
+    tags: [code-generation, reinforcement-learning, evaluation]
+    timestamps: ["31:38", "32:02", "41:51"]
+    relations:
+      - target: RLEF
+        type: component_of
+        note: One of the two main innovations of the paper
+      - target: Execution Feedback
+        type: uses
+        note: Public test results are the inference-time feedback
+
+  - name: Hybrid Token and Turn-Level Policy
+    aliases: [Hybrid Token-Turn Policy]
+    definition: >-
+      RLEF's optimization setup. The policy generates code token by token, which
+      gives fine-grained control, but the value function and reward are computed
+      at the turn level, using the last prompt token so that every token in a
+      response shares one advantage value. The lecturer compared it to GSPO's
+      sequence-level rewards.
+    tags: [reinforcement-learning, code-generation, policy-optimization]
+    timestamps: ["32:16", "32:40", "32:55"]
+    relations:
+      - target: PPO
+        type: related_to
+        note: The underlying algorithm being adapted
+      - target: RLEF
+        type: component_of
+        note: The second of the two key techniques
+
+  - name: PPO
+    aliases: [Proximal Policy Optimization]
+    definition: >-
+      The policy-gradient RL algorithm RLEF uses to update the coding policy from
+      binary test rewards. The lecture skips its details and notes only the
+      token-level policy and turn-level value split.
+    tags: [reinforcement-learning, policy-optimization]
+    timestamps: ["29:07", "30:17", "32:22"]
+    relations:
+      - target: RLEF
+        type: enables
+        note: Training algorithm for execution-feedback RL
+
+  - name: Constitutional AI
+    aliases: [CAI]
+    definition: >-
+      Anthropic's approach of replacing human preference labels with a
+      human-written set of principles (16 in the paper). The model critiques and
+      revises its own outputs against these principles for supervised fine-tuning.
+      An AI-trained preference model then drives RL. Humans only write the
+      constitution.
+    tags: [alignment, ai-feedback, post-training, safety]
+    timestamps: ["46:32", "47:58", "48:41", "01:02:29"]
+    relations:
+      - target: Self-Critique and Revision
+        type: uses
+        note: The supervised stage generates data through critique and revision
+      - target: Reinforcement Learning from AI Feedback
+        type: uses
+        note: The RL stage optimizes against an AI-trained preference model
+      - target: RLHF
+        type: contrasts_with
+        note: Principles replace large-scale human labeling
+      - target: Helpfulness-Harmlessness Pareto Frontier
+        type: enables
+        note: Constitutional RL with CoT gives the best frontier
+
+  - name: Self-Critique and Revision
+    aliases: [Critique and Revision]
+    definition: >-
+      The supervised stage of Constitutional AI. A red-teaming prompt elicits an
+      output, a critique request asks whether it violates a principle (harmful,
+      biased, inappropriate for children), and a revision request asks for a
+      rewrite. The revised outputs become fine-tuning data. It requires the model
+      to both identify behaviors and follow rewrite instructions.
+    tags: [alignment, ai-feedback, self-improvement]
+    timestamps: ["49:03", "49:44", "51:05", "59:49"]
+    relations:
+      - target: Constitutional AI
+        type: component_of
+        note: The SL stage of the method
+      - target: Self-Consistency
+        type: related_to
+        note: The lecture notes that a consensus of critics can beat self-critique
+
+  - name: Reinforcement Learning from AI Feedback
+    aliases: [RLAIF]
+    definition: >-
+      RL where the reward signal is a preference model trained on AI-generated
+      comparisons under a constitution instead of human labels. It is typically a
+      late post-training stage (roughly 5% of compute), so it can be rerun when
+      the principles change. The preference model should still be checked against
+      some human labels.
+    tags: [alignment, reinforcement-learning, ai-feedback]
+    timestamps: ["49:21", "51:44", "52:42"]
+    relations:
+      - target: RLHF
+        type: contrasts_with
+        note: Replaces human preference labels with AI labels
+      - target: Constitutional AI
+        type: component_of
+        note: The RL stage of the method
+
+  - name: RLHF
+    aliases: [Reinforcement Learning from Human Feedback]
+    definition: >-
+      Humans rank pairs of model outputs for correctness, usefulness and
+      specificity. A reward model is trained from those preferences and used to
+      fine-tune the LLM, with larger models gaining more. It does not scale well
+      because tens of thousands of labels are slow to collect.
+    tags: [alignment, reinforcement-learning, post-training]
+    timestamps: ["47:00", "47:18", "47:40"]
+    relations:
+      - target: Reinforcement Learning from AI Feedback
+        type: contrasts_with
+        note: AI-generated labels substitute for human ones
+
+  - name: Helpfulness-Harmlessness Pareto Frontier
+    aliases: []
+    definition: >-
+      The trade-off between helpfulness and harmlessness, measured as Elo scores
+      from human preferences. Constitutional AI gives roughly equal or slightly
+      lower helpfulness but much higher harmlessness. Constitutional RL with
+      chain of thought gives the best frontier, and the same trade-off applies
+      whenever instructions conflict.
+    tags: [alignment, evaluation, trade-offs]
+    timestamps: ["53:49", "58:26", "59:05"]
+    relations:
+      - target: Constitutional AI
+        type: related_to
+        note: The method shifts the frontier outward
+      - target: RLHF
+        type: contrasts_with
+        note: Constitutional SL alone is worse than RLHF on this frontier
+
+  - name: Chain of Thought
+    aliases: [CoT]
+    definition: >-
+      Prompting a model to reason step by step. The intermediate steps come from
+      the model's internal state with no feedback from the external world, so
+      they may be ungrounded. Hallucination is its major failure mode compared
+      with ReAct.
+    tags: [reasoning, prompting]
+    timestamps: ["04:00", "10:02", "19:50"]
+    relations:
+      - target: ReAct
+        type: prerequisite_for
+        note: ReAct adds actions and observations to the reasoning trace
+      - target: Hallucination
+        type: related_to
+        note: Primary CoT failure mode in the ReAct analysis
+
+  - name: Self-Consistency
+    aliases: [CoT-SC]
+    definition: >-
+      Sampling multiple reasoning chains and taking the majority-vote answer.
+      In the lecture it is both a ReAct baseline and part of hybrids that back
+      off between ReAct and CoT-SC, and it is suggested as a way to resolve
+      contradictory tool results or build confidence.
+    tags: [reasoning, test-time-compute, verification]
+    timestamps: ["18:11", "18:26", "15:15"]
+    relations:
+      - target: Chain of Thought
+        type: composes
+        note: Majority voting over CoT samples
+      - target: ReAct
+        type: composes
+        note: Fall-back hybrids between the two methods
+
+  - name: Process Reward Model
+    aliases: [PRM]
+    definition: >-
+      A reward model giving feedback at each reasoning step rather than only on
+      the final outcome. In the RLEF discussion, binary outcome reward worked for
+      small problems. Whether step-level feedback is needed for harder tasks
+      remains unresolved and domain dependent.
+    tags: [reward-modeling, verification]
+    timestamps: ["40:28", "40:42"]
+    relations:
+      - target: RLEF
+        type: related_to
+        note: RLEF uses only outcome (test pass/fail) reward
+
+  - name: Hallucination
+    aliases: []
+    definition: >-
+      Fabricated or ungrounded content from a model relying on its internal
+      state. The lecture identifies it as the major failure mode of chain of
+      thought, and grounding via search and tools is the main mitigation.
+    tags: [reliability, grounding]
+    timestamps: ["03:13", "19:54", "15:38"]
+    relations:
+      - target: Grounding with Search
+        type: contrasts_with
+        note: Search observations reduce hallucination

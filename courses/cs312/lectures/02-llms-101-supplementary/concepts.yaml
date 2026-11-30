@@ -1,0 +1,199 @@
+concepts:
+  - name: Next-Token Prediction
+    aliases: [autoregressive language modeling]
+    definition: >-
+      The pretraining task: factor sequence likelihood as a product of conditionals and predict each token from its prefix. In the default setup a 1024-token row gives 1023 prediction targets, with the first token (BOS) used only as context.
+    tags: [pretraining, objective]
+    timestamps: []
+    relations:
+      - target: Cross-Entropy Loss
+        type: uses
+        note: Scored with negative log-likelihood
+      - target: Teacher Forcing
+        type: uses
+        note: Training conditions on the true prefix
+  - name: Cross-Entropy Loss
+    aliases: [negative log likelihood loss]
+    definition: >-
+      The mean negative log-probability the model assigns to the observed next token, averaged over target positions and measured in nats per token with natural logs. For a token given probability 0.05 the cost is log(1/0.05) = 4.605. No label smoothing or auxiliary terms are used and it is computed in fp32.
+    tags: [objective, loss]
+    timestamps: []
+    relations:
+      - target: Perplexity
+        type: related_to
+        note: Perplexity is exp of this loss
+      - target: Next-Token Prediction
+        type: component_of
+        note: The scoring rule for the task
+  - name: Perplexity
+    aliases: []
+    definition: >-
+      The exponential of the per-token cross-entropy loss. Comparisons of per-token losses or perplexities need care when tokenizers or data distributions differ.
+    tags: [evaluation, loss]
+    timestamps: []
+    relations:
+      - target: Cross-Entropy Loss
+        type: related_to
+        note: exp(L)
+  - name: Teacher Forcing
+    aliases: []
+    definition: >-
+      During training the model receives the true prefix rather than its own sampled tokens. A causal mask lets all positions be predicted in parallel while preserving the autoregressive factorization; sequential sampling occurs only at generation.
+    tags: [training, autoregressive]
+    timestamps: []
+    relations:
+      - target: Next-Token Prediction
+        type: component_of
+        note: Training protocol for it
+  - name: Tokenization
+    aliases: [tokenizer]
+    definition: >-
+      Mapping text to integer token IDs from a finite vocabulary. The course uses a SentencePiece tokenizer with V = 4096 (including special tokens such as BOS), applied before training and packed into 1024-token rows.
+    tags: [data, preprocessing]
+    timestamps: []
+    relations:
+      - target: Embedding Layer
+        type: prerequisite_for
+        note: IDs index the embedding table
+  - name: Gradient Accumulation
+    aliases: [microbatching]
+    definition: >-
+      Split a logical batch into M microbatches, sum (average) their gradients and apply clipping and the optimizer step once. Each microbatch loss is divided by M before backward. It lowers peak activation memory but need not be faster or bitwise equal to one large batch.
+    tags: [training, memory]
+    timestamps: []
+    relations:
+      - target: Gradient Clipping
+        type: prerequisite_for
+        note: Clipping happens after all microbatches accumulate
+  - name: Learning Rate Schedule
+    aliases: [LR schedule]
+    definition: >-
+      The learning rate as a function of training progress. The default warms up for the first 1% of steps to peak 0.003 and decays linearly; cosine decay and warmup-stable-decay (WSD) are alternatives. The schedule is tied to the total step budget.
+    tags: [optimization, hyperparameters]
+    timestamps: []
+    relations:
+      - target: Learning Rate
+        type: component_of
+        note: Controls its value over time
+      - target: Adam Optimizer
+        type: related_to
+        note: Scales the Adam update
+  - name: Adam Optimizer
+    aliases: [Adam]
+    definition: >-
+      Extends SGD with a second moment, an EMA of squared gradients, in addition to the first-moment momentum, with bias correction. One motivation is smaller steps for noisy parameters. The defaults here are beta1 = 0.9 and beta2 = 0.95, used with decoupled weight decay as AdamW.
+    tags: [optimization, optimizer]
+    timestamps: []
+    relations:
+      - target: Stochastic Gradient Descent
+        type: contrasts_with
+        note: Adds coordinatewise normalization
+      - target: Weight Decay
+        type: composes
+        note: AdamW decouples decay from the moments
+  - name: Stochastic Gradient Descent
+    aliases: [SGD]
+    definition: >-
+      Parameter updates along the negative gradient estimated from a sampled minibatch (64 sequences by default). With momentum, a buffer b = mu b + g accumulates past gradients and accelerates agreeing directions while cancelling disagreeing ones.
+    tags: [optimization, optimizer]
+    timestamps: []
+    relations:
+      - target: Adam Optimizer
+        type: contrasts_with
+        note: No second-moment normalization
+  - name: Weight Decay
+    aliases: []
+    definition: >-
+      Shrinks parameters toward the origin, with coefficient 0.1 by default. In AdamW it is decoupled from the moment estimates, so the shrink factor is (1 - lr * lambda). Embeddings, normalization scales and biases are excluded.
+    tags: [optimization, regularization]
+    timestamps: []
+    relations:
+      - target: Regularization
+        type: example_of
+        note: One of several motivations given
+      - target: Adam Optimizer
+        type: part_of
+        note: AdamW update
+  - name: Gradient Clipping
+    aliases: [grad norm clipping]
+    definition: >-
+      If the global gradient norm exceeds a threshold (1.0), rescale the gradient to that norm, preserving direction. It does not directly bound Adam's update norm and is applied after accumulation, before the optimizer step.
+    tags: [optimization, stability]
+    timestamps: []
+    relations:
+      - target: Adam Optimizer
+        type: related_to
+        note: Feeds the clipped gradient to the optimizer
+  - name: RMS Norm
+    aliases: [RMSNorm]
+    definition: >-
+      Divides each token's hidden vector by its root mean square (plus a small constant) and multiplies by a learned per-coordinate scale gamma. It has no mean subtraction, offset or batch statistics. RMS is also the diagnostic statistic tracked for parameters, activations and gradients.
+    tags: [architecture, normalization]
+    timestamps: []
+    relations:
+      - target: Pre-Norm
+        type: component_of
+        note: Applied before attention and MLP
+      - target: QK Norm
+        type: prerequisite_for
+        note: Same operation on queries and keys
+  - name: Pre-Norm
+    aliases: [prenorm]
+    definition: >-
+      Place normalization inside each residual branch so the skip path carries the unnormalized stream, as opposed to post-norm, which normalizes after the addition. Each default block applies RMSNorm before attention and before the MLP.
+    tags: [architecture, stability]
+    timestamps: []
+    relations:
+      - target: Residual Connection
+        type: related_to
+        note: Branches add back into the residual stream
+  - name: Residual Connection
+    aliases: [skip connection]
+    definition: >-
+      Maps x to x + f(x) around attention and MLP sublayers, giving gradients an identity path. The lecture notes that getting this detail right can matter surprisingly much.
+    tags: [architecture, stability]
+    timestamps: []
+    relations:
+      - target: Pre-Norm
+        type: related_to
+        note: Norm placement relative to the skip
+  - name: RoPE
+    aliases: [Rotary Position Embedding, rotary positional embeddings]
+    definition: >-
+      Rotates coordinate pairs of queries and keys by angles proportional to position, so the Q-K inner product depends only on the relative offset because R(t w)^T R(u w) = R((u-t) w). Base frequency is 500,000, with no learned position parameters.
+    tags: [architecture, attention, positional-encoding]
+    timestamps: []
+    relations:
+      - target: Self-Attention
+        type: component_of
+        note: Applied to queries and keys
+  - name: QK Norm
+    aliases: [Query/Key Normalization]
+    definition: >-
+      Apply RMSNorm to each head's queries and keys before the scaled dot product, reducing direct dependence of attention scores on incoming norms. Learned scales still let the score scale change.
+    tags: [architecture, stability, attention]
+    timestamps: []
+    relations:
+      - target: Self-Attention
+        type: component_of
+        note: Stabilizes score computation
+  - name: SwiGLU
+    aliases: []
+    definition: >-
+      The MLP form (SiLU(x Wg) elementwise-times x Wu) Wd, with SiLU(z) = z sigmoid(z). It up-projects to d_ff (3.5 d here), gates, and projects back, acting per token.
+    tags: [architecture, mlp]
+    timestamps: []
+    relations:
+      - target: Self-Attention
+        type: contrasts_with
+        note: Mixes features within a token, not across positions
+  - name: Weight Initialization
+    aliases: [parameter initialization]
+    definition: >-
+      Attention and MLP matrices use truncated Gaussians with std 1/sqrt(d_in); RMSNorm scales start at 1. Embedding and unembedding derive from one Gaussian, scaled 1/d and 1/sqrt(d), so they start aligned. No depth-dependent scaling is applied.
+    tags: [initialization, scaling]
+    timestamps: []
+    relations:
+      - target: Embedding Layer
+        type: related_to
+        note: Special embedding and unembedding scales

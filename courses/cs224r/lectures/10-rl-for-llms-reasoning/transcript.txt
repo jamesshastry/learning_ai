@@ -1,0 +1,988 @@
+[00:00] So today we'll not talk about CQL, we'll talk about reasoning and sort of particularly
+[00:11] reinforcement learning for LLM reasoning.
+[00:14] So at a high level reasoning could mean many, many things for, and it clearly even today
+[00:18] means different things for different people.
+[00:20] But what I'm going to do today in this lecture, and also I should mention that like, it's
+[00:25] very hard to kind of do justice to reasoning topics in sort of one lecture.
+[00:29] This was also a trouble that I had for my own class this semester, when I was kind of
+[00:32] covering similar content like two weeks ago, and I couldn't go over everything.
+[00:36] But what I'm going to do today is to sort of give you at least one perspective on some
+[00:39] of the trends in the field of reasoning.
+[00:42] And for doing that, what we'll do is we'll restrict ourselves to sort of solving math
+[00:47] problems.
+[00:48] So, you know, if you're following all the news in language models these days, sort of
+[00:53] people have been really excited about solving sort of technical questions like math and
+[00:58] coding and scientific questions with these models. And one of sort of the
+[01:01] the benchmarks people look at for example is this AIME exam, American
+[01:05] Invitational Mathematical Examination. This is sort of an example question
+[01:09] from that particular exam where you kind of have to
+[01:14] solve a certain sort of number theory question for instance. And to
+[01:19] solve this, these are some ground-truth solutions for it. You'll have
+[01:22] to solve this in natural language where you kind of want your language model for
+[01:25] instance to, you know, see after seeing this question produce a solution that
+[01:28] looks like one of those solutions that you see up on the slide. So I took these
+[01:32] solutions from sort of the ground through sort of the reference solutions that
+[01:35] exist for this exam but you would want your LLM to sort of be capable enough to
+[01:39] one, you know, write a solution like this and two, come up with the right answer
+[01:42] finally. So that's sort of the goal for today. So what I'll do today is I'll give
+[01:49] you sort of my perspective on or sort of I'll organize the material and reasoning
+[01:54] and especially RL for reasoning in sort of a particular way that I particularly like.
+[01:58] And to do that, we'll start off from sort of the conventional way or looking back at the
+[02:02] conventional way of training language models. So typically when we train language models or just
+[02:07] generally foundation models overall, the conventional paradigm has been to do next
+[02:11] token prediction, meaning you take your data, you tokenize that into a string of sort of tokens and
+[02:18] token inputs, and you train the model with sort of a negative log likelihood loss to predict the
+[02:22] the next token that appears in the sequence.
+[02:25] So in the context of reasoning,
+[02:26] this would mean you would take the question,
+[02:28] you would tokenize it into a string of tokens.
+[02:30] You'll take the answer,
+[02:31] which is from one of these reference solutions,
+[02:33] tokenize that into a string of tokens,
+[02:35] and then train the model to predict this answer string
+[02:37] conditioned on the input question string.
+[02:40] Now, to start to look at,
+[02:43] or start to understand why RL matters here,
+[02:45] we'll start by asking this question of
+[02:48] why does next token prediction of this form actually work?
+[02:51] And, you know, again, answering this question
+[02:54] will take sort of more than,
+[02:55] it's an open research question, to be honest.
+[02:58] But one perspective of looking at this
+[02:59] that I particularly like is to sort of look
+[03:02] at this particular equation,
+[03:03] which tells you how well next token prediction
+[03:06] works in general.
+[03:07] So what is this equation telling me?
+[03:09] It's telling me that if I train a model,
+[03:10] if I train a particular model P theta,
+[03:13] which is mapping some inputs x, like the question,
+[03:16] to some output y, like the answer,
+[03:18] This learned model is only gonna approximate
+[03:21] sort of the ground truth underlying model
+[03:23] or the ground truth solution with an error,
+[03:27] meaning with an error that is shown on the slide,
+[03:30] which is P theta minus P star,
+[03:31] depending on the size of the data
+[03:33] that you use for training.
+[03:35] So if you have a lot of data,
+[03:36] which shows you many, many questions
+[03:39] and many, many answers,
+[03:40] then ideally this error would be low
+[03:41] and you would kind of approximate
+[03:43] sort of a very highly capable expert
+[03:45] at solving these questions.
+[03:47] But in reality, it so happens that the amount of data
+[03:50] that you have for a lot of these reasoning problems
+[03:52] and many other domains as well,
+[03:54] you really don't have enough data
+[03:56] to make this bound small enough.
+[03:58] So you kind of end up learning models
+[03:59] that are not approximating human level capabilities
+[04:02] if you just do next token prediction.
+[04:04] So there's actually sort of a lot of work
+[04:07] that exists out there which studies the amount of data.
+[04:10] And one of the interesting things that they tell you is
+[04:12] if you simply keep doing,
+[04:14] If you simply keep taking high quality solutions
+[04:17] of hard questions from the internet,
+[04:20] and you train your model with some sort of supervised training,
+[04:24] some sort of next token prediction,
+[04:25] you will kind of not do really well
+[04:27] because it's estimated that you are gonna run out
+[04:29] of high quality data of this sort by 2028.
+[04:32] And clearly you have not gotten to a level
+[04:34] where you can do great research with,
+[04:36] or these models can just replace human researchers,
+[04:38] for instance.
+[04:40] This also happens in other domains,
+[04:41] like for instance in robotics and embodied AI,
+[04:43] where again data is very limited,
+[04:45] which means that if you just simply rely
+[04:47] on next token prediction alone,
+[04:48] you will not be able to get the ground truth
+[04:51] sort of expert level capability in your model of sorts.
+[04:55] So just to kind of give you a concrete example,
+[04:58] if you just train models and current data
+[05:00] and you ask them to solve this very interesting question
+[05:02] from IMO21, presumably this question exists
+[05:06] in the training sets of one of these models,
+[05:07] but if you ask sort of GPT or open AI family of models
+[05:11] to solve this, they're gonna give you a solution
+[05:13] that kind of looks very sensible in these settings.
+[05:16] So, you know, they're gonna produce solutions
+[05:17] that look quite like a solution
+[05:19] that a human expert would have written,
+[05:21] except that they end up missing the logic behind the answer.
+[05:25] So in this particular question,
+[05:26] if you need to prove that inequality
+[05:27] that you see up on the slide,
+[05:29] you cannot really go out there
+[05:30] and start to look at individual terms of that expression.
+[05:33] You have to kind of think about the whole summation
+[05:35] as a whole and, you know, these models,
+[05:36] this is, I think, from an O series model,
+[05:39] I think, O1, that I kind of got the solution.
+[05:43] it starts to look at sort of individual terms for instance and ends up kind of asserting
+[05:48] its solution at the end but it really kind of does not realize that it's actually making a mistake
+[05:52] and does not correct it. So really what ends up happening with these current sort of supervised
+[05:56] training paradigms when you think about reasoning is that they're going to produce a solution that
+[06:00] looks very much like a legitimate solution that you could have written on an exam, it's just that
+[06:04] that solution ends up being wrong and the logical content of that solution is not quite correct.
+[06:08] And that's precisely something that RL tries to fix.
+[06:13] And I'll hopefully try to show you some examples today
+[06:16] of what kind of RL techniques come to rescue in that setting.
+[06:20] So in today's lecture,
+[06:22] I guess we'll talk about RL for reasoning.
+[06:24] I roughly sort of characterized this in sort of two parts.
+[06:29] So I broke this into two parts.
+[06:31] And these two parts are based on sort of timelines.
+[06:33] So it's based on like stuff that came
+[06:35] before sort of the DeepSeq R1 family of models came out.
+[06:38] How many of you know what the DeepSeq R1 model is?
+[06:41] Actually, I'm just curious.
+[06:42] I have seen it, have played around with it.
+[06:44] It's a model that was released,
+[06:46] which is from a company in China named DeepSeq,
+[06:49] which is really, really good at solving
+[06:51] a lot of these sort of competition math problems
+[06:54] or competition coding problems.
+[06:56] It's sort of in a similar vein,
+[06:58] similar style of model as the OpenAI O series of models
+[07:01] or some of these thinking models that exist out there,
+[07:04] like the Gemini thinking model
+[07:05] or sort of Claude Sonnet thinking version, et cetera.
+[07:09] So these are sort of models of the same family.
+[07:10] And what we are gonna do is we're gonna talk about
+[07:12] techniques that came before these models came out,
+[07:15] which is early 2025, so January 2025,
+[07:18] and some techniques that kind of have become
+[07:20] much more prominent in the community
+[07:22] after these models came out.
+[07:24] So the first part of my lecture will be based
+[07:26] on these classical techniques that I'm gonna talk about.
+[07:29] And I'll talk about techniques that rely on
+[07:31] some form of imitation learning,
+[07:32] which I'm guessing has been covered in the class.
+[07:35] We talk about some techniques that look like
+[07:36] offline reinforcement learning,
+[07:38] and I'll talk about some techniques
+[07:39] that look like online reinforcement learning.
+[07:42] This is sort of my characterization of this whole space.
+[07:45] In general, there's a lot of literature
+[07:47] that has been coming out,
+[07:48] so I probably miss out on some of them,
+[07:49] but this is roughly a characterization
+[07:51] that I think makes sense to think about.
+[07:54] And after that, I'm gonna talk about
+[07:55] some modern extensions of these techniques
+[07:57] into sort of this thinking model kind of territory
+[08:01] where we'll talk about how can you take some of these techniques
+[08:04] that people have built before early 2025
+[08:07] and think about using them to train thinking models
+[08:10] that have been doing really amazing right now.
+[08:13] And there's some very sort of interesting things
+[08:16] that need to change when you go from the first,
+[08:18] on the left-hand side to the right-hand side
+[08:19] in this particular setting.
+[08:23] Okay, so I guess I already talked about the problem setup,
+[08:27] but let me kind of just quickly go into a little bit
+[08:30] of a detail and connect back to RL terminology.
+[08:34] So we're gonna consider reasoning and you know,
+[08:37] in this particular setting, as I described earlier,
+[08:39] you will be given a problem in natural language
+[08:41] and you provide a solution in natural language.
+[08:43] So what we can do when you think about this
+[08:45] in the context of RL from an RL person's lens,
+[08:48] is you can think of this whole problem solving as an MDP,
+[08:51] as a Markov decision process.
+[08:53] And to do that, what you can do is you can think
+[08:55] of the string of tokens that exist in the,
+[08:57] or string of words that exist in the question
+[09:00] as sort of an initial state of your MDP.
+[09:03] So it's sort of the initial state that your agent
+[09:05] or your policy is gonna start from
+[09:06] when it starts to sort of act in the world.
+[09:10] You can think of sort of the solution
+[09:11] that the model produces, you know,
+[09:13] as being broken down into a sequence of steps.
+[09:17] And these steps could correspond to actions, for example.
+[09:19] So you can think of it as, you know,
+[09:20] there's a model which takes us and put this initial state,
+[09:23] which is the problem.
+[09:24] It one by one takes in a bunch of actions,
+[09:26] which are these steps,
+[09:28] and at the end ends up with a particular answer. So in this particular setting that answer is
+[09:32] represented in this sort of you know in this box that you see up there and the answer is eight and
+[09:38] what you're going to do is you're going to reward the model with a sparse reward of plus one if this
+[09:44] answer ends up being correct and a reward of zero if this answer does not end up being correct.
+[09:50] So the real Markov decision process here is sort of state going to a sequence of actions
+[09:56] and going to a termination.
+[10:00] bit where the model produces an answer and you get a reward at the end of it when the
+[10:04] answer if the particular answer is correct or not. So in RL terminology this is a lot like a sparse
+[10:11] reward MDP with a deterministic dynamics. What do I mean by this? Basically there's no external
+[10:17] environment in this whole process of producing these steps. There's no external environment that
+[10:21] gives you a next state. All you are seeing is the initial state and these actions one by one which
+[10:27] tell you the next state of the problem. So I'll just draw on the board because I think, you know,
+[10:32] so this is your initial state, your model takes as action, you know, the particular step, the first
+[10:38] step of the problem, it gets to state S1 which is nothing but the string of tokens in S0 and A0
+[10:45] concatenated with each other. So that's all S1 is. It takes the next step A1 or next action A1,
+[10:53] goes to s2 and your next state s2 is just s0 a0 a1, concatenate with each other, until you hit
+[11:00] the final answer. So you know you do this multiple times, you hit the final answer,
+[11:04] your model produces some answer let's say 8, you get a reward which is based on you know whether 8
+[11:09] is equal to the ground truth answer or not. So you get a reward of R of 8, ground truth,
+[11:15] this is either plus 1 or 0. That's your MDP that you're operating at. So that's a very good question.
+[11:21] So the actions here could be infinity. There are infinitely many actions, but unlike sort of having
+[11:26] unless continuous control where you kind of have a fixed dimension vector of many of continuous
+[11:31] values which are also infinite, you have a variable length string of tokens which are
+[11:35] which are all discrete but then there could be many of them. So the question is what about
+[11:41] questions where the answer is a proof or not a final numerical value? That's a very good question.
+[11:48] I think we as a community haven't figured out the right set of techniques for such problems.
+[11:53] So that's why we started off with sort of competition problems where there is a sort of a deterministic final answer.
+[11:57] So we'll assume for now that we have a deterministic final answer we learned with.
+[12:02] Yeah, so the question is, is there a risk that we get to the right answer but we take suboptimal steps?
+[12:06] There is and I'm going to be talking about that in this lecture actually.
+[12:10] Yeah, so that's sort of a basic sort of you know reasoning MDP or a language MDP you can pose for studying reasoning problems.
+[12:17] in this particular setting and at least something that I'm going to be sticking to in this particular
+[12:21] lecture. Okay so we'll start with studying some classical RL methods for reasoning and what I'm
+[12:27] going to do here is I'm going to cover one of my papers from NeuroPstern 84 that you see on the
+[12:32] slide. This is the first bullet point and why am I covering that paper? It's not because this paper
+[12:37] invented a lot of the techniques but because this paper actually did a lot of sort of a lot of
+[12:41] interesting empirical analysis of a lot of the methods that exist out there to kind of understand
+[12:46] why something works and why something fails. So it's just sort of a nice way to kind of get a
+[12:50] conceptual model, at least in my opinion, about all the sort of techniques in the classical
+[12:55] reasoning space with RL. Okay so what we're going to do is we're going to sort of try to understand
+[13:02] how different methods or how RL methods for training for reasoning behave when we
+[13:08] train them on different amounts of data. So we're going to do what we call a data scaling analysis
+[13:12] in this particular segment of the talk. So the basic setup here would be I'm going to build
+[13:18] algorithms that can be used to train reasoning models on a data set. This data set will
+[13:25] consist of some problems or these initial states that I described to you earlier and we'll assume
+[13:30] access to some oracle solutions because we need a way to like check the ground truth answer because
+[13:34] that defines the reward function. So we have a data set of problems and solutions that we're
+[13:38] going to be training with and what we're going to do is we're going to try to understand different
+[13:42] classes of methods by evaluating how well they do when we train them on different amounts of
+[13:47] problems and solution pairs that this dataset gives us. So there's three axis we are going to
+[13:54] look at when we think about training these methods on this data. We can train them with potentially
+[14:02] ground truth answers on multiple questions. So we can take this dataset of problems and solutions and
+[14:08] train the model to produce the solution given the question like what supervised fine-tuning or
+[14:13] imitation learning does. So we can just do imitation learning on top of this data.
+[14:18] We'll introduce a new method that we call rejection fine-tuning which trains on many
+[14:25] correct solutions for a given answer. So I'm going to write this method out here and that'll
+[14:33] be clear for you. So what you're going to do is you're going to take a model pi of y given x,
+[14:38] we'll take a question x from my data set, so this is my question or problem, so this is my initial
+[14:45] state, this is my solution which consists of a sequence of actions. What I'm going to do now is
+[14:50] I'm going to take these questions and sample multiple solutions from my particular model,
+[14:57] from my current model that I want to train in this particular setting. So I have a model pi theta,
+[15:01] I'm going to sample multiple solutions conditioned on the question given this particular
+[15:10] model. So this is my model I'm training, the initial model.
+[15:16] This is the data set. I'm going to sample multiple solution traces. What I'm going to do now is I'm
+[15:21] going to take these traces, evaluate the rewards on each of them. So I'm going to evaluate R of
+[15:27] r of y1, r of y2, r of yn. Why can I do this? Because I have this question in my
+[15:37] data set which means I have a ground truth answer y star for this question in
+[15:44] my data set as well. Ground truth answer for x question. And what I can do is I
+[15:51] can simply match whether multiple traces or multiple trajectories sampled from
+[15:56] my policy, pi theta, end up in the right answer or not by checking whether the final number was
+[16:02] correct or not. So what I'm doing here is I'm taking my initial model, sampling a bunch of
+[16:07] traces or rolling it out in my environment, which is simply producing solutions from this model
+[16:11] for each question and evaluating the rewards against the ground truth answer. Now what I do
+[16:18] is I take this particular set of y1 to yn's I produced and I retain only those ones which
+[16:25] ended up in the right answer. So I take the set S of y1 to yn and I filter it to get
+[16:37] some filtered set, let's call it S tilde, which consists of ys, so yj, such that the reward is one,
+[16:49] meaning these solutions ended up at the right answer. Does this procedure make sense to people?
+[16:55] Okay, and what I'm going to do now is, you know, now I have a bunch of traces or a bunch of
+[17:00] trajectories that ended up at the right answer, which means they're successful. So what I can do
+[17:04] is I can simply try to train my model pi theta to imitate these trajectories. So I can train
+[17:10] pi theta to imitate s tilde. So I'm just going to write it down here again. So my algorithm looks
+[17:17] like this for iteration one to some t that I can choose however I want.
+[17:26] Sample, so step one is sample y1 to n from pi theta of dot given x question.
+[17:38] The second step is filter and generate s tilde which consists of correct
+[17:47] y1 correct y's only and the third step is do imitation or do BC or SFP depending upon
+[17:59] whatever terminology you like you can call that on S tilde. So you're training the model now,
+[18:04] pi theta, to produce only the y's that were correct. So that's sort of this particular approach.
+[18:10] Okay, so this approach is what is called rejection fine-tuning or RFT and that's why you see it on
+[18:18] the horizontal axis up there where what you're doing now is you're going to produce many solutions
+[18:25] and try to filter for correct ones and train on them again. What happens now is you're rejecting
+[18:31] the ones that were wrong, hence the word rejection and fine-tuning just stands for fine-tuning, so
+[18:36] rft or rejection point here the nice property about this approach is it's not actually asking
+[18:42] you for oracle solutions that a human wrote all it asks for is solutions that uh that your model
+[18:49] can produce which ended up being correct so these are on policy rollouts that are sampled from your
+[18:55] policy and you're simply filtering for correctness which you can because you know what the reward
+[18:58] function looks like and the third axis here is actually full-blown reinforcement learning where
+[19:05] you know in RL when we train on data we don't really need the data to be high quality or high
+[19:10] rewarding. You know you've talked about offline RL that's on your homework you can learn from
+[19:13] suboptimal data, data that does not succeed. And so you can kind of also think about you know the
+[19:18] third axis in all of these methods as methods which train on incorrect solutions or learn from
+[19:23] traces or rollouts that did not succeed that attained a reward of zero. So I'm just going to
+[19:28] call them RL. So there are these three different axis along which you can sort of you know train
+[19:32] methods. You can scale your data, you can scale your model bandwidth, number of
+[19:37] questions and Horacle solutions, SFT, number of questions and correct solutions
+[19:41] by filtering or rejection which is called rejection fine-tuning or RFD, and
+[19:45] just training on any kind of data which is reinforcement learning. So what I'm
+[19:50] going to do in this lecture is we'll talk about how these different methods
+[19:52] actually behave in practice and that'll give us a sense of like what to use in
+[19:56] what case. So the question is are we forced
+[20:00] the model to come up with overly verbose answers. So here we are not really, so the short answer is
+[20:05] no because here we are not really encouraging verbosity at all. All we're doing is we're simply
+[20:10] sampling multiple traces from a model and training them all to find answers, find, to train the model
+[20:16] to sort of, you know, closely mimic traces which ended up being successful in some way. So if the
+[20:22] traces that end up being successful are those that actually need more space to be verbose,
+[20:26] then it's going to incentivize you to be verbose. But if the questions that end up succeeding are
+[20:30] not those or the traces that end up succeeding are not the ones that end up needing to be verbose,
+[20:34] then it's going to not incentivize it. So imagine that let's say the question is 2 plus 2 is equal
+[20:38] to a question mark. Maybe one of the traces gets you an answer of 4 and you know there are some
+[20:42] traces which are going to do this, which are going to count 2 plus 2 in 10 different ways,
+[20:46] but most of the traces write down 4 right away. Then what you're going to do in this process is
+[20:50] you're going to find traces which end up with a 4 right away and you're going to train them all
+[20:54] to produce four right away. That's the next token. So it's not necessarily going to happen that way.
+[21:00] Okay so the question is if the method got the correct answer with the wrong sort of approach,
+[21:06] then you're incentivizing the model to learn that. And the answer is yes and that's why we'll see
+[21:10] how these things behave in empirical results. That's kind of the next part of the talk.
+[21:14] Yeah so the question is would the data set be biased towards easy problems?
+[21:17] The short answer is it does yes in some way but the practical answer for this question is well
+[21:25] in these cases what you're going to do is you're going to potentially start with training the model
+[21:30] on top of Oracle data or Oracle question answer pairs first with SFT the first access that goes
+[21:37] up and then do rejection fine tuning on top of it. So the model has some capability now to produce
+[21:42] some answers for those questions and then you start doing it. Great so this was actually one
+[21:47] the slides which took me a long time even in my lecture back then but a lot of the slides from
+[21:53] here on are actually talking about properties of these methods actually. So the first thing we're
+[21:57] going to look at is how does SFP behave? So training your model with like imitation learning on correct
+[22:03] answers given questions that some human wrote. So when we're doing this work we looked at two benchmarks
+[22:09] named GSM8K and MATH. These benchmarks now are fully solved so you know it doesn't make sense
+[22:17] to sort of going forward benchmark methods on these benchmarks but back then in 2024 this was
+[22:22] like a year ago exactly these benchmarks are very sort of representative of like useful methods. So
+[22:28] what we try to do in this particular slide is we are trying to see how well SFT behaves and
+[22:35] comparing it to and we're trying to compare it to RFT or rejection fine tuning that I described to
+[22:40] We do that on top of multiple models and here I'm showing you one result on top of the DeepSeq
+[22:44] V2 model that that is one of the best math models back at the time. And what I'm plotting here is
+[22:50] I'm plotting the average test error of these models after fine-tuning with these SFT and
+[22:55] RFD methods as a function of how much data we run fine-tuning on. So the more the data the ideal
+[23:01] in the picture is you will get lower error and you should be able to actually get better accuracy
+[23:05] because you have more data, more coverage of questions like that. So that indeed does happen.
+[23:09] So you do find that, you know, error goes down as you scale up the amount of questions in both
+[23:14] of these settings. But clearly, sort of the error does not go down at a very fast rate, meaning it
+[23:21] so turns out that, you know, the test error, if you try to like approximate the closest sort of
+[23:26] function to this particular curve, it will be the function that looks like d to the minus 0.15
+[23:32] or d to the minus 0.05. So this particular curve that you're seeing these are empirical measurements
+[23:36] but if I try to fit a smooth curve to it as a function of the data set size
+[23:40] that the exponent is going to be a very small number. Ideally you would want this exponent
+[23:44] to be really large like you know d to the minus half for instance because this curve will go down
+[23:49] very quickly and with a reasonable amount of data you're going to be succeeding at the particular
+[23:53] problem at this particular data set but that doesn't happen in this case. So one of the goals
+[23:58] that we then could have for a lot of these reasoning methods and RL methods for reasoning
+[24:03] is to sort of push this curve as much as possible towards the left and towards sort of the x-axis.
+[24:10] So push them down and towards the left. And the first result we saw to that extent was the fact
+[24:16] that rejection fine tuning or training on your own data, on your own correct solutions, actually
+[24:22] gets you a much better test error. So you find that sort of you can get the same test error
+[24:27] on both of these benchmarks with RFT as you could do with 2x the number of questions and 2x the
+[24:34] number of human written solutions for SFT. So what this tells you at a high level is that
+[24:40] sort of on policy imitation learning sampling from your policy and imitating the correct answers
+[24:45] can be 2x more efficient in this particular setting compared to SFT alone or off policy
+[24:50] SFT or just imitation learning alone. Okay great so that's sort of the first result,
+[24:56] first takeaway to have here. But it so turns out that if you simply keep doing this over and over,
+[25:02] it's not going to give you the best possible policy or the best possible model. So if you
+[25:07] simply keep scaling up SFT on policy data, what do I mean by scaling it up? I mean you increase
+[25:12] this value of n that you see up here. So you just sample tons and tons of solutions and pick the
+[25:17] correct ones and just start to you know do BC on all of them. Turns out that that recipe does not
+[25:21] actually work. So what happens is on policy imitation learning ends up hurting generalization
+[25:27] if you do too much of it. And to show a result for it, I'm going to show you a plot here,
+[25:31] which is showing sort of the test performance, so the same plot. But now the x-axis is the number
+[25:39] of correct answers you get in this filtered set that I was describing to you earlier per question.
+[25:45] So you can scale it up for how much ever you want. The size of S tilde multiplied by a constant
+[25:51] factor is shown on the x-axis and we are plotting the performance of the resulting RFT trained model.
+[25:57] The interesting thing to notice here is that you know initially your error goes down so as you do
+[26:01] more and more correct solution traces as you generate more and more of these correct solution
+[26:05] traces your error goes down as you see initially but then beyond the point your error starts to go
+[26:10] up in this particular setting. So you find that like you know beyond the point you hit diminishing
+[26:14] returns and there's no way you can simply generate more solutions from your policy,
+[26:18] mimic them and get better performance. And in fact, the error even goes up on some of these
+[26:22] datasets that you see up here. You can think of it as the size of S tilde, so number of correct
+[26:32] solutions you retain per question. So the question was what is the x-axis? The x-axis is number of S
+[26:37] S tilde. So the plot, it's basically S tilde times 8k in the plot because you know that's the number of
+[26:46] prompts that you see up here. But yeah it's just a constant multiplier which stays same for all the
+[26:50] points on the particular plot. So that's a great question. So the question is when you scale S tilde
+[26:55] which is for RFT do you do deduplication? The answer is yes and I actually removed that detail
+[27:01] from my slide because I thought it would be too much details but since you asked it, the answer
+[27:05] is yes you would often when you do this process you would often deduplicate s tilde's uh there's
+[27:10] a lot of mechanisms for it people can do uh sort of uh you know just edit distance based
+[27:14] sort of rejection as well so keep the you know sample more than n so one of the recipes people
+[27:18] do is sample more than n like 2n and retain the n of them which actually seem to be maximally
+[27:23] diverse that's something people do a lot of times so yeah you do that kind of thing great okay so uh
+[27:30] what this tells us at a high level is that fitting on self-generated data on a limited number of
+[27:34] initial states actually hurts generalization of the model. So if you recall the picture that I
+[27:40] drew earlier which I erased where there was an S naught and your model took an A naught and went to
+[27:44] S1, you can think of this as basically training on a set of S naughts and evaluating on a new set,
+[27:49] on a new test problem. And turns out that if you train too much on a particular set of S naughts
+[27:55] in this particular way, you end up hitting the generalization model in that setting.
+[27:58] Okay, so why does this happen? And this is sort of the picture I'm going to talk about,
+[28:05] and I'll connect it to some of the interesting concepts that we know in imitation learning right
+[28:08] now, which is this picture of spurious steps. So yeah, so what we're going to do is, you know,
+[28:14] we'll move away a little bit from like examples and look at pictures. And what we'll do is we'll
+[28:19] plot these pictures, as I was describing to you earlier, as this little trajectory in an MDP. So
+[28:23] you have prompts as initial states, and you are producing these steps one by one. They take you
+[28:27] next states and then eventually you end up at the answer. So it so happens that when you sample a
+[28:32] lot from your own model and train on it on policy like you sample from your policy and train on it
+[28:37] you'll often find that there are some of these traces which end up having steps which are
+[28:42] spurious in nature steps which actually are incorrect but they just somehow don't affect
+[28:46] the model's generation. So I'm going to show you an example but basically these are steps which
+[28:51] would take you to a regime where you're maybe doing a wrong calculation you know somehow you
+[28:56] you know, you get there.
+[28:57] Maybe on this particular trace,
+[28:59] when you're sampling from your model,
+[29:01] you end up do recovering from these traces.
+[29:02] So you end up at the correct answer,
+[29:04] but maybe in reality, you know,
+[29:06] these traces are actually harmful.
+[29:08] So just to give you an example,
+[29:09] let's say this is a little arithmetic problem.
+[29:12] It's from this GSM 8k dataset.
+[29:14] One interesting example we found,
+[29:15] which was the most stark example of this particular issue
+[29:18] was, you know, there's a solution from the model,
+[29:21] which does some calculation.
+[29:22] Then it says that, you know,
+[29:24] the total amount of money needed is like 100 times two,
+[29:27] which is 200, and it reverses its calculation
+[29:30] in the next line.
+[29:31] So the true calculation is 100 by two,
+[29:34] but it ends up saying 200 and then sort of goes
+[29:36] to 100 by two right away.
+[29:38] So what ends up happening is this particular step
+[29:39] that exists in the middle where it's doing 200
+[29:41] is sort of a spurious step.
+[29:42] It's a step that is not needed.
+[29:44] It's an incorrect step that exists in the solution.
+[29:47] You end up still at the right answer
+[29:48] in this particular rollout,
+[29:49] but this step shouldn't be there in reality
+[29:52] in that particular setting.
+[29:54] So that's a spurious step in this particular set.
+[29:57] So the question is, the step is always a center.
+[30:00] For now, you can imagine it's always a sentence
+[30:02] in this particular setting.
+[30:04] There's no universally agreed upon definition to it.
+[30:06] So this is a very sort of,
+[30:08] I guess in the second part of my talk,
+[30:09] I'm gonna show you some examples
+[30:10] where the step is not at all a sentence.
+[30:12] It's a full block of things.
+[30:13] So yeah, that's a great question.
+[30:15] So the question is,
+[30:17] is this the main cause of increase in error
+[30:19] and can you not measure it in some way?
+[30:22] So it turns out that the answer to both is yes,
+[30:24] it's one of the main causes for increase in error.
+[30:27] you measure it in some way at least normal notions of fitting the data won't tell you this
+[30:33] that's a great question so the question is can we associate the overfitting problem with this
+[30:36] so you can actually measure this in the paper we did measure this we measured the amount of
+[30:39] spurius steps that you see and it grows on over time obviously i cannot give you a proof that
+[30:43] this is the only cause right i can give you a proof that this should be a problem i cannot
+[30:47] give you a proof that this is the only problem but this is sort of one of the big problems that you
+[30:51] see so the question is how do you find out if it's a spurius step in our experiments we do it in a
+[30:55] particular way and that also dictates a lot of methodologies that I'm going to show you in a
+[30:59] second. So this particular method sample, so the question is do you sample entire trajectories?
+[31:04] This particular method samples entire trajectories. You can sample parts of trajectories if you want
+[31:10] it to be but I think it needs some advanced machinery that I think can be done based on what
+[31:15] I'm going to talk about in the next slide. That's a great question. The question is do you overfit
+[31:19] to a certain class of methods that got to the right answer? In a way the answer is at a high
+[31:24] level yes with the caveat that I don't know how to define what a method means, right? So you can
+[31:29] call a method that so just seeing this example one can say that the calculation of 100 times 2
+[31:36] is a methodological phenomena that the model wants to do to be able to then succeed and then realize
+[31:40] that was wrong. You can also say that you know really the method here is nothing but just doing
+[31:45] a bunch of arithmetic so it really depends on what you define that and I think it's a semantic
+[31:50] question at that point. But yeah, so from a very like sort of symbolic perspective, one can say
+[31:54] that there are a set of tokens that maybe still lead you to the right answer on the training set,
+[31:58] but may not actually help you do the right thing on a test set, on a test problem. So this is very
+[32:03] similar to the problem of causal confusion in imitation learning, actually. I'm not sure if
+[32:09] causal confusion. Okay, okay, okay. Never mind. But basically there's this problem of like, you know,
+[32:13] if you produce a bunch of stuff in your policy that might be bad, like these
+[32:22] Puria steps, you might just not learn to imitate the expert in the right way possible. So maybe you
+[32:28] actually end up at the right answer, but you're learning these incorrect associations. That's
+[32:33] basically the gist of this problem of causal confusion that people in imitation learning know
+[32:36] a lot about actually. Okay, so how can we address this? And that's where RL comes in, and that's sort
+[32:43] the third axis of using incorrect data or incorrect rollouts for learning. The simple idea is, you know,
+[32:49] as many of you already asked questions about, you know, assigning some notion of a credit to a step.
+[32:54] So if I can understand, you know, what is the utility of every single step or every single
+[32:59] state that my policy generates, then I can kind of somehow use that notion to filter off these bad
+[33:05] kinds of solutions in some way. So that's exactly kind of what we do or what RL for reasoning
+[33:11] price to do at a high level as well. So identifying these spurious steps and eliminating them in
+[33:16] some way. So the way to do this is the following and you know this ties back to a lot of concepts
+[33:22] of value functions and advantage functions that many of you are probably familiar with.
+[33:27] So I'm going to start with an illustration and then I'll write down the exact math for what this
+[33:30] means. So let's say I gave you a particular rollout or a particular trace, you know, so again starting
+[33:35] from a prompt, adding these steps or actions and going to these going to a final answer which maybe
+[33:40] ended up being incorrect so it's shown as a red dot. What I can do now is you know I can try to
+[33:45] identify whether a step is spurious or not by doing by taking these particular prefixes or taking
+[33:51] these particular states that were basically concatenating all the tokens so far and doing
+[33:56] what you can think of as rollouts in a way. So I can ask some model to try to complete the solution
+[34:02] given a prefix of a generated solution. So you know for example in this particular setting that
+[34:08] you see on the slide I have kept the first three steps the same and I'm asking a separate model
+[34:13] or a separate rollout policy to try to complete the solution given this particular prefix.
+[34:19] I can do this you know so so if I do this and and let's say the rollout ends up succeeding so you
+[34:24] know many of these rollouts end up at the right answer then likely the prefix was not too bad
+[34:29] because clearly for this particular rollout policy it did not end up affecting any of these
+[34:34] any of its problem-solving abilities. On the other hand, let's say if I ended up at a totally
+[34:41] wrong answer, condition on the prefix that you see up here, clearly something is not okay here,
+[34:47] and clearly there's something wrong with the prefix that you're seeing up here, because your
+[34:52] rollout policy could not at all succeed, condition on that prefix, even after doing many possible
+[34:56] rollouts. And if I ended up succeeding sometimes and sometimes not, maybe there's still some issue,
+[35:02] maybe it's not the best thing you can have, but at least it's slightly better than you know always
+[35:07] failing that you see up here for instance. So this basic principle of doing rollouts and estimating
+[35:13] some notion of expected success in the future can kind of tell you something about what is wrong
+[35:18] with the current prefix that you are that you are particularly operating at. This is also very
+[35:23] similar to a value function, right, because this is basically computing the expected future zero one
+[35:29] reward that my rollout policy that this orange policy gets when it acts in this particular MDP.
+[35:36] So the question is the spurious step on the previous slide is that actually
+[35:43] irrelevant or incorrect or irrelevant slash I mean it's incorrect clearly because or okay the
+[35:50] step is not incorrect in its own own right but it is sort of irrelevant in a way. Imagine for a
+[35:56] second that if you pass to a language model a million in irrelevant tokens and ask it to sort
+[36:01] of dig out the information that actually matters, that can be a challenging problem on a test set.
+[36:05] So that's why even if a step is irrelevant, it can be a problem for the model. Okay, so we did
+[36:12] these rollouts. We computed the expected value of how many times can I succeed and that resembles
+[36:17] something that looks like a value function of sorts. And why is it a value function? Because
+[36:21] if you sort of write this down in a bit of math, you know, so let's say if I define the problem or
+[36:26] the initial state as x, each of these steps as y1s to yns, so, you know, I guess there's a bit of a
+[36:32] notation mismatch here, y1s to yns are independent rollouts. Here, the yi's I'm showing are basically
+[36:38] each step or each action that you take. So if you write down, if you define a quantity that
+[36:44] looks like the following, it's basically a q function. So what is this quantity? It's telling
+[36:48] you the q value for your particular rollout policy, pi tilde, so the policy which is trying to complete
+[36:56] the solution, rollout policy pi tilde. I'm computing its q value at a given state given by the initial
+[37:02] state and the prefix of the solution so far and given an action which is the current step that
+[37:07] your policy adds. I can define the q value here as the expected long-term reward, meaning the
+[37:14] expected zero one reward that I get under my rollout policy if I start by executing,
+[37:22] if I start by getting actions from this rollout policy. So what's the Q function? A Q function,
+[37:29] just to recall, Q pi, I guess it's subscript pi. Q pi of SA is basically nothing but
+[37:37] R of SA, or I guess depends upon how you write this, but it's basically the expected
+[37:48] discounted reward that you get
+[37:53] starting from t equal to 0 to you know let's say infinity in general, conditioned on S0 being S
+[37:59] and A0 being A. This is the definition of a Q function. In this particular setting we are
+[38:04] assuming discount factor is one so gamma is set to exactly one and the reward that you get is only
+[38:10] at termination so you know there's zero zero zero zero until you end up hitting the final answer so
+[38:16] that's why you see there's only one expectation up there and this expectation is computed under
+[38:20] policy pi so you compute you roll this policy pi out from from there on there's one minor detail
+[38:28] here you typically have r of sa plus this thing because you roll out the policy from the next step
+[38:33] and you sum up the reward at the current state. In this case it doesn't matter because R of SA is
+[38:37] equal to zero, you only get a reward at the end, gamma is set to one. So essentially the thing that
+[38:41] you see up here is essentially an expected future reward starting from a given prefix which is the
+[38:47] state at a given step which is the action and the the you know the rollout is performed under pi
+[38:53] tilde that you see up here. Okay so the question is would you use the same policy to roll out those
+[38:59] other trajectories. So in principle this equation that I wrote is agnostic of which policy used to
+[39:05] do the rollout. So I have a belief about this answer, about this particular choice of the policy.
+[39:15] So in my opinion the policy that you're doing rollout switch should be a different policy
+[39:19] compared to the current one otherwise it can fail in the same way. There's some work in literature
+[39:23] which argues that even using the same policy can actually be good enough. I think we haven't seen
+[39:29] an apples to apples comparison given the sort of scale of experiments which definitely shows one
+[39:35] way or the other. I think most of the evidence that exists right now points towards the benefits
+[39:39] from having a different policy because that makes sense also. But I think there's a part of the
+[39:44] community especially sort of the NLP community which kind of does it using the same policy and
+[39:48] find it to work reasonably fine. That's a great question. So the question is,
+[39:54] is this similar to trajectory stretching and advantage weights? It so turns out that the answer
+[39:58] is exactly yes.
+[40:00] It is very related to that.
+[40:01] I don't think I have a discussion of this
+[40:05] stitching angle in my slides,
+[40:06] because I think it would have been a bit too technical.
+[40:09] But yeah, if you check the paper,
+[40:11] you'll find exactly it talks about sort of stitching
+[40:13] in this particular setting,
+[40:14] and it's very related concepts.
+[40:15] So yeah, you can think of it that way.
+[40:18] Okay, great.
+[40:19] So this is the definition of a Q function.
+[40:20] And once you've defined this Q function,
+[40:24] it turns out that you can use this Q function
+[40:26] to now tell you whether steps are spurious or not,
+[40:29] are good or not in the same way as you know defining advantages would have done.
+[40:34] So I'm pretty sure you talked about sort of advantage weighted regression as an
+[40:38] offline RL method. I'm gonna do something very similar to that but just
+[40:42] sort of to kind of spend one minute on the definition of the advantage here. So
+[40:46] the advantage function typically means Q SA minus B of S that you probably
+[40:52] talked about. So A under a given policy is Q pi of SA minus V pi of S. In this particular setting
+[41:02] though the dynamics are deterministic and the state is simply a concatenation of the previous
+[41:08] state with a new set of tokens which define the step that is added in there. Hence what happens
+[41:14] is like you can define the advantage as Q value of the prefix until step I minus Q value of the
+[41:21] the prefix until step i minus one.
+[41:25] That sort of serves as the same notion of advantage
+[41:27] in this particular MDP.
+[41:28] So that's why the definition you see up there
+[41:29] is q minus q and not q minus v,
+[41:31] but it's sort of basically the same thing.
+[41:34] So once you define it in this way,
+[41:35] you can actually compute these advantages for every step.
+[41:38] So you can compute advantages by subtracting the q values
+[41:41] for consecutive steps, one from each other,
+[41:44] and you'll get some positive and some negative numbers
+[41:47] in this particular setting.
+[41:49] Just really depends on how many times
+[41:51] you succeed and once you have these advantages they are a measure of how well a particular step
+[41:57] how much a particular step contributed to your ability to be able to succeed uh from uh you know
+[42:03] that particular prefix so if step two ended up like sort of reducing the advantage that means
+[42:07] uh your q value at step one was higher than q value after step two has been executed which means
+[42:13] step two is probably not a use not that good of a step to have in order to be able to succeed
+[42:17] eventually. So a negative or a low advantage means it's a it's sort of a bad step or a kind of a
+[42:22] spurious step and you don't want to necessarily learn from it. A positive advantage means it's a
+[42:26] it's a good step and you probably want to learn from it someday. So this is sort of supposed to
+[42:31] answer the questions about like how do you identify uh spurious steps in something. So uh the question
+[42:37] is are we fitting a q function? It's a very good question. Turns out that in the literature there's
+[42:41] been two kinds of work. They explicitly fit a Q function like quantity. It's what's called,
+[42:48] so in the in the NLP community, this is what's called a process reward model.
+[42:54] Process reward model. So I'm guessing since you covered DPO and RLHF, you've talked about reward
+[43:02] models which sort of give you a score for like a particular question and answer. This is sort of
+[43:07] giving you the score for every step and hence sort of like scoring the process and hence the word
+[43:13] process reward model or a PRM. I don't necessarily think that PRM and Q values are exactly or should
+[43:20] be semantically the same thing but that's kind of what a lot of the NLP people call this. But yeah
+[43:26] you can kind of train that but there's the other class of methods which would simply use rollouts
+[43:30] the way I talk to you about to estimate advantages and we'll see what that means.
+[43:33] Yeah, that's a great question. The question is how does this help models learn general problem-solving strategies?
+[43:41] The rough answer is ultimately what ends up happening here is you are breaking down
+[43:46] you know the success of a particular long trace into sort of successes of individual steps that
+[43:51] appear inside of it and that can be a useful thing to know because now you know presumably your model
+[43:56] can realize that okay once it let's say it has broken down a problem into four steps or four
+[44:01] high-level plans. If it can also localize which step is kind of going wrong, it can actually
+[44:06] better learn that step as opposed to sort of just vaguely thinking that okay, a step three might be
+[44:11] the cause of the problem when it fails, whereas maybe it's actually step one. So it helps you
+[44:15] just learn sort of in a more... so ultimately you need to have some data for learning, but then this
+[44:20] is sort of vastly improving your data efficiency and so on. Yeah. Great. Okay. So the next step is
+[44:28] is going to be to use these advantages for training.
+[44:30] And this is where sort of a lot of the methods
+[44:32] that I talked about also will come in into picture.
+[44:35] So the first thing is just going to be
+[44:36] to filter by advantages that I just described.
+[44:39] So you can take a bunch of traces from your model
+[44:42] and I still have the RFT algorithm here.
+[44:45] So I'm just gonna write it down as one to n,
+[44:49] sample from pi theta.
+[44:50] You can take the RFT algorithm,
+[44:53] you can sample from your model
+[44:55] and on policy trace potentially.
+[44:57] can take every step, do these rollouts that we talked about, use them to estimate advantages,
+[45:03] and you know put this into your training data set for doing imitation learning or
+[45:08] SFT if this particular step is correct. So what does that mean? That basically means that you are
+[45:13] taking a particular trace and you are you are checking for at a step level whether the advantages
+[45:18] are positive. Even if that particular step comes from an incorrect solution trace, you're going to
+[45:23] to put that into your training dataset if that step itself gives you a high advantage.
+[45:29] On the other hand, let's say if that step itself comes from a correct solution trace,
+[45:34] maybe there's a particular step here which gets a low advantage or a really negative advantage,
+[45:38] I'm going to just throw it away. So this is very much reminiscent of advantage weighted regression
+[45:44] except that here rather than doing exponentiated advantages, which I'm guessing was covered,
+[45:50] we are doing sort of like filtering on advantages. That's sort of the basic idea. You can also do
+[45:54] exponentiation of advantages so you can like you know train on everything but multiply them,
+[45:59] multiply the loss by e to the a. That objective I think requires a lot of tuning and if you can
+[46:05] only run one experiment you probably prefer this objective over e to the a in general.
+[46:11] That's a great question. So the question is do you only train up to the good steps on an
+[46:15] an incorrect solution? The answer is not really. So we initially thought that
+[46:20] that's kind of the only way to train here and we did a concrete ablation
+[46:23] studying this as well. The answer is well you never really train the model to... so
+[46:27] in this particular setting you're not... let's say a particular step gives you a
+[46:30] higher advantage. You're not training the model to produce this step and then this
+[46:35] step. All you're training is to produce this step conditioned on the prefix so
+[46:39] far. So your loss looks like train the model to produce AI given SI and not the previous actions
+[46:47] or the previous steps that you see up here. So I'm just going to probably just draw it here
+[46:52] because I think it's easiest to draw it. So think of it as this way. You had S, you had X or S0,
+[46:59] you went to A, you took A0, you went to S1, you are taking A1, A2. These are steps and this is the
+[47:05] the states. Let's say this state got an advantage which is really positive. So a of s1 a1
+[47:12] is really positive and a of s0 a0 is really negative. What you are going to do now is you're
+[47:19] going to not necessarily... so what I'm not saying is train your policy to produce a0 given s0.
+[47:26] You're not going to do that. You're going to just train the policy to produce a1 given s0, a0.
+[47:32] So that's all you're trying to do. Or, you know, I wrote S0, A0, this basically just is equal to S1 because you're concatenating steps.
+[47:40] But that's kind of the thing you're going to incentivize. So you're only training on the steps.
+[47:44] So the question is, is there a separate prompter that keeps prompting the model when it acts here?
+[47:49] The answer is not really, right? So in general, when you do RL, we never really train the policy to sort of,
+[47:56] uh we train a policy you know with to produce individual actions like in offline rl or invitation
+[48:02] learning we train to produce a1 given s1 a2 given s2 and so on but when it acts in the world it just
+[48:07] acts and produces a giant string of token or giant sequence of actions in one go right so you can
+[48:12] train the policy on different segments of steps it's uh it's seen but at when it's deployed it's
+[48:18] going to just produce one action then you know the the state s1 is going to be simply the the whole
+[48:22] you know tokens in the question, tokens in the action, tokens in the step so far and that's S1
+[48:27] and you're going to now the same policy can now continue on and produce the next step so it's not
+[48:31] going to be prompted in any way it's just like going to be producing the whole solution in one
+[48:35] flow except that now you're just training it in a way that you know you're breaking them down into
+[48:40] steps so really there's no notion of like a separate active. So the question is do you only
+[48:45] train on a step because of the Markov property because you don't care how you got there?
+[48:49] In a way the answer is actually no because in some ways your state S1 consists of all of your
+[48:56] history right. So S1 consists of, so S0 is a problem, A0 is let's say step one and S1 in this
+[49:06] case is basically problem concatenated with step one right. So in some ways you have preserved all
+[49:14] of your history in this case and it's a non-Markovian policy that you're learning
+[49:18] except that here the reason why we do this at the step level is because now we can better do
+[49:23] better understand which part of the solution actually you know caused me to derail if it did.
+[49:29] So there's no notion of like independence it's not like given s so okay in in this particular
+[49:33] setting given s1 sure action a1 is all matters but s1 and s0 a0 are the same it's uh so it's
+[49:40] depending upon the way you look at it it can be called a a non-Markovian policy as well because
+[49:45] because it's conditioned on the whole history.
+[49:46] But in this particular setting,
+[49:47] if you define S1 as concatenated states,
+[49:49] it's a Markovian policy.
+[49:52] So the question is if your Q value is really,
+[49:55] so the Q values are really negative,
+[49:57] but your advantages are positive,
+[49:58] would you put it in the training data center?
+[50:00] or not? Yeah, that's a great question. I think we tried this with like, so we did take traces which
+[50:08] were incorrect and we took, we put the steps which were actually good from them into our dataset.
+[50:15] And that was fine, except that like, let's say if there are traces where everything is just a z,
+[50:19] like there's no way, like there's no prefix of that from which you can succeed at all.
+[50:23] The advantages are also small and the keywords are also small. Turns out that if you filter them out
+[50:27] you might do a little bit better. But again I don't have a very very concrete like result I
+[50:32] can show you here so I'm not gonna like tell you that this is the way to go but like it seems like
+[50:36] to a large extent this sensitivity does not exist in some way because you are you know the prefix
+[50:41] is the culprit then and you're training only a1 conditioned on the on the prefix and not
+[50:45] training them all to produce the prefix at all. Okay great so that's the first option so this is
+[50:50] a lot like filtered imitation learning or advantage weighted regression. The next thing
+[50:54] Okay, before that I can show you some results here. So this actually ended up addressing that
+[50:59] error going up problem, at least to the extent that we were able to train models. So you know,
+[51:04] here again I'm plotting number of correct answers per question and you'll find that the advantage
+[51:08] filtering did help you compared to sort of the the the RFD approach which was going up before.
+[51:15] So it does actually, and we did measure the number of spurious steps according to some
+[51:19] heuristic definition of you know how we can evaluate this, like how we can probe this, and
+[51:23] seemed like just from a qualitative perspective also the number of spurious steps actually kind
+[51:28] of reduced in some way. Okay so the next thing is how can you use this for offline reinforcement
+[51:35] learning and this is where sort of you know DPO based methods come in so there was a question
+[51:39] about this earlier in the class so you can also use them for you can also use the same principle
+[51:44] for doing DPO actually. So the idea in DPO is sort of slightly different from computing this
+[51:50] advantage exactly but uses the same protocol that I described to you earlier where what you're going
+[51:54] to do now is you're going to you know take a solution from your base model that you're that
+[51:58] you're training maybe this is incorrect and so far what we did was we found out steps that were
+[52:03] useful and retained them in some way or the other and discarded everything else but what we can do
+[52:07] now is we can do these rollouts and rather than sort of throwing away you know or throwing away
+[52:14] these rollouts or just using these rollouts to estimate the advantage what I can do is I can
+[52:18] instead take a rollout which ended up succeeding with a shared prefix, take the solution trace from
+[52:25] my model which did not end up succeeding and construct a preference pair out of them. So I
+[52:31] now have a preference pair which looks like some prefix followed by some correction which is good
+[52:37] and some prefix followed by some steps which are actually wrong. And I can throw this into a DPO
+[52:42] training dataset in some way. I can also do the same thing with like sort of a correct rollout.
+[52:48] So if let's say I have a correct rollout from my base model, I can still do these rollouts,
+[52:53] and maybe one of them will not end up succeeding potentially from my rollout policy, and I can
+[52:58] basically put this thing as a preference pair into my into my training mix. So the nice thing
+[53:04] that is happening, or there are two differences that are happening here, right? In some way,
+[53:07] I'm still realizing in this process that prefixes are shared and really the difference between you
+[53:14] know correct and an incorrect rollout comes from that little segment that you see uh you know beyond
+[53:18] the prefix uh in the in these settings that's the first thing and the second thing is you know rather
+[53:23] than the previous approach of filtering by advantages I'm actually retaining the whole
+[53:27] steps that appear in this rollout distribution so I'm not simply using these rollouts like the the
+[53:34] orange colored dashed lines to compute advantages,
+[53:37] but I'm retaining them and I'm training on top of
+[53:39] the tokens that appear in that rollout as well.
+[53:42] So the DPO loss, I guess I don't have that on my slides,
+[53:46] but I guess probably I don't need to necessarily write that down.
+[53:50] But it's basically just a matter of the same old DPO loss on top of
+[53:53] these two segments of solutions that we talked about.
+[53:58] Yeah, great question.
+[54:00] The question is, do you want higher quality text or do you want
+[54:03] sort of more diversity. I think the true... okay so I should mention that like this is something
+[54:11] that we have tried to formalize. So there's like an exact equation that you can you can write down
+[54:15] and you can be like okay I want a policy to do these rollouts which maximizes this expression
+[54:21] sort of thing in one of the papers. I think that kind of balances in some way diversity and high
+[54:28] quality. So imagine for a second that your model is really bad. So let's say your model mostly
+[54:32] produces incorrect traces then you want a rollout policy that can actually somewhat succeed because
+[54:39] otherwise there's no notion of a success that you can learn from ever right you've only seen
+[54:42] failures how can you actually even learn to solve that problem if you only see failures
+[54:47] on the other hand let's say if your model is kind of decent like 50 accurate but it's like you know
+[54:51] not as good overall like it's not the best at solving problems in that case maybe all you want
+[54:55] is just diverse ways of solving the problem such that you can see what ways you're more prone to
+[54:59] failing. So you care about coverage in some ways. So really the answer here is like every single
+[55:04] problem in RL there is some balance between exploration and exploitation you kind of want to
+[55:08] do, which is high quality text or high quality solutions which solve the question correctly and
+[55:13] you know being more diverse in some way. I think the exact expression for this is actually something
+[55:19] you can also write down and I'm not going to cover today but yeah it's straight on between them.
+[55:25] Yeah, so they basically used to train DPO. So, you know, like so far I guess, okay, actually let
+[55:31] me just write that algorithm down for everybody's understanding. So what you do is you're basically,
+[55:37] so that is the RFT algorithm and now what we are going to do is we are going to simply do
+[55:41] the same process. So for iteration in 1 to t, I'm gonna, you know, sample
+[55:48] y1 to n from my current policy, given any question.
+[55:57] I am going to now do these rollouts.
+[55:59] So I'm going to do rollouts and construct the preference dataset dpref.
+[56:08] In this case, it's basically those preferences.
+[56:11] And now what I'm going to do is I'm going to run or minimize DPO loss.
+[56:18] That's kind of the main algorithm that you're going to do.
+[56:26] And the deep ref consists of, you know, prefixes generated from your current base model and
+[56:31] the trace is coming from sort of, you know, one part of it is from the same model that
+[56:35] you are training, pi theta.
+[56:36] The other segment, the other part of the preference pair comes from the rollout policy.
+[56:40] That's the orange line.
+[56:43] So the question is, given a sample trajectory, how do we segment into steps?
+[56:46] So in this work, we just used sentences.
+[56:48] So we just said, well, sentences,
+[56:49] we couldn't break them down into steps
+[56:51] from after every sentence.
+[56:53] In general, I think it depends.
+[56:55] It's a thing that you can bake into a model.
+[56:56] So if you have played with, for example, OpenAI models,
+[57:00] you'll see that they often produce responses
+[57:02] that look like step one in sort of markdown,
+[57:05] like a very big step one,
+[57:07] and then they'll say a bunch of stuff,
+[57:08] and then step two, and they'll say a bunch of stuff.
+[57:10] So you can use that sort of notation.
+[57:12] Oftentimes it's so happening that as these models
+[57:15] of get better at basic instruction following you can just prompt them to produce responses for
+[57:20] complex questions in a particular stylistic fashion and use some heuristics about that style
+[57:25] to partition things into steps so for instance you can just tell a model well i want an answer that
+[57:31] for this particular question that you know that never uses the word step that always uses that
+[57:36] always you know produces a logical block of calculation puts a puts a horizontal line and
+[57:41] and then pushes the next logical block and so on and most likely do it for you
+[57:45] which is something you can also do during the course of training so you can just prompt them
+[57:48] to kind of produce solutions in a particular way and then define steps accordingly there's no
+[57:52] universal definition so the question is is there a convention to produce special tokens for generating
+[57:57] steps i think that i've not seen a very very clear convention that is universally used all the time
+[58:03] one convention that we have been using that i've seen many other papers use but there are still
+[58:07] outliers for this is they would produce like step hash one colon and then say something and that
+[58:13] could be a bunch of lines as well. You know in this work we used lines and in a follow-up thing
+[58:18] we had used this like step notion so it really depends on like up to you really I think yeah.
+[58:25] Okay cool any questions on the DPO part in this case so this is the DPO version of the algorithm.
+[58:31] Great, okay. So you can do this and put this into your data. So if you go back to our plot
+[58:43] from before, if you measure how well does such kind of an offline RL method do, what ends up
+[58:48] happening is, okay, I guess these were supposed to be GIFs, but anyways. So I'm now plotting the
+[58:54] test error as a function of number of questions that existed in my data set. So now so far we
+[59:00] looking at number of correct answers per question for a lot of the plots in the in the middle but
+[59:05] now I'm back to the plot where we are plotting the x-axis as a function of number of questions
+[59:09] uh in the original data set and you find that compared to and now there are two models here
+[59:14] one of them is like a llama 2 model so this is probably tells you how old this work is at this
+[59:19] point uh it's it's a year old but llama 2 is like feels like a long time ago um and then deep seek
+[59:24] v2 models as well as uh yeah deep seek v2 models and what we are finding in general is that compared
+[59:29] to the base SFT method where you were just training on human written solutions, you can get up to an
+[59:35] 8x boost in the amount of data that you need for training. So the dashed line here is this first
+[59:41] step sort of DPO algorithm that I talked about and you see that it can get you the same test error
+[59:47] with like 8x fewer samples than like training with SFT on like human written data. RFT was 2x
+[59:54] for recollection. I removed that line here because it would have been too cluttered,
+[59:57] but in general like this 8x also
+[01:00:00] holds true for LAMA2 roughly overall in this setting. Yeah so the question is what is pass
+[01:00:05] set 5? That's a great question. So you can think of pass set 5, I guess for understanding this
+[01:00:10] slide it doesn't matter first of all, but in general you can think of pass set 5 basically
+[01:00:14] as saying if I gave the model five chances can it succeed even once out of those five chances.
+[01:00:18] So it's sort of a way people evaluate models because it's kind of telling you that okay maybe
+[01:00:23] the model could not succeed in one try but if I give it like five n tries maybe it can succeed and
+[01:00:27] and that's what pass at n means in this setting.
+[01:00:30] It doesn't, I mean, I don't think for this particular
+[01:00:32] result it matters so much.
+[01:00:33] The main thing to look at is this 8x kind of boost
+[01:00:36] in data efficiency that you see up here.
+[01:00:39] Okay, so the high level takeaway here is that
+[01:00:41] if you do offline RL with sort of this per step notion
+[01:00:43] of like credit assignment that we talked about,
+[01:00:46] you can actually do sort of,
+[01:00:48] you can actually get a lot more data efficiency
+[01:00:50] boost compared to imitation learning.
+[01:00:51] So for the same amount of data, for the same base model,
+[01:00:54] or sorry, for the same base model
+[01:00:56] and for eight X fewer questions, you can do similar,
+[01:01:00] or you can get the same performance with RL in this setting.
+[01:01:03] Yeah, so generally I've seen people use 0.6
+[01:01:06] as a temperature for a lot of,
+[01:01:08] so the question is what's the recommended temperature to use?
+[01:01:11] I've generally found it to be 0.6 is what most people use.
+[01:01:13] I don't think that there's like a,
+[01:01:15] there's like something that's like set in stone,
+[01:01:17] you can always change it in some ways.
+[01:01:20] Solid line, so the question is what's a solid line?
+[01:01:23] That's just SFP on like human written solutions
+[01:01:25] this setting. There's no per step advantage in that line. Yeah and the per step advantage one
+[01:01:30] was actually the one I showed you before. I removed it here because this is the kind of
+[01:01:35] maybe the ultimate kind of result in some ways from human data to kind of self-generated data
+[01:01:39] of sorts. But yeah it's like 2x with the per step. Yeah. Okay so the final thing that you know final
+[01:01:48] main method and then I'm going to just talk about what people are currently doing very briefly and
+[01:01:51] I'll end the lecture at that point but the final thing we can also do here is online reinforcement
+[01:01:56] learning there's two ways of doing this uh sort of the most basic recipe for doing this is actually
+[01:02:00] to not use any of this advantage but sort of generalize this kind of basic rft algorithm
+[01:02:05] without advantages to online rl so how do you do that you can basically just you know take uh your
+[01:02:11] your model you know similar to like how we sampled a bunch of traces from my current model or current
+[01:02:16] policy and filtered the right ones rather than filtering you can just train it with like on
+[01:02:20] policy RL. So you can just generate rollouts from your current policy, you know, which might be
+[01:02:26] correct or wrong. You know, one of the, you can reward them using like the reward function by
+[01:02:30] just checking the answer against the answer that the model produces. You can penalize it if it does
+[01:02:35] not produce an answer. You can penalize it if it violates format. There's a bunch of like reward
+[01:02:40] shaping things you can do. And then you just like train your policy to maximize this reward using
+[01:02:46] policy gradients. So RFT we were explicitly filtering and training with SFT but rather
+[01:02:52] than doing this filtering or training with SFT you can simply run on policy reinforcement learning
+[01:02:57] because all in this formulation is just state action, there's an MDP, there's a reward,
+[01:03:02] you can just do R on top of it. So you know you can simply write the policy gradient
+[01:03:06] gradient equation so that basically just looks like grad log pi times the reward that you see up
+[01:03:11] here and you can just run that on your problem. There's also a lot of work which now tries to
+[01:03:18] kind of go beyond the basic reinforced style policy gradient and goes to sort of methods like
+[01:03:22] what's called GRPO. It's nothing but just an extension of like the basic PPO algorithm
+[01:03:28] in this setting. So the PPO algorithm, I guess I'm going to say a few things like PPO algorithm
+[01:03:33] uses a learned value function. The GRPO algorithm replaces that learned value function or learned
+[01:03:38] Q-value function with simply this rollout based estimation of advantages. So the same old basic
+[01:03:43] RL recipe applied on an MDP that looks like the thing that you see up there. So our trajectory that
+[01:03:48] looks like the thing that you see up there with a zero wonder award. Okay and what you can also do
+[01:03:53] and this is something that finally you can do is you can also do per step advantages in online RL.
+[01:03:58] That's kind of the final method that you can apply. So in this setting you can take a solution from
+[01:04:02] your base model you know you or take a solution from your current policy that you're training
+[01:04:08] over the course of training you can do these rollouts if you want to you can use these rollouts
+[01:04:12] to compute advantages and rather than doing these rollouts you can also potentially do something
+[01:04:17] slightly different and which is basically to train a reward model like thing to fit to these
+[01:04:23] advantage predictions or fit to fit to these q value predictions and then compute advantages
+[01:04:27] so this is very similar to some of the rlhf work that you probably saw
+[01:04:31] except that now this is a reward model that is rewarding every step of sorts or that reward
+[01:04:37] model that's producing the q value for every step or the advantage for every step as opposed to
+[01:04:41] producing a reward for the whole sequence that you are seeing. And once you have these advantage
+[01:04:47] predictions that you can fit to a network you can query this particular so for any
+[01:04:54] rollout that your policy produces you can query the advantage predictor that you have trained
+[01:04:59] to reward every single step in this particular policy generation. And once you do that, what you
+[01:05:05] can do now is you can simply, you know, take your network, produce these advantage labels,
+[01:05:09] and optimize for reward that you're getting at the end, plus these advantages that you see up here.
+[01:05:17] So the question is how generalizable is reasoning? When you train on math, does it improve on GSM 8K?
+[01:05:21] So it turns out if you train on math, it does not improve on GSM 8K, and many people have shown it.
+[01:05:25] But if you train on a bunch of mixture of prompts, which are of varied levels of difficulty,
+[01:05:30] you can actually get there. So this is precisely the recipe which has been used in, or not this
+[01:05:35] one, but the basic online RR recipe which I talked to you about earlier, used to train all of these,
+[01:05:41] or many of these thinking models, which have like open, you know, open recipe descriptions.
+[01:05:46] So this online RR recipe is kind of used to train the DeepSeq R1 model, for instance, and that kind
+[01:05:50] of does generalize to a fairly good amount of extent. It doesn't also generalize to a large,
+[01:05:55] to every single problem out there but to a fairly good extent it does. So you can compute these
+[01:06:00] you know advantage predictions you can fit them to a network use them to produce these rewards
+[01:06:04] for every single step and that's sort of the more advanced way of doing online RL
+[01:06:08] in with this particular thing. So we had a work that we call process advantage verifiers here.
+[01:06:13] Process because you know it's rewarding every step, advantage because it's fitting an advantage
+[01:06:18] function and a verifier because in somehow in the domain of reasoning reward models are referred
+[01:06:24] too often as verifiers. So if you see that word come up, it's just synonymous to a reward model
+[01:06:29] of sorts. Or in this particular case, even you can think of it as a Q function or a value function of
+[01:06:33] sorts. But that's kind of the name of the method. And we find that in general, so I'm going to skip
+[01:06:39] some of these details, but in general, if you do dense reward RL, like process reward or advantage
+[01:06:45] based reward RL, you find that you can kind of get to a much better accuracy compared to sort
+[01:06:51] of what's called ORM RL or just 01 reward RL like the sparse 01 reward provided at the end of the
+[01:06:56] trajectory. So this is sort of the basic recipe that a lot of the current work is using. This is
+[01:07:01] sort of the advantage-based verifiers recipe and you can kind of see that you can get a bigger boost
+[01:07:05] in sample efficiency as well as in terms of just absolute performance that you see up here. Also
+[01:07:11] these numbers kind of look small but like with 2b and 9b models that we were basing this off of
+[01:07:17] apparently like this is sort of the best result that you can get on certain data sets that we
+[01:07:21] tried this on. So it's about 5 to 6x sample efficiency boost and about 6 to 7 percent
+[01:07:26] absolute performance improvement in this particular setting with the 10th advantages in some way.
+[01:07:33] Okay, I'm going to skip some of these things. But at a high level, you know, we are also seeing now
+[01:07:39] these like newer thinking models that have come up where basically these models can just think
+[01:07:44] for longer and produce a better answer. This is sort of the DeepSeq R1 family of models, the OpenAI
+[01:07:49] O1 family of models or O series of models from OpenAI. In my opinion, really these are trained
+[01:07:57] using very similar recipes that I just talked to you about for this whole lecture, except that
+[01:08:01] there are some small changes that happen in this process from like, you know, pre-these models
+[01:08:08] era versus these models. So the RL training objective has remained the same. So, you know,
+[01:08:13] There's some minor details like there's this new method called GRPO which I just
+[01:08:17] describing it's basically PPO with some tweaks. There's also some other methods like advantage
+[01:08:22] induced policy alignment. You don't need to know what those methods are. Just think of them roughly
+[01:08:27] as policy gradient methods done with slight tweaks overall. But what has changed is that
+[01:08:32] the action space in a way has changed for these models in my opinion. Now this is a very kind of
+[01:08:37] crude statement to make and to be really rigorous about it. I think the statement sounds wrong
+[01:08:42] because these models do actually produce token by token one at a time. But these models, the base
+[01:08:47] models on which we are doing RL have become better at being able to kind of implement interesting
+[01:08:52] kind of meta procedures. Like you know these models can actually produce a solution, maybe go out
+[01:08:57] there and then try to like verify the solution they have produced, maybe then backtrack to a
+[01:09:00] particular point and do something else from there. And you can think of this as just yet another
+[01:09:04] version of like defining the step. Like these models can produce more interesting steps than just
+[01:09:09] going out there and calculating yet another quantity like the models
+[01:09:12] previously could have done. So it's just a better notion of a step or a better
+[01:09:16] action that these models can sample when you run all of these algorithms on top
+[01:09:21] of them. And once you do that and you give these models a longer budget to act,
+[01:09:26] so if you tell these models that okay there's no limit on how many tokens you
+[01:09:30] can you can think you can sample during the course of RL, you can maybe sample
+[01:09:35] solutions which are really really long but just get me the right answer. If I
+[01:09:38] give these models that playground to kind of sample more and more tokens, turns out that RL
+[01:09:42] training algorithms with you know with these two bullet points actually give you much better
+[01:09:47] performance and that's kind of what we see with these current thinking models right now. So that
+[01:09:52] if these models are you know if you if you do a counterfactual experiment where you take models
+[01:09:57] which are not capable at doing you know implementing like
+[01:10:00] basic sort of answer checking or verification
+[01:10:02] or generating a better answer,
+[01:10:04] turns out that you cannot do good RL with them right now.
+[01:10:08] So really nothing has changed in terms of like
+[01:10:11] the high level techniques that I talked about,
+[01:10:13] except that the base models have become more interesting
+[01:10:17] in a way that they can sample interesting kinds of steps
+[01:10:20] to train on.
+[01:10:21] And that has led to some of the most amazing results
+[01:10:23] that we are seeing right now.

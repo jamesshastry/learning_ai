@@ -1,0 +1,292 @@
+concepts:
+  - name: Tool Use
+    aliases: [LLM tool use, tool learning]
+    definition: >-
+      An LM-used tool is a function interface to a program that runs externally
+      to the LM; the model only generates the function call and its arguments.
+      Tools cover what LLMs cannot compute, never saw in training, or cannot
+      reach (APIs, the physical world, live state). Retrieval is itself a kind
+      of tool use.
+    tags: [tools, agents]
+    timestamps: ["20:53", "23:56", "27:09"]
+    relations:
+      - target: Function Calling
+        type: enables
+        note: Function calling is the model-facing interface for tool use
+      - target: RAG
+        type: related_to
+        note: Retrieval is one type of tool use
+      - target: Tool Hallucination
+        type: related_to
+        note: Generated calls can name tools or arguments that don't exist
+
+  - name: Function Calling
+    aliases: [function call, JSON-schema tool calling]
+    definition: >-
+      The second-generation interface where each tool is given to the model as a
+      JSON schema (name, description, parameters, required) and the model emits
+      a tool name plus arguments. A harness validates and dispatches the call
+      and returns the result. Schemas live in the codebase, so a new tool means
+      rewriting its schema.
+    tags: [tools, interfaces]
+    timestamps: ["01:04:20", "01:07:52", "01:08:11"]
+    relations:
+      - target: REST API
+        type: contrasts_with
+        note: REST is human-facing; function calling is model-facing
+      - target: Model Context Protocol
+        type: prerequisite_for
+        note: MCP standardizes schemas across hosts and servers
+      - target: Tool Use
+        type: component_of
+        note: Standard interface for tool use
+
+  - name: Model Context Protocol
+    aliases: [MCP]
+    definition: >-
+      An ecosystem-facing protocol between any AI application (host) and any
+      tool or data source (server). Servers expose tools, resources and prompts,
+      and clients created per server do the handshake. Tools are discovered at
+      runtime via tools/list and run via tools/call, so a server is written once
+      and reused across hosts, with separate inbound and outbound auth.
+    tags: [tools, protocol, interfaces]
+    timestamps: ["01:06:07", "01:09:18", "01:11:47", "01:12:10"]
+    relations:
+      - target: Function Calling
+        type: uses
+        note: Each MCP tool carries a JSON inputSchema
+      - target: REST API
+        type: uses
+        note: FastMCP.from_openapi wraps REST routes as MCP tools
+      - target: Tool Use
+        type: enables
+        note: Runtime discovery replaces training per API
+
+  - name: REST API
+    aliases: [HTTP API]
+    definition: >-
+      The first-generation, human-facing way to expose tools over HTTP using
+      GET, POST, PUT and DELETE with endpoints and docs. There is no
+      machine-readable contract, so the model must know the URL, parameter names
+      and response shape and hand-write requests.
+    tags: [tools, interfaces]
+    timestamps: ["01:04:48", "01:07:02", "01:07:38"]
+    relations:
+      - target: Function Calling
+        type: contrasts_with
+        note: Docs for humans versus JSON schema for models
+
+  - name: Toolformer
+    aliases: []
+    definition: >-
+      A method (Schick et al., 2023) that teaches an LM to decide which API to
+      call, when, with what arguments, and how to use the result. It samples
+      candidate calls at likely positions, executes them, and keeps only calls
+      that lower the weighted cross-entropy loss on the following tokens, then
+      finetunes GPT-J (6B) on the augmented text. It used five tools: QA,
+      calculator, search, translation and calendar.
+    tags: [tools, self-supervised, fine-tuning]
+    timestamps: ["31:49", "36:09", "39:49", "43:12"]
+    relations:
+      - target: Tool Use
+        type: example_of
+        note: First system to learn tool use self-supervised
+      - target: ToolkenGPT
+        type: related_to
+        note: Both trigger tools inside token generation
+      - target: Gorilla
+        type: contrasts_with
+        note: Loss-filtered self-supervision versus GPT-4 synthetic instructions
+
+  - name: ToolkenGPT
+    aliases: [Toolken GPT, toolken]
+    definition: >-
+      Represents each tool as a token (a toolken) with a learned embedding.
+      When the LM predicts a toolken, generation pauses, in-context learning
+      fills the arguments, the tool executes, and the return value re-enters
+      reasoning. Only toolken embeddings are trained, with loss at toolken
+      positions. Multi-hop tool chains remained weak (about 0.03-0.09 versus
+      0.5-0.7 for one hop).
+    tags: [tools, embeddings]
+    timestamps: ["45:47", "46:19", "48:23"]
+    relations:
+      - target: Toolformer
+        type: related_to
+        note: Tools as words rather than inserted text
+      - target: Tool Use
+        type: example_of
+        note: Token-level tool use
+
+  - name: ToolLLM
+    aliases: [ToolBench, ToolLLaMA]
+    definition: >-
+      Enables LLMs to use 16k+ real APIs (crawled from RapidAPI). ChatGPT
+      simulates user instructions and solves them with the tools, producing
+      solution trees; LLaMA is SFT'd on those traces to give ToolLLaMA, paired
+      with a neural API retriever. ToolBench is the resulting dataset and
+      benchmark.
+    tags: [tools, synthetic-data, distillation]
+    timestamps: ["50:53", "52:38", "01:16:55"]
+    relations:
+      - target: Distillation
+        type: uses
+        note: SFT of LLaMA on ChatGPT solution traces
+      - target: Synthetic Data
+        type: uses
+        note: User queries and solutions are machine-generated
+      - target: Gorilla
+        type: related_to
+        note: Both scale tool learning with synthetic data
+
+  - name: Gorilla
+    aliases: [Gorilla LLM]
+    definition: >-
+      A Berkeley system (Patil et al., 2023) connecting LLaMA 7B to about 1.6k
+      model-hub APIs (Hugging Face, PyTorch Hub, TensorFlow Hub) in JSON form,
+      using GPT-4 to generate synthetic instructions. It uses retrieval-aware
+      training and measures hallucination by AST sub-tree matching, reaching
+      higher accuracy and lower hallucination than baselines.
+    tags: [tools, hallucination, fine-tuning]
+    timestamps: ["57:36", "58:51", "01:00:19"]
+    relations:
+      - target: Retrieval-Aware Training
+        type: uses
+        note: Trains with correct and incorrect retrieval
+      - target: AST Sub-Tree Matching
+        type: uses
+        note: Evaluation metric for API hallucination
+      - target: Tool Hallucination
+        type: related_to
+        note: Motivated by wrong or invented API calls
+
+  - name: Retrieval-Aware Training
+    aliases: [RAT]
+    definition: >-
+      Fine-tuning in which correct and incorrect retrieved documentation both
+      appear in the prompt, so the model learns to recognize bad retrieval and
+      to use or ignore it. Training only on correct docs would teach it to copy
+      whatever it is given. It makes the model robust to low-quality retrieval.
+    tags: [fine-tuning, retrieval, tools]
+    timestamps: ["58:35", "58:51"]
+    relations:
+      - target: Gorilla
+        type: component_of
+        note: Gorilla's training recipe
+      - target: RAG
+        type: related_to
+        note: Robustness to noisy retrieved context
+
+  - name: AST Sub-Tree Matching
+    aliases: [AST matching, AST-based evaluation]
+    definition: >-
+      Evaluates a generated API call by parsing it into an abstract syntax tree
+      and checking whether it is a sub-tree of the tree for a real API in the
+      database. A match means a valid call, no match means a hallucinated API,
+      and a match to the wrong node is an error rather than a hallucination. It
+      avoids brittle string matching (version 1.1 versus 10.1).
+    tags: [evaluation, hallucination, tools]
+    timestamps: ["01:00:00", "01:00:19", "01:15:54"]
+    relations:
+      - target: Gorilla
+        type: component_of
+        note: Introduced to measure hallucination
+      - target: Berkeley Function Calling Leaderboard
+        type: component_of
+        note: BFCL uses AST-based offline evaluation
+      - target: Hallucination
+        type: related_to
+        note: Separates hallucinated APIs from wrong-argument errors
+
+  - name: Berkeley Function Calling Leaderboard
+    aliases: [BFCL]
+    definition: >-
+      A live leaderboard for function-calling ability. It combines AST-based
+      offline evaluation, execution of functions, and state-based evaluation
+      for multi-step and multi-turn calls, over real-world datasets in Python,
+      C++, Java, SQL and more. It covers multiple and parallel functions and
+      relevance detection, where the model should decline if no function fits.
+    tags: [evaluation, benchmark, tools]
+    timestamps: ["01:15:35", "01:15:54", "01:16:18"]
+    relations:
+      - target: AST Sub-Tree Matching
+        type: uses
+        note: Offline correctness check
+      - target: Function Calling
+        type: related_to
+        note: Benchmarks function-calling quality
+      - target: tau-bench
+        type: contrasts_with
+        note: Single-call and multi-step versus conversational tool-agent-user
+
+  - name: tau-bench
+    aliases: [τ-bench, tool-agent-user benchmark]
+    definition: >-
+      A benchmark (Yao et al., 2024) where an agent interacts with a simulated
+      customer (cancel or change a flight, retail orders) and must choose the
+      right tool calls to carry out the action. It introduced the pass^k
+      reliability metric. It has evolved into tau-squared-bench, tau-knowledge
+      and tau-voice.
+    tags: [evaluation, benchmark, tools, agents]
+    timestamps: ["01:17:13", "01:17:36", "01:18:51"]
+    relations:
+      - target: "Pass^k Reliability"
+        type: uses
+        note: Reports reliability across repeated trials
+      - target: Berkeley Function Calling Leaderboard
+        type: contrasts_with
+        note: Adds a user in the loop and policy constraints
+
+  - name: "Pass^k Reliability"
+    aliases: [pass hat k, pass-hat-k]
+    definition: >-
+      A reliability metric: the probability that all k sampled trials succeed,
+      given c of n succeed. It is much stricter than pass@k (at least one of k
+      succeeds) and reflects users who will not retry until it works. The two
+      metrics can trend very differently.
+    tags: [evaluation, reliability, metrics]
+    timestamps: ["01:17:44", "01:18:14", "01:18:39"]
+    relations:
+      - target: Pass@k
+        type: contrasts_with
+        note: Any success versus all successes
+      - target: tau-bench
+        type: component_of
+        note: Headline reliability metric
+
+  - name: Lost in the Middle
+    aliases: [lost-in-the-middle]
+    definition: >-
+      The finding (Liu et al., 2023) that accuracy is U-shaped in the position
+      of the relevant document: high at the start or end of the context and
+      worse in the middle. GPT-3.5-Turbo with a mid-context gold document drops
+      back to near closed-book level (about 56%, versus about 88.5% with the
+      oracle alone). It shows models cannot reliably use long context.
+    tags: [rag, long-context, evaluation]
+    timestamps: ["04:54", "05:02", "05:54"]
+    relations:
+      - target: Position Bias
+        type: example_of
+        note: Position effects in retrieved-document use
+      - target: Needle in a Haystack Test
+        type: related_to
+        note: Same failure shown with a planted fact at varying depth
+      - target: RAG
+        type: related_to
+        note: Reader-side failure of RAG
+
+  - name: Tool Hallucination
+    aliases: [API hallucination, hallucinated tool call]
+    definition: >-
+      A generated call that names a tool or API that does not exist, uses
+      invented parameters (e.g. ASR and source=local in a Torch Hub call), or
+      picks a similar but wrong library. Because a call is a generated string,
+      external type checks fail, and it is a main failure mode of tool use.
+    tags: [tools, hallucination, failure-modes]
+    timestamps: ["29:17", "56:11", "57:20"]
+    relations:
+      - target: Hallucination
+        type: example_of
+        note: Hallucination in the action space
+      - target: AST Sub-Tree Matching
+        type: related_to
+        note: Used to detect it

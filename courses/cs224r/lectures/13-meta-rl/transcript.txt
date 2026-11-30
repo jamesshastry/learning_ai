@@ -1,0 +1,765 @@
+[00:00] Okay, let's get started. Cool. So as a recap of last week, we talked about multitask reinforcement
+[00:13] learning and how we might want to have reinforcement learning agents not learn just one task, but
+[00:18] multiple different things that might correspond to multiple different word functions. And we saw
+[00:24] that we can formulate an aggregated MDP that encapsulates all the different tasks where you
+[00:31] now are augmenting your state with some sort of task descriptor like a prompt or a goal or just
+[00:40] an index corresponding to what they should do. And the way that this worked is we'd sample some tasks,
+[00:46] kind of run the policy in the MDP for that task, sample another task and so forth and we would then
+[00:55] get a policy that could be able to successfully achieve high reward in a number of different MDPs
+[01:04] or in another way to view it a single aggregated MDP with this augmented state. This is gonna be a
+[01:15] a little bit different from meta-RL, so we'll see some differences here later in this lecture.
+[01:21] We also somewhat briefly talked about goal-conditioned reinforcement learning,
+[01:25] and it could just be simply viewed as a special case of multitask reinforcement learning,
+[01:30] where each task is trying to reach a goal state, and the task descriptor corresponds to that goal
+[01:37] state. If your states are images, for example, then now you'll be passing as input to the policy
+[01:43] both the current image and the goal image and you'll be trying to reach that goal image or if
+[01:48] your state for example is a vector you'll be passing in two vectors and each the task is
+[01:54] trying to reach some goal state and you can construct different reward functions if you
+[01:58] have discrete states or continuous states as some sort of did you kind of reach that goal or reach
+[02:04] close to that goal and one of the things that's kind of nice about this goal conditioned formulation
+[02:11] of reinforcement learning is that you can actually do it in a self-supervised way. You don't need task
+[02:16] descriptors, you don't need a different set of tasks that you've manually defined. You can just
+[02:21] use a bunch of different states as kind of the tasks themselves and a lot of different tasks can
+[02:27] be formulated as goal-reaching tasks. One thing to note here is it can be pretty hard to train,
+[02:34] but you'll be experimenting with a simple goal-conditioned reinforcement learning setting
+[02:39] in your homework.
+[02:42] OK, so for today, we're going to be talking
+[02:44] about meta reinforcement learning.
+[02:45] And specifically, we'll be talking about what
+[02:47] that problem statement looks like and a class of meta RL
+[02:52] methods that I like to refer to as black box meta RL methods.
+[02:56] We'll start to get into what these methods look like
+[02:59] and also some of the challenges that they face.
+[03:03] So what's the problem?
+[03:04] Like, why do we care about meta RL?
+[03:07] Why not just do vanilla RL?
+[03:09] So say that you're trying to figure out
+[03:12] how to operate a coffee, an espresso machine
+[03:15] that you've never used before.
+[03:19] If you wanted to do that,
+[03:22] well, first, if you wanted kind of a robot
+[03:25] or a reinforcement learning agent to do that,
+[03:27] it would probably take a lot of data,
+[03:30] a lot of attempts to try to figure out how to make coffee.
+[03:34] Because it's a pretty complicated task,
+[03:35] lots of different steps involved.
+[03:37] have to do those steps in sequence and also the reward signal that you get for this sort of task
+[03:43] probably isn't going to be super detailed. But as a human if you were to attempt this task
+[03:49] probably if you had a little bit of instruction or some previous experience making espresso
+[03:55] then you could probably learn it in minutes or maybe even less than a minute.
+[04:01] So if you think about reinforcement learning this gap between how quickly a human could learn
+[04:06] something and how slowly it would take a reinforcement learning system to learn
+[04:11] it, this is rather unsatisfying. And if we think about like what is the
+[04:16] difference between a person and a reinforcement learning system, one of the
+[04:22] big differences is that people aren't starting from scratch. People already
+[04:25] know how to move objects around with their hands, they might already know how
+[04:30] to make coffee in other ways or with other machines, and they can leverage
+[04:34] that experience and also some notion of it kind of semantic knowledge of like
+[04:39] what to do if someone tells you to pick up a cup and put it somewhere or to turn
+[04:43] a knob and it could leverage that previous experience in order to solve
+[04:47] this problem really really quickly and compared to training a reinforcement
+[04:52] learning system from scratch. And so experience with similar tasks other
+[04:58] espresso making machines either espresso making on other machines or just
+[05:03] general like motor control, following instructions, that sort of thing can be very useful when trying
+[05:07] to solve a new task. And I mentioned this as a kind of example with espresso making, but
+[05:14] this sort of framework of not starting from scratch is really general. So it applies to
+[05:20] robotics problems where you want to face, where you're facing a new environment or facing a new
+[05:24] task, but it's also really faced by many reinforcement learning systems. As another example,
+[05:30] Say you want to solve a challenging math problem that you haven't solved before.
+[05:34] If you have experience solving previous math problems,
+[05:38] then you can use that to more quickly solve a new problem
+[05:41] because you've learned some sort of strategies that you might be able to apply to the new scenario.
+[05:47] Okay, we're framing this question of can reinforcement learning algorithms
+[05:50] leverage experience from previous tasks in order to learn a new task with less data and less experience?
+[05:57] In many ways this problem is thought of as a transfer learning problem where we want
+[06:03] to transfer knowledge information experience from previous tasks to new tasks.
+[06:13] And there's a few different formulations and a few different kind of problem settings that
+[06:16] the research community has thought about.
+[06:19] One is kind of a fairly simple setup where you learn one task and then want to learn
+[06:26] a new task and you can just for example train on one task and then fine-tune on
+[06:30] the new task and notions of fine-tuning that we use in supervised learning are
+[06:34] also applicable to reinforcement learning settings where you could fine-tune a
+[06:39] Q function to a new task or fine-tune a policy to a new task although the for
+[06:46] this to work well the tasks need to be quite similar to each other we also
+[06:51] talked about multitask learning and you could also use multitask learning for
+[06:54] transfer to new tasks. And in particular, if your prompt shares some
+[07:00] structure, if it kind of exhibits, if it's just like a task one, task two, task
+[07:06] three, transfer is going to be harder. But if it's something that has a lot of
+[07:10] structure, like pick up a water bottle, pick up a phone, pick up a pen, and so
+[07:15] forth, then you might actually be able to have things transfer what's called
+[07:21] zero shot without any new experience at all simply by passing that prompt to the
+[07:25] system and having it kind of act according to that prompt. And then
+[07:32] meta-learning is often concerned with instead of zero shot transfer something
+[07:37] that's called few shot transfer where you with a little bit of experience a few
+[07:41] examples or a few trials of the task can you adapt to that task. And essentially
+[07:49] difference between multitask learning and meta learning is that it accounts for the fact that
+[07:53] we're going to be trying to adapt with a small amount of data and it does that during the kind
+[07:58] of original training process and another way of thinking about this is that instead of having the
+[08:04] task descriptor be like a prompt or an index the task descriptor might actually be a data set itself
+[08:10] like a set of trials that you're going to be adapting to in the context of some policy
+[08:16] Another word for this is sometimes in-context learning or few-shot learning.
+[08:20] Now for this to work, for the first scenario to work you must have very similar source and target
+[08:25] tasks, whereas in some ways that things get a little bit easier and a little bit harder for
+[08:31] number two and number three. They get easier in the sense that you no longer have to have an
+[08:36] extremely similar task, you need to have a distribution of tasks and be similar to that
+[08:43] distribution such that conceivably the new tasks that you're trying to solve
+[08:46] should be within the distribution of things that you've the tasks that you've
+[08:49] seen during training. It gets a little bit harder because you do actually need
+[08:54] multiple like a number of training tasks not just a single training task in order
+[08:59] to get effective transfer. Okay before we jump into meta-RL let's look just look
+[09:05] at a couple few shot learning examples outside of RL and then go back to the
+[09:09] setting. So actually I picked this example just so that it's not like trivial
+[09:13] there's other test data points that are much much easier. Cool, so that's kind of
+[09:18] the essence of a few shot image classification problem where you have
+[09:21] some a small number of data points and your goal is to classify a new data
+[09:24] point and typically if you were to train from scratch on just six images
+[09:30] you'd have no hope of being able to learn a classifier especially on high
+[09:34] dimensional images but the way that meta-learning works is you can
+[09:37] construct other tasks for the machine learning system to solve that have a
+[09:42] similar structure like other image classification tasks, train it to be able
+[09:46] to take as input a training data set and a query image or a test input and then
+[09:53] predict a label and basically constructing each of these few shot
+[09:58] learning problems as a data.
+[10:00] to point themselves. Now another example of few-shot learning outside of reinforcement
+[10:07] learning is in-context learning in large language models. And what this looks like is here's just one
+[10:13] example. There's lots of examples of different tasks you could do. In this case the goal is
+[10:17] given a sentence that's kind of poor English input like I eat the purple berries output
+[10:24] good English input like I ate the purple berries. It gives it in this case I think four or three
+[10:31] different examples of input outputs. This is the training data set and the goal is for a new input
+[10:37] be able to predict a good output for that for that example. So here's another example kind of
+[10:44] a few-shot learning problem and again language models get things that kind of look like this
+[10:49] during training. One thing that's a little bit special about language models is that
+[10:53] this sort of in-context learning you don't explicitly set up your training data set
+[10:57] exactly to match all of this and it turns out that a lot of the statistics of data on the internet
+[11:02] leads to this kind of this ability to react to these few shot examples effectively this is
+[11:09] actually just a base model I think this is from GPT-3 and so even without any additional supervised
+[11:14] training you get something like this it doesn't it's not perfect doesn't work all the time but
+[11:19] But there's another example of few-shot learning.
+[11:24] And then in each of these examples,
+[11:26] the goal is trying to train this sort of model that takes as input
+[11:29] a training data set and a new example x
+[11:33] and makes a prediction for that example based on both x
+[11:38] and on the training data.
+[11:40] So the question is, in context learning in LLMs,
+[11:43] typically you achieve this sort of model,
+[11:46] and this sort of few-shot learning through prompting
+[11:48] by putting the data set in as context or as part of the prompt into the model?
+[11:54] Is that also how it works in meta-RL?
+[11:56] Generally, yes, we're going to be looking at that case in meta-RL.
+[11:59] There are actually other methods where you can accomplish this with,
+[12:02] well, actually with gradient updates as well,
+[12:05] or with something that looks like nearest neighbors.
+[12:08] The most successful method in meta-RL looks like prompting,
+[12:12] and so that's what we'll be talking about today.
+[12:14] Now let's look at a meta-RL example. So say that we want to navigate mazes and so our goal is we
+[12:28] want to solve a new maze and we're an agent that's in this maze. We don't get to like see,
+[12:35] we actually don't even see this top-down view, maybe we just have a first-person perspective.
+[12:38] And our goal is because this is a reinforcement learning problem, it's not just about outputting
+[12:44] label. It's actually also about collecting experience in the environment. And so kind of the
+[12:50] goal is we'd like to be able to very quickly solve a reinforcement learning problem and we'll frame
+[12:54] this as collecting a very small training data set of one episode or a few episodes. In this case
+[13:00] it's kind of exploring the maze trying to find where the goal is and eventually it kind of starts
+[13:06] in the middle right here, explores over here and eventually goes to the goal right here. And
+[13:11] And after we explore, we'd like to be able to have a policy that is able to solve the maze.
+[13:17] In this case, just with a single episode of experience.
+[13:23] And again, if you were to do this sort of thing from scratch that tries to use just a single episode of experience to get a policy that can solve the task, this would be very, very hard.
+[13:33] Instead, the way that Meta-RL frames this is by trying to construct examples and try
+[13:40] to construct kind of a set of training environments that facilitates this kind of fast adaptation.
+[13:47] Now, in comparison to the supervised learning scenarios, like I mentioned,
+[13:51] we're now going to be faced with this exploration problem. We're not just given a training data set
+[13:56] and then make a prediction based on that training data set. We're actually constructing the training
+[14:01] data set ourselves through exploration and we need to figure out how best to trade off between
+[14:08] exploring in the environment versus being able to then solve the task and how much time we should
+[14:14] spend exploring versus trying to exploit what we know about the environment. So this is our goal,
+[14:22] this is what we'd like to be able to do at test time, we'd like to be able to quickly
+[14:25] learn a new maze. Then to set our agent up for success at meta training time before we try to
+[14:35] adapt to a new maze we'll try to learn how to efficiently explore and solve many other MDPs
+[14:41] that are related. In this case they can be other mazes like this and so forth. And these are each
+[14:47] the tasks that we'll be training on in order to adapt to a new maze.
+[14:55] Cool, the other thing I guess one key assumption here is that you need to have like these new MDPs
+[15:01] can't be completely different from the MDPs that you saw before and the way that we can think about
+[15:06] that is they we should have some sort of distribution over tasks and these new MDPs
+[15:11] that we're trying to adapt to should be within the distribution of tasks that we saw during training.
+[15:17] Maze navigation is like one example of a meta-RL task.
+[15:26] There's lots of other scenarios as well.
+[15:30] So one useful scenario that we've seen in robotics is being able to adapt very quickly
+[15:39] to different trains, different slopes for legged robot systems.
+[15:43] This is actually a really small legged robot, but it's also applicable to larger legged robots as well.
+[15:51] And sometimes you might actually be training on different environments in simulation
+[15:54] and then adapting in the real world as just another environment.
+[16:00] You could also have object manipulation as different tasks as well in manipulation scenarios.
+[16:05] Then there's also a number of language modeling scenarios where this is quite applicable.
+[16:09] One example where meta-RL has been relevant is adapting to different users with different
+[16:13] preferences, where you give examples of the kinds of things, the kinds of responses that they want
+[16:19] in context. And we'll also later see an example in reasoning as well. Yeah, so the question is like,
+[16:25] what is the key difference between this sort of meta-RL approach and transfer learning where
+[16:31] you're training and then fine-tuning? And there's a couple of ways to view it. One is that you're
+[16:38] during this kind of training process you're actually explicitly optimizing for transferability.
+[16:42] You're optimizing for the ability to adapt with a small data set and as a result of that you can get
+[16:49] much faster transfer. You can use a much smaller data set and there are examples of like if you
+[16:55] use fine-tuning versus if you use like few shot in context learning or few shot adaptation you
+[17:00] can get much more efficient transfer. And yeah so you get much greater efficiency and the way that
+[17:07] you get that is by providing the algorithm with a number of different training tasks rather than
+[17:17] like just one training task that you're feeding off of. Okay, so slightly more formally, we've
+[17:23] talked about multi-task learning where you try to solve multiple tasks at once. You might try to
+[17:28] transfer to a new task from that, but you're not optimizing for transferability. With transfer
+[17:34] learning you're trying to solve some target task after solving some source task typically by fine
+[17:41] tuning whereas in the meta-learning problem we have experience from some training tasks and we
+[17:49] want to very quickly solve a new task and in the reinforcement learning scenario these tasks are
+[17:57] going to be MDPs each with their own state space actions based dynamics reward and there is this
+[18:04] this kind of nice, we see kind of meta-learning and supervised learning and there's also this kind of a nice analogy between the two or the main difference with meta-RL is this exploration challenge.
+[18:18] Okay, and then diving into some notation here, we can view the meta-RL problem as basically being able to, with a small amount of experience,
+[18:29] be able to learn a policy that can solve the task and also to be able to collect this experience
+[18:38] itself. And so this training data, there's a couple, there's two different variants of the
+[18:42] meta-aural problem. In the first case, this can correspond to multiple rollouts from some
+[18:47] exploration policy. And instead, you could also consider this to be just actually a few time
+[18:55] steps from your exploration policy. There's a bit of a continuum between these two scenarios. You
+[19:00] might want to be able to adapt both online with a few time steps and with more and more episodes
+[19:06] with basically kind of a growing data set. But writing it kind of explicitly as two different
+[19:13] things here to kind of make it clear that there are some problem settings where you want to adapt
+[19:19] really quickly online within an episode and other scenarios where you're caring a lot more about
+[19:23] kind of multiple trials of experience. The last thing that I'll mention is I've
+[19:30] been writing it as a kind of an exploration policy and a task policy.
+[19:33] There are some scenarios where you might train these and these might be separate
+[19:37] networks. There's other scenarios where these could share parameters and
+[19:40] basically be the same network. So they don't necessarily need to be separated
+[19:46] like they are on this slide. And then the last thing is insofar as we're
+[19:51] learning this policy that's conditioning on a training data set,
+[19:55] you can view this as a task identifier.
+[19:58] From that,
+[20:00] standpoint we're then kind of more in a setting that looks like multitask
+[20:03] learning. So the question is when I say that it has the test task should be in
+[20:08] distribution compared to the training task does it mean it has to be the same
+[20:10] as one of the training tasks or can it be a bit different? It can be a bit
+[20:14] different. So the and we'll see examples where it is different as well. So let's
+[20:22] talk about how to address these problems. So the good news is that
+[20:26] that there's a kind of a very conceptually simple way
+[20:31] to address this kind of general problem statement.
+[20:36] The bad news is that it can be challenging to optimize
+[20:38] in practice, and we'll talk about some of those challenges
+[20:40] in a bit.
+[20:41] But conceptually, we can essentially
+[20:45] train a sequence model.
+[20:50] It could be a transformer, any sort of neural network
+[20:52] with memory, a recurrent neural network,
+[20:54] and use this where basically everything that's being passed into this policy corresponds to
+[21:02] the experience that the agent has collected. So you're sort of you're basically conditioning
+[21:07] your policy on this training data set and then having a policy output actions based off of
+[21:13] the data that it's seen so far in that MDP and then training this sort of the sequence model
+[21:22] policy across all of the set of training MDPs that we have. So here this is the current state.
+[21:32] This sort of context or training data set is going to get larger over time as we collect
+[21:37] more experience in a given MDP. Now a question for you. There are a couple differences between
+[21:50] between this and simply using a recurrent policy in a standard RL setup, or using a sequence
+[21:58] model in a standard RL setup, like using a transformer.
+[22:01] Does anyone have thoughts on what are some of the differences between what I'm starting
+[22:08] to talk about here and simply using a sequence model as your policy in a standard RL setup?
+[22:17] Memory.
+[22:18] Yeah, so typically in RL we often don't use memory, and here we're using memory.
+[22:24] So that's one thing, but compared to if we had used memory in a standard RL setup, what else is different here?
+[22:33] Yeah, so one thing that we're doing here is we're actually passing the reward as input into the memory,
+[22:38] and that's a little bit different in the sense that you're actually using reward information from the current MVP
+[22:45] in order to try to get better at the task.
+[22:48] This also means that actually at test time,
+[22:50] or when we're trying to adapt to a new task,
+[22:52] we're also going to be using the reward.
+[22:55] And in RL settings, oftentimes, we don't necessarily
+[22:57] assume that we have the reward when we're just
+[22:59] deploying our policy.
+[23:03] So that was one main difference.
+[23:05] Any other differences?
+[23:09] Yeah.
+[23:09] So the question is, why are we also not
+[23:11] passing as input the actions?
+[23:12] You can pass as input the actions.
+[23:14] It depends on, like if your policy is mostly deterministic,
+[23:20] then information about past actions
+[23:22] could be stored in the memory as well,
+[23:24] because you were predicting you generated those actions.
+[23:26] And so in those cases, you don't need the actions.
+[23:29] If you have a more stochastic policy,
+[23:31] then that sampling process won't be necessarily
+[23:34] in the memory and in those cases,
+[23:35] it's good to pass and put the actions as well.
+[23:38] Right, so the note was that the states and actions
+[23:42] might not be the same for different tasks.
+[23:44] And so one of the things that's different here
+[23:45] is we're actually training this model across MDPs.
+[23:49] And so you might have a different state and action space.
+[23:51] You might have different dynamics.
+[23:53] And so because one of the big differences
+[23:55] compared to standard RL is that we're actually, yeah,
+[23:57] we're training this across MDPs.
+[23:59] And there's going to be differences in states, actions,
+[24:01] dynamics, and rewards across those MDPs.
+[24:05] Cool.
+[24:06] There's actually also one other difference.
+[24:08] But the first thing that we talked about
+[24:09] is we see that the reward is passed as input.
+[24:11] You might also be passing as input actions.
+[24:14] And this is trained across multiple MDPs.
+[24:17] That's quite different from the typical reinforcement
+[24:20] learning setup.
+[24:22] Now, the second thing that's also different
+[24:24] is that your memory is also going
+[24:28] to span across multiple episodes, potentially.
+[24:31] If you're trying to actually learn not just within an episode
+[24:35] but learn across episodes, then rather than having
+[24:38] your current policy simply have memory
+[24:40] within an episode, you will be maintaining any sort of hidden state or any sort of memory,
+[24:46] not just within your episode, but across multiple episodes.
+[24:51] So in terms of what this algorithm, maybe I'll leave this up here in case it's useful.
+[24:55] In terms of the algorithm, what this looks like is we will sample a task or an MDP.
+[25:06] So maybe let's call this MDP TI.
+[25:14] And then we're going to run our policy in that MDP for multiple episodes.
+[25:21] So let's say run PI in our task or MDP for N episodes.
+[25:34] So this is rolling out this right here, and it's going to have memory across those end
+[25:38] episodes.
+[25:41] And then optionally, if we're using an off-policy algorithm with a replay buffer, then we would
+[25:47] store the episodes in a replay buffer.
+[25:59] And then lastly, we're going to update our policy to optimize the rewards.
+[26:08] And so we will be updating pi, and specifically we are going to be maximizing the sum of rewards,
+[26:18] like the typical RL objective, but it's going to be across all of the tasks in our task
+[26:24] distribution.
+[26:25] So we'll have sum over tasks i in some mini batch and then also the expected sum of rewards.
+[26:39] So this would be an expectation under our policy of the sum of rewards over different
+[26:48] time steps.
+[26:55] Now this is a pretty simple algorithm.
+[27:01] It looks a lot like reinforcement learning, where simply the main thing that's different
+[27:05] is that we're going to be doing this optimization across multiple MDPs and our policy will have
+[27:11] memory across a set of episodes.
+[27:15] Usually this is going to be pretty small because if it was large, if it was like a thousand
+[27:21] episodes, it's going to be hard to store that in the context of a model, just because your memory
+[27:28] will start to increase substantially. So what that looks like is you have this neural network,
+[27:37] it has multiple episodes, and then you'll be kind of rolling it out for multiple episodes,
+[27:45] taking actions, and then you'll start collecting for a new MDP. So you'll cut your memory when you
+[27:50] start to collect for the new MDP that you've sampled. So you sample a task, roll out the
+[27:55] policy for end episodes, in this case n equals two in this diagram, under the dynamics and reward
+[28:02] function for that MDP, then store in your replay buffer. Oftentimes you'll have a different replay
+[28:07] buffer for each task, and then update your policy to maximize the discounted return for all tasks
+[28:14] that you've collected for, and then repeat this process in order to continuously get a policy
+[28:19] that's better at doing this sort of in-context adaptation. Yeah so the question is a good question
+[28:25] so does the question is does it know that it's starting a new episode like at this position
+[28:30] right here? You could use a position encoding in practice you're also going to have a big like a
+[28:36] probably have a discontinuity in your state and so you might just be able to see that like your
+[28:40] current state is very different from the past state and that might also tell it but yeah you
+[28:44] You could have some sort of token to also tell it that it's a new episode.
+[28:48] The question is, are we randomizing S1 across the different episodes?
+[28:52] When you're rolling out the policy, you will, when you start a new episode,
+[28:56] you'll sample that will be a different sample from the initial state distribution.
+[29:00] And so S1, I guess it's maybe a little confusing.
+[29:03] S1 here might be different from S1 here.
+[29:05] S2 is very likely different from S2 here and so forth.
+[29:10] Cool.
+[29:10] And then the outcome of this is you'll have a policy that should be able to adapt across episodes with experience from those episodes.
+[29:20] And it should be able to, on its own, actually decide on the best exploration exploitation tradeoff.
+[29:27] And the best exploration exploitation tradeoff is going to depend on the number of episodes that you give it.
+[29:34] if n is two, then it has two episodes to maximize rewards as quickly as possible.
+[29:41] And if it needs to explore, it'll explore as quickly as possible.
+[29:44] If n is a little bit larger, then you've given it a little bit more budget to...
+[29:48] It still wants to explore quickly and efficiently if it can,
+[29:52] because then it can get higher rewards later,
+[29:54] but it might have slightly more budget to explore.
+[29:57] And so you'll get...
+[29:59] One of the things that's like...
+[30:00] pretty cool about this when you optimize this whole thing end to end is that it will make
+[30:03] decisions on whether or not to explore or to exploit and it'll make those decisions in a way
+[30:11] that's informed by whatever gets at the highest reward. Then after this sort of training process,
+[30:18] after you've trained it on multiple MDPs, then you can actually then roll out your policy in a new
+[30:28] task. So at test time you will then give it a new task. So you're in some new MDPTJ and you can
+[30:50] take the policy that was trained and roll it out in that MDP. So roll out pi in that MDP
+[31:05] with those states, actions, and rewards and so forth. And so sample a new task, roll out that
+[31:11] policy. You want to roll this out for up to 10 episodes. If you roll it out for longer,
+[31:17] all bets are off in terms of what it might do. You could also have a variable number of episodes
+[31:25] that you use during training if you want to be able to handle variable numbers of episodes.
+[31:31] This would be for n episodes or for up to n episodes.
+[31:36] Cool. So in terms of actually implementing this, there's a few different architectures and optimizers
+[31:48] you could use. So you could use like a vanilla recurrent neural network. Some of the first works
+[31:54] on meta-reinforcement learning did this, and they used algorithms. This is, I think, before PPO existed
+[32:01] or was introduced. They used an algorithm that's somewhat similar in nature in terms of the
+[32:05] assumptions as PPO. There is also a model that a paper that before transformers were really popular,
+[32:13] used self-attention and also 1D convolutions. You can think of it sort of as a transformer and
+[32:19] optimize this. And you can actually note that they do also pass the actions as input in this particular scenario.
+[32:28] One other thing, we'll talk about this a little bit in a bit more later, but you can also, instead of
+[32:35] using a transformer or an RNN.
+[32:37] You could also use a feed forward network
+[32:40] and then average across, average the embedding.
+[32:44] This is sometimes called a deep set
+[32:47] and it has its own benefits.
+[32:50] It's actually pretty computationally fast
+[32:52] because you can parallelize everything
+[32:54] and also actually surprisingly expressive
+[32:57] for what it can do.
+[32:59] So let's look at some examples.
+[33:00] So we'll look at this example that was using something
+[33:03] that's kind of a bit like a transformer.
+[33:06] And they were trying to learn how to visually navigate a maze,
+[33:10] specifically new mazes that the agent had never been in before.
+[33:14] They trained it on a thousand small mazes,
+[33:18] and they tested it on held out mazes
+[33:21] that the agent hadn't seen before.
+[33:23] They tested it actually on both on small mazes
+[33:25] and on large mazes.
+[33:26] This is actually a scenario where they were able to see
+[33:29] some extrapolation to tasks that were outside
+[33:31] distribution of what it was trained on. So this is what it looks like. This is at test time and you
+[33:38] can see that the agent it just is like exploring around this environment looking for where the goal
+[33:43] is. It only gets these images as input and on the right we can see the trace of the exploration. So
+[33:49] it started in the middle, explored over here and explored down here and eventually found the goal
+[33:55] and then after that exploration episode we're still we still have memory from that previous
+[33:59] episode and it's able to using that memory it's able to then be able to kind of go directly to
+[34:07] the goal based on this experience in that maze. So kind of watching that again whoops
+[34:19] it's this is the first episode and so this is kind of the first episode of rolling out this policy
+[34:25] it's choosing to explore because it doesn't know where the goal is in this maze. It also
+[34:31] doesn't know the layout of the maze and so we see it explore here. And then in the second episode,
+[34:38] it chooses to go straight to the goal because it decided that it already explored the extent
+[34:44] of the maze. Here's an example in a larger maze. So the agent starts over here and it explores in
+[34:53] the top part, doesn't see the goal and realize that this is a dead end, it doesn't need to explore
+[35:01] it further, and then it ends up seeing the goal here. And then after that, it goes straight to
+[35:08] the goal after that first episode. And so in this training example, n equals two. So they trained it
+[35:16] just to be able to explore and exploit after two episodes. Cool. And then quantitatively,
+[35:23] they looked at the average time to find the goal in both the first episode and the second episode.
+[35:28] They compared to using a random policy, which occasionally does happen upon the goal,
+[35:36] and using an LSTM architecture and this more kind of self-attention and convolution architecture.
+[35:41] And they found that with the small mazes, even within the first episode, they were able to do
+[35:46] a lot better than random. That means that's because it's actually exploring efficiently
+[35:50] and then eventually often finding the goal. And then it's able to find the goal faster in the
+[35:56] second episode after learning where the goal is and about the maze in the first episode.
+[36:01] We also see that it does significantly better than a random agent in the large mazes. And in
+[36:06] both cases, using kind of the self-attention architecture is better than using an LSTM
+[36:12] architecture, which is another memory architecture. Yeah, so the question is, is the reward to find the
+[36:17] goal and if so why is it optimized to find it as fast as possible? So the reward is to find the goal.
+[36:27] I don't remember the exact structure of the reward. It's optimized to find it quickly. There's a couple
+[36:34] ways that lead to it to optimize to find it quickly. In this particular case I believe they're
+[36:41] using discounted rewards and so the discount factor instead of being like this you have
+[36:46] you're optimizing for discounted rewards so there's a discount factor right there and the
+[36:50] discount factor is not one it's like probably like 0.95 or 0.99 and so that objective will be higher
+[36:59] if you get the reward sooner rather than later. Yeah so the question is what is pass's input to
+[37:03] the model and yeah exactly so it's video from the previous episode the actions from the previous
+[37:10] episode and one up basically everything up until the current time step which is any previous episodes
+[37:15] and everything so far in that episode. So it's all of the video frames and then also all of the
+[37:20] actions and all of the rewards as well. Yeah so the question is where in the algorithm are we
+[37:27] exploring exploration versus exploitation? And here because it basically all comes down to this
+[37:35] objective for both of them and the insight is that the agent doesn't know much about the task.
+[37:47] Well depending on the training tasks, in this case it doesn't know what maze it's in,
+[37:52] it doesn't know the structure of the maze and that sort of thing and so it's actually not even
+[37:56] it's not able to get high reward until it starts to explore, until it finds like where the goal is
+[38:02] for example. And so by optimizing just end-to-end for reward you're incentivizing it to
+[38:10] like it's not going to get high reward without exploration essentially. Yeah we will talk about
+[38:16] that soon in like a few lectures but yeah there's lots of problems here because if when your policy
+[38:20] is bad and you're not getting good rewards it ends up being very difficult to figure out a good
+[38:26] policy. Yeah so the question is instead of doing what we're doing could it could we just do regular
+[38:35] RL and then do test time training? So in some ways language models with recurrence
+[38:45] like it depends on how you view it but in some ways you are already doing something that kind
+[38:49] of looks like meta-RL if it has memory and it basically has the ability to adapt depending
+[38:54] on the kind of the task that you're giving it. And then one important component is if you're
+[39:00] doing test time compute you're allowing it to actually like think through the problem. Now
+[39:05] test time compute is a very broad term so on the next slide we'll talk about how you can actually
+[39:11] use how meta-aural is relevant for testing time compute so let's talk about that now. So say that
+[39:17] we're solving different math problems this is a canonical language model example especially for
+[39:21] test time compute. And one example of a math problem is trying to show this inequality.
+[39:26] This is actually the same, I think, possibly the same math problem that Avril showed in his lecture.
+[39:32] And in some ways, like trying to solve this math problem is, you can think of it in some ways as
+[39:39] an MDP itself, in that there's different strategies that you might try to take to solve this math
+[39:46] problem and you don't know a priori which strategy is going to help you solve that problem.
+[39:55] Where do you start? Do you try to, for example, do guess and check? Do you try to like
+[40:00] eliminate terms in the equation, and so forth.
+[40:04] And ideally, you'd be able to explore those different strategies
+[40:08] and then produce an answer based off of the best strategy.
+[40:13] And it turns out that if you give, so DeepSeq R1
+[40:18] is a language model that uses test time compute in order
+[40:21] to solve math problems.
+[40:23] And if you give R1 different math problems to solve,
+[40:27] if you give it a hard problem, it kind of thinks
+[40:29] a while at some point it cuts off its test time compute because it doesn't want to be thinking
+[40:35] for too long for the user and then it outputs some explanation for the user. And then also if you
+[40:42] give it a really easy problem like 2 plus 2 equals question mark it actually also kind of thinks
+[40:48] through what the solution might be and then gives a step-by-step explanation for the answer. And so
+[40:54] And so this is something that is clearly somewhat wasteful to do, probably, unless this is somehow
+[41:01] a challenging problem.
+[41:02] And so you can actually use this notion of meta-RL to try to optimize for test time compute.
+[41:09] And if you know that you're going to be doing test time compute at test time, then basically
+[41:12] bring that into the training process and encourage the model to efficiently use that test time
+[41:18] compute, efficiently explore different strategies such that ideally on easy problems, it is
+[41:24] trying to output an answer as quickly as possible.
+[41:27] And for harder problems, it's thinking as much as it needs,
+[41:30] including possible exploration,
+[41:33] until it then tries to exploit and give an explanation.
+[41:38] And so this paper here was a paper that explored that.
+[41:42] They found that when they were trying to explicitly
+[41:46] optimize for effective use of test time compute,
+[41:50] they were able to get higher performance
+[41:53] the same number of tokens and also actually reduce the number of tokens needed to get the same
+[41:58] performance so that you aren't for example using up a ton of tokens on simple problems.
+[42:05] So that's a use case of meta-RL or ideas from meta-RL in language models.
+[42:11] Now a quick digression and this will actually lead us into a different way of thinking about
+[42:16] meta-RL. So we've talked about multitask policies where we condition on a task descriptor
+[42:22] So maybe we want a robot to stack in different locations or a robot to walk in different directions.
+[42:27] And we've talked about policies that take as input experience and then kind of generate actions based off of that data set.
+[42:35] And if you were to think about how this relates to multitask learning policies, one way to think about it is that we're just doing multitask learning, but now this data is our task identifier.
+[42:47] And this is something that actually changes within a task.
+[42:51] So the analogy is not perfect, it's not actually fixed for a given task.
+[42:55] Because sort of thinking about it as conditioning on the task insofar as experience tells you what
+[43:00] the task you're trying to do is. Cool. And if you think about goal condition policies,
+[43:07] rewards are like you can sort of also view meta-RL as kind of a generalization of goal
+[43:12] condition policies. Because there's a set of MDPs that are goal reaching MDPs and then there's a
+[43:18] broader set of MDPs that are reward maximizing MDPs. And so and then the other way to think
+[43:25] about this is instead of trying to generalize to new goals you can think about meta-RL as trying
+[43:30] to adapt to new tasks with a small amount of experience. This would be kind of the difference
+[43:35] between zero shot generalization in the goal condition case and k shot generalization with
+[43:41] like k episodes or k time steps in the meta-RL case. Now, so we've talked about how we can view
+[43:50] the experience as the task descriptors here, the prompt essentially, but there's actually another
+[43:57] way to look at it which is that if we think about this policy with memory and that has kind of the
+[44:03] past memory and then our current policy, if we were to think about what information is being passed
+[44:09] right here to the policy. This information is presumably information about the task.
+[44:17] And so, and specifically when zi isn't part of the state, there's ambiguity about what MDP
+[44:23] you're trying to solve and you're using that experience to try to identify the MDP that you're
+[44:28] in. And you can sort of think about it as the policy needs to infer the task, it needs to infer
+[44:35] specifically some sort of latent task descriptor from its experience. And so another way of looking
+[44:41] at meta-RL is something where you are using your experience to infer what the task is and then
+[44:48] conditioning your policy that's acting at the current time step on your current estimate of
+[44:56] what the task is. So you think about it essentially as meta-RL is trying to explore to infer this
+[45:03] unknown task and then perform the task. I see. So you're asking like because we're going to be
+[45:09] inferring the task identifier why don't we just give it to the the learning system? Yeah so the
+[45:15] main reason is that we if we don't have a compact way of describing the task that the agent is doing
+[45:25] then it may actually be like challenging like we may not have a if we don't have a good way to
+[45:31] represent it then we're not sure what to pass into the policy and if we don't have a good way
+[45:36] of representing it we can always resort to just using an index saying this is task one this is
+[45:39] task two this is task three but if you do that and then at test time you say this is task 100
+[45:45] it's not going to be able to generalize in that scenario and do anything about that scenario
+[45:49] about that task whereas experience like conditioning on experience is something that could generalize
+[45:54] where it can actually be able to use kind of the more continuous space of states, rewards,
+[46:01] and so forth in order to figure out a new task. So it comes down to representations,
+[46:06] and you can sort of view this as like learning a z representation, like learning like a continuous
+[46:11] vector that's representing our tasks. Now in Multitask RL we talked about how there was this,
+[46:18] we talked about how if you formulate some state space that it corresponds to the original state
+[46:28] space and the z vector, then you get this aggregate MDP. And so the result of this is
+[46:38] still an MDP, just with a new state space and new dynamics to account for this new state space.
+[46:47] And so there's a question of like, for meta-RL, is there an aggregate MDP?
+[47:01] And this would be for meta-RL.
+[47:08] And in this case, we're not providing zi in the state.
+[47:14] And so there's actually, inherently, it's actually partially observed.
+[47:20] You don't actually know what the task is.
+[47:22] You're trying to explore and figure that out from experience.
+[47:25] And so there isn't actually an aggregate MDP that you could think about.
+[47:31] Instead, if you wanted to try to aggregate it into a single decision process, it would
+[47:36] have to be a partially observed MDP or a POMDP.
+[47:40] And it's actually a special kind of POMDP where we talked about before where you have
+[47:47] like some sort of partially observed markup decision process where you can't actually
+[47:51] observe S and you have actions and instead of observing S you observe some observations
+[48:03] that are some function of S.
+[48:09] That would be kind of the general POMDP case. One thing that's a little bit special about
+[48:16] about the meta-urnal thing is the only thing that you can't observe is what the task is.
+[48:21] And so it's basically a POMDP where this hidden state space can be defined as the observation
+[48:31] and the task identifier and if you can infer the task identifier from experience
+[48:40] then you can essentially view it as a way of trying to infer the underlying
+[48:44] state space as a way to solve the POMDP. So this is basically kind of another way
+[48:52] of looking at the metrl problem is basically like a partially observed
+[48:55] Markov decision process. Now there's a metrl method that we actually
+[49:01] talked about, I showed an architecture diagram that was actually explicitly trying to output
+[49:08] Z's and it was actually outputting some distribution over Z's because at the very
+[49:14] beginning you actually don't know what Z is. You have some kind of prior belief over what Z is and
+[49:18] then as you get more experience you're going to have a better and better estimate of what Z is
+[49:22] and so if you represent a distribution over this kind of latent task representation then
+[49:28] then you can do kind of cool things with that.
+[49:32] And we'll see that in a bit.
+[49:34] So this particular algorithm is looking at continuous control problems
+[49:38] where different tasks corresponded to walking in different directions,
+[49:42] running at different velocities, and also different physical dynamics.
+[49:45] So being able to adapt when the friction is different
+[49:47] or the inertia of the robot system is different.
+[49:51] The other thing was that everything, what we saw before was using like a PPO style algorithm,
+[49:57] which is
+[50:00] somewhat off policy but not very off policy. It's kind of more on policy than off policy in some
+[50:05] ways because it's not using a replay buffer of past data. And with meta-training algorithms you
+[50:12] can adapt really really quickly but the training process might be really slow if your base algorithm
+[50:17] is fairly on policy. And so as a kind of question hopefully this should be a straightforward
+[50:27] forward question. If your base algorithm for updating the policy at step four, if that's
+[50:34] an off policy algorithm, do you expect that to be more or less efficient than if you used
+[50:39] an off policy or than if you used an on policy base method? Yeah, more efficient. So if you're
+[50:46] using a replay buffer and using that replay buffer to update your memory, your policy
+[50:52] with memory, that should be a lot more data efficient during this meta training process.
+[50:56] But at test time when you're adapting, the efficiency is going to be similar.
+[51:00] So this is just talking about the efficiency for actually training this sort of in-context learning system.
+[51:08] And so if you look at the curves over this training process right here,
+[51:15] the amount of data that you need in order to meta-learn these kinds of systems,
+[51:20] You can see that in blue, if we're using kind of an off-put policy algorithm with a replay buffer,
+[51:26] it's a lot more data efficient, learns a lot more quickly than RL squared and PRMP,
+[51:34] which are using, well, actually all three of these are using base algorithms,
+[51:38] base RL algorithms that are more on policy, more like PPO, for example.
+[51:43] Yeah, so the question is, can I elaborate on what specifically is in the replay buffer?
+[51:46] So, typically you'll have, well, each replay buffer will have a sequence of episodes.
+[51:59] Basically, each thing in the replay buffer will be a sequence of episodes from a given MDP.
+[52:05] And that includes the states, the actions, the rewards.
+[52:11] and when you optimize this, you'll need to,
+[52:14] oftentimes you'll have a different repo buffer per task
+[52:17] so that you can sample a task here
+[52:18] and then optimize the reward for that task
+[52:21] using the memory from that trajectory.
+[52:28] Typically the buffer, instead of just storing states and actions,
+[52:31] you're storing full trajectories together
+[52:33] because you're going to be training a model with memory
+[52:36] and you need to be able to provide that trajectory
+[52:39] as memory as input to the policy. Cool. So summary so far, we've talked about using these models to
+[52:49] be able to adapt to new MDPs. They're general, they're quite expressive,
+[52:54] and there's also a variety of choices in the architecture. One thing is that they're hard to
+[53:00] optimize because you're actually, it needs to figure out how to adapt from data and there's
+[53:06] lots of like there's lots of different input features here that you could try to pay attention
+[53:10] to and the model has to figure out what about those like um those input videos that you're
+[53:15] passing as input for the maze navigation is useful when you're then trying to exploit and learn a
+[53:21] policy um so it's it's because you're passing in so many things as input such a big model it can
+[53:26] be hard to optimize for that reason and it can also be hard to optimize from an exploration
+[53:30] standpoint which we'll talk about right after this and then like the sample efficiency of the
+[53:36] the meta-learning process is going to be inherited from whatever optimizer you use in this last step
+[53:42] right here. And so if you use something like vanilla policy grading it'll be extremely data
+[53:48] inefficient. If you use something like PPO it'll be more stable but still fairly inefficient. If you
+[53:54] use something like SAC it will be probably a lot more efficient. You might need to tune the hyper
+[53:59] parameters more. So now let's talk a bit about exploration. By exploration I mean
+[54:06] like exploration in context, exploration when you're trying to explore a new task.
+[54:14] What we've talked about so far is trying to optimize end-to-end for exploration
+[54:19] and exploitation with respect to the final sum of rewards. The simple and
+[54:26] principle it could actually yield the optimal exploration exploitation trade-off because
+[54:30] you're optimizing directly for some of the sum of rewards and that's really really nice but it can be
+[54:36] a really challenging optimization and let's talk about why that's the case so let's look at a
+[54:44] running example so say that you have some robot that looks like this and the robot needs to find
+[54:55] something and there are some hallways that the robot might need to go down in
+[55:03] order to try to find the thing that it's trying to find and different tasks
+[55:10] correspond to different locations of the object that it's trying to find. So in
+[55:15] one task or one scenario it might be all the way over here,
+[55:19] In another scenario, it might be over here and so forth.
+[55:25] And to help the robot out a little bit, we're going to introduce one other thing, which
+[55:31] is that there's going to be some piece of paper over here.
+[55:35] And that paper actually says where the object is in words.
+[55:41] Like it says that the object, like maybe it's trying to find like a replacement light bulb
+[55:46] or something like that.
+[55:47] the light bulb is in like the fourth hallway at the end. Okay, so here's our robot, here are the
+[55:55] hallways, different tasks correspond to navigating to the ends of the different halls, and we have
+[56:00] some information about where to go, and if we look at that, information will be in the state about
+[56:07] where the reward is for this task. Now, how do we actually learn how to explore? So say that we were
+[56:16] trying to collect trajectories and trying to learn how to explore such that we can get good behavior.
+[56:26] So say that we...let's start with a scenario where we sampled the task and maybe the task was to go to
+[56:35] the end of this hallway right here. And say that we collected a...we actually kind of just got lucky,
+[56:44] we collected a trajectory that just went straight to that reward.
+[56:50] Now in some ways that seems good because we got reward for that and so that gave us some reward
+[56:59] and that's like optimizing the objective that we care about ultimately. But the thing that's
+[57:05] bad about this is that the robot doesn't like the robot got lucky and it doesn't actually
+[57:11] know how to repeat that in the future because it didn't actually explore any other alternatives.
+[57:19] And so this is going to be the way that we can kind of view this is that it goes to the end of
+[57:24] the correct hallway. It'll get positive reward, but the context leading up to getting that positive
+[57:30] reward doesn't actually look different than any other task. It kind of went through here,
+[57:35] and there's nothing that kind of differentiates what it did there, which was like zero reward,
+[57:40] your award than if the task for example had been to go here or to go here and as a result
+[57:49] I didn't actually learn how to explore and it didn't learn how to use exploration information
+[57:53] in order to solve the task and so this trajectory might not actually be very helpful for learning
+[58:01] for learning how to explore and learning how to exploit
+[58:03] Now let's say that we had a different trajectory, so we're exploring, and let's say that the agent,
+[58:16] instead of doing that, it maybe sampled the same task, and it went to the end of this trajectory,
+[58:22] and then continued, didn't see that, and then went to the end of this trajectory.
+[58:27] So that would be good in the sense that it does actually have like it did kind of rule out it has
+[58:36] experience that ruled out one task and now it then it got reward for a different task and that's
+[58:43] gonna be teaching it something about an exploration strategy that works. The downside is that exploration
+[58:48] strategy is quite suboptimal because it would have been a lot more efficient to then to first
+[58:52] look at the instructions and then go to the correct position. And so it's somewhat good,
+[59:00] somewhat bad. It provides signal on a suboptimal exploration and exploitation strategy. And so
+[59:07] it's perhaps better than the first trajectory that it did, but still not ideal.
+[59:15] Now let's consider a third trajectory. Say that we are again collecting data for
+[59:21] for the meta-RL process. And let's say that the agent decided to look at the instructions
+[59:29] and then just stay and watch the instructions. Does anyone have thoughts on whether that
+[59:36] would be a useful trajectory or not for the learning process? Yeah, exactly. So it did
+[59:44] something useful, but it doesn't get any reward for that. It only gets reward if it did that
+[59:49] and then went here.
+[59:50] And so that's also not going to be very useful for the learning problem.
+[59:56] And basically you only like in the problem
+[01:00:00] like this you're only going to actually be getting good um like learning something useful about how
+[01:00:04] to explore and exploit if you successfully did the proper exploration behavior and then did the
+[01:00:10] exploitation behavior and if you do them in separate episodes then the um then you're not
+[01:00:16] actually getting good learning signal and that means that you sort of have this kind of sample
+[01:00:21] complexity where you need to actually get lucky and do both of the two things at the same time
+[01:00:26] in order to get signal that helps you learn the problem. So basically it's hard to learn how to
+[01:00:33] explore and exploit at the same time. Another example of this is say that you're trying to
+[01:00:39] learn how to cook. You have data in previous kitchens, your goal is to then be able to
+[01:00:44] quickly learn how to cook in a new kitchen. Now in order to learn how to cook you need to find the
+[01:00:50] ingredients and if you haven't yet figured out how to find the ingredients because you have bad
+[01:00:55] exploration then you can't learn how to cook because you don't have the ingredients with you
+[01:01:00] and then you're going to get low reward. And then also if you don't yet know how to cook
+[01:01:07] because you haven't collected experience on that then regardless of the exploration you do you're
+[01:01:12] going to get low reward. And so you sort of have this chicken and egg problem between learning how
+[01:01:16] to explore and learning how to solve the task using that information. And so there's another
+[01:01:22] Another way to view this is this kind of coupling problem where exploration and execution or exploitation depend on each other in order to be jointly successful.
+[01:01:32] So then the way to view end-to-end training is that it's great in that you can learn this optimal trade-off,
+[01:01:39] but it can be extremely challenging if you have a hard exploration problem because you need to figure out how to explore and exploit and get learning signal that way.
+[01:01:48] The question is, is the ultimate challenge here that the reward is sparse?
+[01:01:53] So it's true that if you had a dense reward, you'd be in a much better place,
+[01:01:59] basically because you wouldn't really have to explore.
+[01:02:03] You wouldn't have to explicitly take actions to explore.
+[01:02:13] And this really comes down to a problem when exploration is hard.
+[01:02:16] If exploration is easy, this really isn't a problem because you no longer have to solve both exploration and exploitation.
+[01:02:22] You only have to solve exploitation.
+[01:02:24] So there's a couple of solutions to this, and we'll start to talk about one solution today.
+[01:02:29] And then on Friday, we'll talk about more solutions.
+[01:02:34] So the second solution, I'm not going to go into complete detail on how these work,
+[01:02:40] But one solution here is instead of optimizing just for end-to-end reward, you can add in auxiliary exploration objectives to encourage it to try to actually figure out something more meaningful about the task.
+[01:02:57] One approach here is to use what's called posterior sampling, also called Thompson sampling.
+[01:03:04] and the way that this works is that we talked about having an algorithm where you're trying
+[01:03:13] to infer what the task is and if you have if you've collected some experience so far
+[01:03:21] and you've inferred some distribution over your task in this case zi is now kind of some latent
+[01:03:29] representation, it's not a representation that's known, then what you could do is you could then
+[01:03:38] sample from this distribution and then act as if that was kind of the correct task.
+[01:03:47] So if you have like this task inference procedure and then you also have a policy that given an
+[01:03:53] estimate of z is able to generate actions then what you can do is you can sample a z from this
+[01:04:05] distribution and then sample from this policy and if you have policies that can that are able to
+[01:04:13] this starts to kind of decouple the problem a little bit because if you have policies that
+[01:04:17] four given z are kind of due to the task, then you would basically learn an exploration strategy
+[01:04:25] that is trying to kind of go down the different corridors to find the solution. So as an example,
+[01:04:38] this is actually a problem that looks somewhat similar to the corridors where you get a sparse
+[01:04:42] reward if you reach one of these circles and the different circles correspond to different tasks.
+[01:04:48] And in this case we've sampled this task right here. And first we sample a z from our kind of
+[01:04:58] prior over tasks without any, we haven't collected any data yet, so we sample z,
+[01:05:04] we then run our policy based on those different z's and we get exploration based on these.
+[01:05:08] And then we use that to infer what the task might be.
+[01:05:13] And so now we know that the task is probably either over here or over here.
+[01:05:17] And so now you'll collect trajectories that are lighter in color that are like this one,
+[01:05:21] this one, and going over here. And then once you've actually collected this trajectory,
+[01:05:26] then you should actually have a much narrower distribution over the task because you get
+[01:05:30] positive reward here. And so then your policy or your Z distribution will be narrowed out here,
+[01:05:36] and you'll execute your policy according to those Zs. And so that's kind of one approach
+[01:05:45] for addressing this exploration problem. Basically learning this latent representation over tasks
+[01:05:51] and then sampling from those tasks from that distribution and acting according to your policy
+[01:05:57] for that task. Does anyone have thoughts on like, so there's some scenarios where this is great
+[01:06:04] and scenarios where this is not so great.
+[01:06:06] Does anyone have thoughts on when this sort of sampling might be bad?
+[01:06:09] Like what sort of MDPs this might not work well in?
+[01:06:13] If you have a large action space, that could contribute.
+[01:06:17] Although it isn't just having to do with the action space,
+[01:06:21] because if you have a dense reward in a large action space, you'd be probably okay.
+[01:06:25] So if Z is out of distribution, certainly things will be problematic.
+[01:06:29] But even in distribution, there's scenarios where
+[01:06:31] this exploration strategy will be like really bad. Yeah, so one scenario where this might be
+[01:06:39] worked poorly is if you start to see like some reward, but there might actually be even better
+[01:06:49] reward in another scenario, you might kind of start to exploit a little bit too early. Although
+[01:06:55] it won't rule out those higher reward scenarios if it knows that there are other tasks that might
+[01:07:01] have higher rewards. So I guess the kind of the scenario that I was thinking of where
+[01:07:06] I think that this can be quite bad is it's actually a lot like this scenario right here.
+[01:07:11] So the strategy that posterior sampling will learn in this scenario is instead of looking
+[01:07:15] at the instructions, it's instead going to go down each of the hallways and try to find
+[01:07:19] the reward because it's trying to explicitly explore by executing policies corresponding
+[01:07:25] to different tasks. And this will be especially bad if the hallways are very long. So if it's
+[01:07:31] the hallways are really really long like I don't know take days to traverse then what it's going
+[01:07:36] to do is it's going to spend days going down one of them and figuring out that it's not the right
+[01:07:40] one and then spend days going down another one rather than trying to seek out information that
+[01:07:45] might tell it about what to do. Cool so for example if the goals if these goals are very far away and
+[01:07:52] there's some sign that tells you what the correct goal is then this is a bad strategy. Now if that
+[01:07:58] sign doesn't exist then kind of it actually would be a good strategy because you have to go down
+[01:08:03] those different quarters. Okay there's a couple of other approaches that we can use as well
+[01:08:09] that include intrinsic adding intrinsic rewards that try to encourage it to visit new states and
+[01:08:15] also trying to visit states that help you distinguish the dynamics and reward models
+[01:08:21] for different tasks. So we try to collect data so that our model of rewards and states are accurate.
+[01:08:28] And with this sort of approach,
+[01:08:30] you could actually get exploration strategy that looks a lot more efficient,
+[01:08:33] that looks something like this compared to posterior sampling that's trying to
+[01:08:36] just sample the different trajectories for the different tasks.
+[01:08:42] There's also scenarios where this might be bad,
+[01:08:45] if there's lots of distractors or really complex state dynamics.
+[01:08:50] But fortunately, don't have too much time to go over that now.
+[01:08:52] So these sorts of approaches are easier to optimize than end-to-end.
+[01:08:56] A lot of them have some principle behind them, but they can be very suboptimal
+[01:09:00] in certain environments and it kind of depends on the environment or the domain.

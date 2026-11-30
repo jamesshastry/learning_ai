@@ -1,0 +1,299 @@
+concepts:
+  - name: Train-Time Scaling
+    aliases: [Scaling Train-Time Compute]
+    definition: >-
+      Improving a model by spending compute on training it with its own outputs,
+      filtered by a verifier, instead of only adding parameters or inference-time
+      samples. The loop is sample, verify, filter, fine-tune, repeat. It works best
+      in verifiable domains such as math and code.
+    tags: [training, scaling, self-improvement]
+    timestamps: ["03:07", "05:34", "06:51"]
+    relations:
+      - target: Test-Time Compute
+        type: contrasts_with
+        note: Test-time scaling only filters outputs at inference; train-time scaling feeds them back into the weights
+      - target: Reinforcement Learning with Verifiable Rewards
+        type: uses
+        note: Verifiable correctness supplies the filter for the loop
+      - target: Self-Improvement
+        type: related_to
+        note: The loop is the basic mechanism of self-improving models
+
+  - name: Self-Taught Reasoner
+    aliases: [STaR]
+    definition: >-
+      A bootstrapping method that few-shot prompts a model to produce rationales
+      for a large question-answer set, keeps only those leading to correct answers,
+      fine-tunes on them, and repeats. Failed problems are handled with
+      rationalization. It plateaus and is not true RL.
+    tags: [reasoning, self-improvement, fine-tuning]
+    timestamps: ["17:46", "26:00", "28:58"]
+    relations:
+      - target: Rationalization
+        type: uses
+        note: Hinted rationales recover training signal from failed problems
+      - target: Chain of Thought
+        type: uses
+        note: Rationales are step-by-step reasoning chains
+      - target: Supervised Fine-Tuning
+        type: uses
+        note: Each iteration fine-tunes on the filtered rationales
+      - target: Rejection Sampling
+        type: related_to
+        note: Keeping only correct outputs is a form of rejection sampling
+
+  - name: Rationalization
+    aliases: [Answer-Hinted Rationale Generation]
+    definition: >-
+      In STaR, when the model fails a problem, it is given the correct answer as a
+      hint and asked to explain backwards with a rationale. The rationale is then
+      used for fine-tuning as if the model had solved the problem without the hint.
+      It expands training to harder problems but can introduce invalid reasoning.
+    tags: [reasoning, data-generation]
+    timestamps: ["18:44", "19:32", "26:28"]
+    relations:
+      - target: Self-Taught Reasoner
+        type: component_of
+        note: Second data source in the STaR loop
+      - target: Process Reward Model
+        type: related_to
+        note: Follow-up work filters rationalized chains with process reward models
+
+  - name: Group Relative Policy Optimization
+    aliases: [GRPO]
+    definition: >-
+      An RL algorithm from DeepSeekMath that removes the critic. For each question
+      it samples a group of answers, scores them, and uses reward minus group mean
+      divided by group standard deviation as the advantage. This saves memory
+      relative to PPO and fits reward models trained on comparisons.
+    tags: [reinforcement-learning, policy-optimization]
+    timestamps: ["44:36", "45:10", "46:08"]
+    relations:
+      - target: PPO
+        type: contrasts_with
+        note: GRPO drops the critic and uses a group baseline instead
+      - target: Advantage Function
+        type: uses
+        note: Advantage is the group-normalized reward
+      - target: DAPO
+        type: prerequisite_for
+        note: DAPO modifies and stabilizes GRPO at scale
+      - target: KL Divergence
+        type: uses
+        note: KL term keeps the policy near the reference model
+
+  - name: DAPO
+    aliases: [Decoupled Clip and Dynamic Sampling Policy Optimization]
+    definition: >-
+      An open RL recipe that makes explicit the tricks needed to scale GRPO-style
+      training on long reasoning chains. Its four techniques are asymmetric
+      clipping, dynamic sampling, token-level loss, and overlong handling. On
+      Qwen2.5-32B it raised AIME from about 30 to 50.
+    tags: [reinforcement-learning, reasoning, scaling]
+    timestamps: ["53:06", "1:00:00", "1:00:16"]
+    relations:
+      - target: Group Relative Policy Optimization
+        type: uses
+        note: Starting point baseline at about 30 on AIME
+      - target: Clip-Higher
+        type: composes
+        note: Asymmetric clipping is one of its techniques
+      - target: Dynamic Sampling
+        type: composes
+        note: Filters zero-signal groups
+      - target: Token-Level Loss
+        type: composes
+        note: Replaces sample-level loss
+      - target: Soft Overlong Punishment
+        type: composes
+        note: Handles truncated chains
+
+  - name: Clip-Higher
+    aliases: [Asymmetric Clipping]
+    definition: >-
+      Making PPO's clipping range asymmetric so the upper bound is higher than the
+      lower. Symmetric clipping limits how much low-probability tokens can grow and
+      collapses exploration. The asymmetric version improved accuracy and kept
+      entropy stable.
+    tags: [reinforcement-learning, exploration]
+    timestamps: ["54:10", "54:34", "54:52"]
+    relations:
+      - target: Clipped Surrogate Objective
+        type: related_to
+        note: Modifies the standard PPO clipped objective
+      - target: Entropy Collapse
+        type: prerequisite_for
+        note: Prevents entropy collapse by preserving exploration
+      - target: DAPO
+        type: component_of
+        note: One of the four DAPO techniques
+
+  - name: Dynamic Sampling
+    aliases: [Dynamic Group Filtering]
+    definition: >-
+      Oversampling responses and discarding groups where every sample is correct or
+      every sample is wrong, so every kept group has nonzero advantage. This keeps
+      the effective batch size meaningful instead of wasting gradient on groups
+      with no signal. The group size of 64 is an example, not a fixed choice.
+    tags: [reinforcement-learning, data-selection]
+    timestamps: ["55:26", "56:01", "56:27"]
+    relations:
+      - target: Group Relative Policy Optimization
+        type: related_to
+        note: Zero reward variance makes the group-normalized advantage zero
+      - target: DAPO
+        type: component_of
+        note: Gave the largest single gain, 42 to 50 on AIME
+
+  - name: Token-Level Loss
+    aliases: [Token-Level Policy Gradient Loss]
+    definition: >-
+      Computing the policy-gradient loss over tokens rather than per sample. With a
+      sample-level loss, a very long garbage answer counts as much as a short good
+      one. The token-level version gives better control of entropy and mean
+      response length.
+    tags: [reinforcement-learning, loss-function]
+    timestamps: ["57:40", "58:11", "58:17"]
+    relations:
+      - target: DAPO
+        type: component_of
+        note: One of the four DAPO techniques
+      - target: Soft Overlong Punishment
+        type: related_to
+        note: Both control response length
+
+  - name: Soft Overlong Punishment
+    aliases: [Overlong Reward Shaping]
+    definition: >-
+      A gradual penalty on tokens for responses that grow too long and risk
+      truncation. Truncated reasoning chains inject noise into RL, so this
+      stabilizes training. The alternative is to increase context length over the
+      RL loop. It was paired with overlong filtering in the ablation.
+    tags: [reinforcement-learning, length-control]
+    timestamps: ["58:41", "59:01", "59:58"]
+    relations:
+      - target: DAPO
+        type: component_of
+        note: One of the four DAPO techniques
+      - target: Entropy Collapse
+        type: related_to
+        note: Both are monitored RL stability issues
+
+  - name: Entropy Collapse
+    aliases: []
+    definition: >-
+      When policy entropy falls rapidly during RL, the model becomes overconfident
+      and stops exploring. The lecture treats entropy as a proxy for exploration
+      and says it should be monitored alongside response length. It should not be
+      too low or too high.
+    tags: [reinforcement-learning, exploration]
+    timestamps: ["53:36", "55:16", "1:00:38"]
+    relations:
+      - target: Clip-Higher
+        type: related_to
+        note: Asymmetric clipping keeps entropy stable
+      - target: Group Relative Policy Optimization
+        type: related_to
+        note: Naive GRPO at scale exhibited collapse
+
+  - name: Math-Specialized Pretraining from Code Models
+    aliases: [DeepSeekMath Corpus Training]
+    definition: >-
+      DeepSeekMath's priming recipe: start from a code-pretrained model and
+      continue pretraining on carefully curated math pages mined from Common
+      Crawl, rather than arXiv. This gave wider coverage and many more tokens, and
+      code-to-math transfer helped reasoning and tool use.
+    tags: [pretraining, data-curation, math]
+    timestamps: ["41:51", "42:29", "43:23"]
+    relations:
+      - target: Group Relative Policy Optimization
+        type: prerequisite_for
+        note: A strong domain-primed base model is needed before RL
+      - target: Supervised Fine-Tuning
+        type: prerequisite_for
+        note: Math instruction tuning precedes the RL stage
+
+  - name: Reinforcement Learning with Verifiable Rewards
+    aliases: [RLVR]
+    definition: >-
+      RL in domains where answer correctness can be checked automatically, such as
+      final math answers or code execution and unit tests. The lecture says it
+      gives a hill-climbing signal and that win-rate gains are largest in such
+      domains. Reward models can be hacked or saturated when signal is weak.
+    tags: [reinforcement-learning, verification]
+    timestamps: ["07:20", "10:46", "1:05:44"]
+    relations:
+      - target: Verifier
+        type: uses
+        note: Verifiers or ensembles supply the reward
+      - target: Train-Time Scaling
+        type: enables
+        note: Verifiability closes the loop
+
+  - name: Pass@k
+    aliases: [pass at k]
+    definition: >-
+      The probability that at least one of k sampled solutions is correct, used as
+      a measure of fundamental capability. The lecture contrasts it with pass@1 and
+      majority@k. Train-time methods raised majority@k and pass@1 but did not
+      clearly raise pass@k.
+    tags: [evaluation, reasoning]
+    timestamps: ["06:19", "52:56", "1:03:15"]
+    relations:
+      - target: Majority Voting
+        type: contrasts_with
+        note: Majority@k improves while pass@k does not
+      - target: Train-Time Scaling
+        type: related_to
+        note: Open question of why it does not raise pass@k
+
+  - name: Majority Voting
+    aliases: [Majority@k]
+    definition: >-
+      Sampling several answers and taking the most common one, a test-time scaling
+      technique evaluated in homework one. Train-time scaling improves majority@k
+      performance, meaning the model becomes more consistent rather than
+      fundamentally more capable.
+    tags: [test-time-compute, evaluation]
+    timestamps: ["05:02", "52:52", "1:03:15"]
+    relations:
+      - target: Pass@k
+        type: contrasts_with
+        note: Consistency versus capability
+      - target: Self-Consistency
+        type: related_to
+        note: Same voting idea over sampled chains
+
+  - name: PPO
+    aliases: [Proximal Policy Optimization]
+    definition: >-
+      The standard RL algorithm in RLHF, which keeps an old policy, a new policy, a
+      critic, and a reward model. Keeping all copies becomes a memory problem at
+      scale, which motivated GRPO. Its symmetric clipping also limits exploration.
+    tags: [reinforcement-learning, policy-optimization]
+    timestamps: ["44:00", "44:31", "54:10"]
+    relations:
+      - target: Group Relative Policy Optimization
+        type: contrasts_with
+        note: GRPO removes the critic
+      - target: Actor-Critic
+        type: example_of
+        note: PPO uses a learned critic
+
+  - name: Test-Time Compute
+    aliases: [Test-Time Scaling]
+    definition: >-
+      Spending extra inference compute, for example through repeated sampling,
+      majority voting, or verification, to improve outputs without changing
+      weights. The lecture says it is cheap with a good verifier but needs
+      verifiability. Train-time scaling takes its filtered outputs and trains on
+      them.
+    tags: [scaling, inference]
+    timestamps: ["04:51", "06:37", "12:43"]
+    relations:
+      - target: Train-Time Scaling
+        type: contrasts_with
+        note: Compare compute placed at inference versus training
+      - target: Verifier
+        type: uses
+        note: Needs a good verifier to select correct samples

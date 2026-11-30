@@ -1,0 +1,717 @@
+[00:00] Let's recap what we've talked about the last couple lectures to lead into today.
+[00:10] So for policy gradients, we started with our first reinforcement learning algorithm, where
+[00:15] our goal was to run a policy to collect a batch of data and improve the policy using
+[00:21] that batch of data and then repeat this process so that your approach can get better and better
+[00:26] with experience.
+[00:28] And the way that we actually improve the policy using this data is this equation that we've looked at where we collect samples from the policy.
+[00:39] We then try to increase the probability for actions in the data that have a high reward in the future.
+[00:47] And then we found that if we subtracted a baseline that's the average reward, that encourages us to have the policy do more of the above average things
+[00:56] things and less of the below average things and we also talked about a way right now everything
+[01:03] here requires that the data be sampled from the exact policy that you're going to be taking a
+[01:08] gradient step on and we talked about how we can use importance weights this term right here
+[01:14] to in order to do multiple gradient steps so that so that we don't have to be collecting
+[01:20] new batch of data every single time we want to take one gradient step
+[01:23] We also talked about value functions and we talked about how a value for a policy of a state is the future expected rewards starting at state s and following pi thereafter.
+[01:38] And we talked about a q function, which is very similar to a value function, except instead of starting at state s, you're going to start at state s and then take action a and then follow the policy.
+[01:50] policy. And we can kind of think about these as follows. So if we have a given state that we
+[01:57] want to estimate the value of for a policy, then we can run that policy and the value is capturing
+[02:04] the expected sum of rewards. So basically the sum of rewards of each of these trajectories
+[02:09] averaged over these trajectories for that state and that policy. And we can write this as the
+[02:18] summation over future time steps of our reward if we're starting at st and following our policy pi
+[02:27] and then for the q function instead of starting at s and running the policy we'll start at s
+[02:34] take a and then run the policy and so we will then be averaging over uh the trajectories that
+[02:41] averaging this the sum of rewards over the trajectories that were kind of a result of
+[02:46] running the policy after taking action A at state S. We can write this as this. Again,
+[02:52] the sum over the future of the future rewards, conditioning on starting in state S,
+[02:57] taking action A, and then running the policy in the future.
+[03:04] Great. Then we also talked about the advantage function. And this is essentially how much
+[03:08] better is it to take one action than to follow the policy. And we can think of this as the Q
+[03:13] function for that state in action minus the value function at that state. These are all for a
+[03:20] particular policy pi. Now to think a little bit more about kind of intuitively what value functions
+[03:27] and Q functions mean, we can take a look at just one quick example. So I think I mentioned in
+[03:34] lecture one this example of how DeepMind developed an AI system that could outperform and beat the
+[03:42] kind of the champion at Go and this system was called AlphaGo and they used reinforcement
+[03:48] learning to do this and if you were to think about this example say the reward is the outcome of the
+[03:54] game so it's whether or not AlphaGo won or lost and then the value function you can think of as
+[04:02] the expected outcome given the state of the board and the policy that's being run and so if you have
+[04:10] a better policy the value function is going to be higher and likewise if you're in a board state
+[04:15] where things are looking good for that policy then you're also going to have a higher value function
+[04:21] so the value function is influenced both by the policy and by the state
+[04:26] and yeah so that's kind of an example of what a value function looks like and likewise a q function
+[04:32] would be similar except instead of running the policy from the state you'd be considering a
+[04:36] a particular action first before running the policy.
+[04:40] Okay, so we talked about actor-critic methods on Friday last week,
+[04:46] and we introduced this equation,
+[04:51] which looks a lot like policy gradients,
+[04:54] where we're summing over examples,
+[04:56] except now instead of using the sum of
+[04:58] rewards in a given trajectory,
+[05:01] we're using our estimate of how good an action is,
+[05:04] or the advantage.
+[05:05] and this comes from the sum of award which is the q function minus the average sum of awards which
+[05:11] is the value and you can think of this as being different from policy gradients and that we're
+[05:16] estimating which actions are good and bad and then encouraging the policy to do more of the stuff
+[05:20] that we think is good. And then we talked about how to actually estimate this like what's good and
+[05:28] bad this is referred to as policy evaluation and we can fit a value function a neural network that
+[05:34] takes as input the state and outputs a scalar value and um where and we fit this as uh trying
+[05:42] to predict the uh either just the sum of rewards or the next reward plus the value function where
+[05:48] we're bootstrapping off of our own estimates or the sum of a short set of uh a short trajectory
+[05:53] of rewards plus the value function after that um and then this advantage function is equal to the
+[06:00] reward plus the next value function minus the current value. Okay, so let's get into the main
+[06:08] topic of today, which is that we talked about actor critic methods. Last week, we're primarily
+[06:13] considering on policy actor critic methods. And today we're going to get into two like
+[06:19] real algorithms that people use, PPO and SAC. And we will start from the actor critic formulation
+[06:26] and see how we can make them off policy to be more efficient. And then at the end we'll talk
+[06:33] about how PPO, SAC, and imitation learning compare to each other. Yeah, so the key learning
+[06:41] goals is like really the key concepts behind practical algorithms like PPO and SAC.
+[06:48] Okay, so we have our actor critic method. These are the steps that we go through for an on policy
+[06:55] actor critic method where we sample data fit rewards with our value function then we estimate
+[07:00] the advantage with this equation here for all of our states and actions in our buffer or in this
+[07:07] set of data then we estimate what the gradient of our policy is and update our gradient
+[07:14] now if we want to be able to take multiple gradient steps we need to be able to evaluate
+[07:19] our gradient not just at our at the current policy that collected the data but after we've taken a
+[07:27] gradient step for example after we take step five we're now going to have a new set of parameters
+[07:33] that were different from what was collected the data in step one and so what we're going to do
+[07:40] is we're going to use importance weights which we saw in the policy gradient lecture and so
+[07:44] So our new objective is going to, or our new gradient is going to look a little bit different.
+[07:52] So say that we collected data with pi theta.
+[07:56] Now we've taken a gradient step and we have pi theta prime.
+[07:59] So we want to be able to evaluate the gradient of the objective at theta prime.
+[08:06] And to do this, we will reuse the data that we collected from pi theta in step one.
+[08:13] and we're then going to use the same gradient step as before, but we're going to
+[08:21] weight the gradient term with an importance ratio that is a ratio between our new policy
+[08:30] pi theta prime and the policy that was used to collect the data, which is pi theta.
+[08:35] So this is our importance weight term right here, and the rest will look the same as before,
+[08:46] where we'll be evaluating the gradient of log pi times the advantage, our advantage estimate.
+[09:01] But this advantage estimate will still be for the policy before taking a gradient step
+[09:06] pi theta, and this will be for a given S and A pair, for the S and A pair here.
+[09:18] Okay so this is our new gradient, so that's here.
+[09:22] Now in principle once we've done this, this means that we can take multiple gradient steps.
+[09:30] So we can sample a batch of data once and then fit our advantage estimates and then
+[09:39] compute our gradient, take a gradient step and then recompute our gradient, take a gradient
+[09:43] step and so forth.
+[09:44] The only thing that's going to change as we take more gradient steps is this importance
+[09:48] weight here.
+[09:50] And of course, we'll be doing back propagation on our new parameters rather than our old
+[09:55] parameters.
+[09:56] And our advantage estimates will still be based off of the old policy.
+[10:00] Now, there's something that can go wrong here.
+[10:07] And to see what can go wrong, it's helpful to actually look at the surrogate objective.
+[10:11] Right now we're looking at the gradient that we're going to be applying.
+[10:15] But when we actually implement this in practice, we'll be having some surrogate objective that
+[10:19] we construct in order to use auto-differentiation to get the gradients for free from PyTorch.
+[10:27] And so if we were to write down the surrogate objective for this, we need to formulate some
+[10:32] objective such that the gradient of our surrogate objective is equal to this right here.
+[10:44] Now to do that we can remember that we have this kind of convenient identity where a probability
+[10:54] times the grad log of a probability is equal to the gradient of the original probability. This is
+[11:00] kind of the same kind of log trick that we've been seeing we use to formulate the original policy
+[11:06] gradient objective. And the way this comes in handy is that we actually see this like pi grad
+[11:12] log pi right here. And so this means that this is equal to the gradient of pi theta prime.
+[11:20] And if we want to then construct a surrogate objective such that its gradient is this,
+[11:27] then the surrogate objective is simply going to be, we can replace this with pi theta of
+[11:38] a given s.
+[11:40] And then we'll still have the other terms, pi theta, and the advantage right here.
+[11:54] This is, well, let's just say this is just over i, all the examples in our batch.
+[12:02] And so the way that I formulated this is the surrogate objective is the gradient of this
+[12:05] surrogate objective is equal to this right here.
+[12:10] And we see that if we take the gradient of this with respect to theta prime, we get grad
+[12:14] theta prime right here, and the gradient of theta prime of pi is equal to pi theta prime
+[12:21] times grad log pi theta prime.
+[12:26] So you can see this on the slides.
+[12:28] So here's our surrogate objective right here.
+[12:33] Now if we look at the surrogate objective, so the policy is going to be trying to maximize
+[12:38] when we take gradient steps on our policy. And if we look at this, if we're trying to maximize
+[12:47] this objective, we have our advantage estimates. And so the thing that the policy will want to do
+[12:52] is it will probably want to take the advantage estimates that are positive and increase the
+[12:57] probability of our actions for those. Especially if there are actions that had very low probability
+[13:04] that we want to increase this a lot so that we can get a very high ratio here,
+[13:09] such that we kind of increase the likelihood of actions for high advantages, and then for
+[13:13] negative advantages we'll want to decrease the probability. Now this all seems reasonable here.
+[13:20] The thing that's a little bit tricky is that these advantages are still based off of the old policy,
+[13:26] and they were estimated based on kind of a single batch of data. And so if you take too many gradient
+[13:33] steps on the surrogate objective, it means that you might actually kind of in some ways overfit.
+[13:40] You might be using these advantages at some point when they become out of date and may no longer be
+[13:46] applicable to your new policy. And so basically the challenge that can come up is you might get
+[13:53] really unstable learning. As a rough visual for what this might look like, is if you were to plot
+[14:03] the let's say this is the number um the number of uh examples of like state actions that you've
+[14:14] collected and then the y-axis is like the the rewards that your policy is seeing over the
+[14:23] course of learning like as it collects more data um if you take only one gradient step
+[14:29] for every batch of data that you collect, then your learning will be, might look something
+[14:39] like this where it learns very slowly because you can only take one gradient step for each
+[14:44] batch of data and that means that it's going to take many, many data points in order to
+[14:49] So this is for one gradient step.
+[14:59] Now say you maybe increase this a little bit, so you take like five gradient steps, then
+[15:05] you should learn a little bit faster.
+[15:06] So maybe you'll learn something like this.
+[15:10] Because you're taking more gradient steps per data point, so with respect to the amount
+[15:14] of data that you're collecting, your reward should increase more.
+[15:20] But then if you try to get a little bit greedy and do a lot more gradient steps on this objective,
+[15:26] you might start to overfit your advantages and you'll get something where maybe you'll
+[15:29] actually start to increase your reward very quickly, but then learning might be unstable
+[15:35] and at some point it might even collapse.
+[15:38] Because your policy will overfit those advantages, you'll get some kind of really bad policy or
+[15:43] policy that is like like increase the probability to one for some advantage but done so in a way
+[15:48] that makes the policy performance poor. And so this would be like I don't know how exactly how
+[15:55] many gradient steps this would be but this would be kind of more gradient steps than the others.
+[16:01] And this would be too many gradient steps essentially. So the question is what is the
+[16:05] behavior of an overfit policy look like in practice? It really depends on the problem.
+[16:16] As one example, if it's overfitting quite a bit, it might try to be assigning a very,
+[16:22] very high probability to one particular action that has a high advantage in the data. And when
+[16:28] it does that, it might actually also increase the probability of other actions around it,
+[16:34] just because neural networks are somewhat smooth. And when you do that, it might be a very
+[16:40] deterministic policy that no longer explores. And also it might kind of like, well, maybe it's like
+[16:50] it's a little bit hard to, I don't know exactly what would happen. But if you had like a 2D
+[16:57] agent that's like moving around in a grid, and maybe your goal is to get here, then a good policy
+[17:02] would go here and a policy that's overfit, I would expect to potentially...
+[17:10] Maybe, for example, it learns that going right is good, but doesn't figure out that you need
+[17:14] to stop here and doesn't figure out that you need to go up. Then what the overfit policy might do
+[17:20] is it might take a straight line here and then keep on trying to go roughly in this direction
+[17:26] and then end up in the quarter because it's kind of overfit to one batch of data that told it to
+[17:31] to go this way, but didn't figure out that it needs to stop.
+[17:35] Yeah, exactly.
+[17:36] So this is five gradient steps on kind of five loops of this
+[17:40] before you then collect a new batch of data
+[17:43] and then refit your value function.
+[17:47] Currently, it's refit only on the current batch of data.
+[17:53] Later this lecture, we'll see how we can potentially reuse
+[17:56] previous batches.
+[17:57] So the question is, what is the importance
+[17:59] of using the surrogate objective versus the original
+[18:01] formulation. This is the same formulation. I found it helpful. I think it's a little bit more
+[18:08] intuitive if you look at the surrogate objective to understand that it's like these importance
+[18:12] weights are really trying to like make it like it's very easy to increase the probability. You
+[18:17] can also see that with the gradient as well where it's going to be like trying to increase the
+[18:20] probability. I think it's just a little bit easier to see with the surrogate objective.
+[18:25] We'll also in a minute see how we can change the surrogate objective and it gets a little bit more
+[18:29] complicated. Like PPO looks a little bit more complicated if you look at the gradient versus
+[18:34] if you look at the surrogate objective. Yeah, so the question is why are we using the importance
+[18:38] weights to evaluate the gradient? So this importance weight term is what is allowing us
+[18:44] to do more than one gradient step in the first place. And it's what's allowing this kind of blue
+[18:51] curve to do kind of better in some ways. If you don't have the importance weights then it's essentially
+[18:56] it's not allowing you to actually accurately estimate the gradient on the old batch of data.
+[19:09] Yeah, so what happens when the A network is too old? So if the advantages, the advantage
+[19:14] estimates are going to be based off of like kind of some batch of data, it's not like infinite,
+[19:20] It's going to be a batch of data that might be, I don't know, around like a few thousand
+[19:26] timestamps of data.
+[19:28] And those advantage estimates will be, they're also kind of under the old policy before we
+[19:32] took any gradient steps.
+[19:33] And so if you take a lot of gradient steps on this objective, those advantages are not
+[19:37] like, they're only true for the old policy.
+[19:41] And they were also only based off of a limited batch of data.
+[19:45] primarily because they were based off of the old policy, after you've taken like 50 gradient steps
+[19:52] or 100 gradient steps, they become out of date. For example, maybe your old policy
+[20:00] In this example, it's possible that your old policy right here, maybe it did actually decide to go up, for example.
+[20:09] So then you learn that if you're over here, you should go this way because later you will go up.
+[20:15] Because that's what your advantages are telling you.
+[20:17] But then in practice, once you have your new policy, in the future you'll be doing something different.
+[20:23] And so those advantages over here are no longer accurate, no longer valid.
+[20:28] and you need to collect a new batch of data under your new policy in order to have accurate advantages.
+[20:35] Okay, so the policy is going to increase probability on actions with high advantages.
+[20:42] These advantages are based on the old policy and so they'll get out of date.
+[20:45] And so if you take a lot of gradient steps, the policy is really,
+[20:49] I guess the other thing that I didn't mention is that when it's increasing the probability,
+[20:52] it's also inherently like trying to differ significantly from the old policy.
+[20:56] like it's not only encouraged to increase probability on advantages but that is going
+[21:00] to cause it to change drastically from the old policy. And this means that because you're also
+[21:08] changing a lot these advantages are even less likely to be up to date with your current policy.
+[21:16] And so there's a question of how do we address this and there's actually a couple things that
+[21:22] that we can do in order to actually be able to stably take more gradient steps.
+[21:28] And the key idea is if we keep the new policy to be a little bit more close to the original policy,
+[21:34] then those advantage estimates are more likely to be valid.
+[21:39] And there's two ways in which we might be able to encourage the new policy to be similar to the old one.
+[21:47] One would be to add a term to our surrogate objective that explicitly is going to try to encourage the policies to be similar.
+[21:55] And these policies are representing distributions over actions.
+[21:58] And so one way that we could do that is to add a term to our objective.
+[22:03] So we'll have like, we have J, we have our surrogate objective right here.
+[22:11] if we have it be equal to the same thing as what's written up there,
+[22:19] maybe I'll call this like some, let's call this, I don't know,
+[22:29] CON for constraint. This is going to be equal to the original surrogate objective
+[22:36] that we're trying to maximize and then we can add a penalty that discourages you from changing too
+[22:43] much from the previous policy and that penalty could take the form of the KL divergence between
+[22:52] two distributions. So this could be the KL divergence between the new policy distribution
+[22:59] and the old policy distribution.
+[23:08] And so if we add this to our surrogate objective,
+[23:10] what this will do is it will encourage it,
+[23:12] it will encourage the policies to stay close to one another
+[23:15] while you take more gradient steps.
+[23:17] And so your advantage functions will be more accurate.
+[23:19] And this will allow you to more stably take more gradient steps.
+[23:24] Now it will still be constraining your step size.
+[23:26] and so it's like you need it's a little bit of a balance um but essentially the results of
+[23:33] something like this in principle should look i'm out of colors uh maybe should look um kind of
+[23:41] something like this if you add uh if you do more gradient steps but with this kl penalty
+[23:49] so the comment was um the it's it's trying it's incentivizing because of this ratio right here
+[23:55] and it can make this, it's controlling the upper part, the lower part is fixed, this is the old
+[24:00] policy, it's controlling this new one and so it can make this like very large or very small,
+[24:07] and that will cause these weights to like either go to zero or become, or if I'm, or potentially be
+[24:14] infinite depending on how small the old policy probability was, and when we constrain
+[24:23] how different these are then we're encouraging this to be closer to one so you can't just like
+[24:29] like push this to like infinity or you can't just push it to zero.
+[24:34] Yeah so a couple comments were here so the first was that to do this KL constraint we actually need
+[24:39] to keep around our old parameters in memory. This can actually be kind of annoying to do.
+[24:46] It increases your memory costs and this is actually not uncommon to do with large language
+[24:51] models and you'll have to keep around the full set of weights for your old language model
+[24:56] in order to do this. That said, there are ways to potentially cache this. So you potentially
+[25:00] could just keep around the probabilities that were assigned to different states for a given
+[25:09] batch of data. And then the second note was that for this surrogate objective, this ratio
+[25:16] is initially going to be one for because yeah and then once you take one gradient step that's
+[25:24] where this starts to potentially divert yeah the goal is to basically constrain how far how much
+[25:31] you're changing the policy and only to change the policy a little bit rather than like a ton yeah
+[25:38] one other example to one other way to think about this is like if your policy is a neural network
+[25:42] this takey as input like images for example um you need a lot of uh gradient steps in order to
+[25:47] change the features of those images uh and so you you want to be able to take a lot of gradient steps
+[25:54] uh but without substantially changing the action distribution that the policy is going to take so
+[25:58] that you can still refine your features um without like causing the subjective to uh overfit too much
+[26:05] yeah so the question was how do we um how do we encourage it to change a little bit but not too
+[26:11] much. Oftentimes you'll have some hyperparameter that is in front of this KL divergence that needs
+[26:19] to be tuned. And so this beta is like a hyperparameter and this will control how much you're
+[26:27] allowing it to shift. This ends up being oftentimes a fairly important hyperparameter when you use KL
+[26:34] constraints. At the same time, you don't need to tune it, like usually people tune it like
+[26:41] within an order of magnitude rather than like very carefully finding like 0.423 whatever.
+[26:48] Yeah, so the question was how does this look like for the kind of original gradient
+[26:52] and not quite understanding the surrogate? So the surrogate objective is kind of what we're plugging
+[26:57] into PyTorch in order and then then PyTorch or TensorFlow or JAXX will then compute the gradients
+[27:04] for us, and when they compute the gradients for us, they will get the first line.
+[27:11] And so these are, the gradient of the second line is equal to the first line.
+[27:20] And then for this, you can then plug, you can, if you were to implement this, you have
+[27:24] your original surrogate objective, and then you just plug in this term as well, you can
+[27:29] look up the expression for KL divergence between like two categorical distributions or two
+[27:33] Gaussians, which in the Gaussian case will be a function of the means and variances, and then just
+[27:38] add that to your surrogate objective and then have PyTorch give you the gradients. You could also,
+[27:43] if you write down the equation for a particular distribution, you could also get the gradients
+[27:48] yourself if you want to take a look at that. What's the difference between j theta and j tilde theta?
+[27:53] So I'm using j tilde to refer to the surrogate objective because it's technically not the true
+[28:00] objective, the original J theta objective was equal to the expected sum of rewards.
+[28:08] So it was like the sum of rewards here. Yeah, so this is an estimation of that.
+[28:18] Okay, so the first idea is use a KL constraint. This is actually very common to do. We will leave
+[28:25] it at this for now. We actually won't use KL constraints. There is actually a version of PPO
+[28:30] that uses KL constraints, but it's not the most common version, but it's also used a lot in
+[28:36] preference optimization, so we'll probably see it again in a couple weeks. And then there's actually
+[28:41] a second idea. So we could add this kind of constraint in the objective. The other thing
+[28:46] that we could do is we could, for this ratio right here, we could simply remove the incentive
+[28:56] for the policy to change this ratio a lot and the way that we would do that is we could actually just
+[29:02] clip this ratio so that the ratio never exceeds some value and never goes below some value
+[29:09] and so what that would look like is um this is like i guess this is version one uh
+[29:18] what version 2 would look like is we would be taking these importance weights and we would be
+[29:27] clipping them. So we have the importance weights pi theta prime divided by pi theta.
+[29:36] And we'd be clipping these to be between some lower value 1 minus epsilon and some higher value
+[29:44] 1 plus epsilon, epsilon could be something like 0.2.
+[29:47] So you're saying that if it goes below
+[29:51] 0.8, then it'll just be 0.8.
+[29:53] And if this goes above 1.2, we're just going to leave it as 1.2.
+[30:00] Now this clipping, this is a little bit informal.
+[30:02] If I were to write this out mathematically, what this would look like, let's say that,
+[30:08] let's call this w, this weight right here, then if we wanted to clip it below by 1 minus
+[30:14] epsilon, then we would be taking the max between w and 1 minus epsilon.
+[30:23] And if we wanted to then clip this above by 1 plus epsilon, then we'd be taking the min
+[30:29] between this and one plus epsilon.
+[30:34] And now if we use this clipped importance weight in our objective right here, then once
+[30:43] the policy changes the ratio to be like above 1.2, it's no longer going to be able to like
+[30:52] increasing the probability any further isn't going to help it.
+[30:55] It's no longer going to be incentivized to increase the probability further because the
+[30:59] objective will just stay as 1.2 times the advantage. And so it isn't actually explicitly
+[31:04] constraining the policy not to change, but it's removing the incentive to change significantly
+[31:09] from the old policy. Yes, so it cannot be below 1 minus epsilon, and it cannot be above
+[31:15] 1 plus epsilon. A value of epsilon that's used in practice is something like,
+[31:21] it might be like something like 0.2. So it's not tiny. Sometimes we refer to epsilon as tiny
+[31:27] numbers uh in this case it's it's going to be
+[31:30] constraining it to be like between 0.8 and 1.2
+[31:33] all right so this sort of idea of bounding the importance weights
+[31:38] um it's actually a key one of the key ideas behind
+[31:41] ppo which is a popular rl algorithm and
+[31:46] so let's see um if we were to then put this clipping into practice we
+[31:53] could take our surrogate objective and then replace the importance weights
+[31:57] by the clipped importance weights right here in order to get a modified surrogate objective.
+[32:04] Now, there's a couple more tricks that PPO introduces to try to get stable reinforcement learning improvement.
+[32:17] So in this first trick is no longer incentivize to deviate significantly.
+[32:23] Now, one thing that's a little bit funky about these importance weights is that there is actually a possibility that the that it might actually.
+[32:35] The clipping in some rare cases might actually make the objective better.
+[32:41] If, for example, the policy ended up assigning a very low probability to a negative advantage
+[32:50] and it went below the advantages, then you're clipping it to a higher weight.
+[32:55] And so one thing that PPO does is, and kind of the final objective of PPO is to take this
+[33:02] clipped objective, but take the minimum with respect to the original objective.
+[33:07] And this minimum is just making sure that the clipping will never make the objective
+[33:12] better.
+[33:13] And it formulates a lower bound, it ensures that this is a lower bound on the original
+[33:20] surrogate objective.
+[33:21] And this means that we're going to be maximizing a lower bound on our objective.
+[33:27] Usually, if you're ever going to be maximizing something that's different from your original objective,
+[33:35] it's good if it's lower bound because it means that you're not going to be maximizing something that you can maximize beyond the original objective.
+[33:47] Cool. So this is the final PPO, surrogate objectives.
+[33:51] The motivation behind trick one or trick two?
+[33:53] Trick two.
+[33:53] So the motivation behind trick two, I'm not actually sure how often this happens in practice,
+[34:02] like how critical this is, but the motivation is that if you are in a scenario, you might actually
+[34:08] be in a scenario where maybe it increased the probability on a lot of the good stuff,
+[34:13] it decreased the probability on a lot of the bad stuff, but in some of the rare circumstances where
+[34:18] maybe increasing the probability on a good stuff, there was another advantage that had a similar
+[34:23] state that was actually really bad and maybe increase the probability on both of those.
+[34:30] In that case, clipping it at 1.2 for that second one is actually making it better. It's actually
+[34:36] like making the objective better because you're then saying, okay, maybe it assigned a really high
+[34:40] probability to this bad action. We're then going to clip that at 1.2 or something like that.
+[34:47] And so if we take the minimum with respect to the original objective,
+[34:49] is at the state action level at the data point level this is going to ensure that
+[34:56] those situations aren't happening and so I guess explicitly say you have
+[35:04] say you have
+[35:09] a particular state and action pair where the advantage is like I don't know negative a
+[35:16] thousand or something like that so something really large then uh and say that your your new um
+[35:27] your new policy for this state in action uh decided to give it like a probability of like
+[35:35] 0.9 or something very high uh and the original policy maybe gave it a probability of whoops
+[35:45] If the original policy gave it a probability of like 0.1, then in this case the ratio between
+[35:54] these two is 9, and then when we clip it, it then would be clipped to 1.2.
+[36:01] And then that's actually, once we clip it to 1.2, we'll multiply 1.2 by negative 1000,
+[36:06] and so that's actually going to be making the objective better than if we hadn't clipped
+[36:09] objective and so what this trick number two does is it means that it actually doesn't get to do the
+[36:16] clipping for this particular data point and and this will disincentivize it from from making
+[36:23] these kinds of accidents which is a good thing to do. So you're asking why don't we just clip above
+[36:29] and not clip below? So there is actually an analogous version of this if you just make this
+[36:36] negative and flip these where the clipping could also make it make the objective better like for
+[36:43] example if a hat is for a given state and action pair is positive 1000 and the new policy assigns
+[36:54] 0.1 and the old policy assigns 0.9 then now if you do this by accident then the or if it happened
+[37:07] to do this as part of the when optimizing other data points then now the ratio is going to be
+[37:16] 1 over 9 which is very small you multiply that by a thousand if you clip the 1 over 9 by 0.8
+[37:24] that's actually be making the objective better and so generally clipping on both sides and then
+[37:30] taking the lower bound it prevents like both of these kinds of scenarios from being encouraged
+[37:38] through clipping. Okay, this is the final PPO surrogate objective. The last thing,
+[37:50] The last trick that PPO does is on estimating the advantage.
+[37:55] So to estimate the advantage, there's a third trick that's used.
+[38:02] This is actually a trick where I'm not sure how necessary it is myself.
+[38:08] I haven't done a ton of comparisons.
+[38:13] And the way that it works is you still could be fitting a value function vpy in the normal way,
+[38:18] either with Monte Carlo or bootstrapping.
+[38:21] But then once you fit that value function,
+[38:24] previously the equation for our value function was the reward
+[38:30] plus the next value minus the current value.
+[38:33] And instead of just using kind of a horizon of one,
+[38:39] it's actually going to use a varying horizon.
+[38:42] So you can think of before we were estimating the advantage,
+[38:49] of a given state in action we're using the reward at that state plus the value at the next state
+[39:00] minus the value at the current state these were all for pi and then we're
+[39:08] had hats on each of these but you can also estimate the advantage using something that
+[39:14] kind of looks like end step returns where you're actually going to be summing over multiple reward
+[39:19] functions, multiple of the rewards into the future and subtracting that future reward or adding that
+[39:26] future value instead of adding just one step into the future. You can sort of think of this as like
+[39:34] we were talking about bias and variance before. If you use if you calculate these different
+[39:39] advantages with varying horizons and then weight them accordingly, then you can get advantage
+[39:46] estimates that have kind of varying variants and maybe have less bias than the
+[39:56] if you just use the one-step estimate right here.
+[40:00] I think that there's some argument in terms of bias and variance that can be made.
+[40:05] But it's also not 100% clear if it's necessary, in my opinion.
+[40:10] Right, yeah, so there's now going to be a hyperparameter here with regard to how do you
+[40:14] choose these weights with regard to the different n-step returns.
+[40:22] Generally you'll mostly use the earlier ones so that you have less variance.
+[40:29] And usually you will choose it to kind of decay very quickly as the horizon increases.
+[40:35] You're mostly still going to be using the like t equals one or n equals one.
+[40:40] Right.
+[40:41] So if you're using these weights, do you set gamma to one or do you use them together?
+[40:44] You'll actually, you'll use them together and you'll get, if you write this out, you'll
+[40:49] get a term that like multiplies gamma and lambda here.
+[40:53] So the question was, this is the same as like taking a weighted average of different end
+[40:57] step returns for different ends. So the one thing that's different is we're still gonna be fitting
+[41:02] the value function in the normal way and then this is in terms of how we estimate the advantage
+[41:08] but otherwise it's very kind of you can think of it as n step returns but averaging the different
+[41:14] ends in order to get an estimate. What's the benefit of using GAE? I think it's a little bit
+[41:24] hard to to motivate. I think one way to view it is that if you just use this one-step return,
+[41:30] especially if the time steps are very close together, then this might be, if this estimate
+[41:37] is like, if your v's are not completely accurate, then this estimate might be a bit off. And if you
+[41:42] increase this horizon, then you'll get potentially a better estimate. Now why not just use like one
+[41:49] value of n versus a mixture. Perhaps it helps you hedge a little bit if you're not sure which value
+[41:54] of n is correct, but I don't have a great motivation myself for it. And I'm actually not,
+[42:02] if you use it and don't use it, I'm not 100% sure what the performance is like.
+[42:08] Okay, cool. So the final PPO algorithm, we sample a batch of data, we fit a value function to that
+[42:16] data and then we evaluate this generalized advantage estimate that we just talked about
+[42:23] and then we will update the policy by taking m gradient steps on your surrogate objective
+[42:29] where the surrogate objective uses these clipped importance weights using the the GAE estimate of
+[42:35] the advantage function. And then you can repeat this process after taking m gradient steps then
+[42:42] kind of sample a new batch of data, fit a new value function to that, and repeat the process.
+[42:50] In order to get a rough sense for what this looks like, here are some example hyperparameters. Now
+[42:56] generally hyperparameters are something that you would tune per domain, so this is not like
+[43:01] my recommended hyperparameter necessarily, but just to give a rough sense for what this looks like.
+[43:05] The batch of data might have around 2,000 timesteps in it, so if you have
+[43:10] If you have a long horizon problem that has like a thousand time steps, this might actually
+[43:14] be only a couple trajectories.
+[43:16] If you have a shorter horizon problem, this might be more trajectories.
+[43:20] When you update the policy on step four, a common hyperparameter is something around
+[43:27] 10 epochs on the data set that was collected in step one.
+[43:32] And so this would be, if your batch size is 64, this might be around 300 gradient steps.
+[43:37] And so this means that in comparison to before, we're actually, because we introduced this clipping, we're actually able to take 300 gradient steps without having really unstable improvement.
+[43:51] So that's good.
+[43:54] Clipping range, I mentioned like 0.2 is something that that might be reasonable.
+[43:57] and then you might run this around like 500 times, this full outer loop 500 times
+[44:04] in order to get around a million total time steps of experience.
+[44:10] If you run this algorithm, if you're on PPO, we'll see some other examples, actually some
+[44:15] cooler examples at the end of the lecture, but if you run PPO on this very simple simulated
+[44:21] half cheetah, like the right half of a cheetah or something. Then, and you look at as you collect
+[44:29] more time steps of data, what does the reward look like? There are a number of algorithms here.
+[44:35] This beige one is vanilla policy gradient. It's a slightly smarter version of vanilla policy
+[44:40] gradient, but it's basically vanilla policy gradient where you're not fitting the advantage
+[44:43] function and you're not doing the clipping. And then PPO is up here. And you can see that it's
+[44:48] able to with less experience able to improve much faster, because it's doing because it's fitting the
+[44:55] advantage function and because it's doing the clipping on the gradient in order to take many
+[44:59] more gradient steps on on a single data point. Yeah, so can I explain the the arrow from four
+[45:07] to one and how are the parameters being updated? So this error is just saying that after we finish
+[45:13] step four, then we're going to go back to step one and collect a new batch of data. When we do that,
+[45:17] we're not going to uh we're not we're going to kind of keep our policy um as it was at the
+[45:23] current time step um and and and yeah keep on iterating and so at this point actually
+[45:29] theta will become the previous theta prime um and you'll be sampling a batch of data from
+[45:35] your latest policy and then the other thing here is that for this value function uh you could warm
+[45:42] started at the previous value function or you could train it from scratch uh depends a little
+[45:46] bit on the domain. So in terms of these plots, the question is, do you fit the best set of
+[45:51] hyperparameters and then run it? Yeah, so each of them will have its own set of hyperparameters,
+[45:57] and the best practice is to figure out good hyperparameters on like one environment or maybe
+[46:03] two environments, and then apply those hyperparameters to the remaining environments in
+[46:07] your experiments. There are scenarios where you might need a new set of hyperparameters for a
+[46:12] different domain. For example, if you are controlling something at like 1 hertz versus 50 hertz,
+[46:18] or optimizing a language model versus a half cheetah, the hyperparameters will be different.
+[46:23] So there is some variability there. It is like one good practice is to not tune your hyperparameters
+[46:30] per environment because then you're essentially using more like more data, more samples in order
+[46:36] to get those hyperparameters in the first place and that wouldn't be reflected on this curve right here.
+[46:42] Okay, we should move on, but happy to answer it after class. So far we've talked about
+[46:49] using one batch of data for one gradient step, that's the fully on policy version,
+[46:54] and we've looked at using one batch of policy data for multiple gradient steps,
+[46:57] and this is off policy. What I'd like to talk about for the rest of the lecture is can we be
+[47:04] even more off policy? So can we reuse previous batches of data rather than recollecting a new
+[47:10] batch each time, like all of the past trial and error experience.
+[47:16] And there's two ideas for doing this.
+[47:17] One is that we actually need to retain all of our past data.
+[47:21] We'll call, we'll use a term called a replay buffer that you actually saw in homework one,
+[47:28] where we will have a data set of past data, we'll keep on adding to it.
+[47:33] And at some point, we might also remove some like very old data from it.
+[47:37] It's called a replay buffer because you're sort of replaying your past experiences.
+[47:43] And then the second idea is we actually need to adjust some of the equations to remove
+[47:45] some of the on policy assumptions in order to be able to actually use all of our past
+[47:50] data.
+[47:51] Okay, so what this looks like is we'll take our actor critic algorithm.
+[47:57] But to make it off policy, we can think about as getting one time step of data, then updating
+[48:03] our policy, getting another time step, updating our policy and so forth.
+[48:06] So rather than getting one batch and then doing updates,
+[48:09] we can actually do this much more online.
+[48:13] And when we update our policy, this
+[48:14] will actually be coming from a replay buffer.
+[48:17] We'll be actually doing gradient steps using all
+[48:22] of our past experiences rather than just
+[48:24] our immediate past experience.
+[48:28] And so in particular, when we collect experience,
+[48:31] we'll want to then add this to our replay buffer.
+[48:34] And when we then update our policy, we want to use a mini batch sampled from all previous data,
+[48:40] rather than just our last batch of data. So that's kind of like the modifications we need
+[48:45] to make in order to use a replay buffer. So walking through this, we start with an empty
+[48:52] replay buffer, we then collect experience from our policy, we add that to the replay buffer.
+[49:00] and then we sample a batch, a transition state action reward and next state from the replay
+[49:06] buffer. There's a small probability this could be exactly what we just sampled, but otherwise it'll
+[49:11] be something randomly sampled from our previous experience. Then we'll update our value function
+[49:18] using the batch of data that we just sampled from the buffer. We could update our value function
+[49:24] with the same objective before, but now we're going to be averaging over our mini batch.
+[49:31] And then we can evaluate the advantage and then take a gradient step on our policy.
+[49:39] So that's kind of the mechanics of replay buffers.
+[49:43] Now, and yeah, finally update the policy and then kind of repeat this process.
+[49:50] Unfortunately, this algorithm right now is currently broken.
+[49:54] It is broken in two different ways.
+[49:56] The first way that it's broken is right here.
+[49:58] So,
+[50:00] Say that we're using bootstrapping to update our value function, then our target would
+[50:06] be the reward at the current time step plus our value estimate for the next state.
+[50:13] And so I have a question for you.
+[50:17] And the question is, when we're fitting a value function on all of the data in the replay
+[50:21] buffer, so this is the data from all of our previous policies.
+[50:26] question is what policy are we learning a value function for when we fit the value function
+[50:30] this way from data in our replay buffer. So I'll give you kind of two minutes to discuss
+[50:35] that and then we'll come back.
+[50:38] Okay, let's come back. I also should have maybe mentioned that this question is, the
+[50:46] answer is not as clean as some other questions. So the response there was that the so for
+[50:54] For our latest policy, we actually don't have any, well, we have maybe one data point from
+[51:00] that policy, but most of the buffer is not, like the rest of the buffer is not from that
+[51:04] policy, right?
+[51:05] And so we don't actually have any really much data at all from our current policy.
+[51:09] So it's not our current policy, and that's why this is incorrect.
+[51:12] And in particular, when we collect kind of trajectories from previous policies, the actions
+[51:20] will be different.
+[51:21] the next state will also be different when you took that action as well as the reward.
+[51:26] Yeah so the policy that you're going to be learning a value function for,
+[51:30] I'll phrase it slightly differently. The policy that you'll be learning a value function for is
+[51:34] sort of a some sort of mixture of all of your past policies. It's actually not trivial to write
+[51:45] it down like if if things were collected in a particular way um the policy might look something
+[51:51] like a um like an average over like your previous policies um if you had n previous policies now
+[52:01] it's actually a little bit different than this because in some states you might like one policy
+[52:06] might have kind of gone over here and another policy might have gone over here uh and so then
+[52:11] in this state it's going to be a mixture of policies but in this state it's going to be
+[52:15] more this policy in this state it's going to be a different policy so it's actually a little bit
+[52:19] messy but the thing that's definitive is that it's not going to be a value function for your
+[52:24] current policy and we would like to get a value function for our current policy using data from
+[52:31] previous policies so that we can actually estimate this advantage for our current policy and get an
+[52:37] an accurate gradient for our current policy.
+[52:40] It's a little bit messy,
+[52:42] but it's a policy that is
+[52:44] a conglomeration of your previous policies.
+[52:48] Or some kind of mixture of your previous policies.
+[52:52] It's not something that you can very cleanly write down,
+[52:54] but it's a mixture of your past policy.
+[53:01] The other thing that's a bit wrong about this is that here,
+[53:05] this is also not the action that the policy would have taken.
+[53:09] And likewise, when you pass the action into the advantage,
+[53:11] that's also not the action that the policy would have taken.
+[53:15] And so we'll also see how we can fix that part.
+[53:18] But first, let's talk about the value function.
+[53:20] And we have this key question of how
+[53:21] do we fit a value function for our current policy
+[53:24] using a replay buffer of data from past policies?
+[53:27] So, one idea here is instead of trying to fit v, what if we try to fit q instead of v?
+[53:42] So we can remember that q, the q function is very similar to the value function, but it's
+[53:53] the sum of rewards if we start at s and take action a. So you can think of it as the sum
+[54:01] over say this is s, t, and a, t. This is the sum of timesteps starting at t, through the
+[54:09] end of the trajectory of the reward, r of s, t prime, a, t prime. Under the expectation
+[54:22] that we're running our policies after taking state ST and action AT. And so it is under
+[54:30] the expectation of pi theta conditioned on ST AT. So this is the definition of the Q
+[54:41] function.
+[54:47] We can now if we kind of so we have the summation over future time steps, we can actually break
+[54:52] this, we can kind of start to write out the summation.
+[54:56] And in particular, if we write out the first time step, the first time step is that we
+[55:01] like the first state in action is actually just STAT, right?
+[55:04] Because that's what we're passing into the Q function.
+[55:07] So we can write this as we know the reward of the first state in action that we took.
+[55:13] And then we could have a summation over things starting at t plus one of the sum of future
+[55:23] rewards.
+[55:27] Now for this sum of future rewards, this would now need to be an expectation after STAT.
+[55:35] And so for this one, we would need an expectation if we were starting from ST plus one under
+[55:48] the dynamics and remaining actions and end state sampled from pi theta.
+[56:01] This is for pi theta.
+[56:03] Now this is starting to look also a lot like a value function, but for the st plus 1, right?
+[56:16] And so you can actually also write this in terms of Q. And in particular, you can write
+[56:24] this, this is equivalent to the reward at the current time step. Plus, if we then kind of
+[56:33] try to take this one step further, then we'll have ST plus one sample for the dynamics,
+[56:37] and AT plus one sample from our policy. So if we have the expectation over ST plus one,
+[56:47] 1 and AT plus 1 sampled from our policy.
+[56:54] Then the Q at the current time step is the reward plus this expectation of the next Q.
+[57:04] And so we can essentially define Q recursively like this as the reward at the current time
+[57:11] step plus the future Q at the next time step.
+[57:15] And the thing that's really nice about this equation is that this equation holds for any
+[57:21] state in action.
+[57:23] We haven't made any assumption about which state in action this data was collected for.
+[57:31] And so if we walk through that on the slides again, so we have data points that are state
+[57:36] action reward next state.
+[57:38] This is sampled from some other policy.
+[57:40] And we also have the future reward.
+[57:41] this is kind of a trajectory collected from another an old policy. This action was taken
+[57:47] from the past policy and this future reward depends on the past policies actions. We don't
+[57:54] want to use the future reward part because this is going to depend on the past policy actions in a
+[57:58] pretty complicated way. But if we if we're fitting Q of SA that we're actually passing the action as
+[58:06] input and it's actually okay if that action is a bit different from what our policy would have taken.
+[58:11] And so because that's okay, and because we have this equation that represents this recursion,
+[58:22] then we can actually try to fit QA to a target that looks like this.
+[58:29] And so we have our definition of the Q function of the future rewards condition on the state
+[58:33] in action.
+[58:34] And for any state in action, we have this equivalence where Q for pi theta of SA is
+[58:40] the reward at the current time step plus the Q function at the next time step where the next
+[58:47] time you have an expectation over the next time step and expectation over the next action for a
+[58:52] policy. Yeah, good question. So the question was the for this data we have this action and for the
+[59:01] Q function it takes input and action but it's still like the kind of the rest of the trajectory
+[59:07] was still following a different policy right and and we the q needs to be like we need to be
+[59:11] summing the rewards for our current policy not the other policy and the thing that we've done here is
+[59:16] that um if we represent this q uh in terms of uh q for our current policy um this actually this
+[59:26] second term right here is actually not using the future data at all uh it's it's using well
+[59:33] Well, the S prime, we will be using the data, but it's not using anything after S prime.
+[59:41] And in particular, we're using our kind of bootstrapped estimate of Q at the next time step.
+[59:49] And for the next action, instead of using the action that was taken in our data,
+[59:55] we can use the action sampled from our current policy.
+[01:00:00] So we're recursively defining the Q function here and the only things that will, maybe
+[01:00:09] we can actually just kind of go through the next part.
+[01:00:11] So what we'll do here is we'll sample an SAS prime from the buffer.
+[01:00:15] This A was from an old policy, but the dynamics are constant, right?
+[01:00:20] And then we'll sample an A prime from our current policy.
+[01:00:25] This is a sample from our current policy conditioned on S prime.
+[01:00:31] And then we can estimate the Q function as the reward at the current time step plus the
+[01:00:38] Q function for the next state in the buffer and an action sampled from our policy here.
+[01:00:46] And because this action is sampled from our policy rather than from the dataset, then
+[01:00:52] actually getting an estimate for our current policy's Q function. So yeah, good question. So
+[01:00:57] the question was, does this require that we see data from all possible state action pairs?
+[01:01:04] There is a very good insight there. We don't actually need to see data from all state action
+[01:01:10] pairs, but it means that for this target to be accurate, we do need to have data that covers
+[01:01:16] actions that are similar to what our policy would be taking. And if we haven't seen that data,
+[01:01:21] this Q function is going to be inaccurate and you'll need to kind of collect data from
+[01:01:27] from your current policy in order to get that. So this isn't like, we're not getting a really
+[01:01:34] good estimate of our Q function for free based on past policies. We still need decent coverage of
+[01:01:39] what our policy would have done. But it means that the this does actually it provides somewhat of a
+[01:01:44] means to use old data. And so I guess just to finish this slide and then come back to that point,
+[01:01:51] we'll be using r plus gamma times q as our label and then we can use supervised learning to pass
+[01:01:59] as input the state in action to a neural network and then output try to output this label right here
+[01:02:06] and again we can use kind of a similar like l2 error between our prediction
+[01:02:11] and the target just like with the value function and to be accurate the targets why these targets
+[01:02:17] need to have sufficient action coverage. The action taken from your policy can't be wildly
+[01:02:24] out of distribution. Otherwise, these targets will be inaccurate. Yeah, so we'll need to have taken
+[01:02:29] that action from that state. Yeah. And so if this does make it like you need to have, if you don't
+[01:02:36] have any data from that state, that's a problem. And then if you have data from that state, but
+[01:02:41] only for like very different actions is also a problem. Some of this is also going to be relying
+[01:02:47] on like neural networks can generalize can kind of interpolate reasonably well and so that helps
+[01:02:52] this but you do need like sufficient coverage for this to be accurate yeah so the question we
+[01:02:57] actually didn't quite get to this equation on the board um there we have this expectation here over
+[01:03:03] the next state and an action sample from our policy uh and we're gonna this equation estimates
+[01:03:09] this with a single sample where we use we have st and at and then we're going to use the st plus
+[01:03:20] one from our data set which is just one example to estimate this part and then in this equation
+[01:03:26] we'll use one sample at plus one in order to estimate this there are actually methods that
+[01:03:34] you can use kind of multiple samples to estimate this to get a better estimate of this expectation
+[01:03:39] You could also like either taking, if you take like in a batch, you'll be kind of sampling from your current policy.
+[01:03:47] And so if you sample like each data point will get a different sample.
+[01:03:50] So you also get kind of multiple samples in that way.
+[01:03:54] But yeah, even for a single state, next state, you could also sample multiple actions here.
+[01:03:59] Yeah, yeah. So we've been kind of, we mentioned that we need sufficient action coverage here.
+[01:04:03] And the question was, if we use a KL constraint or something similar to encourage it to stay close to the previous policy,
+[01:04:09] would that be helpful here? And I think that one of the algorithms that we'll see doesn't do that,
+[01:04:16] but it's a good idea. And in general, we'll see that those kinds of KL constraints come up quite
+[01:04:25] frequently in reinforcement learning because we'll often be assuming that we're not deviating too far
+[01:04:29] from our previous policy. And yeah, it's possible that for the algorithm that we'll see,
+[01:04:38] that could make it better in some circumstances too.
+[01:04:45] Okay, so to walk through...
+[01:04:48] Well, so I guess what we talked about is we'll be updating Q hat with our targets.
+[01:04:51] Why? Where the target is R plus plus the Q.
+[01:04:57] And critically, the state SI will be sampled from the replay buffer,
+[01:05:00] but the next action will not be from the replay buffer.
+[01:05:04] It'll be sampled from our policy conditioned on that next state
+[01:05:08] from the buffer. Cool, so that'll be our revised step three for the algorithm.
+[01:05:17] The last thing is what we want to do here. So we have, instead of estimating the value function,
+[01:05:23] we estimated the Q function. There's a couple things that we'll do here for this update.
+[01:05:32] The first is that it'll be convenient to use Q instead of A. And this means that we're not going
+[01:05:41] to use a baseline. This is going to be higher variance, but that's going to be okay because
+[01:05:46] we're going to be using a lot more data, like all the data from our buffer, not just the data from
+[01:05:49] our current policy. And then the second is that the current policies actions are likely better
+[01:05:56] than the past policies actions. And so for this update right here, we'll be sampling an A from
+[01:06:02] our current policy, and instead of from the action taken in the buffer. And then this will be the
+[01:06:09] gradient update on our policy, where we'll be looking at log pi of A given S times Q of SA.
+[01:06:17] These A's will be sampled from our policy, but essentially using the same trick as what we did
+[01:06:21] with the Q function, except now for the current state instead of the next state.
+[01:06:26] So here's our full algorithm.
+[01:06:30] There's sort of one remaining problem, which is that the states in our buffer didn't come
+[01:06:36] from our current policy.
+[01:06:38] There isn't really anything that we can do here, but it's actually not necessarily a
+[01:06:42] bad thing.
+[01:06:43] It means that we're going to be getting a policy on a broader state distribution rather than
+[01:06:47] just on the state distribution that our policy would visit.
+[01:06:51] Okay, so this is essentially the soft actor critic algorithm.
+[01:06:58] There are other ways to estimate this gradient that we don't have time to get into today,
+[01:07:03] but we might go over in future lectures.
+[01:07:05] There are also some fancier ways to fit this Q function that we'll see in the next lecture.
+[01:07:11] But the algorithm here that this is very, very close to is called soft actor critic,
+[01:07:17] or SAC.
+[01:07:19] And if we compare SAC and PPO, the more off policy version that uses a replay buffer is
+[01:07:24] shown in orange and the less off policy is shown in brown.
+[01:07:28] And so we see that we're able to get much more data efficient learning with something
+[01:07:33] like SAC than with something that's less off policy.
+[01:07:36] So you can be far, far more data efficient when you use this replay buffer.
+[01:07:40] The downside is that it can be a lot harder to tune hyperparameters and generally it can
+[01:07:44] be a bit less stable when you're using these few functions than compared to PPO.
+[01:07:49] Cool. And then lastly, when you're fully off policy, you can actually be efficient enough to run reinforcement learning on real robots.
+[01:07:56] So in this example, in about two hours, the policy learns how to walk forward just with the algorithm that we talked about.
+[01:08:06] You can also learn some kind of cool manipulation tasks with reinforcement learning.
+[01:08:10] This was seeded with demonstrations is a very precise task.
+[01:08:14] task and you can see that actually if you compare the performance of this RL method
+[01:08:18] it actually gets 100% on all the tasks that they tested whereas if you use imitation learning you'll
+[01:08:23] get a much lower success rate and reinforcement learning also leads to a faster policy than
+[01:08:30] than with imitation learning and then PPO is a common algorithm that's used if you want really
+[01:08:36] stable learning but less data efficient learning and so if you're in simulation for example data
+[01:08:41] is not a problem you can collect tons and tons of data in simulation and you can learn a policy in
+[01:08:45] simulation and then if you carefully tune your simulator that policy might be able to transfer
+[01:08:50] to the real world and then there is also an example of uh in general for manipulation sim to
+[01:08:56] real transfer is a lot harder we're learning how to do a rubik's cube that was trained in simulation
+[01:09:01] and after about five minutes of this rollout you get a rubik's cube that has been completed
+[01:09:08] And that was with PPO.
+[01:09:10] PPO is also a common choice for language models.
+[01:09:13] We'll start to discuss them next week.

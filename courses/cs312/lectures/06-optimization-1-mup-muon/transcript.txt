@@ -1,0 +1,1489 @@
+[00:00] So we're going to talk about parameterization and preconditioners today. We're going to get
+[00:10] into some training dynamics, which will be exciting. Okay, great. So if there's no other
+[00:15] logistics questions, I'll get started on the content of today's lecture. Okay, good. All
+[00:21] right, so we're doing optimization, but we're going to do kind of two different things. We're
+[00:27] We're going to be thinking about scaling still.
+[00:29] Scaling is very, very important just in general in deep learning.
+[00:33] But we really want to get things right.
+[00:35] And as models get bigger and the stakes get very high, we want to make sure that when
+[00:39] we make these gigantic models, our models train in very stable, reliable ways and that
+[00:45] our training is very efficient.
+[00:47] Now there's some interesting principles by which to think about what to do when models
+[00:52] get larger.
+[00:54] And so we're gonna start with what I think is an important class of conceptual ways of
+[00:58] thinking about this problem.
+[01:01] And the first thing to ask is to say, okay, we're gonna make models bigger and bigger
+[01:05] and bigger, but we can also take limits, right?
+[01:08] We can make models that are almost infinitely big, just arbitrarily big.
+[01:12] And whatever optimization algorithm we're using should be seen in that infinite model
+[01:17] limit.
+[01:18] No matter how big my models get, I better have reasonable behavior of my optimizers.
+[01:23] And we're gonna reason through what that means,
+[01:24] like what is the right way in which to think about this
+[01:27] and that'll be a whole thing.
+[01:29] And after we do that, we'll gain some insights
+[01:31] into thinking about what gives us stability
+[01:34] during large scale optimization.
+[01:35] And stability is very, very important.
+[01:37] And so that notion of stability then will inform us
+[01:41] in what kinds of optimization steps we should be taking.
+[01:45] This is gonna be abstract right now,
+[01:47] but we're gonna make that precise as I go through
+[01:50] this very first part of like, what's this?
+[01:52] like infinite sort of model limit.
+[01:56] Okay, so so far the way that you've thought about
+[01:59] these questions is to think about scaling laws, right?
+[02:02] So in both the assignments, you know,
+[02:04] the games that we're playing are things like,
+[02:06] okay, I'm gonna have my flops,
+[02:08] and as I change my flops,
+[02:09] I'm gonna try to look at my optimal backsizes
+[02:11] or look at my optimal learning rates
+[02:13] and fit these power laws or whatever other
+[02:15] functional forms that I want to.
+[02:18] And we saw in the previous lecture
+[02:20] that we can do some interventions
+[02:22] that will make these hyperparameters
+[02:23] a little bit more stable, right?
+[02:25] But ideally we have a way of reasoning
+[02:28] about sort of from first principles,
+[02:30] like what is happening here?
+[02:31] Why is it that when I make my models bigger
+[02:33] and train for longer and do all these things,
+[02:35] why is it that my learning rates
+[02:38] have to change at all, right?
+[02:39] What is the mechanical explanation behind that process?
+[02:44] And so our game plan is simple.
+[02:47] I mean, there's gonna be a lot of sort of
+[02:49] nitty gritty details as we go through this process,
+[02:52] but our game plan at a high level is very, very simple.
+[02:54] We're gonna write down a simple model
+[02:56] of neural network training,
+[02:57] like a very, very simplified model, much like an NQM.
+[03:01] And we're going to sort of think about, okay,
+[03:03] like in this simple model, what are the knobs?
+[03:05] What are the sort of parameters that we can mess with, right?
+[03:08] Learning rate is obviously gonna be one of them,
+[03:10] but there's other knobs that we're gonna have.
+[03:12] And then we're gonna study,
+[03:14] as we make this model bigger and bigger,
+[03:16] how does the behavior of optimization
+[03:18] in the simple model change as I sort of change these numbers.
+[03:22] So I'm gonna study the relationship between scaling,
+[03:24] these interventions, and the behavior of the model,
+[03:27] that three-way interaction.
+[03:29] And then finally, we're gonna kind of reason
+[03:30] about transformers and so on,
+[03:32] and then we'll get some very useful kind of rules of thumb
+[03:36] in actually building language models.
+[03:39] So this lecture is gonna basically build off
+[03:42] of this paper up here, Everett et al.
+[03:45] This is a lovely paper.
+[03:47] Google folks spent kind of a really astounding amount
+[03:50] of compute to just search the space
+[03:53] of scaling exponents for things.
+[03:54] But actually, maybe more importantly,
+[03:56] their appendix has a pretty readable exposition
+[04:00] of the kinds of techniques that I'm gonna talk about here.
+[04:02] There's also another paper that I have liked in the past
+[04:06] by Greg Yang and others.
+[04:08] I've given this exposition in my other class, CS336,
+[04:11] but I actually like this paper better.
+[04:12] So I'm gonna go with this one.
+[04:14] This time, this is my third year trying to teach mu p,
+[04:17] and I think finally this is the exposition
+[04:19] that I'm pretty happy with, so we'll go with that.
+[04:23] So we're gonna work with a really simple model,
+[04:25] a really, really simple model.
+[04:27] I'm not gonna scale all the parameters
+[04:28] that might be relevant in the world.
+[04:30] I'm only gonna scale width out to infinity.
+[04:33] And this is what people colloquially call width mu p,
+[04:36] because we're scaling width.
+[04:38] And I'm gonna fix basically everything else.
+[04:41] I'm gonna fix my depth, I'm gonna fix my steps,
+[04:44] I'm gonna fix the size of the inputs
+[04:46] that are gonna come in.
+[04:46] So imagine I don't have inputs that are enormously large
+[04:50] or enormously small or scaled with my width.
+[04:53] And my lost gradients, I'm gonna assume, are fixed.
+[04:55] To be more precise, we're assuming that all of these
+[04:58] quantities are big O of one, relative to width.
+[05:01] Width is the only variable that I care about
+[05:03] in my dimensional analysis that I'm gonna be doing here.
+[05:06] And what's the model that we care about?
+[05:08] Well, transformers and stuff are just
+[05:09] a little bit complicated.
+[05:10] We don't wanna deal with all those complexities.
+[05:12] So much like with the NQM, we're going to make a very aggressive series of simplifications.
+[05:18] And that simplification is this sort of network on the right.
+[05:21] This network is really just a series of stacked MLPs.
+[05:25] We've got a matmul.
+[05:27] We've got a scalar.
+[05:28] We scale it up and down by a single constant.
+[05:30] We have a non-linearity.
+[05:31] And then we just repeatedly apply this matmul non-linearity process.
+[05:36] And then in the end, I have a readout layer at L plus 1 that takes my final activation
+[05:40] and sort of spits out, let's say, lotions or something.
+[05:42] and that feeds into the boss.
+[05:43] It's kind of, you can imagine this being very similar
+[05:46] to a transformer, but we've just abstracted everything
+[05:48] out into an MLP.
+[05:50] Very simple model, but if we could solve optimization
+[05:53] in this model, you could imagine how that is a very,
+[05:56] very useful intuition for things like transformers.
+[05:58] So this is the game that we're gonna play,
+[06:00] and we're gonna try to not fully understand this,
+[06:02] but understand this enough to be able to do some useful
+[06:05] scaling things in our world.
+[06:08] Okay, so now what is the goal?
+[06:11] If you followed deep learning theory
+[06:15] in any level of detail, you kind of know that
+[06:18] a full characterization of even a simple, simple system
+[06:21] like this one over here, that is basically impossible.
+[06:24] So we're not even gonna hope for full characterization
+[06:26] of the system, we're just gonna hope for some two
+[06:29] extremely basic properties.
+[06:30] And even this will be very difficult to prove,
+[06:34] but we will get there.
+[06:35] So we want two properties.
+[06:38] One property is that things are stable.
+[06:40] As I take my width out to infinity,
+[06:42] but this model gets bigger and bigger and bigger,
+[06:44] it had better be the case that the activations that I have
+[06:48] are going to remain at the same scale.
+[06:51] They're not gonna blow up even if I'm width goes to infinity
+[06:54] and sort of my output logits are big O of one.
+[06:57] So they can actually diminish if they want to,
+[06:59] but they stay at most at scale O of one, right?
+[07:01] They don't blow up with width.
+[07:04] Now, this stability notion is very important
+[07:08] if you wanna not have your model immediately blow up.
+[07:10] And we've seen this idea show up in initialization, right?
+[07:13] Kai Ming, Goulouro, those initializations
+[07:16] have the stability idea built in.
+[07:18] Now, stability alone is not enough.
+[07:20] Stability just means that you don't blow up,
+[07:23] doesn't mean you train, right?
+[07:24] The other important thing that we have here
+[07:27] is an idea called non-triviality, right?
+[07:29] Non-triviality means that you're not setting
+[07:31] all of your learning rates to zero, right?
+[07:33] Because you can get a stable system
+[07:35] by setting your learning rates to zero
+[07:36] or set your initializations to zero.
+[07:38] And that is not an interesting thing to do,
+[07:40] it just means you have a trivial network.
+[07:42] So non-trivial means that as I scale up my width,
+[07:47] my logins, my outputs continue to change
+[07:50] for some time step.
+[07:52] So it doesn't stay at the exact same point
+[07:54] as a function of time.
+[07:55] This is very weak condition,
+[07:57] it doesn't mean that you're doing well,
+[07:59] it just means that your model does something
+[08:00] non-trivial at all.
+[08:02] That's why we call it non-trivial.
+[08:04] Great.
+[08:05] And an important sort of partially historical note here
+[08:08] is that the reason why this non-trivial thing
+[08:11] is so important is that because there is another
+[08:14] sort of set of models, so to speak,
+[08:17] that achieves stability but is not very useful.
+[08:22] And this is the NTK or neural tangent kernel.
+[08:26] So we can have, as a sort of warmup,
+[08:28] a very, very simple version of this
+[08:30] where something is stable with the width.
+[08:32] So imagine I have a two-layer MLP, right?
+[08:34] inputs, I have some activations, I have some outputs. And you know my model I can write as
+[08:39] this one equation here, I only have you know one layer so it's very simple. And then I keep you know
+[08:44] my output and my input sort of weights at O of one and then I scale this you know as I take my
+[08:51] width size to infinity. So what happens if I keep my learning rates at O of one and then I scale this
+[08:58] in sort of this one over square root m way for my outputs? Well as I have lots and lots of weights,
+[09:03] as my width grows, the weights are gonna change
+[09:07] less and less and less.
+[09:09] Notice that one over square root M at the top over there.
+[09:11] And my learning rate is 0 over 1.
+[09:13] So since the weights change very little,
+[09:15] it's sort of like whatever you do
+[09:17] is gonna be a very local exploration
+[09:19] of my initialization.
+[09:21] I move less and less and less as my width
+[09:23] gets bigger and bigger and bigger
+[09:25] if I keep my learning rates fixed.
+[09:27] And it turns out that you can kind of tailor expand
+[09:29] around your initialization and you'll get something
+[09:31] called a neural tangent kernel,
+[09:33] which actually doesn't really even behave
+[09:35] like a neural network, it behaves like a linear regression
+[09:38] or a regression of some kind, where features are the gradient
+[09:42] of this function.
+[09:45] Now it's kind of cool, the fact that you can reduce
+[09:47] something that is a neural network in a certain limit
+[09:50] to a regression problem excited theorists a lot.
+[09:53] They were like, wow, we can actually analyze this thing.
+[09:57] But I think in basically every analysis of the NTK,
+[10:01] you very quickly find that the NTK is just not very useful.
+[10:04] Like it's not the object that we want.
+[10:06] I've taken these plots from the Greg Yang like mu p paper.
+[10:12] But really in NTK, what's happening is that,
+[10:15] because the weights don't move,
+[10:16] the features of my model are basically the same,
+[10:19] no matter what I do.
+[10:20] And because I don't do any feature learning,
+[10:22] I don't get any of the benefits of a neural network.
+[10:24] In some sense, the whole point of a neural network
+[10:26] is to have non-trivial changes in your activations.
+[10:30] You can learn some features, you can learn some complex things by composing different layers.
+[10:34] And so if you run experiments like, you know, I'm going to learn word embeddings using neural networks.
+[10:39] And if I have this NTK limit, you know, I basically get zero percent performance on, you know, word analogy tests for word embeddings.
+[10:48] And similarly, if you actually look at the embeddings that you get, you know, the NTK has learned zero semantic structure.
+[10:52] You know, cities and states are all overlapping each other.
+[10:55] Whereas, you know, normal neural network training would actually give you separation over these features.
+[10:59] Don't read too much into this other than to say, you know, there are stable limits that are not useful at all.
+[11:04] This is why we really, really need to care about non-triviality.
+[11:07] That's a very core concern if we're going to do analysis of neural networks.
+[11:14] Okay, good.
+[11:17] So now, you know, we know that the NTK limit is bad.
+[11:20] Now what we're going to do is we are going to, you know, vary three different things, right?
+[11:26] We're gonna vary the output scale of each block or layer.
+[11:29] So after I do my matmul, I can scale that up or down
+[11:34] before I hit it with a non-linearity.
+[11:35] I can change the scale of my initialization
+[11:38] and I can change my learning rates.
+[11:39] I can scale them up or down.
+[11:41] Now if we're willing to manipulate
+[11:42] all three of these variables, can we get a network
+[11:46] that is both stable and non-trivial?
+[11:48] This is the core question that we are asking here.
+[11:50] And I think this is hopefully a reasonable set of questions
+[11:55] a natural question given sort of the setup that we have.
+[11:57] And this is, you know, if you've heard the words mu p, this is exactly kind of the premise
+[12:01] of this style of analysis.
+[12:03] We are asking, you know, given certain kinds of variables, is it possible to get something
+[12:07] to be stable in the limit of infinite width or depth or whatever, right?
+[12:11] Okay.
+[12:12] I can pause here if anyone has questions about the setup.
+[12:15] I'm going to go kind of into the weeds for a couple of slides because we have to talk
+[12:19] about parameterization and math and all these other things.
+[12:22] Yes?
+[12:23] Do I specifically care about the scaling laws of these as opposed to some other over-deaf?
+[12:29] What do you mean by scaling laws?
+[12:31] Or it's like in the game, FAN SLIDE, we change things and then we scale them up to see how they change.
+[12:44] Yeah, right. I guess the whole premise of mu P is in some sense, you know, you want to, I mean, you could think about this just like sort of like a physicist scientific curiosity.
+[12:55] You know, we are making models bigger. What's the right way to make models bigger? You might expect that the right way would be non degenerate in the limit.
+[13:01] I feel like these are standard ways that physicists think about these problems, like natural objects don't blow up as you take things out to infinity.
+[13:07] That should be the case here as well, right? Because the parameterization is in some sense arbitrary, right?
+[13:12] We don't care about the actual parameters.
+[13:13] We only care about the predictions that these functions make.
+[13:17] That's one.
+[13:17] I guess there's another one of these.
+[13:18] You know, like if you want to be, you're going to always
+[13:20] have hyperparameters, so you can either tune in at the large scale
+[13:23] or you can instead tune in at the small scale and transfer it to the large scale.
+[13:27] That's the engineer's argument that, like, if we want to get
+[13:30] direct hyperparameter transfer without doing any scaling,
+[13:33] then we want to find some rule that lets us have a base learning rate
+[13:36] that's always the same, and then some scaling constants
+[13:39] that are hidden underneath that sort of vary this automatically with scale.
+[13:42] That's kind of what ends up happening in mu. Yes?
+[13:44] The width is constant with the number of layers.
+[13:48] The width is constant?
+[13:52] The different layers don't have different...
+[13:55] Oh, yes. The number...
+[13:56] We have two infinity, but all the layers have the same.
+[14:00] Yes, kind of. So the input and the outputs have different dimensions.
+[14:05] They have d dimensions on the output and d dimensions on the input,
+[14:07] but every other dimension is n.
+[14:09] Right. Yes.
+[14:12] Yes.
+[14:13] When we say the activations, we want them to be constant.
+[14:15] That's like as we scale with, right?
+[14:17] Not across layers.
+[14:18] That's right.
+[14:19] Yeah, that's right.
+[14:20] Activation is stable as we take n to infinity.
+[14:23] We don't really care about other variables here.
+[14:26] Yeah.
+[14:27] Okay, good.
+[14:29] This is the right one.
+[14:30] Okay, so to formalize this idea of having different knobs,
+[14:35] this is what is referred to when someone says something like ABC parameterization.
+[14:41] ABC parameterization means that I have three different parameters that I'm willing to tweak,
+[14:47] in this case per layer, although that difference is not too super material.
+[14:52] A is an exponent on the parameter output. You can see on the equation on the right,
+[14:57] every layer has an output scalar, n to the negative a, and this allows us to scale the
+[15:03] outputs of each of the layers. I have an initialization, so this is n to the negative 2bl.
+[15:08] So B controls how much I'm scaling up or down the parameter initializations.
+[15:14] And then I have a per-layer learning rate, or a per-layer learning rate scaler, which is n to the negative CL.
+[15:21] And in addition to this, there's a base learning rate that's multiplying this.
+[15:25] That's why there's a proportionality constant.
+[15:27] But across the layers, I have a scaling of n to the negative CL.
+[15:30] As I said before, I have some basic assumptions, such as the inputs are O of 1.
+[15:35] because otherwise, if the inputs can grow with your width,
+[15:37] you've got some problems.
+[15:39] We're assuming that, for example, you have fixed tokenizers.
+[15:42] Tokens are always the same, so they're 0, 1,
+[15:44] no matter how big of a model that I'm making.
+[15:46] So now, this is the more specific version.
+[15:49] I want to find constants A, B, and C,
+[15:52] such that we get stable and non-trivial limits.
+[15:56] And if we can find such things,
+[15:57] then we're in very good shape.
+[15:58] That means that our training is going to be stable
+[16:01] no matter how big the width of our network gets.
+[16:05] And I already mentioned the dimensions, right?
+[16:06] But the first and last layers are n by d or d by n.
+[16:10] And then the middle layers are all n by n.
+[16:12] And I'm scaling n out to infinity here.
+[16:17] Great.
+[16:18] So as a warmup, we are gonna go through progressively
+[16:21] more and more derivations.
+[16:23] Some of which will feel unnatural to you,
+[16:25] especially if you want the kinds of rigorous
+[16:27] step-by-step math, but I'll kind of explain
+[16:30] the sketchy parts as I go.
+[16:32] But I think I want you to understand this
+[16:33] at like different layers.
+[16:34] I want you to understand the warmup pretty well.
+[16:36] The warmup is something we're already very familiar with.
+[16:39] And this is activation stability, right?
+[16:41] So the Kaiming initialization, the Glouro initialization,
+[16:44] those are all about activation stability, right?
+[16:47] So now we're going to derive activation stability at initialization.
+[16:52] And then we're going to show that that corresponds or, you know,
+[16:55] Kaiming's initialization is an instance of this stable initialization.
+[16:59] Okay, so we're going to do induction.
+[17:01] We're going to do induction a lot today.
+[17:03] And how we're gonna do this is we're gonna look at
+[17:05] kind of the base case to start with.
+[17:07] This is the very first layer,
+[17:08] and we have our initialization.
+[17:10] Now let's look at what's happening in this base case.
+[17:12] Well in this base case, I have an x, which is O of one,
+[17:15] and it multiplies W1, which is a Gaussian
+[17:18] with scale n to the negative 2B1,
+[17:22] as my sort of variance term,
+[17:24] and then I scale it up by n to the negative A1.
+[17:26] And so I know these facts,
+[17:28] and so I can step through each of my arguments.
+[17:30] So the first one is that, well,
+[17:31] I have a vector vector product,
+[17:33] and each of these products is of size O of D,
+[17:35] this is constant, right, because D doesn't scale.
+[17:38] And then, you know, from my initialization,
+[17:40] each of these vector vector products
+[17:43] are scaling as n to the B1, right?
+[17:45] I dropped the square term over here
+[17:47] because it's standard deviation, not variance, right?
+[17:50] Thus, the typical size of an entry
+[17:53] in my vector vector product, which is also, you know,
+[17:56] I'm gonna refer to as the RMS norm, is n to the B1.
+[17:59] I scale this up by, oh actually I brought negatives here,
+[18:02] sorry, n to the negative b1, n to the negative b1.
+[18:04] The output scaler is n to the negative a1,
+[18:06] and so I multiply these two guys,
+[18:09] and I'm gonna get the z1 is on the order
+[18:11] of n to the negative a1 minus b.
+[18:14] So we can do these kinds of dimensional analyses
+[18:16] to get kind of constraints.
+[18:17] So if a plus b is equal to zero,
+[18:20] then this thing will kind of cancel out
+[18:22] and I'll be o of one.
+[18:23] So that's my condition for stability
+[18:25] in the very, very, very first layer.
+[18:27] Oh and the last thing, this is one of many
+[18:29] sketchy things that we will do today.
+[18:31] I'm gonna ignore all non-linearities.
+[18:33] You can kind of convince yourself
+[18:34] that if things are random enough,
+[18:36] then like a value will randomly be on each side.
+[18:39] This is roughly gonna be a factor of half.
+[18:40] We can just ignore this for scaling in the LCs.
+[18:43] Doing this precisely would be an incredible amount of work.
+[18:46] So we're just gonna ignore it for today.
+[18:49] Okay, question about this very basic warmup base case.
+[18:54] Good, okay.
+[18:56] So now, you know, now we, oh sorry, yes.
+[18:59] Wouldn't we care about things that scale by a constant,
+[19:02] even if we have hundreds of layers, for example?
+[19:05] Wouldn't we care about things that scale by a constant?
+[19:09] We would care about things that scale by a constant,
+[19:11] but not as a function of n.
+[19:12] So they would either blow up at n of 1 or not,
+[19:15] if that makes sense.
+[19:16] The only variable that we're taking limits of is n.
+[19:19] So we can drop all their dependencies
+[19:21] for the purpose of at least this analysis.
+[19:23] You are right the stability properties
+[19:24] do depend on constants.
+[19:27] Oh, yes.
+[19:28] Doesn't the analysis depend on what non-linearity we have?
+[19:31] Like if it's a tanh, then it's sort of bounded, right?
+[19:34] Yes, yes, it does depend on, I mean,
+[19:36] this is a slightly hand-wavy argument.
+[19:38] For upper bounds, you don't really care about this.
+[19:40] I think you can push the arguments through.
+[19:42] We do actually need both upper and lower bounds
+[19:44] because we're looking at kind of like big theta of one,
+[19:46] not big O of one in a lot of these cases.
+[19:48] In that case, yes, it really, really does matter.
+[19:51] One of many places where you do simplifying things
+[19:53] to get the right answer.
+[19:55] Okay, great.
+[19:56] Now we do the inductive case.
+[19:59] Mu p arguments are basically all just induction.
+[20:01] You prove stability at one step
+[20:02] and then you bootstrap that stability
+[20:04] for the rest of the time.
+[20:06] Now assume that coming into my layer L is RMSO of one.
+[20:11] So the typical size of my entry
+[20:12] doesn't depend on my width.
+[20:14] Now I claim that Z of L has this dependence,
+[20:18] N to the negative AL minus BL plus one half.
+[20:21] The same thing as before but with a plus one half.
+[20:24] What's the argument for this?
+[20:25] Well, now remember that I don't actually have
+[20:28] a rectangular matrix of n by d,
+[20:31] I now have a square matrix n by n that is growing in size.
+[20:34] So because of this, both dimensions are growing.
+[20:37] Because this is growing, well,
+[20:40] inner product of a random Gaussian matrix with a vector
+[20:43] is roughly gonna be square root of n.
+[20:46] So that's gonna be kind of the expansion factor.
+[20:49] And then I combine it with the scale of the matrix,
+[20:52] which is n to the negative bl,
+[20:54] and then the output scale n to the negative al,
+[20:56] and then so I combine all three of these terms,
+[20:58] and I get the quantity above.
+[21:00] So the main difference here is just,
+[21:01] I have a square matrix that's growing in both dimensions
+[21:04] rather than a rectangular one in just one,
+[21:06] and therefore I get this extra n to the one half term.
+[21:09] And so I can basically go through all of these analyses
+[21:12] for all the layers, I'll skip the terminal layer,
+[21:14] it's basically the same analysis as before.
+[21:17] And then you're gonna end up
+[21:17] with three different constraints.
+[21:19] We saw that we have n to the negative a1, b1,
+[21:21] so a1 plus b1 must equal zero,
+[21:24] And then in the middle layers, they have to equal half.
+[21:26] And then in the terminal layer,
+[21:29] actually we don't necessarily need them
+[21:31] to be exactly O of one.
+[21:33] So here, you have an inequality instead.
+[21:36] But that's sort of a minor detail.
+[21:39] So now let's compare this to the Kaiming initialization.
+[21:42] We've seen the Xavier initialization,
+[21:44] and one of the things that it did that was nice,
+[21:46] is if you follow this nice square root
+[21:48] over width scaling rule, what you end up with
+[21:51] is that all the activations kind of have
+[21:52] the same Gaussian shape as you go through the layers.
+[21:55] Now, what are we getting?
+[21:57] Well, in the Caimian initialization,
+[21:58] it's this thing, Gaussian of the fanon,
+[22:00] or the square root of the fanon.
+[22:03] And so remember, what do we need?
+[22:04] We need n, let me go back one slide,
+[22:07] and write it in.
+[22:08] We do need, for the intermediate layers,
+[22:10] al plus bl is equal to 1 half.
+[22:13] These are exponents, and we are picking essentially
+[22:16] al equals 1 and bl equals 1 half,
+[22:18] because that's the square root,
+[22:20] and now that's equal to 1 half.
+[22:21] So this satisfies the stability property
+[22:23] of activation stability at initialization.
+[22:26] So this is hopefully clear, this is basically a warmup.
+[22:31] Now we've proven the standard thing that people know,
+[22:34] which is that the Kaiming init is stable at initialization.
+[22:39] So that's great, and hopefully you all follow that.
+[22:41] That's kind of the easy version
+[22:43] of everything that we're gonna do today.
+[22:45] The techniques are basically the same,
+[22:47] just with more formulas.
+[22:49] But we know that we have only proven a very, very,
+[22:52] very small slice of what we need to do, right?
+[22:54] So I have put in red all the things that we need to still do,
+[22:58] which is that we need to deal with the activation
+[23:00] stability throughout training, that seems complicated.
+[23:04] We also need to deal with non-triviality
+[23:06] that the logits need to update at constant scale.
+[23:09] So these are both very tricky, right?
+[23:12] I need to reason about updates,
+[23:13] I need to sort of propagate this
+[23:15] through the training trajectory.
+[23:17] Both of these are kind of unpleasant things
+[23:20] to have to deal with.
+[23:23] So now we're basically gonna walk through
+[23:25] the remaining components of this.
+[23:26] In order to deal with sort of updates,
+[23:29] we need to reason about gradients.
+[23:30] So we're gonna do the same analysis for gradients.
+[23:33] A lot of the formulas will look familiar.
+[23:35] And if you really wanna work through
+[23:37] each of the individual arithmetic steps,
+[23:39] you can look through Appendix B of the paper
+[23:41] that I referred to.
+[23:42] It's also on the website if you wanna click on it.
+[23:45] but I'll give you kind of the really high level rough version
+[23:48] that you can kind of follow the intuition
+[23:50] and then maybe you can go back and check the paper
+[23:52] for the more careful calculation.
+[23:54] So, gradients kind of seem scary at first glance,
+[23:57] but initialization, gradients are basically as simple
+[24:00] as activations to deal with, right?
+[24:02] So we have the chain rule, right?
+[24:03] And for, we are ignoring the activations.
+[24:06] And so for a series of map moles, right?
+[24:08] All that happens is that you transpose the matrix, right?
+[24:11] And so what happened in the forward
+[24:12] is basically just gonna happen in the backwards once again.
+[24:15] So, you know, as an assumption,
+[24:17] I'm gonna assume that my loss function is nice
+[24:19] in that the loss function itself
+[24:21] does not blow up with width, width, width.
+[24:23] That seems fine.
+[24:24] It's not like I'm changing the vocabulary with width.
+[24:27] For the same reason as the sort of forward case,
+[24:30] you know, we can basically define something
+[24:33] that looks very, very similar.
+[24:34] So working backwards, you know,
+[24:36] with using the same logic as the input layer,
+[24:39] I have a rectangular matrix at the very end, right?
+[24:41] That matrix is gonna have a A plus B dependence.
+[24:44] There's no one half because I'm scaling
+[24:45] a rectangular matrix, right?
+[24:47] So this is the same calculation as before.
+[24:49] As I work backwards through these partial derivatives,
+[24:53] what's happening is now I'm taking my cotangents
+[24:55] going backwards in the gradients,
+[24:57] and I'm going to be multiplying them
+[24:58] with these square matrices that are growing.
+[25:00] That's exactly the same calculation as before.
+[25:03] So now I have ai plus bi minus one half, right?
+[25:05] So this is the same square root n calculation as before.
+[25:09] And then finally, I'm gonna hit sort of the parameter
+[25:11] that I'm differentiating.
+[25:13] And the only difference is that I'm gonna have an AL term,
+[25:15] because as I come in on the back prop,
+[25:16] I'm gonna multiply with N to the negative AL
+[25:19] at the very end, so that's a scalar.
+[25:21] But then I don't have a B term,
+[25:22] because I'm differentiating with respect
+[25:24] to the parameter WL,
+[25:25] so I don't have a final matrix multiplication.
+[25:27] Hopefully that's clear.
+[25:30] So this gives us additional constraints.
+[25:32] Actually, if I have initialization activation stability,
+[25:35] remember that AI plus BI is already 1 half,
+[25:38] so these all cancel out.
+[25:39] And so actually, to make my gradient stable,
+[25:42] The only additional constraints that I incur
+[25:45] are just a few additional constraints
+[25:47] having to do with sort of the terminal layers
+[25:50] in their relationship to A of L.
+[25:53] But as long as I fulfill these guys,
+[25:55] I'm gonna have sort of gradient stability as well.
+[26:03] Okay, so now we have the gradients.
+[26:05] And now with the gradients,
+[26:06] we can start to reason about dynamics, right?
+[26:08] So what are the ingredients we need
+[26:10] to reason about how the model's behavior.
+[26:12] Well, the model's behavior is a combination of the gradients
+[26:15] and the action of the optimizer on those gradients.
+[26:19] Atom is very complicated.
+[26:21] There's these momentum terms, second moment terms.
+[26:23] So as with everything else,
+[26:24] we're gonna aggressively simplify the behavior
+[26:26] of this optimizer,
+[26:27] really, really aggressively simplify them.
+[26:30] And so for SGE, this one's actually pretty straightforward
+[26:34] because the algorithm itself is straightforward.
+[26:35] The change in my parameters,
+[26:37] I'm gonna model as just a scaled up version
+[26:40] of my gradients, right?
+[26:41] That's almost definitional,
+[26:43] and that's gonna have a dependence
+[26:45] that depends with g of l.
+[26:46] This is my gradient exponent, right?
+[26:48] We've defined that in the previous slide.
+[26:50] And c of l is my learning rate, right?
+[26:52] In the case of atom, what's happening with atom?
+[26:54] Remember, I told you atom is kind of like sine sgd, right?
+[26:57] That's always good intuition to have in mind.
+[26:59] If atom is just like sine sgd, what's happening is
+[27:02] it's just gonna turn each entry into one or minus one,
+[27:05] the signs, and so what's the typical size
+[27:08] of the resulting update?
+[27:10] Well, the typical size of the resulting update
+[27:11] is roughly O of one, right?
+[27:13] So, basically the size of the gradients just go away,
+[27:16] we don't have to worry about those guys anymore.
+[27:18] The size of the change in my parameters at each step
+[27:21] is roughly gonna be controlled just by the size of
+[27:25] my step size, which is n to the negative CL, right?
+[27:27] This is by definition of my learning rates.
+[27:31] Okay, and then this is the hairiest part
+[27:35] of the whole exposition and after this I believe,
+[27:39] after we unpack and go through all three of these terms,
+[27:42] I think I'm not gonna have much math
+[27:44] for the rest of the lecture,
+[27:45] but this is kind of the big thing
+[27:47] that we now have to deal with.
+[27:49] So this is basically the remaining really hard part.
+[27:52] And the remaining really hard part is
+[27:54] I'm gonna train my model, right?
+[27:55] And as I train my model,
+[27:57] my activations are going to change as I do training, right?
+[28:00] The hard thing is I have to control
+[28:01] the activations of my model during training,
+[28:04] you know, the whole time, right?
+[28:05] Because I'm saying I have to be stable
+[28:06] during all updates, right?
+[28:08] So how do I do that?
+[28:09] Well, let's look at what happens during training.
+[28:11] I have my Z of L, this is activations at layer L,
+[28:15] and I can represent this in this following way.
+[28:17] So this first equality is just rewriting it.
+[28:19] I have my weights at initialization,
+[28:21] I have how much the weights moved since initialization,
+[28:24] and I multiply that with the activations at init
+[28:28] of the previous layer, L minus one,
+[28:30] plus how much my activations changed over training
+[28:33] of my previous layer L plus one.
+[28:35] This is definitional, right?
+[28:36] Because ZL, if we drop the non-linearity,
+[28:40] is exactly my current weight times my previous activation.
+[28:44] Now expand this term, and what we will see
+[28:47] is that there are four terms, right?
+[28:48] Four terms in this expression.
+[28:51] One of these is actually great.
+[28:52] We've already solved this guy.
+[28:53] This is the very first term.
+[28:55] This is the behavior at initialization,
+[28:58] and we know that's stable.
+[28:59] We already solved for that, so that's good.
+[29:00] We don't have to deal with it.
+[29:01] Now the remaining three terms,
+[29:03] these are actually pretty annoying to deal with,
+[29:06] but we have to deal with them.
+[29:08] They have to do with essentially
+[29:09] how closely aligned are two things.
+[29:11] One of them is the weights,
+[29:13] the other one is the activation differences,
+[29:15] that's the first term.
+[29:16] This one's the change in weight times the initial activation,
+[29:19] and the last one is the change in weight
+[29:21] times the change in activation, right?
+[29:23] So this is just kind of expanding
+[29:25] all the possibilities here.
+[29:27] And just for shorthand,
+[29:29] I'm gonna define three exponents,
+[29:31] alpha L, omega L, and U of L,
+[29:34] these are gonna correspond to essentially
+[29:37] how well aligned each of these two sort of products are.
+[29:42] So what am I trying to do here?
+[29:44] Well, each of these exponents is trying to tell me
+[29:47] how much bigger or smaller are each of these terms
+[29:50] compared to just multiplying the exponents
+[29:53] of their constituents, right?
+[29:54] So ideally, ideally, right, what I would like to do
+[29:57] is just ignore the fact that these are matrix vector
+[30:00] multiplications and I would just love to look at the size of W and the size of
+[30:04] this delta Z and say okay I know the sizes I know the size of the product
+[30:08] right but I can't just do that because they are actual matrix vector products
+[30:11] so I have these exponents and these exponents are essentially assumptions
+[30:15] or like you know external observations that tell us how much bigger is this
+[30:20] gonna get than something naive like just putting the exponents together right so
+[30:24] that's why I'm defining these three terms they're just here to absorb sort
+[30:27] of these free variables that I don't know how to deal with.
+[30:30] Okay, so that's kind of a setup.
+[30:33] And now what I'm gonna do, oh yes.
+[30:37] When people derive this sort of stuff,
+[30:38] they have to at some point assume that the transpose
+[30:41] and the original matrix are independent of each other.
+[30:45] We should have done in the gradient step work.
+[30:48] Where did that show up?
+[30:49] Sorry, one and one is independent with each other.
+[30:51] I couldn't hear you.
+[30:52] So like there was a seemingly nonsensical thing
+[30:55] that you have to assume,
+[30:56] is that like W and W transpose
+[31:00] are independent random variables.
+[31:03] W and W transpose are independent random variables.
+[31:07] I don't know if you have to assume that
+[31:09] in the derivation that I've done so far.
+[31:13] I do know that you do have to assume that now.
+[31:16] You do have to assume that these guys are random variables
+[31:18] and they do all sorts of strange things
+[31:20] that can actually happen.
+[31:22] I don't know if the transpose thing shows up
+[31:24] in the gradient calculation.
+[31:25] I don't think it should.
+[31:27] What?
+[31:28] I think it's done.
+[31:29] Yeah, okay, I'll look into it and get back to you,
+[31:32] but I don't think the gradient calculation necessarily does.
+[31:39] Okay, so let's get back to here.
+[31:41] So we do actually need to, for example,
+[31:43] assume that these two are independent
+[31:45] in ways that are slightly concerning.
+[31:47] I'll talk about that later.
+[31:49] So now we're gonna do the same induction argument.
+[31:51] Now this time with activation Z,
+[31:53] We're just gonna work sort of upwards.
+[31:56] In this one, we're just gonna work out the second step.
+[31:58] There's some additional complexities with the third step,
+[32:00] but I'm not gonna go through it
+[32:01] because it's not pedagogically useful in my mind.
+[32:05] You can kind of look at the appendix B if you'd like to.
+[32:07] It's basically more bookkeeping.
+[32:09] So for the second step, what's going to happen?
+[32:12] Well, in the first layer,
+[32:13] I have this very familiar looking formula.
+[32:15] X isn't different, right?
+[32:17] My input's always the same.
+[32:18] The only thing that changes is the weights.
+[32:20] So I distribute the Xs, and I have my Z1s,
+[32:23] I have my Z zeros, this is my Z pre and post update,
+[32:27] and then I have sort of the delta,
+[32:28] how much I change in the meantime on the second term over here.
+[32:32] Now, you know, I know that I want that, you know,
+[32:35] the Z1 after my update is theta of one,
+[32:38] and I know that Z before my update is theta of one.
+[32:42] Now, what I'm going to assert is that the change here
+[32:46] must be low order in order for this to be true.
+[32:48] At the very least, it cannot be larger order, right?
+[32:51] Like if I have something that's O of N,
+[32:52] this thing is gonna like really blow you up, right?
+[32:55] So I do know that it probably should be low order.
+[32:57] It does not guarantee that this is theta of one.
+[32:59] I'll talk about that later,
+[33:01] but this is a necessary condition for this to be true, right?
+[33:04] So if I work through this, what does this say?
+[33:06] It says that, well, this change must be O of one.
+[33:09] And so if that's true, then it adds a new constraint
+[33:12] that A1 plus C1 has to be greater than or equal to zero.
+[33:15] And if that's true, this will be O of one.
+[33:18] And if that's O of one, then we're in good shape, right?
+[33:20] This delta W, remember, is n to the negative C1
+[33:23] for something like atom.
+[33:27] Good.
+[33:29] Okay, so now, you know, we, once again, you know,
+[33:31] invoke induction, we have layer one that's controlled.
+[33:35] Now we go up to layer L, right?
+[33:37] And if we're gonna do this,
+[33:38] we see this three part decomposition once again,
+[33:40] and we can work through each one of these.
+[33:42] And this is all definitional
+[33:44] now that we've defined the variables, right?
+[33:46] So we look at the size of WL of zero,
+[33:49] we look at the size of delta z l minus one and one,
+[33:52] and then we multiply it with an additional exponent,
+[33:55] omega of l, right?
+[33:56] Remember omega of l is kind of this fudge factor
+[33:58] for how different this product is from its constituents,
+[34:01] right?
+[34:02] And we can compute the constituents
+[34:03] because we sort of defined it.
+[34:04] R l minus one is the size of delta z l minus one,
+[34:07] and w l zero is exactly this.
+[34:10] W l zero times n to the negative al
+[34:13] is n to the negative one half.
+[34:15] So we can go through each of these calculations
+[34:17] So we'll get each of these bounds.
+[34:19] And once again, each of these terms,
+[34:20] you see kind of what I'm gonna call
+[34:21] the alignment variables, omega, alpha, and u,
+[34:24] representing how aligned these things are.
+[34:27] And if our optimizer's atom,
+[34:29] then now this is gonna give us three new constraints,
+[34:31] one corresponding to each one of these sort of big O terms.
+[34:35] And we know that these have to be O of one.
+[34:40] And if they're greater than O of one,
+[34:41] then we're in trouble.
+[34:42] So they give us, once again,
+[34:43] these inequality constraints that have to be fulfilled.
+[34:47] And then finally, just for completeness, right, we can do the same analysis for the final logits.
+[34:52] They're no different almost at all.
+[34:54] The only, only thing that's different is that we had a one-half over here.
+[34:59] We no longer have a one-half over here, and that's because we don't have a natural sort of cancellation from just the initialization of WL.
+[35:06] Before, just from how we defined WL for stable initial activations, those two things canceled out into one-half.
+[35:13] We do not have that here.
+[35:14] But otherwise, this is exactly the same calculation as before.
+[35:17] We end up with very similar looking inequalities, just with little l replaced with capital L plus 1.
+[35:24] So we have a bunch of constraints, and hopefully you can kind of see what's happening here.
+[35:30] So I do want to spend one slide talking.
+[35:33] Oh, yes, question.
+[35:34] Sorry.
+[35:35] I think the interpretation of A, B, and C makes sense to me.
+[35:39] could you go over just like one sentence like what are omega and alpha? Yes, yes, yes, yes, yes.
+[35:47] So r is actually a slightly strange variable and let's just call it a placeholder for now.
+[35:54] R is a shorthand notation that represents the exponent, the size of delta zl, right? And r
+[36:03] ideally is not something that is like, you know, uh, greater than, uh, zero. If it's greater than
+[36:10] zero, then this diminishes with n and will eventually become zero, right? So this is the
+[36:15] size of my activation updates over time. And we want this to roughly be one. So r of l should be
+[36:20] zero, right? But this is a placeholder variable for now. It's a variable that defines how much
+[36:25] is zl changing. The other three variables, these three are sort of kind of assumptions, right? One
+[36:31] One way of thinking about this is
+[36:32] I'm gonna write down these variables
+[36:34] and I could assert that alpha is one,
+[36:36] omega is a half, and ul is one.
+[36:39] I can just assert that now
+[36:40] and then do the rest of the analysis.
+[36:42] These have to do with how aligned are these two variables.
+[36:46] And let me give you a little bit of extra intuition.
+[36:48] This is in the assignment handout as well.
+[36:50] Let's say these two are like random variables.
+[36:53] They have no dependence on each other.
+[36:55] If they do, then all these quantities are one half.
+[36:58] Why is that?
+[36:59] Well, a random matrix vector product on a Gaussian
+[37:02] is gonna be like square root n, right?
+[37:03] We already talked about that.
+[37:04] And the square root has an exponent a half, right?
+[37:07] Now, what if they were fully correlated, right?
+[37:09] If they're fully correlated,
+[37:10] like they're in the same direction,
+[37:11] there's no randomness, then this will be one over n, right?
+[37:15] And that would be exponent of one.
+[37:17] So these numbers in general,
+[37:18] you should expect to be between half and one.
+[37:20] They represent whether you're more like
+[37:22] a random independent matrix vector product
+[37:24] that's like totally unrelated,
+[37:26] or if Z and W have very strong dependence,
+[37:28] they're kind of pointing in the same direction
+[37:30] and you have one over n, right?
+[37:32] So those are the two possible regimes.
+[37:34] Hopefully that's helpful in sort of thinking
+[37:36] about what's happening.
+[37:37] Great.
+[37:39] Perfect.
+[37:41] Okay, so the last thing that I'll say
+[37:43] is that there are many parts of this derivation
+[37:45] that I think you're gonna have to do some hand waving
+[37:49] and that's kind of okay in some ways.
+[37:53] I've been saying in this previous slide,
+[37:56] I have these big O terms
+[37:58] And if these big O terms are O of one,
+[38:00] then everything is good, right?
+[38:01] Like things will be okay in terms of our update size.
+[38:04] But really, implicitly, I'm doing something like this.
+[38:07] I have a term that's, you know, theta of n,
+[38:10] I have a term that's O of n, and then I subtracted them,
+[38:14] and I'll get something that's, you know, theta of n.
+[38:17] But that's not true.
+[38:17] The leading order terms of these quantities
+[38:19] can cancel out, leaving you with lower order terms, right?
+[38:22] This is a possibility.
+[38:24] And if we wanted to like really do this rigorously,
+[38:26] then you would need to compute out the constants for these,
+[38:29] except computing out the constants for these
+[38:31] is basically impossible.
+[38:33] And so one of the, I think, interesting things
+[38:35] about MuP and this style of analysis
+[38:38] is that in some sense you're making assumptions
+[38:40] about no catastrophic cancellations,
+[38:42] you save yourself an incredible amount of analysis
+[38:45] that is probably intractable,
+[38:47] and then in the end you end up with very interesting answers
+[38:49] that are in practice very useful.
+[38:51] And some areas of physics do use these kinds
+[38:54] of leading order term calculations
+[38:56] where you just don't, you basically assume
+[38:58] that leading order term cancellations can't happen.
+[39:02] Okay, so the last thing is non-triviality, right?
+[39:05] It seemed like maybe non-triviality
+[39:07] would be a really hard constraint.
+[39:08] You have to have some update.
+[39:10] But basically we have everything we need
+[39:12] to do non-triviality with all the calculations we have
+[39:15] because we already have the last layer
+[39:16] loge behavior throughout training.
+[39:19] So all we need to do is to make sure this
+[39:21] is going to be moving at some point during training.
+[39:23] And to do that, I'm gonna make one of these three terms
+[39:27] big theta of one, and that means it's going to be
+[39:30] non-vanishing as a function of width.
+[39:32] And if one of these is non-vanishing
+[39:34] and I don't have cancellation,
+[39:35] this term is gonna be non-vanishing.
+[39:37] And so that's all that we need.
+[39:41] So this leads to a big, big table of different constraints.
+[39:45] And if you believe this kind of like
+[39:47] new P scaling style analysis on faith,
+[39:51] then what you end up with is to say,
+[39:52] okay, if I pick any set of variables,
+[39:55] like so my omegas, alphas, and us,
+[39:58] these are like parameters, I have to fill them in manually.
+[40:01] R, I'm gonna set to be zero,
+[40:03] because I want feature learning.
+[40:04] And then any ABC trio that satisfies
+[40:08] this series of constraints is going to be
+[40:12] kind of scaling stable family.
+[40:14] And you know, the authors have this very nice table
+[40:17] where they kind of show you all the different
+[40:19] parameterizations that are possible.
+[40:20] They show you depending on how you want to parameterize your inits,
+[40:25] you can correspondingly change either your parameter multiplier scaling
+[40:29] and or your learning rate to essentially fulfill the constraints above.
+[40:34] And here you actually have two sets of tables here.
+[40:37] It's called full alignment and no alignment corresponding to different assumptions
+[40:41] about what alpha and u is.
+[40:44] If you have alpha equals u equals one, then you're in a full alignment mode.
+[40:48] If you're in the half case, you're in no alignment mode.
+[40:51] Remember what I said about random matrices?
+[40:53] That's kind of in this regime, right?
+[40:57] And of course, we're minimizing RL.
+[40:58] We're just setting it to zero
+[40:59] so that we get feature learning in all these regimes.
+[41:03] Okay, so that's roughly all the sort of derivations part
+[41:07] of mu p.
+[41:09] Hopefully that was like, at least at a high level,
+[41:11] clear for everybody.
+[41:13] Let me know if you have questions.
+[41:14] I'll move on to some more empirical stuff
+[41:17] over the next few slides.
+[41:18] Oh, yes.
+[41:24] How do we know which alignment situation we want to pick?
+[41:27] Ah, very good question.
+[41:29] Right before this lecture, I was talking to people and we were saying, it's all a lie.
+[41:38] Not really.
+[41:39] But there is a sense in which this alignment variable is actually really, really tricky.
+[41:43] So the nice thing about this paper, the Everett paper, is they do empirically measure all these variables.
+[41:47] And the really unfortunate thing in my mind is that this guy changes during training.
+[41:53] So the alignment variable starts of course at 0.5.
+[41:55] This is definitional.
+[41:56] Because at the initialization you've randomized everything so there can be no correlation.
+[42:00] I mean that's not technically true.
+[42:01] The backwards can have correlation but it's very hard to have correlation.
+[42:04] So you have 0.5 but as you train you're going to start building up a lot of correlation
+[42:09] because your gradients are changing the weights and they're of course changing in ways that
+[42:14] are correlated with the activations.
+[42:16] So now you have dependencies between these variables.
+[42:18] Your alignment variables go up and up and up.
+[42:21] And depending on which sort of part of the network you are,
+[42:23] they go up in different ways, but they go up and up and up.
+[42:25] And they don't go all the way up to one,
+[42:27] they just kind of stabilize out.
+[42:28] So different kinds of training will give you
+[42:30] different kinds of alignment and different
+[42:32] parameterizations and so on.
+[42:33] But the point here is not super clear
+[42:36] what the right alignment to choose is.
+[42:38] If you just want initialization to be good,
+[42:40] then I guess 0.5 is always good.
+[42:42] But of course, later in training,
+[42:44] That's not a good assumption, right?
+[42:46] Yes?
+[42:47] Is there a reason you just change that variable
+[42:51] dynamically as training goes on?
+[42:53] As far as I know, that has not really been done.
+[42:56] I guess even measuring this thing is kind of annoying.
+[42:58] But in principle, you could.
+[42:59] Yeah, I mean, I think if you were really
+[43:02] committed to the mu-p stable scaling belief,
+[43:06] then you would really maybe want to change the alignment
+[43:08] variable as you might.
+[43:09] Okay, let me go back.
+[43:16] So this idea, I gave the more general presentation for this wider range of what's called ABC
+[43:23] parameterizations.
+[43:25] A particular one called MuP was proposed by Greg Yang and others.
+[43:29] He's got this whole line of work called Tensor Programs where he builds out this theory.
+[43:34] And this was really, at the time, a really impressive piece of work because what they
+[43:39] showed was that you could get this kind of learning rate transfer as a function of width.
+[43:44] These are sort of in simple toy models, but you see that as you increase the width of
+[43:47] the network, normally you have to change your learning rate.
+[43:50] Mu-P gives you stability.
+[43:52] Great.
+[43:53] You also see that the training is just generally much more stable.
+[43:58] Things like the logits or the attention logits or the input embeddings, all these are much
+[44:03] more sort of you know reasonable in terms of their you know deviation from
+[44:07] initialization and their variation as a function of how many steps you take right
+[44:12] so no matter the width sort of the steps that you take sort of behave the same
+[44:16] way whereas if you look at sort of the more standard parameterization you
+[44:19] definitely see that you know sort of wider networks behave very differently
+[44:24] in the logits the sort of smaller networks and so this was really cool and
+[44:29] and I think has really taken off as a kind of way
+[44:32] of thinking about scaling limits of neural networks.
+[44:37] The effort paper has quite a few
+[44:39] really interesting experiments.
+[44:41] I'll just explain a few of them
+[44:43] and sort of try to get across
+[44:44] why this is an interesting thing to do.
+[44:47] One of the things is that they show generally
+[44:50] stability of the optimal learning rate
+[44:52] as a function of depth.
+[44:53] They have a huge range of depth here,
+[44:57] sorry, of width here.
+[45:00] And they see that the learning rate is stable
+[45:03] even as you scale up.
+[45:05] And maybe more importantly, before this paper,
+[45:07] what was generally believed was, for example,
+[45:10] the standard parameterization was sort of inherently
+[45:12] gonna have these drifting learning rates.
+[45:15] But if you scale all the ABC parameterization correctly,
+[45:18] and you have these nice per layer learning rates,
+[45:20] it's possible to get all these different parameterizations
+[45:23] to behave quite nicely.
+[45:24] And so it's quite important to have these scaling
+[45:27] learning rates that let you control different aspects of the network.
+[45:32] And this is a table summary of the same plot that was being shown in the previous slide.
+[45:37] All you can basically see is that for different optimizers, for different parameterizations
+[45:42] of the network, as long as you respect this ABC parameterization and you set the learning
+[45:48] rates appropriately as you scale, you can get very nice, stable and high-performance
+[45:52] results that are much better than if you tried to fit a single global learning rate.
+[45:58] So, you know, this is maybe unsurprising.
+[46:00] We do know that different parts of the network behave differently.
+[46:02] But the nice thing is kind of this, we have a now way of thinking about this scaling analysis, right?
+[46:07] Instead of trying to, like, fit these scaling laws that are inscrutable to us,
+[46:11] we can try to do this, like, leading order of magnitude calculation
+[46:14] and then try to solve out what the right way to, you know, do learning rates or initializations.
+[46:21] Okay, so that's mu-p.
+[46:24] And the main thing that we want here is we want, you know, two things.
+[46:28] At once, right, we want stability and sort of non-triviality or feature learning as we scale whatever we scale.
+[46:33] In this case, we analyzed width.
+[46:35] And what we really want is these kinds of really rough order of magnitude calculations.
+[46:41] And there's a kind of analogy, not analogy, but connection to the NQM lecture that I gave,
+[46:46] which is that we're not looking for, you know, the right model and to hit it with like some really hard math.
+[46:51] we're really trying to get the high level macroscopic behaviors of the system
+[46:55] and to do that the right way to get to it is to look at these like leading order of
+[46:59] magnitude calculations rather than like solving everything out um and once again you know if we
+[47:04] turn the crank then we get these very practical scaling constraints on the model which are very
+[47:09] interesting and sometimes very practically useful right so these width parameterizations are very
+[47:14] helpful um and allow you to train you know models much more reliably than if you were trying to just
+[47:19] you know, frame models without doing any sort of scaling. Okay, any questions on mu p before I move on?
+[47:25] Yeah?
+[47:26] Does this come with some kind of data of like the speed of number strength to the geoparticle
+[47:31] target or this learning and transport? Yeah, it's not the case that, you know,
+[47:37] for example, the mu p parameterization is always better. Like if you look at these plots,
+[47:42] you know, it's not the case that mu p is always at the bottom. But one thing that you do see
+[47:46] is that the implied to best configuration
+[47:49] under this analysis, which is to scale up
+[47:51] per layer learning rates, you do end up with
+[47:54] most parameterizations perform similarly
+[47:56] and they're better than, for the most part,
+[47:58] than if you try to do a global learning rate.
+[48:00] So it's generally better, right?
+[48:05] Cool, yes.
+[48:06] Sorry, it's sort of a silly question,
+[48:08] but could you explain why it's so catastrophic
+[48:12] and the like reading?
+[48:13] Yeah, so in many places in the analysis for stability, for example, we don't care as much
+[48:21] if they cancel out per se because you'll get lower order terms, that's generally okay.
+[48:27] Where this is very bad is if we want something like non-tribiality, then this is not very
+[48:32] good, right?
+[48:33] Because what we really want is we want this thing on the left to be big theta of one,
+[48:39] right?
+[48:40] if I have catastrophic cancellation,
+[48:41] I can end up with a lower order term than big theta of one.
+[48:44] And actually, you know, you would diminish with N
+[48:46] and you would actually get something
+[48:47] that doesn't learn at all, right?
+[48:48] That would be quite bad.
+[48:51] And in general, like, you know,
+[48:53] you can't just add big O terms together, right?
+[48:55] Especially the exponents of big O terms.
+[48:57] Like that's not how the math works.
+[48:59] And so we do have to be very careful
+[49:00] about what's being done
+[49:01] when we kind of sweep things under the rug here.
+[49:03] Even though I think it's the only way I would say
+[49:06] to get this kind of analysis done,
+[49:07] Like doing it precisely is just totally intractable.
+[49:12] Cool, okay.
+[49:14] All right, so now we're gonna move on
+[49:16] to the other part of this lecture,
+[49:18] which is, you know, we thought about mu p.
+[49:20] Mu p is a very particular set of ideas
+[49:23] about controlling the movement of activations
+[49:25] in certain ways as we scale, right?
+[49:28] Now, if we want our activations and logits
+[49:30] to be what you call stable and maximal, right?
+[49:34] The story here is that we want to control delta z of L.
+[49:37] This is the thing.
+[49:39] Now, what's interesting is that in the mu p section,
+[49:42] we went through all this effort,
+[49:43] like messing with these scaling constants
+[49:45] to make delta z equal to theta of one.
+[49:49] But maybe there's an easier way.
+[49:50] Maybe when we take our gradient steps,
+[49:52] instead what we could do is we could find
+[49:55] some parameter updates within a ball
+[49:57] where the ball has this property
+[49:59] that everything in the ball
+[50:01] keeps these activations closed.
+[50:03] If we could do that, then life is like,
+[50:05] in some ways, kind of good.
+[50:06] This is one way of justifying muon
+[50:11] and sort of its related family of spectral optimizers.
+[50:16] So to do that, I'm gonna step back first
+[50:18] and I'm gonna ask, what is gradient descent?
+[50:19] Well, gradient descent, you could write
+[50:22] as sort of this proximal operator.
+[50:24] So gradient descent is the solution
+[50:26] to a repeated argument problem
+[50:27] where I'm solving minimization of a linearization
+[50:31] plus L2 regularizer.
+[50:35] So this is simple way of rewriting
+[50:37] what gradient descent is.
+[50:38] But here notice that I've picked this L2 neighborhood
+[50:42] and this L2 neighborhood is what's telling us
+[50:45] what the sort of trust region, so to speak,
+[50:47] is within my optimization process.
+[50:50] And so one thing that we might wanna do,
+[50:52] I guess we wanna do two things.
+[50:53] One of them is I wanna change the L2
+[50:55] because I don't really think L2 in parameter space
+[50:58] is a super useful notion.
+[50:59] This is related to preconditioning.
+[51:01] And the other thing I wanna do
+[51:02] is maybe I don't wanna like move sort of arbitrarily,
+[51:05] I wanna move a very fixed amount, like hypermolomes.
+[51:08] So now let's go back to mu p.
+[51:10] What does mu p have to say about what the right metric is
+[51:13] for parameter updates?
+[51:14] Well, we spent a lot of time and effort trying to control
+[51:17] all these different terms in my z, my activations, right?
+[51:23] It turns out that one of these three terms
+[51:24] I can control really precisely and easily
+[51:27] just by the action of the optimizer.
+[51:30] And that is this term, which is the change in weight
+[51:32] times the activation scaled up by n to the negative al.
+[51:37] If I have what's called an isometry,
+[51:39] if my change in my weights is operator norm one,
+[51:44] or actually in fact if it's singular values are all ones,
+[51:47] then what I'm gonna have on the other side
+[51:49] is that this is gonna have norm equal to z of l.
+[51:52] So I can control this norm very, very easily
+[51:55] if I sort of more precisely manipulate delta w of l.
+[52:00] Now, you know, the one way of thinking about this is maybe I should just write down an optimization problem like this.
+[52:06] I'm going to say, okay, instead of descending in this regularized L2 space, which is, of course, natural in some cases,
+[52:13] I'm going to pick a very different geometry.
+[52:15] And the geometry I'm going to pick is I'm going to pick descent where I'm going to, you know, go down in some ball where my ball is defined by the operator norm.
+[52:24] And, of course, the operator norm is going to keep any sort of vector, you know, bounded in length, right?
+[52:30] and sort of I'm gonna take the inner product of the gradient.
+[52:32] So this is very analogous to my derivation
+[52:34] of the gradient before.
+[52:36] It's very, very similar, but with two changes.
+[52:39] I'm doing kind of a trust region kind of a thing,
+[52:41] and also I'm looking at the operator norm
+[52:44] rather than L2 squared.
+[52:45] Right, good for everybody?
+[52:49] And so this is gonna turn into what I'm gonna call
+[52:52] idealized muon.
+[52:53] Idealized muon is not a good or reasonable algorithm,
+[52:57] it's just like the idea of muon.
+[52:59] And so I wrote down what I had before,
+[53:02] and we sort of got to that through somewhat mu-p style
+[53:05] arguments that I wanted to move the activation
+[53:07] in very specific ways.
+[53:09] If I'm doing that, then well, there
+[53:12] is this kind of duality between the operator and nuclear
+[53:14] norms.
+[53:15] I can solve this exactly.
+[53:16] You don't need to know that, but the solution to this
+[53:19] is to take the SVD of G, which is my variance,
+[53:23] and then draw the singular values entirely,
+[53:27] and then just take UV transpose, and then
+[53:29] scale that up by my sort of neighborhood radius row.
+[53:32] And that's my update.
+[53:34] And so this is what I'm going to call idealized muon.
+[53:37] Idealized muon takes every matrix value parameter
+[53:41] on the inside of my neural network,
+[53:43] and I'm just going to update them using step size of row
+[53:47] with UV transpose where I sort of SVD my gradients,
+[53:51] and then I drop the singular values.
+[53:53] I still have scalar value parameters like RMS gains
+[53:56] and all these other things.
+[53:58] I can't just ignore those, and so I'm just gonna run
+[54:00] normal gradient descent of some kind on those parameters.
+[54:03] Of course, in practice, I'm gonna run atom,
+[54:06] I'm gonna do all sorts of other sophisticated things,
+[54:08] but hopefully this gives you a rough idea
+[54:10] behind what we would kind of do.
+[54:12] Like we would basically take matrix value parameters
+[54:15] and do this kind of decomposition,
+[54:17] whereas for scalar valued ones,
+[54:18] we would still use a scalar value optimizer.
+[54:22] Okay, any questions so far on kind of this motivation?
+[54:26] Cool, okay.
+[54:31] In practice, I don't actually run this for two reasons.
+[54:36] Actually, there's many reasons.
+[54:38] First of all, we already know from the previous lectures
+[54:41] that momentum is very useful in large batch settings.
+[54:43] So of course we're gonna use momentum, right?
+[54:45] We're not just gonna update directly on the gradient.
+[54:48] The next thing that we know is that the SVD
+[54:50] is very, very expensive, right?
+[54:52] Like you never wanna take a singular value decomposition
+[54:55] in the middle of your gradient steps.
+[54:57] That's gonna be an enormous computational cost,
+[54:59] so we don't do that.
+[55:00] Instead of doing SVD and dropping the singular values,
+[55:03] I'm gonna do something called Newton-Schultz-5.
+[55:04] I'll explain what that is.
+[55:06] It's a different way of getting at the same thing,
+[55:08] but it's much more adapted to the hardware we use.
+[55:13] Finally, instead of using SGD,
+[55:15] we're gonna use Adam-W for all the scalar parameters.
+[55:18] And that's gonna be sort of helpful
+[55:20] because we're gonna have a lot of scalar parameters still.
+[55:23] And that's really exactly it.
+[55:24] So we see idealized Nuon in this pseudocode.
+[55:28] This is taken straight from Keller Jordan's blog.
+[55:32] We take the gradients, turn it into momentum,
+[55:35] we do Newton-Schultz, which basically drops
+[55:36] the singular values, and then we update
+[55:39] using that parameter straight up.
+[55:41] Very simple algorithm, very effective,
+[55:43] despite how simple it is.
+[55:48] Okay, so now, what is Newton-Schultz?
+[55:51] Newton-Schultz is very fun, and it's a little bit wild.
+[55:54] really we don't want to do the SVD.
+[55:58] The SVD is very, very, very slow.
+[55:59] It's very numerically accurate,
+[56:01] but we do not want to do that.
+[56:03] So instead of doing the SVD,
+[56:05] consider kind of the following transformation.
+[56:08] Oh, one caveat is I'm assuming all the matrices are square
+[56:11] throughout my presentation, just for simplicity.
+[56:13] You can do all the arguments for rectangles
+[56:16] if you transpose them in the right ways.
+[56:18] I'm gonna ignore those just for not having
+[56:20] to deal with the notation.
+[56:21] So everything G is square throughout.
+[56:23] Okay, so imagine I take my G
+[56:26] and then I compute the following transformation, right?
+[56:29] G transpose G to the matrix inverse square root
+[56:32] times G itself, right?
+[56:34] Okay, so what does that do?
+[56:35] Well, all of these operations
+[56:37] are gonna act on the singular values.
+[56:39] So what is the scalar version of this?
+[56:40] Like imagine I replace G with the leading eigenvalue lambda,
+[56:45] or leading singular value lambda.
+[56:47] You're gonna end up with lambda square,
+[56:50] negative square root times lambda.
+[56:53] And so that's gonna be the sign, right?
+[56:54] So you can see that this formula over here
+[56:56] is gonna act on the singular values,
+[56:59] and it's gonna turn them all into the sign
+[57:01] of that singular value, right?
+[57:02] And so this is gonna do exactly UV transpose
+[57:05] as I talked about before.
+[57:07] So now, I've replaced the SVD
+[57:09] with this kind of horrible looking object,
+[57:11] G, G transpose G to the negative one half.
+[57:15] How do we compute that efficiently?
+[57:16] Well, that's where Newton-Schultz comes in.
+[57:20] This is an iterative kind of fixed point method.
+[57:22] So a fixed point method is something you just apply
+[57:24] repeatedly and you eventually just converge the solution.
+[57:28] And it's kind of this following equation, right?
+[57:30] You have this iteration where you repeatedly multiply
+[57:33] by G transpose G, YK squared, YK, YK plus one.
+[57:37] You can see that if I plug in sort of the onsots above
+[57:41] like this equation of G times G transpose G negative one
+[57:44] half into YK, you will get exactly the same solution
+[57:47] back out, right?
+[57:48] That's the fixed point of this equation.
+[57:50] So if I put in the solution, you know,
+[57:52] then I'm gonna have no change to my y of k.
+[57:55] So if I just run this iteration repeatedly,
+[57:57] I'm eventually going to get that map above
+[58:00] where I get uv transpose.
+[58:03] Okay, so this is great, it's all mat moles.
+[58:06] Notice that this thing has this inverse square root,
+[58:09] this is still hard to implement in hardware.
+[58:11] Down here, this yk thing,
+[58:13] notice it's all just mat moles, right?
+[58:15] And this is very, very, very, very fast on the GPUs.
+[58:18] We always want things to be very simple
+[58:20] matrix multiplications, right?
+[58:21] So this is the basic idea of Newton-Schultz.
+[58:24] The idea of Newton-Schultz is that we take this SVD,
+[58:27] instead of doing the SVD,
+[58:28] we rewrite it as this inverse square root.
+[58:30] Instead of doing the inverse square root,
+[58:32] we write this fixed point equation
+[58:34] and we run it several steps
+[58:36] and we'll get an approximation
+[58:38] to the actual solution that we want.
+[58:40] This is the cubic version just for simplicity.
+[58:43] The actual muon pseudocode is gonna use
+[58:45] a quintic expansion on the bottom here
+[58:47] with some modified coefficients ABC,
+[58:51] but the idea is the same, right?
+[58:52] The idea is that we wanna go through this process
+[58:54] and we're gonna solve this fixed point equation.
+[58:57] Okay, so this is the basic idea of muon.
+[58:59] And once you do this Newton-Schultz,
+[59:01] this decomposition becomes very, very practical.
+[59:05] And that allows you to go and run this thing on real,
+[59:09] you know, time constraint language modeling workloads.
+[59:14] And Jordan Keller, who, you know,
+[59:16] we've talked about before from his CIFAR-10 experiments,
+[59:19] sort of a really interesting follow in terms of the research that he does,
+[59:22] went to the NanoGPD speedrun and then showed that Muon was very, very, very fast
+[59:29] at optimizing these kinds of language modeling workloads even on a walk-walk basis.
+[59:34] So even though he's doing all this extra Newton-Schultz steps,
+[59:37] it turns out it converges sufficiently fast as to be very useful.
+[59:40] And then he sort of went and scaled this up and the sort of results held up even on larger scales,
+[59:45] which is really kind of amazing.
+[59:46] A lot of these more sophisticated optimizers
+[59:49] don't end up sort of being a wall clock win
+[59:51] because you spend so much time trying to do these fancy,
+[59:55] like SVD-like operations.
+[59:58] And Muon does work at scale.
+[01:00:00] It's kind of amazing, right?
+[01:00:01] A lot of people just use this now.
+[01:00:03] Kimi had this paper,
+[01:00:05] Muon is Scalable for LM Training,
+[01:00:07] and they have this lovely plot where they show,
+[01:00:10] even at very, very large scale,
+[01:00:12] Muon gives you very significant gains
+[01:00:15] in sort of optimizing these models.
+[01:00:18] And their latest models like KimiK2 and so on
+[01:00:21] actually use Muon to do optimization.
+[01:00:25] At large scale, there are some changes that they make
+[01:00:28] just for practicality and ease of handling.
+[01:00:31] They put in weight decay.
+[01:00:32] Norm control is still very important.
+[01:00:34] And I don't think they were using anything like HyperBall.
+[01:00:37] And so they need to add weight decay
+[01:00:38] to control the weight norms.
+[01:00:40] And the other thing they do is,
+[01:00:41] there's a lot of atom W optimizers controlling all these scalar parameters.
+[01:00:47] They want the learning rates to kind of behave the same between the two,
+[01:00:50] so they measure sort of the update size of atom W,
+[01:00:53] they measure the update size of muon,
+[01:00:55] and they sort of match it in various ways.
+[01:00:57] They match it by scaling the updates according to the shape of the matrix
+[01:01:01] for rectangular matrices,
+[01:01:02] and they multiply it by a sort of magic number of 0.2,
+[01:01:06] which they say puts the scales roughly together.
+[01:01:08] Once you do all those, they show that they get significant gains beyond the baseline muon
+[01:01:14] by getting this slightly more adjusted learning rate that brings muon and Adam W's step sizes
+[01:01:20] closer.
+[01:01:22] If you look at Kimi K2's report, you'll also see that they had to add or they added certain
+[01:01:26] other stabilizing properties to the model in order to prevent muon from blowing up their
+[01:01:31] model in various ways.
+[01:01:32] But putting all this together, maybe my point is that it's very cool that muon, which is
+[01:01:37] this very advanced kind of spectral optimizer,
+[01:01:40] let's call it, is actually effective at scale
+[01:01:42] and gives you some gains as proven out
+[01:01:44] in things like Kimi K2.
+[01:01:48] Cool.
+[01:01:48] Now, you might ask, why does Muon work?
+[01:01:53] And I think this is like kind of an interesting question.
+[01:01:56] I've given you this like very sanitized presentation
+[01:01:59] where we've gone from MuP,
+[01:02:00] I've given you this like story about updates,
+[01:02:03] and then I've told you,
+[01:02:04] oh, we wanna optimize the operator norm,
+[01:02:06] And Keller Jordan in his blog has this kind of section
+[01:02:09] of like, why does it work, right?
+[01:02:11] And the explanation that I gave you about operator norms
+[01:02:15] is close to what he's referring to as Bernstein
+[01:02:18] and Newhouse's analysis of shampoo
+[01:02:19] and this idea of descent in the Stiefel manifold.
+[01:02:24] But I think Keller Jordan and others,
+[01:02:27] I think are much more empiricists.
+[01:02:29] And basically he says, well, if we look at the updates,
+[01:02:33] the updates are really low rank.
+[01:02:35] And isn't it kind of a shame that we're throwing away
+[01:02:37] a lot of the rank of the gradient?
+[01:02:39] Wouldn't it be better if the updates were more full rank?
+[01:02:42] You know, this muon thing forces it to be full rank
+[01:02:44] because we throw away all the low singular values.
+[01:02:47] Maybe that works better, right?
+[01:02:48] And so there's this interesting tension here
+[01:02:50] that I wanna point out about kind of how, you know,
+[01:02:53] it's very nice to find these like
+[01:02:55] clean mathematical formulations, but also in some ways
+[01:02:58] there's these like very much more deeply alchemical,
+[01:03:00] let's call it, empirical intuitions
+[01:03:02] behind some of these models.
+[01:03:05] Maybe adding to this, you know, I'm going to end, you know, this lecture on kind of a, not a mixed note, but a note that just makes things more complicated.
+[01:03:14] So Muon has this very, very interesting property, at least to me, that I told you what does Muon actually do.
+[01:03:22] It doesn't run this like third order fixed point equation that I showed you in the slide.
+[01:03:27] It runs this like quintic.
+[01:03:28] And not only does it run this like quintic, which is more accurate, it actually fudges with the parameters of the quintic.
+[01:03:33] And it fudges with them in a way that makes it no longer converge to the actual fixed point.
+[01:03:38] So this is a visualization of the fixed point equation.
+[01:03:42] So let's say I have as my input a particular singular value, let's say between 0 and 1.
+[01:03:47] And then, you know, on the y-axis is my output singular value.
+[01:03:51] The way that, you know, Newton-Schultz works classically is you look at this green line over here.
+[01:03:56] And this green line says if I'm below 1.0, what's going to happen is that, let's say at 0.6,
+[01:04:02] I'm going to get mapped to 0.8, and I've sort of grown, right?
+[01:04:05] So I'm above this blue line, so every time I'm below 1.0,
+[01:04:09] my number keeps increasing until I eventually converge to 1.0, right?
+[01:04:13] Same thing if I'm above and below this diagonal line,
+[01:04:15] so I'm going to decrease until I converge to 1.0, right?
+[01:04:18] So 1.0 is a fixed point, as you can see.
+[01:04:20] Now, the muon quintic does not have a fixed point at 1.0,
+[01:04:24] as you can kind of see.
+[01:04:25] This thing's a little wild, and it goes above and below 1.0.
+[01:04:28] It certainly amplifies these very small numbers into big numbers,
+[01:04:32] but it's kind of also going to oscillate in these kind of interesting and crazy ways.
+[01:04:37] If you look at how this iteration is actually going to behave, you'll see exactly this.
+[01:04:43] Let's say I have a family of singular values, and I apply the classic Newton-Schultz,
+[01:04:49] you're going to get these dashed lines.
+[01:04:50] These small singular values will get slowly bigger over my iterations,
+[01:04:54] and eventually they're all going to converge to 1.0.
+[01:04:57] But at five steps, I'm very far from 1.0.
+[01:05:00] On the other hand, this kind of quintet with the wavy line, it very rapidly shoots up and then it oscillates around 1.0 in this very interesting pattern.
+[01:05:10] And so what is this Newton-Schultz thing doing?
+[01:05:13] Well, it's not exactly making things all 1.0.
+[01:05:17] It's just very rapidly shoving very small singular values all the way up near 1.
+[01:05:22] You're amplifying these kind of like unloved directions to try to get good optimizer updates.
+[01:05:28] And there's been interesting empirical work following up all this stuff as well.
+[01:05:32] You know, there's this work that looks at essentially powers of the singular value.
+[01:05:40] So instead of taking the sine, which would be taking the singular values to the power of zero,
+[01:05:46] you know, you can have singular values taken to different powers, you know, and multiplied by the sine.
+[01:05:51] You know, and then you can find that actually, you know, doing the sine transformation is not the optimal power.
+[01:05:56] there's actually some intermediate power between zero and one that is actually better. In this
+[01:06:00] case, apparently one half turns out to be slightly better than taking power of zero. So it's not
+[01:06:06] really about perfectly normalizing the spectrum of the matrix. And there's another paper which
+[01:06:12] is maybe even more interesting in trying to falsify, let's call it, this perfect spectral
+[01:06:17] whitening argument, which is that they try things like randomizing all of the singular values,
+[01:06:23] And then they also try transforming them by weird curves that are not mapping them all to one.
+[01:06:30] And both of these that they call con and freon turn out to converge pretty well as well, kind of muon-like.
+[01:06:36] And so really maybe the thing that's most consistent across these papers is that it is important to take our unloved small singular values and to boost them up to be very big.
+[01:06:48] That turns out to give you big updates in these directions that are hard to update.
+[01:06:52] but is it really important to get exactly a step size of one
+[01:06:57] in the operator norm?
+[01:06:58] Well, not really.
+[01:07:00] Okay, so to put it all together,
+[01:07:03] we kind of transition from UPS,
+[01:07:05] like update constraints to this natural idea
+[01:07:07] for a new type of an optimizer
+[01:07:09] that operates in the spectral norm.
+[01:07:12] And polar decompositions, which just take UV transpose,
+[01:07:15] are a very nice and practical way of doing optimization,
+[01:07:19] especially with Newton-Schultz iterations.
+[01:07:22] And then finally, I don't want you to overfit on this story or even any aspect of today's lecture,
+[01:07:28] because there's many aspects of today's story that are broadly accurate, but they're not perfect.
+[01:07:34] They're not 100% right.
+[01:07:35] And so we want to have the right boundaries of where this theory is true and where it falls apart and so on.
+[01:07:42] So to wrap up the unit, let's call it, optimization is super complex.
+[01:07:48] Like this was the basic lecture.
+[01:07:50] And even for that, I feel like we had a lot of really interesting phenomena.
+[01:07:53] And here's like three different kind of rough takeaways for the start of the class unit, right?
+[01:07:58] So one of the things that we've seen is to ask like, what's the core phenomenon, right?
+[01:08:03] Like, you know, weight norms, you know, the noisiness of the batch.
+[01:08:06] Like we usually think about what the core phenomena at play is.
+[01:08:09] And then we isolate and model and sort of deal with this, right?
+[01:08:12] And then we think about the right abstraction is, right?
+[01:08:14] Whether that be the quadratic or these kinds of like norm invariant losses or these scaling limits.
+[01:08:19] And based on these like abstractions, we try to build out algorithms and the right way to deal with these things.
+[01:08:24] And then finally, you know, we start to think about like, okay, when do these things break?
+[01:08:28] And we've seen several examples of when these things, you know, break.
+[01:08:32] For example, the noisy quadratic model would never suggest something like muon, right?
+[01:08:36] We need to look at something more advanced in order to go from quadratics to something that would tell us, oh, you need to look at the spectrum of your matrices.
+[01:08:44] Great.
+[01:08:44] So I'll see you all on Thursday.

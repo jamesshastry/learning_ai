@@ -1,0 +1,112 @@
+concepts:
+  - name: Depth-Width Tradeoff
+    aliases: []
+    definition: >-
+      At a fixed parameter count, final loss is U-shaped in the aspect ratio W/D. In the quiz, super wide (D1, W1280) reached NLL 3.43 and super narrow (D62, W192) reached 3.02, against 2.93 for the normal d8/W512. Regret is larger from going too wide than from going too deep, so go deeper at fixed parameters.
+    tags: [architecture, capacity, scaling]
+    timestamps: []
+    relations:
+      - {target: Looped Transformer, type: related_to, note: "both trade unique parameters against depth of compute"}
+      - {target: Scaling Laws, type: related_to, note: "best-LR loss vs parameters collapses across aspect ratios"}
+  - name: Looped Transformer
+    aliases: []
+    definition: >-
+      A model that reuses one shared block for several passes, getting depth of compute without unique parameters. In the quiz, looping costs about 0.02 NLL per loop (penalties of about 0.04, 0.07 and 0.13 at R = 2, 3 and 6) relative to a unique d8.
+    tags: [architecture, looping, capacity]
+    timestamps: []
+    relations:
+      - {target: Loop Extrapolation, type: related_to, note: "extra passes at test time do not help"}
+      - {target: Model Growth, type: related_to, note: "untying the shared block recovers dense loss"}
+      - {target: Mixture of Experts, type: contrasts_with, note: "looping costs loss where MoE gains it"}
+  - name: Loop Extrapolation
+    aliases: []
+    definition: >-
+      Evaluating a looped model with more passes than it was trained with. Loss falls steeply up to the trained pass count, then stays flat or gets slightly worse. It is the same failure as transformers not length-generalizing and reasoning models not generalizing to unseen effort levels.
+    tags: [looping, generalization, inference-compute]
+    timestamps: []
+    relations:
+      - {target: Looped Transformer, type: component_of, note: "a property of looped models"}
+  - name: Model Growth
+    aliases: []
+    definition: >-
+      Halfway through training, the shared block of a looped model is cloned into independent copies and training continues with the other weights unchanged. Final NLL (2.98) lands closer to dense (2.93) than to looped (3.05). This shows looping is mostly a representation constraint that dense training can overcome.
+    tags: [looping, training, capacity]
+    timestamps: []
+    relations:
+      - {target: Looped Transformer, type: uses, note: "starts from a looped model"}
+  - name: Softmax Rank Bottleneck
+    aliases: []
+    definition: >-
+      A vocabulary head of limited rank restricts the logits the model can express, so loss rises at low rank (NLL falls from 3.26 at rank 32 to 2.93 at rank 512 in the assignment plot). A width of 1280 should not be bottlenecked. Fixes help only to the extent that they address this bottleneck.
+    tags: [architecture, softmax, expressivity]
+    timestamps: []
+    relations:
+      - {target: Mixture of Softmaxes, type: related_to, note: "acts as a rank multiplier"}
+      - {target: Sigsoftmax, type: related_to, note: "does not remove the bottleneck"}
+      - {target: CPLM, type: related_to, note: "helps at all ranks"}
+  - name: Mixture of Softmaxes
+    aliases: [MoS]
+    definition: >-
+      A vocabulary head that mixes several softmax components. MoS-4 helps only at rank 64 and not at full rank. It behaves like an effective rank multiplier: despite a 4x larger effective dimension, MoS-4 at rank 64 matched a plain softmax at rank 128, about 2x.
+    tags: [softmax, expressivity, vocabulary-head]
+    timestamps: []
+    relations:
+      - {target: Softmax Rank Bottleneck, type: related_to, note: "mitigates it at low rank"}
+  - name: Sigsoftmax
+    aliases: []
+    definition: >-
+      A softmax variant that adds a nonlinearity to the head. It had no effect on loss at rank 64 or rank 1280, because a nonlinearity does not remove the actual softmax rank bottleneck.
+    tags: [softmax, vocabulary-head]
+    timestamps: []
+    relations:
+      - {target: Softmax Rank Bottleneck, type: contrasts_with, note: "leaves the bottleneck in place"}
+  - name: CPLM
+    aliases: []
+    definition: >-
+      A vocabulary-head method compared in the rank-bottleneck problem. It improved loss at both rank 64 and full rank (about 3.40 and 3.24 NLL versus 3.66 and 3.43 for softmax). That suggests it has benefits beyond easing the rank bottleneck.
+    tags: [softmax, vocabulary-head]
+    timestamps: []
+    relations:
+      - {target: Softmax Rank Bottleneck, type: related_to, note: "alleviates it but also helps beyond it"}
+  - name: Mixture of Experts
+    aliases: [MoE]
+    definition: >-
+      Top-1 routed experts in the MLPs at roughly dense active FLOPs. A plain learned 4-expert MoE gains about 0.04 NLL over dense (2.8916 vs 2.9318), roughly 0.02 per doubling of experts. When combined with looping under matched unique parameters and inference, loops hurt more than experts help.
+    tags: [architecture, moe, capacity]
+    timestamps: []
+    relations:
+      - {target: Frozen and Random Routing, type: related_to, note: "router ablations"}
+      - {target: Load Balancing Loss, type: uses, note: "keeps expert load even"}
+  - name: Frozen and Random Routing
+    aliases: []
+    definition: >-
+      Two baseline routers. A random router assigns tokens uniformly, so experts cannot specialize and the model does worse than dense (3.08). A frozen random router matrix ties with a learned router (2.8917 vs 2.8916), probably because the model adapts its embeddings to the router, as in Hash layers.
+    tags: [moe, routing]
+    timestamps: []
+    relations:
+      - {target: Mixture of Experts, type: component_of, note: "router design choice"}
+  - name: Load Balancing Loss
+    aliases: [Auxiliary Load Balancing]
+    definition: >-
+      An auxiliary loss ($\lambda=.01$ in the quiz) that pushes the router toward even expert usage. It gave the best NLL (2.869 at LR 0.009) and is stable enough at the quiz's scale. A plain learned router with no such loss had mean CV 1.21 versus about 0.12 with it.
+    tags: [moe, routing, training]
+    timestamps: []
+    relations:
+      - {target: Quantile Load Balancing, type: contrasts_with, note: "aux loss is less aggressive but gave lower loss"}
+      - {target: Mixture of Experts, type: component_of, note: "balancing for routers"}
+  - name: Quantile Load Balancing
+    aliases: []
+    definition: >-
+      A balancing scheme that enforces load balance more aggressively than the auxiliary loss and is more stable. It scored slightly worse here (2.894 vs 2.869). Larger scales may still choose it for safety, as Marin does.
+    tags: [moe, routing, stability]
+    timestamps: []
+    relations:
+      - {target: Load Balancing Loss, type: contrasts_with, note: "stricter and safer, slightly higher loss"}
+  - name: Router Entropy and Load CV
+    aliases: []
+    definition: >-
+      Two diagnostics for routers. Expert-load CV measures imbalance, and a plain learned router is jagged across layers with no pattern (mean 1.21, max 1.73). Normalized router entropy measures confidence, and it falls in later layers (0.81 at layer 4 to 0.13 at layer 8) because later layers have better embeddings.
+    tags: [moe, routing, diagnostics]
+    timestamps: []
+    relations:
+      - {target: Load Balancing Loss, type: related_to, note: "CV is the quantity balancing losses reduce"}

@@ -1,0 +1,840 @@
+[00:00] Now let's get started. Today we will be finishing up model-based reinforcement learning, specifically
+[00:11] a way to use a learned model with synthetic data generation and when to use model-based
+[00:16] reinforcement learning. And then we're going to be talking about multitask imitation learning
+[00:21] and reinforcement learning, including ways to conditions on tasks, different tasks as goal
+[00:28] reaching tasks and an approach called hindsight relabeling which you'll be implementing.
+[00:34] Cool.
+[00:35] So let's get back to model-based reinforcement learning.
+[00:40] So last time we talked about a scenario where we learn some model.
+[00:46] That model could be a deterministic model, it could also be modeling a distribution over
+[00:53] next states and in particular you can think about it as trying to approximate the distribution
+[01:02] over the next state given the current state of action and you can use this model to actually
+[01:11] kind of predict what will happen in the future and for example if you have an action that
+[01:17] you think you might take or multiple actions you think you might take you can use this
+[01:22] estimated distribution to generate or imagine what might happen in the future if you were to take
+[01:29] those actions. We talked about an approach to behavior that's quite different from learning a
+[01:37] policy where we're not actually explicitly learning a mapping from states to actions
+[01:42] and instead on the fly we are thinking through for a given state what actions we should take.
+[01:49] we called this planning and we talked about how this sort of planning can be done with gradient
+[01:54] based or sampling based optimization over your next future horizon. Then we also talked about
+[02:01] how it's important to update the model using the data collected because then you'll be able to
+[02:07] actually learn a better model in the realms that you want to use that model. And then periodically
+[02:13] we also talked about how you can re-plan to help account for mistakes, account for errors in the
+[02:18] the model and also react to changes in the environment.
+[02:25] Cool.
+[02:26] The pros of this sort of planning approach
+[02:28] is that it's simple, it's easy to plug in different goals
+[02:31] or rewards if you have a general enough model, possibly
+[02:34] even at test time.
+[02:36] And the downside is that it's compute intensive at test time.
+[02:39] It requires a lot of test time compute at inference time.
+[02:42] And this particular instantiation
+[02:45] was only practical for short horizon problems
+[02:48] where or for very shaped rewards where you can plan over some shorter horizon rather than considering like an extremely long horizon.
+[03:01] And the reason why short horizons, there's kind of two reasons why this is only applicable to short horizons.
+[03:06] One is that as you increase the horizon, it becomes even more compute intensive.
+[03:11] And the second reason is that the model is not very accurate
+[03:13] when you try to apply it multiple times
+[03:16] to generate a long trajectory.
+[03:21] Cool.
+[03:22] Now, there's a second way that you can use these kinds of learned
+[03:24] models, and that is to learn a policy.
+[03:28] And so that's what we'll talk about right now.
+[03:32] And the key idea is that we could actually
+[03:33] use this model of the future, this kind of learned simulator,
+[03:38] to augment any sort of data that we've collected.
+[03:42] So say that in the real world or the real environment,
+[03:45] we've collected some data.
+[03:47] So we have some trajectories.
+[03:50] Some of this data could also have been provided to us
+[03:52] in an offline data set.
+[03:55] And so maybe the data that we have in the real environment
+[04:01] looks something like this.
+[04:04] Does anyone have thoughts on how we might use our,
+[04:10] like ways in which we might want to use our learned model
+[04:14] to augment this dataset right here?
+[04:19] Like how would we go like procedurally,
+[04:21] like what would we do to try to generate synthetic data?
+[04:25] Yeah, so the thought there was that you could take,
+[04:28] you said that you could take the last state
+[04:30] and then generate more from there.
+[04:31] So you could add on to your, like the last state here.
+[04:37] That's one thing you could do.
+[04:39] Other thoughts on things you could do?
+[04:40] Yeah.
+[04:41] So something like Dagger,
+[04:43] where you take the first part that's run by the policy
+[04:45] and then the second part that's kind of from the model.
+[04:47] So it's kind of similar to this maybe,
+[04:49] but maybe you do it earlier.
+[04:50] Is that what you're saying?
+[04:52] Yeah, so you don't just have to start at the end.
+[04:56] You could also start anywhere in the middle as well.
+[04:59] So you could, for example, generate trajectories from really any sort of state in your buffer,
+[05:07] your data set.
+[05:09] And then if you were to do something like that, then you would be able to generate data
+[05:17] that looks like this, where everything that is in red is synthetic data or data that was
+[05:25] imagined using your model and then everything in black is the real data from the environment.
+[05:33] Now one thing that we talked about before is that our model is not very good to be like you can't
+[05:41] really trust it if you're to make a really long rollout and so one thing that you can do is keep
+[05:47] these trajectories very short and so you could actually like instead of having these be almost
+[05:53] as long as your original trajectories, you can actually change them to be just little short
+[06:01] rollouts that look something like this and that basically add a little bit more coverage around
+[06:08] the trajectory in your data. And so that would look kind of something like this.
+[06:16] And that's often, kind of something like this picture is often more like what people find
+[06:22] works really well in practice because of inaccuracies in your model.
+[06:31] And so kind of specifically say we have some example real trajectory, then maybe the first way
+[06:39] that you could think about creating data, maybe it wasn't the first way that you guys thought about
+[06:44] it, but one simple thing you could do is just start from initial states and generate full trajectories
+[06:48] as if it were the real environment. But the downside there is that the model may not be accurate
+[06:54] for long horizons, and so you won't be able to actually get very good state coverage if you only
+[07:00] start at the initial state distribution and don't actually end because you only want to use
+[07:08] fairly short rollouts. You can also generate partial trajectories from the initial states,
+[07:13] but this won't give you good coverage of later states. And so one thing that kind of gets the
+[07:19] the best of both worlds, it gives you good coverage and also allows you to use short
+[07:24] trajectories to generate these kind of sort of partial trajectories from all of the states in
+[07:30] your real data set. So then what the full algorithm looks like is you will first
+[07:40] collect real data. We can call this DN like before and then we will want to like update our model
+[07:54] using the real data so that our model is as accurate as it can be.
+[08:02] and then we can sample, we can generate data and the way this generation process will look like
+[08:15] is first sample some s from your real data and then generate a short trajectory starting from s
+[08:37] where you will roll out your policy or whatever exploration policy you have starting from S.
+[08:54] But then we'll be doing this rollout inside your learned model.
+[09:00] And so this will be inside kind of the world that is instantiated from your learned model
+[09:13] and not in the real environment. This data will go into some other data set. Maybe we can
+[09:22] call it dgen for d generated data. And then at the end, you can simply update your policy
+[09:33] using both the real data and the generated data. So update pi theta
+[09:43] using dn and d generated.
+[09:52] and then repeat this process.
+[09:54] Whoops, I misspelled real.
+[10:00] So the question is, if you're only generating short trajectories, does that take longer
+[10:07] to converge to some goal?
+[10:11] So the...
+[10:18] You can think of it as kind of supplementing the data that you have so far, and the things
+[10:23] that are like the things in your when you start from states that are closer to the goal from when
+[10:31] you didn't generate data there then you'll be close to getting rewards and you'll be able to
+[10:35] update the when you're further this doesn't mean that you this data won't necessarily reach the
+[10:41] goal but you'll with reinforcement learning algorithms you'll be able to understand like
+[10:48] Some of this data might feed back onto,
+[10:50] like feed into states that are in the data.
+[10:52] And when you use reinforcement learning,
+[10:55] you can then learn that, like as an example,
+[10:57] maybe you have a real trajectory that kind of takes a path
+[11:01] that is maybe not the most direct path.
+[11:03] And then you start learning a policy that knows,
+[11:06] like maybe I should kind of shortcut this.
+[11:08] Then your model, when you explore that in your synthetic data,
+[11:11] you might actually, this might actually help you learn
+[11:14] like a better policy by using this kind of data.
+[11:17] In terms of convergence speed or kind of speed in which you'll get a good policy,
+[11:23] generally this will allow you to, it might require, generally the thing that we're often
+[11:31] trying to minimize is the amount of real data that we need right here. And this will allow you to
+[11:37] get a good policy with less real data by using these red trajectories.
+[11:42] Yeah, so the question is how do we get rewards in this case? So I haven't explicitly written
+[11:48] out here because sometimes you might know the form of the reward function, but if it,
+[11:58] or you might have learned a reward function in which case, in the original RL problem,
+[12:02] in which case you can use that. If you don't, if you didn't learn a reward function and the real
+[12:11] world just gives you the rewards as part of this data then when you train this model you'll have
+[12:16] you'll need it for it to either this model or a separate model to also learn a reward function
+[12:21] with supervised learning. So the question was about compute so the this is going to be more
+[12:28] compute intensive during training than if you were to not use this especially because sometimes
+[12:34] the models that you might be learning in some cases they're the models that you're learning
+[12:40] usually rolling out through them takes compute. You're kind of trading data in the environment
+[12:46] for compute and one of the reasons why that trade-off is often favorable is because collecting
+[12:51] online data in the real environment might be unsafe or it might just be really expensive if
+[12:56] you have to run experiments on like physical equipment. Unlike planning however, this is not
+[13:04] more compute intensive at test time because you're using the synthetic data to update a policy and
+[13:09] And then at test time, you're running that policy
+[13:12] as your final behavior.
+[13:18] Cool.
+[13:19] So the algorithm on the slides, we collect data.
+[13:23] We update our model.
+[13:24] This model may also model rewards
+[13:27] by trying to mimic the data from the environment.
+[13:30] Then we will collect these short rollouts
+[13:34] by kind of using our model, starting
+[13:38] from states in the real data.
+[13:41] And then we'll update the policy
+[13:43] and optionally also update any sort of value function
+[13:46] using the aggregated data.
+[13:52] One other thing to note about this
+[13:56] is that it is compatible with a variety
+[13:59] of reinforcement learning algorithms.
+[14:01] So step four, you can use a variety of algorithms here.
+[14:06] You can even use on-policy reinforcement learning algorithms as well.
+[14:11] In particular, if you have an on-policy algorithm that needs data from the exact pi theta that you're taking a gradient step on,
+[14:20] all that means is that pi theta has to be the policy that was collecting the synthetic data through the model.
+[14:31] Cool.
+[14:32] And so, yeah, so with regard to this last update,
+[14:34] Here we're using both the data from the environment and the data from the model.
+[14:40] There are actually also some policy updates that only use data from the model
+[14:45] and find that that works fine as well.
+[14:51] So you can choose to use either both or just use the data from the model.
+[14:56] Yeah, so this only makes sense when you have an estimate of the reward function.
+[14:59] and if you don't then you won't be able to update your policy on the generated
+[15:05] data. So the question is, is the learning stable when you use the synthetic data?
+[15:09] Yeah, yeah. So you may be in a scenario where you're adding a lot of synthetic data and so
+[15:20] like how much synthetic data you generate and how you balance that data in this last update is like
+[15:25] kind of might depend on like how good you think your model is. In terms of
+[15:30] stability, I think that like one we'll talk about pros and cons on the
+[15:37] next slide, but one downside of these kinds of algorithms is they do
+[15:40] introduce additional hyperparameters because you have to train this
+[15:44] model and if for example your model training like for whatever reason it
+[15:48] didn't do well then you might end up in a scenario where the algorithm
+[15:55] it performs more poorly because those hyperparameters weren't well tuned and so you can see issues there.
+[16:01] But otherwise, if you have a fairly accurate model, you usually don't have issues otherwise with stability.
+[16:15] So let's talk a little bit about when to use this sort of synthetic data and when to use model-based
+[16:24] reinforcement learning. So generally the way to think about it is that there's potentially really
+[16:30] big upsides with model-based reinforcement learning and also potentially big downsides.
+[16:36] The big upside is that if you can learn a pretty good model then it is immensely useful to be able
+[16:45] to predict the future and you can get away with using far far less real data by using the data
+[16:53] that's generated and so in domains where it's feasible to learn a model it's really really
+[17:00] useful you could also do the kind of test time planning as well and generally I guess maybe one
+[17:06] other point that's not on the slides with regard to upsides is that it seems like this notion of
+[17:10] of being able to anticipate kind of future states as an outcome of your actions, that
+[17:15] seems like a fairly fundamental thing that our models should at least have some understanding
+[17:20] for. One other thing that we actually didn't talk about is there are also scenarios where
+[17:27] the model can be trained without reward labels. And for example, if some of your real data
+[17:34] has rewards and some of it doesn't have rewards, the part that doesn't have rewards you can
+[17:39] and train your model on.
+[17:41] And your model can actually leverage potentially more data
+[17:44] than what a model-free reinforcement learning
+[17:46] method can use.
+[17:49] And so that's quite nice.
+[17:51] And there are scenarios where you
+[17:53] might be able to collect very large amounts of data
+[17:55] without rewards and a small amount of data with rewards.
+[18:00] And then the other thing is that the model is somewhat task
+[18:03] agnostic.
+[18:03] And so if it was trained on a broad enough data distribution,
+[18:06] sometimes you can transfer this model
+[18:08] across different tasks or across different rewards.
+[18:11] And so for example, if your goal isn't just to learn one task
+[18:16] but to learn many different tasks,
+[18:18] this sort of transferability is useful.
+[18:23] So this is the big upsides.
+[18:24] What about the big downsides?
+[18:27] One downside is that the model doesn't optimize for task
+[18:30] performance.
+[18:31] And errors, because it's trying to like, for example,
+[18:36] if you have image observations or your states or images,
+[18:39] then it's trying to get the details in the pixels to line up.
+[18:43] And that, for example, the color of the sky
+[18:45] is like the correct color, for example.
+[18:48] And that, in some ways, oftentimes
+[18:50] is not actually what you care about in terms
+[18:53] of learning a good policy.
+[18:55] So there's this mismatch between what you're optimizing for
+[18:57] when you train a model and what you actually might care about
+[19:01] in terms of downstream policy performance.
+[19:02] Sometimes it's really hard to learn a good model.
+[19:07] Sometimes it's harder to learn a good model than it is to learn a good policy.
+[19:11] In these cases, usually you don't want to learn models because you're kind of then presenting
+[19:18] a harder problem than the actual downstream problem you might care about.
+[19:24] And then the last thing that I alluded to before is that it's another thing you have
+[19:27] to train.
+[19:28] And so there's more hyperparameters and it's also more compute intensive.
+[19:32] So because of these big upsides and big downsides,
+[19:35] generally whether to try to learn this kind of predictive model
+[19:40] depends a lot on the domain and how hard it is
+[19:44] to learn that kind of model.
+[19:46] Yeah, so the question was, what are a few examples
+[19:48] of the additional hyperparameters?
+[19:50] The main thing is all comes down to this step two right here,
+[19:55] which is that you need to design the architecture
+[19:57] of the model, of this predictive model.
+[20:00] and it might need to be a completely different architecture from the policy
+[20:03] if you're going to be generating images or states.
+[20:06] The second is that you need a learning rate.
+[20:10] You need to know how long to train that for, like how many epochs,
+[20:13] any regularization for that model,
+[20:17] basically everything that might go into training a model like this.
+[20:22] One more thing on that previous question.
+[20:25] Beyond training this model is also hyper-priority with regard to the length of these rollouts
+[20:29] and how much synthetic data to generate.
+[20:32] So the question is, do we keep on collecting data after each policy update?
+[20:38] So this is, as written, this is like an online algorithm.
+[20:43] You can actually also develop completely offline versions,
+[20:47] model-based RL versions as well, where you have a fixed prior data set
+[20:51] and you augment that data set with a model
+[20:54] and then you train a policy and you're done.
+[20:55] In this case, we have an online algorithm where we then continue to kind of collect real data,
+[21:02] update our model, and so forth.
+[21:07] This can be done in an off-policy way or an on-policy way.
+[21:10] So that's going to come down to when you do this update,
+[21:14] is it going to only use the dnv and the dgen from this iteration or also from previous iterations?
+[21:22] And that's going to depend on what algorithm you use to update your policy.
+[21:25] So generally models are very flexible. You can use them offline, on policy, off policy, and so forth.
+[21:32] So the question is how hard is it to learn a model compared to a policy?
+[21:38] It's extremely domain dependent.
+[21:41] Say for example, you are in a maze.
+[21:47] So you're trying to learn how to get from here to here.
+[21:53] maybe there's like some walls and you need to kind of figure out how to kind of get through
+[22:00] this sort of environment while and you're not able to go through the walls. In this case,
+[22:06] the model might be quite easy to learn. You'll learn that like if your action is to go right,
+[22:11] then you'll go right unless there's a wall there. If you're going to go up and so forth,
+[22:15] that's really easy. But the policy is really complicated because the policy is saying that,
+[22:20] okay if you're here maybe you need to like go in various different directions and so this is a case
+[22:25] where the policy is a lot more complicated than the model and learning a model could be a good
+[22:31] choice as another example say that you have you're trying to like pour some water from one cup into
+[22:41] like a bowl or something like that the policy might be potentially fairly simple like maybe
+[22:46] you're already even like holding the cup in your hand then the policy might be as simple as just
+[22:54] like rotating your wrist but the model in this sort of case might involve like the fluid dynamics
+[23:00] of how the water will pour and what will happen for example if it hits the edge of the bowl or
+[23:06] the center of the bowl or something like that and this is a scenario where the model is a lot more
+[23:11] more complicated than the policy.
+[23:13] And it's possible that it would be, yeah, in this scenario,
+[23:18] it might be a lot easier to just learn the policy
+[23:19] without learning the model.
+[23:21] So it really depends on the domain.
+[23:23] Yeah, so the question is, how successful has model-based RL
+[23:26] been in robotics scenarios?
+[23:32] If you're dealing with high-dimensional image
+[23:34] observations, it's arguably been less successful.
+[23:38] If you have a more compact state space,
+[23:41] like the positions of joints and positions of objects,
+[23:44] then it's been a lot more successful.
+[23:47] And in like with legged robots, for example,
+[23:51] you can use model-based RL pretty successfully
+[23:55] if you're mostly just trying to learn
+[23:58] like a blind walking policy.
+[24:00] Or if we saw the dextrous, like the hand manipulation
+[24:03] where you knew the position of the two balls,
+[24:06] It was also very successful for that.
+[24:08] And I haven't tried to do model-free RL for that problem.
+[24:12] Or even imitation learning would be very, very challenging.
+[24:15] And so it's been extremely successful there.
+[24:17] In scenarios where you need to have image observations,
+[24:20] it gets a lot harder.
+[24:21] It doesn't mean that video generative models
+[24:25] are getting a lot better.
+[24:26] And so I can see a future where this sort of approach
+[24:31] might also be quite successful in the future.
+[24:35] but right now it's not, hasn't been super successful.
+[24:41] The last thing that I'll mention on model-based RL
+[24:43] is that so far we've been modeling
+[24:46] this predictive model of the future.
+[24:49] And there's actually a lot of other objects
+[24:51] that you could learn.
+[24:52] So you could learn what's called an inverse model.
+[24:56] You could learn like four or two states,
+[24:58] like what was the action that led to,
+[25:01] like if I'm currently in state ST,
+[25:04] what is the action that would lead to state st plus one?
+[25:08] You could learn a multi-step inverse model,
+[25:10] which is that what is the,
+[25:12] if I'm going to end up at state st plus n,
+[25:15] what action would lead me there?
+[25:16] Or what are the sequence of actions that would lead me there?
+[25:19] This is actually looks,
+[25:20] both of these in some ways look closer to a policy,
+[25:23] except you're passing as input some future state
+[25:27] rather than just the current state.
+[25:30] These are also things that can be learned
+[25:32] without data with rewards.
+[25:34] You're kind of just learning about the environment
+[25:36] and not about the particular task at hand.
+[25:40] You can predict futures without actions
+[25:42] and that kind of can think about
+[25:43] what are the affordances in my environment?
+[25:46] What are the things that could be possible
+[25:49] to happen in the future,
+[25:50] irrespective of the actions that I take?
+[25:53] You could try to interpolate between two states.
+[25:58] you could learn a generative model of transitions of STATST plus one. There's kind of some cool
+[26:06] properties with that sort of model and these kind of models can be pretty useful too. They
+[26:14] have various purposes. There's lots of research on using different kinds of models like these
+[26:19] and so it's just something to think about in terms of like in some domains you could imagine or with
+[26:24] some data sources you could imagine scenarios where these might be useful.
+[26:29] Yeah, so the question is,
+[26:31] if you use data that doesn't have rewards as part of your model training,
+[26:35] is there going to be a mismatch between the accuracy of predicting next states and predicting rewards?
+[26:41] There certainly could be like a mismatch like that.
+[26:44] Generally, rewards are a bit easier to learn how to predict than future states.
+[26:53] And so even if you have a lot more data for learning the model,
+[26:59] you could actually end up in a scenario where the model is less accurate than the estimated reward.
+[27:03] But you can definitely end up with scenarios where the reward is less accurate
+[27:08] and where you need to specifically gather data for that.
+[27:12] Cool. Okay. So that's it for model-based RL.
+[27:20] Now we're going to talk a bit about multitask learning and what that looks like and also
+[27:28] different techniques that we can do beyond like a fairly naive and simple technique.
+[27:33] So what is multitask reinforcement learning?
+[27:38] The key idea is that we want to be able to generate, we want to be able to learn a generalist
+[27:44] policy that isn't just aiming to do one thing like being able to pour water for example
+[27:52] but that can do many different things.
+[27:56] The examples of this, we might want kind of a generalist language model assistant that
+[28:01] can book travel for us, that can do online grocery shopping.
+[28:06] We might want a legged robot that can walk, that can run, that can dance, that can crouch,
+[28:10] Maybe a mobile robot that can hang up a towel, unload a dishwasher, wipe a spill.
+[28:15] We want a music recommender system that can personalize recommendations for one person
+[28:22] and also be able to personalize recommendations to a different person.
+[28:27] Or we might want something that can play lots of different games, like being able to play
+[28:31] Pokemon and Pinball and Flappy Bird and so forth.
+[28:36] And there are scenarios where if you think about each of these tasks as their own reinforcement
+[28:41] learning problem, they might have different reward functions from the other tasks.
+[28:46] They might in some cases have different dynamics, like the dynamics of different games, or the
+[28:52] dynamics of different people.
+[28:54] They might have different action spaces even.
+[28:58] And so when you're trying to train policies across these different tasks, there's some
+[29:04] considerations that come up when you try to do that. Now the key idea that
+[29:13] we'll see is that you can in many cases just go about normal reinforcement
+[29:18] learning but condition on the task that you're trying to learn. So you're then
+[29:22] going to be learning a policy that is not just conditioned on the state but
+[29:28] it's also conditioned on the state and also the tasks that you
+[29:32] want it to be performing for that state. Now why do we care about multitask
+[29:39] reinforcement learning? So if we kind of go back to a lot of the topics that we've
+[29:45] talked about in the course so far like imitation learning, on policy and off
+[29:49] policy RL, offline RL, model-based RL reward functions, a big topic that's
+[29:53] recurred in many of these lectures is talking about data efficiency like how
+[30:00] how much data do we need to be able to calculate a gradient that is accurate?
+[30:07] And if our ultimate goal is to train something that can do multiple tasks at once, then we can
+[30:14] actually amortize the complexity of learning any one task by actually training that policy across
+[30:21] tasks and across scenarios. So it could actually be a boost for data efficiency in the sense that
+[30:28] the task the data efficiency for training any one task will be lower when you're actually trying to
+[30:35] train everything together and that's because tasks are going to have some sort of typically will have
+[30:41] some sort of shared structure like if you're trying to be a language model assistant there
+[30:47] is going to be a shared structure with regard to grammar or maybe with regard to different websites
+[30:52] and if you learn how to interact with one website that can teach you something about how to interact
+[30:56] with other websites. Or like in robots, if your goal is to be able to walk forward and walk backward,
+[31:02] then this shared notion of staying balanced will be shared across tasks, among other things.
+[31:09] Or if you're trying to develop a recommender system that's personalized to different users,
+[31:14] then some users will share a lot of similarities. Or if you try to learn to be a great recommender
+[31:19] for one person, then you should also... there are other people that you could also probably be a
+[31:24] great recommender for. And there's also like a slightly deeper motivation as well, which is that
+[31:32] when we actually try to train these generalist systems rather than systems that do one task,
+[31:38] we often find that generalist systems end up being more reliable and more performant than
+[31:42] if we were to just train on one task. And so I think that this is like kind of a pretty cool
+[31:49] finding that has kind of empirically been true in recent years in AI. And so it's extra motivation
+[31:55] for not just training kind of something for one particular task or problem or user.
+[32:01] Let's maybe get into what this actually entails. And we actually need to think about like,
+[32:05] what, like, how do we think about what a task is? It's actually not, in some ways, not very well
+[32:12] defined, like what makes something a different task versus not a different task. But one way
+[32:16] way to think about it is having different tasks just be different RL problems, different
+[32:21] Markov decision processes. And so each task will have a state space, an action space,
+[32:29] an initial state distribution, a transition model, and a reward function. And I'm indexing
+[32:37] these with index i to denote that this is like the state space for task i, this is the
+[32:42] action space for task I, the dynamics and reward for task I and so forth.
+[32:50] Now with this definition it's worth mentioning that when we think of the
+[32:56] notion of a task, there's a meaning under the English word of
+[33:02] task and this notion of a task being an MDP is actually potentially quite
+[33:09] different from that semantic notion of a task where you could actually have
+[33:14] different tasks that have potentially the same reward function and only have
+[33:17] different dynamics. For example, if you're trying to walk forward on grass
+[33:25] versus trying to walk forward on flat terrain then that potentially could be
+[33:31] considered two different tasks under this framework even though they're both
+[33:34] kind of the task of walking forward. Okay, so a few examples of like kind of
+[33:41] multitask problems that we might think about. One is this kind of personalized
+[33:47] recommendation problem that I mentioned. In this case, you would have different
+[33:51] tasks would be different users or different people and different people
+[33:56] might have different reward functions. Like someone might, if it's music
+[33:59] recommendation, someone might really love rock music, another person
+[34:03] really might love hip-hop music, and also which tasks they... kind of the dynamics with regard to
+[34:13] how often they even listen to music and so forth might also change across users.
+[34:21] Reinforcement learning has often actually... this is an application we haven't really talked about,
+[34:25] but it's often used in character animation in order to actually create animations of
+[34:31] of different kinds of characters, like people or other animated characters that appear in movies.
+[34:41] And you might want to allow and be able to animate a character to do lots of different maneuvers.
+[34:47] You might want to be able to have your character be able to do a backflip, or to be able to run,
+[34:52] or be able to do a cartwheel. And each of these would be different tasks.
+[34:56] Does anyone have thoughts for these tasks? What is the thing that would vary across tasks versus
+[35:02] be fixed across tasks? Yeah, so in this scenario, the reward will vary because in one case you want
+[35:09] it to run, in another case you want it to do a cartwheel, and the dynamics or the physics
+[35:15] of the simulator will stay the same. Cool. There's also been like works that's trying to do
+[35:24] character animation involving different garments, so like a character that can put on a shirt versus
+[35:31] like a long-sleeved shirt versus a dress. Does anyone have thoughts on what would vary across
+[35:36] these tasks? Yeah, so the policy might vary. The policy will also vary actually in all of these
+[35:40] cases for different tasks. Yeah, so the kind of the physics of how a long-sleeved shirt versus a
+[35:48] short-sleeved shirt will behave, it will vary across tasks. I think I also put the initial
+[35:52] state distribution might also vary. Whereas in the first example, maybe the initial state is
+[35:58] always to start standing up, for example. Whereas here you have different garments in the initial
+[36:03] state. And then the last example I put is maybe different tasks are controlling different robot
+[36:09] arms. And maybe one robot arm looks like this with maybe four degrees of freedom. This one is six
+[36:15] degrees of freedom. This one is seven degrees of freedom. Does anyone have thoughts on what would
+[36:21] vary across tasks if different tasks if one task is like to control the first robot to grasp an
+[36:27] object the second task is to control the second robot to grasp an object and so forth yeah so
+[36:33] the actions themselves so you'll have like different dimensions of actions yeah so the
+[36:38] dynamics will also be different because when you move one joint that will affect the other joints
+[36:42] differently. Yeah so the states would also vary as well. So how you represent the arm,
+[36:52] that will be a different dimension. What the actions even are will also be different dimensional
+[36:57] and then the dynamics will also vary quite a bit as well because how your actions affect
+[37:02] the robot arm are going to change. Cool. So those are the examples of different problems
+[37:10] where we might want to be kind of training different tasks. The last thing is that
+[37:17] that we're kind of missing here is we need to figure out how to identify one task from another
+[37:22] task so that we can tell our policy what task it should be doing at a given point.
+[37:32] And one way to do this is to just assign an index. You could say like this robot is task zero,
+[37:37] this robot is task one, this robot is task two, and so forth. This is like if you don't have any
+[37:43] other kind of better way to identify a task, this is kind of what you resort to. You could also have
+[37:50] a language description of the task. You could have a video illustration of what the task is.
+[37:57] There's actually a number of ways to be creative with how you describe the task to the policy,
+[38:02] and we'll refer to each of these as different task identifiers. So the task identifier for the task of
+[38:10] we'll see some examples on the next slide. Now once you have the task identifier an alternative
+[38:21] view on the multitask RL problem is simply just having the task identifier be part of the state
+[38:28] where we're writing s bar as the original state.
+[38:32] And what this means is that before we had a kind of a collection of MDPs,
+[38:40] that's kind of what's written at the top.
+[38:43] And we can actually construct a single MDP that actually covers all of the tasks.
+[38:56] So we have, for example, the PI of the initial state,
+[39:07] PI of S prime given S A, and RI of S A.
+[39:15] And this is the dynamics and the reward for each task.
+[39:20] And we can think of it as our goal
+[39:24] to solve all of the MDPs for each of the tasks. But we can also think about it as just a single MDP
+[39:32] where the state is now defined as like, maybe this is like the original state space of these tasks
+[39:45] and the state is now defined as the original state space and the task identifier for that task.
+[39:55] And then the reward function, for example, in this modified MDP.
+[40:00] that's just a single MDP for all the tasks, is then going to be equal to, let's say, just
+[40:10] to be explicit, the reward for this state and this action would then be equal to ri
+[40:25] of s bar a. And similarly, you can write something out for the dynamics as well, where the MDP,
+[40:37] the kind of aggregated MDP for a given task, s prime given s bar z i, comma a is equal
+[40:51] to the kind of dynamics for that task. This gets a little bit more complicated if your tasks have
+[41:01] different state spaces and action spaces, but they're and so you'd have to if they have for
+[41:06] example different dimensionalities then you need to think about how you would represent this state
+[41:11] space in the MDP. If they have the same state space and action space you can basically construct
+[41:17] this aggregated Markov decision process with these equations here.
+[41:24] Now, if we go back to kind of what we think of as like the single task reinforcement learning
+[41:32] setting that we've talked about so far, we can then kind of think about multitask RL,
+[41:37] but where the task identifier is part of the state, where the task identifier could be the
+[41:42] the task like an index, language description.
+[41:46] It can also be some desired goal state as well
+[41:48] that you want to reach.
+[41:50] This is often referred to as goal conditioned RL.
+[41:53] But then once you do this, you're basically getting
+[41:57] a modified MDP that covers each of these tasks.
+[42:03] Now in terms of the reward,
+[42:05] like we talked about on the board,
+[42:06] it's basically gonna be the same as before.
+[42:09] In this special case of goal conditioned reinforcement learning where you're trying to reach a goal,
+[42:15] then oftentimes you'll think about the reward as some negative distance between the state that
+[42:23] you're currently at and the goal state. Distance functions can be Euclidean, it could be a sparse
+[42:33] R01, and so forth. So we still get kind of a standard Markov decision process when we aggregate,
+[42:39] when we kind of bring these tasks together. And you might ask if it's kind of, if we can get this
+[42:46] standard Markov decision process that now has a task identifier, like a task string, as part of
+[42:51] the state space, then why not apply kind of standard reinforcement learning algorithms to them?
+[42:57] And the answer is you can. And in many cases, this is a great way to approach scenarios where
+[43:06] you want to learn multiple tasks. But the reason why I'm bringing all this up is that in some
+[43:13] cases you can actually do better by leveraging the kind of known structure between different tasks.
+[43:19] And goal-conditioned RL is one of those cases where you're trying to reach different goals.
+[43:23] and in the kind of next few slides we'll talk about one particular way that you can do a lot
+[43:30] better by leveraging this fact that you know that this MDP consists of these different tasks that
+[43:37] you're trying to do. Yeah, Euclidean L2, that's just what means greater. Yeah, so the question is
+[43:43] if different people are different tasks then is there a better way to recommend or better way to
+[43:48] represent different people than like a one-hot, like when I say one-hot by the way I mean
+[43:53] kind of a vector like this, where like if you're going to represent the number two,
+[43:58] you use like a one hot vector. So yeah, there are definitely better ways than just this.
+[44:06] This is actually fairly common in a lot of reinforcement learning methods. But for example,
+[44:14] one thing you could do is you could try to get a language description of the person or their
+[44:19] preferences. This kind of gets into stuff that we'll talk about next week,
+[44:26] but you could also use some examples of things that they like and don't like as
+[44:30] part of the task descriptor as well. And so you get something more like in-context
+[44:34] learning in that case where di actually might contain some data about the task.
+[44:41] So yeah there are some better examples like that. So in terms of this
+[44:48] problem set up let's actually like look at an example so we get to start with
+[44:51] multitask imitation learning and in the multitask imitation learning setting we
+[44:58] can think of it as if we have different tasks I the if the number of tasks I is
+[45:05] like a relatively small number then you might you can basically think of it as
+[45:10] having some set of demonstrations that are demonstration trajectories for each
+[45:16] task where each of these contains expert demonstrations and then you'll have so
+[45:24] these are demos for task I and this is for like I equals like 1 to n if you
+[45:37] have n different tasks.
+[45:42] And if we were to think about how to use this data
+[45:46] for imitation learning, kind of thinking back
+[45:50] to the very first lecture or second lecture
+[45:53] and we were doing imitation learning,
+[45:54] we had this objective of minimizing the log
+[45:58] probability of actions given states.
+[46:01] And if we just write this as minimizing
+[46:05] some the kind of supervised loss function with respect to our policy parameters.
+[46:12] Then when we want to move to the multitask setting, what we can do is we can simply try
+[46:17] to now minimize a single policy set of policy parameters over the loss function averaged
+[46:24] over all of the tasks.
+[46:31] So this is basically like multitask invitation learning, pretty simple, hopefully.
+[46:39] One useful trick for this sort of approach is that if tasks are very different, like
+[46:48] if one task is telling you to go forward, one task is telling you to go backwards, maybe
+[46:52] one task is telling you to lie down, they're telling the policy to do very different things,
+[46:56] then if you sampled one mini-batch that's mostly going forward in a different mini-batch
+[47:01] of mostly laying down, for example, then from one gradient step to the next, you're actually
+[47:08] going to have a lot of variance because the first mini-batch is going to tell you to do
+[47:11] something that's pretty different from the second mini-batch.
+[47:14] Hopefully the policies should be able to use the task identifier to differentiate the two,
+[47:19] but in some cases it can be a little bit tricky for the network to do that.
+[47:24] And so one thing that's quite useful is that when you sample a mini-batch, you can stratify
+[47:28] the mini-batch and ensure that each mini-batch of data has data from each task.
+[47:35] And if you're trying to optimize for kind of a uniform distribution over your tasks,
+[47:39] then your mini-batch would be like 1 over n of the data would be the first task, 1 over
+[47:44] n of the mini-batch would be the second task, and so forth.
+[47:47] And this will give you gradients that are lower variance.
+[47:51] And it can be quite useful in practice to do something like this.
+[47:55] Another thing that I didn't put on the slides that can also be useful is making sure that
+[48:01] your states and actions are on similar scales across tasks.
+[48:04] So kind of per task normalization can also be quite useful for the learning process.
+[48:14] Now we've talked about training this multitask policy.
+[48:19] And when we do that, we're now going to have a policy that takes as input some state and
+[48:27] some task descriptor and then needs to output some action.
+[48:34] And you might have scenarios where this is a language string or a one-hot vector and
+[48:40] this is an image.
+[48:42] And that's inherently a very multimodal problem.
+[48:45] You have different data modalities.
+[48:47] are like very different dimensions. And so in practice there's a question of how do you design
+[48:51] architectures that take as input this kind of multimodal data. One example that I'll give that
+[49:00] I kind of like because it actually uses multiple different modalities of task descriptors
+[49:06] is this paper here where the goal is like a multitask imitation learning system is training
+[49:11] a robot to do some simple manipulation tasks. And the way the architecture works, this paper is a
+[49:18] little bit old so it's not using a transformer, but here's the current state right here. It
+[49:23] actually down samples the image before passing it into the model. And then it also uses actually two
+[49:30] different task descriptors. So it uses a language string as one task descriptor, which is put bottle
+[49:35] in the ceramic bowl. And it also trains the model to be able to, instead of using the language,
+[49:41] be able to use a video of how to do the task. In this case, the video is a video of a person
+[49:47] placing the bottle in the bowl. And so you can design models that, in this case, then
+[49:56] for the language, it would use a language encoder like
+[50:00] like kind of things that are typically used in language models.
+[50:04] For example, transformers.
+[50:05] And actually, I think the language encoder here
+[50:07] did actually use a transformer.
+[50:09] And then separately for the video,
+[50:10] it would be using a different kind of encoder
+[50:12] because video data looks very different,
+[50:14] and it uses a video encoder for the second part.
+[50:18] And then it kind of multiplies these embeddings
+[50:23] into different layers of the network,
+[50:26] kind of the backbone of the network that processes the state.
+[50:30] And then the loss function corresponds to a behavior cloning loss and it either samples
+[50:41] the task descriptor from the video encoder or from the language encoder and then the whole
+[50:46] model is trained with including these encoders is trained using the behavior cloning loss.
+[50:52] This is one practical example. Now we can also look at some more modern architectures.
+[51:02] And first off, if you have something like a language model, the task descriptor,
+[51:08] it's very natural for it just to be a language string. And you can think of that basically just
+[51:12] as the prompt. And so in many ways, one way to think about multitask imitation learning is
+[51:18] basically all of the language model imitation learning or supervised fine-tuning is
+[51:22] different prompts. You can sort of think of those as different tasks and it's very easy to just pass
+[51:27] that into a transformer. And in terms of modern policy architectures for using task strings in
+[51:35] robotics, it's often common to also use a transformer and find ways to use image encoders,
+[51:43] in this case kind of pre-trained image encoders, project those into the input space of a language
+[51:49] model. Also use the task descriptor here, which is what should the robot do to put the eggplant
+[51:56] in the bowl, pass those in as tokens to a language model, and then output the actions and train the
+[52:02] whole model, including the image encoder and the text encoder end to end. So here you can view the
+[52:10] task identifier as EI as basically the prompt for the model. The question is how does this compare
+[52:19] to traditional reinforcement learning. In terms of task performance and success rate,
+[52:27] so I guess there's a couple things that are different here. We'll talk about multitask
+[52:36] RL in a bit, right after this. You can do the sort of prompt conditioning, task identifier
+[52:47] conditioning both with imitation learning and with reinforcement learning.
+[52:52] And generally the considerations about imitation learning versus RL is very similar to what
+[52:56] we've discussed so far, where with imitation learning you're not able to use a reward function
+[53:01] to improve over the expert data, but it's very simple and it's very easy to scale simple
+[53:06] things to large data sets, whereas RL has a lot of potential and can help a lot when
+[53:12] you have some reward information and you want to optimize those rewards and you can actually
+[53:16] do a lot better than some provided data set.
+[53:22] And then just some examples of what
+[53:25] kind of multitask imitation learning policies might look
+[53:27] like.
+[53:29] The examples from those two prior architectures,
+[53:33] the robots are doing very simple things,
+[53:34] and so I wanted to pick something that's a bit more recent.
+[53:37] So here, the task identifier is in the top left.
+[53:41] In this video, there will just be two tasks.
+[53:42] One is to flatten the towel, and one is to hang the towel.
+[53:45] And so for the first part, the task is to flatten the towel.
+[53:49] And then here we're actually stringing together multiple tasks.
+[53:52] So at the point where the robot is at a point where it's like better,
+[53:56] it's like the towel is in a more flattened state,
+[53:58] the human actually switches the task and then tells the robot,
+[54:00] now I want you to hang the towel.
+[54:03] And this again is passed into a transformer for the robot to do that task.
+[54:09] This is a case where there's two tasks.
+[54:11] You can also do actually a lot more tasks potentially.
+[54:14] So here's an example where there's, I think, more than 10 tasks, 10 different language strings that the robot follows.
+[54:21] So like put the plate in the drawer, close the microwave, drive the base backward, rotate the base left.
+[54:26] And one of the things that's interesting to note here is that tasks can also have different levels of abstraction.
+[54:31] So you might have a level of abstraction of just like drive forward or like move your right gripper lower.
+[54:36] Or you might have something that's much higher, like throw the napkin away or something like that.
+[54:44] The question is, if you had one policy for each task,
+[54:47] would that run similar to this or different?
+[54:50] Yeah, so in this case, it's one policy with the prompt as input.
+[54:53] You could also have a different policy, one for each task.
+[54:57] If you don't do any what I would call weight sharing,
+[55:02] if you have basically a completely different set
+[55:03] of parameters for every single task,
+[55:05] then you can't really make use of the weights
+[55:10] are only trained on data from that one task,
+[55:11] and you're going to have a smaller data set.
+[55:13] And so usually in many scenarios that performs worse than training a single policy.
+[55:18] Another consideration is that it ends up using a lot more memory to store all those weights
+[55:23] and you might actually need to reload the model into memory and so it can take longer to switch between different tasks.
+[55:30] But sometimes there are also optimization challenges with trying to fit multiple tasks into one model.
+[55:35] And so sometimes there are some circumstances where training different policies for different tasks can be useful.
+[55:40] Yeah, so the question is, are these systems hierarchical?
+[55:43] Like some of these tasks are fairly high level.
+[55:47] So the next part of this slide is what about like even more high level tasks?
+[55:51] Like what if you wanted to tell the robot clean the kitchen
+[55:55] for this particular for the videos that I've shown here?
+[55:59] This is just like one single policy that's doing it.
+[56:02] But hierarchy is like very useful for like higher level tasks.
+[56:07] And if you just told this robot to clean the kitchen,
+[56:09] It wouldn't be able to do what it did in this video.
+[56:13] And so we'll have a lecture on hierarchy in like, I think, two-ish weeks.
+[56:17] And we'll talk about exactly that and scenarios where we can try to do even higher level tasks.
+[56:23] But yeah, even with a single policy, a single flat policy without hierarchy,
+[56:27] it is able to do kind of reasonable actions for tasks that are somewhat high level.
+[56:33] What does long horizon task mean?
+[56:35] By that I mean a task that takes a long time basically where you have to like
+[56:41] take many time steps you have to take a lot of different actions in order to do
+[56:44] that and there's generally a number of challenges that can come up with long
+[56:48] horizon tasks such as like the you have to be thinking about what you should be
+[56:55] doing in order to complete that and there's lots of things you could do to
+[56:59] complete that so they might be multi modality in reinforcement learning
+[57:02] settings you might also have sparse rewards and you might not get reward
+[57:05] feedback for a very long time. Yeah so the question is a lot of these tasks are
+[57:10] pretty similar what if you wanted a task that's more vision based I think you said.
+[57:13] The yeah so in this actually this particular model was actually also
+[57:18] trained to do certain vision tasks like asking questions about the image and
+[57:24] and like capturing an image that sort of stuff and they can actually like
+[57:28] actually not too if you have a big enough model it's not too hard to do
+[57:31] that, but generally you do need larger models to be able to do more things.
+[57:38] Cool. So we've talked a bit about multitask imitation learning. Now what about multitask RL?
+[57:44] Basically the kind of the story is pretty similar. We can feed as input a task descriptor
+[57:49] into the policy, feed as input a task descriptor into a Q function or a value function, like
+[57:55] whatever we're learning, we can pass in that sort of that prompt or some other descriptor of the task
+[58:01] into the models. If you have a discrete number of tasks then it can be useful to have a different
+[58:10] replay buffer for each task, especially if you want to try to balance the sampling of each batch.
+[58:18] And now there's this question of sharing data. So like in this comes up specifically in
+[58:25] reinforcement learning, not in imitation learning. So in particular if we collected some sort of
+[58:30] exploratory data for a task. Maybe our policy was told to pick up the
+[58:38] sponge or something like that. Our policy did something, it might not have
+[58:42] picked up the sponge because it may have made a mistake. That sort of experience
+[58:46] might be useful for other task descriptors as well. And if we have a
+[58:53] per task replay buffer, like one for each task, then we're not actually going to be
+[58:56] updating the policy for other tasks using that data. And we could actually
+[59:00] think about scenarios where we might actually be able to reuse data from one
+[59:05] task to actually more explicitly help the model or the policy learn
+[59:12] something about another task. And if we were to do this we actually have to
+[59:18] relabel the data so that specifically like if the tasks have different reward
+[59:24] functions but maybe the same dynamics then you'd have to actually change the
+[59:29] reward label in the data set to be the reward label for the other task.
+[59:35] Let's walk through an example.
+[59:36] So say that you are trying to learn to play hockey and there's maybe some teammates in
+[59:47] blue, there's a goalkeeper from the other team in orange, and maybe one task is passing,
+[59:54] Another task is shooting a goal.
+[59:58] And maybe.
+[01:00:00] you were trying to shoot a goal but you messed up and you accidentally actually
+[01:00:04] making it like a pretty good pass to your your teammate then that data that
+[01:00:12] you just collected even though you were intending to shoot a goal that data
+[01:00:15] actually is probably pretty useful for learning how to be better at passing and
+[01:00:20] so what you could do is you could store that experience as normal under the
+[01:00:24] original task identifier, but you could also relabel the experience with the task 1 ID,
+[01:00:34] specifically the passing ID, there's a typo there, and then store that in the repo buffer
+[01:00:38] for that task.
+[01:00:41] So specifically what this algorithm would look like is maybe you have, you pick one of your tasks and then we pick a corresponding task identifier.
+[01:00:59] Then we're going to collect data and we'll be collecting data from our policy that's
+[01:01:13] going to be then conditioned on that task identifier.
+[01:01:20] And maybe let's refer to this data as like it'll have st, at, st plus 1, rt, and then
+[01:01:32] it will also have the task identifier.
+[01:01:35] We'll maybe put this into a replay buffer for task i.
+[01:01:41] So we'll store this in the replay buffer.
+[01:01:48] And then we could actually then potentially use this for another task as well.
+[01:01:53] So that's what I'm calling relabeling.
+[01:01:59] And we could consider this data, so st, at, st plus 1, but we could actually consider
+[01:02:06] it for a different task, maybe task j.
+[01:02:08] And so the reward for task J would be R of J for STAT
+[01:02:15] and the task identifier for task J.
+[01:02:19] And we could take this data that's been relabeled
+[01:02:22] and add this to either our shared replay buffer
+[01:02:26] or our replay buffer for task J.
+[01:02:30] So then we're actually using experience for one task
+[01:02:34] to learn another task.
+[01:02:39] And then we might do this for multiple tasks.
+[01:02:45] Eventually we will update our policy, PyTheta
+[01:02:50] and kind of collect some more data.
+[01:02:54] Yeah, so the question is,
+[01:02:55] how do we decide if it's worth relabeling?
+[01:02:57] And in particular, we're doing this for task J,
+[01:03:00] like which task J should we pick?
+[01:03:03] Should we do it for all Js?
+[01:03:04] Should we only do it for some j's?
+[01:03:06] Should we only do the sum of the time?
+[01:03:09] This ends up being somewhat of a heuristic process
+[01:03:12] because it's a little bit hard to tell generally
+[01:03:15] if data will be useful for learning one task or not,
+[01:03:19] because learning is somewhat of an amorphous process, I guess.
+[01:03:23] The one heuristic is that if rj was high,
+[01:03:28] then it might be good for learning that task
+[01:03:30] because you actually might have accidentally
+[01:03:33] done something good for a different task.
+[01:03:35] So that's one heuristic.
+[01:03:37] Another heuristic sometimes is just to also sample randomly
+[01:03:41] and use it for all tasks at random and uniformly.
+[01:03:45] How does this work for continuous state?
+[01:03:47] There's nothing here that assumes discrete states.
+[01:03:51] How do you reach?
+[01:03:52] So this is actually, what I've written here
+[01:03:55] is a relabeling algorithm for any sort of multitask system.
+[01:03:59] There's also, we'll talk about what
+[01:04:02] looks like for a goal condition settings in a minute if that's what you're wondering about.
+[01:04:07] Yeah so this is a great point. There's only a few scenarios like they're only well you can't do this
+[01:04:12] universally and so this is this is something that's called hindsight relabeling because you kind of
+[01:04:19] look at what what you did. If you did something good then in hindsight you can kind of then
+[01:04:23] relabel that to be a different task. So in terms of this algorithm on the board or on the slides
+[01:04:30] We collect some data using some policy, we store that data in a replay buffer, we're going to
+[01:04:35] perform hindsight relabeling. And what this looks like is this, we originally collected it for task
+[01:04:41] i, we're going to relabel it with the reward for task j. And then we'll store that relabeled data
+[01:04:49] in our replay buffer. The slides have this for like a single combined replay buffer, you could
+[01:04:55] also do this with different replay buffers for each task. Then you'll update your policy with
+[01:05:00] the replay buffer and repeat this process. In terms of which tasks to choose, you can choose
+[01:05:06] this randomly, tasks that get high rewards. The note here is also you can actually do it for
+[01:05:12] trajectories that get high rewards, not just transitions that get high rewards,
+[01:05:16] because if there's a high reward somewhere in the trajectory, then other parts of the trajectory
+[01:05:20] might have done something good as well.
+[01:05:24] Yeah, and then there's a question of when can we apply relabeling.
+[01:05:28] And in particular, there's actually restrictions
+[01:05:31] on both the set of MDPs or the MDPs of the different tasks
+[01:05:39] and also on the algorithm that you're
+[01:05:42] using for reinforcement learning.
+[01:05:45] So does anyone have thoughts on what has to be shared or not shared for this algorithm to make
+[01:05:55] sense? Yeah, so a shared state action space. So that's, you're going to want a shared state
+[01:06:05] and action space. Anything else do you want that's shared and not shared?
+[01:06:13] Yeah, so if you only have one replay buffer, then you want the dimensions of your state
+[01:06:17] and actions to match, and generally for the state space and action space to be the same.
+[01:06:23] Yeah, so you probably want the initial state distribution to be similar.
+[01:06:28] So you want P to be similar for different tasks, because if it's drastically different,
+[01:06:44] then sharing data won't be as useful.
+[01:06:49] So if one of them has dense rewards and one of them has sparse rewards, that might be
+[01:06:53] a problem. That is true, although that might be a problem generally in multitask RL. But
+[01:07:06] actually in this case, I don't think it's going to be especially an issue in this case
+[01:07:09] because you are going to be using the reward function for the task, but generally for multitask
+[01:07:13] RL that makes things challenging. Yes, it's helpful for the rewards to be the same scale.
+[01:07:18] What about the dynamics?
+[01:07:22] Should they be the same or different across tasks?
+[01:07:25] Same, yeah.
+[01:07:26] So you want the dynamics to be the same, and this is actually really important because
+[01:07:30] you're not relabeling the dynamics here.
+[01:07:33] And because you're not relabeling the dynamics, if they're different across tasks, then you're
+[01:07:38] going to be, you have, yeah, it's going to be a problem.
+[01:07:41] And so it's only applicable because you're, because you're teaching the model and sharing
+[01:07:45] data with the dynamics from the other task, it's really important for the dynamics to
+[01:07:49] be the same.
+[01:07:52] So the dynamics should be the same.
+[01:07:57] And then this is also most useful if the reward functions are different.
+[01:08:01] Otherwise the data is already in the buffer with the original reward function.
+[01:08:07] My last question is, do you need this to be an off-policy RL algorithm or is it okay if
+[01:08:15] this is on policy. Any thoughts on that? We'd like to have coverage. Off policy is generally good.
+[01:08:23] Yeah, so when we, the action here, this was the action that was taken by the policy when conditioned
+[01:08:36] on zi and when conditioned on zj the policy might have done something different. And so this data
+[01:08:43] that we're relabeling is going to be off-policy data. And so that means that
+[01:08:49] we should, when we're updating PyTheta, we really need to be using an off-policy
+[01:08:52] algorithm because this data is not following the policy conditioned on ZJ.
+[01:08:58] Yeah, exactly. So if you're going to be using importance weights, you need to
+[01:09:02] store which policy collected the data in the first place. Well, actually sorry,
+[01:09:10] let me think about that. This data is actually changed from the original data, and so actually
+[01:09:20] you'll want to use, for the importance, you'll actually want to use ZJ, not ZI, as the old policy
+[01:09:29] because you're actually kind of creating synthetic data that is as if you were using ZJ.
+[01:09:35] So yeah, sorry, I misspoke.
+[01:09:37] You don't need to store which policy it came from.
+[01:09:41] Okay, so you need the reward function.
+[01:09:42] Oh, the other thing is you need the reward function form here.
+[01:09:45] You need to actually compute the rewards for the new task.
+[01:09:47] That's also important as well.
+[01:09:49] Or you need to have learned the reward function.
+[01:09:52] You need the reward function.
+[01:09:53] The dynamics has to be consistent,
+[01:09:54] and you have to be using an off-policy algorithm.
+[01:09:57] And then lastly is the goal condition version.
+[01:10:00] This is basically the same as before, but our reward function is now this negative distance between states.
+[01:10:06] And for continuous states, this could be like mean squared error, could be a distance in embedding space,
+[01:10:12] or it could be a 0-1 loss within some epsilon ball of the goal state.

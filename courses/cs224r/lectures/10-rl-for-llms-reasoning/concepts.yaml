@@ -1,0 +1,261 @@
+concepts:
+  - name: Reasoning MDP
+    aliases: [language MDP, math reasoning MDP]
+    definition: >-
+      Casting LLM problem solving as an MDP whose initial state is the question, whose actions are
+      solution steps, and whose next state is the concatenation of the previous state and the new
+      step. Reward is a sparse 0/1 check of the final answer, so it is a sparse-reward MDP with
+      deterministic dynamics and a huge discrete variable-length action space.
+    tags: [reinforcement-learning, llm-reasoning]
+    timestamps: ["08:23", "10:04"]
+    relations:
+      - target: Markov Decision Process
+        type: example_of
+        note: A special case with deterministic concatenation dynamics
+      - target: Sparse Reward
+        type: uses
+        note: Only the final answer is rewarded
+      - target: Reinforcement Learning with Verifiable Rewards
+        type: prerequisite_for
+        note: Gives the formulation that verifiable-reward RL operates on
+
+  - name: Data Scaling Analysis
+    aliases: [data-scaling analysis]
+    definition: >-
+      Comparing training methods by how test error falls as the number of questions (or retained
+      correct solutions) grows, often summarized by a fitted power-law exponent. SFT on human data has
+      a tiny exponent, around D^-0.05 to D^-0.15, and the goal is to push the curve down and left.
+    tags: [evaluation, scaling]
+    timestamps: ["13:02", "23:21"]
+    relations:
+      - target: Rejection Fine-Tuning
+        type: related_to
+        note: RFT shifts the curve by about 2x
+      - target: Step-Level DPO
+        type: related_to
+        note: Per-step offline RL shifts it by about 8x
+
+  - name: Rejection Fine-Tuning
+    aliases: [RFT, rejection-sampling fine-tuning]
+    definition: >-
+      Iteratively sample n solutions per question from the current policy, keep only those whose
+      final answer matches ground truth, and run SFT or behavior cloning on that filtered set. It is
+      on-policy filtered imitation needing only a verifier, and matched SFT with about 2x the human
+      data, but scaling it too far increases test error.
+    tags: [llm-reasoning, imitation-learning]
+    timestamps: ["14:18", "18:10", "24:16"]
+    relations:
+      - target: Supervised Fine-Tuning
+        type: contrasts_with
+        note: Trains on the model's own correct samples rather than human solutions
+      - target: Spurious Steps
+        type: related_to
+        note: Over-scaling RFT memorizes spurious steps
+      - target: Rejection Sampling
+        type: related_to
+        note: Same filter-by-reward idea, applied here to fine-tuning data
+
+  - name: Spurious Steps
+    aliases: [spurious reasoning steps]
+    definition: >-
+      Incorrect or irrelevant steps in a solution that the model recovers from, so the final answer
+      is still right. Training on such traces can teach associations that derail the model on new
+      prompts, and their count grows as self-imitation is scaled up.
+    tags: [llm-reasoning, generalization]
+    timestamps: ["28:35", "29:39", "30:44"]
+    relations:
+      - target: Causal Confusion
+        type: related_to
+        note: Analogous spurious-association problem in imitation learning
+      - target: Step-Level Advantage
+        type: contrasts_with
+        note: Spurious steps show up as low or negative advantage
+
+  - name: Causal Confusion
+    aliases: [causal confusion in imitation learning]
+    definition: >-
+      An imitation learning failure where a policy conditioned on a history of past actions picks up
+      incorrect correlations and so fails to imitate the expert correctly. The lecture likens it to a
+      reasoning model memorizing spurious steps on its training prompts.
+    tags: [imitation-learning, generalization]
+    timestamps: ["32:03", "32:28"]
+    relations:
+      - target: Imitation Learning
+        type: part_of
+        note: A known failure mode of imitation learning
+      - target: Spurious Steps
+        type: related_to
+        note: Reasoning-model analogue
+
+  - name: Rollout-Based Q-Value Estimation
+    aliases: [Monte Carlo Q-value from rollouts, prefix rollout value]
+    definition: >-
+      Estimating the value of a solution prefix by sampling several completions from a rollout policy
+      and averaging their 0/1 rewards. With gamma = 1 and terminal reward only, this equals the
+      Q-function of the rollout policy. Always-succeeding prefixes are fine, always-failing ones
+      are bad, and mixed ones are marginal.
+    tags: [reinforcement-learning, credit-assignment]
+    timestamps: ["33:30", "36:48", "38:04"]
+    relations:
+      - target: Q-Function
+        type: example_of
+        note: Monte Carlo estimate of the rollout policy's Q-function
+      - target: Step-Level Advantage
+        type: prerequisite_for
+        note: Advantages are differences of these Q-values
+      - target: Monte Carlo Policy Evaluation
+        type: uses
+        note: Value comes from averaging sampled returns
+
+  - name: Step-Level Advantage
+    aliases: [per-step advantage, step advantage]
+    definition: >-
+      The change in rollout-based Q-value from prefix i-1 to prefix i, which is the advantage in a
+      deterministic MDP where the state is the concatenation of steps. Positive means the step helped
+      eventually succeed; low or negative flags a bad or spurious step that should not be learned from.
+    tags: [reinforcement-learning, credit-assignment]
+    timestamps: ["40:42", "41:14", "42:17"]
+    relations:
+      - target: Advantage Function
+        type: example_of
+        note: Q(s_i, a_i) minus Q(s_{i-1}, a_{i-1}) instead of Q minus V
+      - target: Advantage-Filtered Fine-Tuning
+        type: enables
+        note: Used to select which steps to imitate
+      - target: Step-Level DPO
+        type: enables
+        note: Motivates building preference pairs from shared prefixes
+
+  - name: Advantage-Filtered Fine-Tuning
+    aliases: [advantage-filtered RFT, filtered imitation with advantages]
+    definition: >-
+      Keep a step (conditioned on its prefix) in the SFT dataset only if its advantage is high,
+      regardless of whether it came from a correct or incorrect trace, and discard low-advantage
+      steps. It resembles advantage-weighted regression with a hard filter instead of exp(A)
+      weights and removed the test-error uptick seen with plain RFT.
+    tags: [offline-rl, llm-reasoning]
+    timestamps: ["44:28", "45:44", "51:04"]
+    relations:
+      - target: Rejection Fine-Tuning
+        type: contrasts_with
+        note: Filters on step advantage instead of final-answer correctness
+      - target: Step-Level Advantage
+        type: uses
+        note: Filter criterion
+
+  - name: Step-Level DPO
+    aliases: [per-step DPO, DPO with rollout preference pairs]
+    definition: >-
+      Offline RL variant where, from a shared prefix, a successful continuation is paired against a
+      failing one to form preference data, then the standard DPO loss is minimized. It retains whole
+      rollouts rather than only using them to score steps and gave about 8x data efficiency over SFT
+      on human solutions.
+    tags: [offline-rl, preference-optimization, llm-reasoning]
+    timestamps: ["51:35", "52:18", "59:41"]
+    relations:
+      - target: DPO
+        type: uses
+        note: Same loss on step-level preference pairs
+      - target: Rollout-Based Q-Value Estimation
+        type: uses
+        note: Rollouts from prefixes decide which continuation is preferred
+
+  - name: Process Advantage Verifier
+    aliases: [PAV, process advantage verifiers]
+    definition: >-
+      A learned model that predicts per-step advantages under a rollout (prover) policy and is added
+      as a dense bonus to the 0/1 outcome reward in online RL. It gave 5-6x sample efficiency and 6-7%
+      higher accuracy than outcome-reward RL and helped find solutions to hard questions through
+      better exploration.
+    tags: [online-rl, process-supervision, llm-reasoning]
+    timestamps: ["01:06:08", "01:06:39", "01:07:21"]
+    relations:
+      - target: Process Reward Model
+        type: example_of
+        note: A process reward model that predicts advantages rather than raw scores
+      - target: Reinforcement Learning with Verifiable Rewards
+        type: composes
+        note: Adds dense advantage bonus on top of the outcome reward
+      - target: Step-Level Advantage
+        type: uses
+        note: Regression target
+
+  - name: Process Reward Model
+    aliases: [PRM, process verifier]
+    definition: >-
+      In the NLP community, a model that scores each step of a solution rather than the whole
+      answer, roughly a Q-value for the prefix. The speaker notes PRMs and Q-values need not be
+      semantically identical, and that verifier is simply the reasoning-domain word for reward model.
+    tags: [reward-modeling, llm-reasoning]
+    timestamps: ["42:48", "01:06:24"]
+    relations:
+      - target: Reward Model
+        type: example_of
+        note: A per-step rather than per-sequence reward model
+      - target: Step-Level Advantage
+        type: related_to
+        note: Can be trained on rollout-derived Q or advantage labels
+
+  - name: Reinforcement Learning with Verifiable Rewards
+    aliases: [outcome-reward RL, RLVR, ORM RL]
+    definition: >-
+      Online RL for reasoning with a binary reward from checking the final answer, plus optional
+      penalties for missing answers or format violations. It is trained with policy gradients
+      (grad log pi times reward), PPO or GRPO, and is the base recipe behind open thinking models.
+    tags: [online-rl, llm-reasoning, policy-gradients]
+    timestamps: ["01:02:00", "01:02:57", "01:05:41"]
+    relations:
+      - target: Policy Gradients
+        type: uses
+        note: REINFORCE-style update with a 0/1 reward
+      - target: Group Relative Policy Optimization
+        type: related_to
+        note: A common optimizer for this setting
+      - target: Process Advantage Verifier
+        type: contrasts_with
+        note: Dense advantage rewards outperform pure outcome rewards
+
+  - name: Group Relative Policy Optimization
+    aliases: [GRPO]
+    definition: >-
+      An extension of PPO that replaces the learned value or Q function with a rollout-based
+      estimate of advantages computed from multiple samples. DeepSeek-R1 is trained with it.
+    tags: [online-rl, policy-gradients]
+    timestamps: ["01:03:18", "01:08:13"]
+    relations:
+      - target: PPO
+        type: related_to
+        note: GRPO is PPO without the learned value function
+      - target: Reinforcement Learning with Verifiable Rewards
+        type: part_of
+        note: Optimizer used within verifiable-reward RL
+
+  - name: Macro Actions in Thinking Models
+    aliases: [meta actions, macro-actions for reasoning]
+    definition: >-
+      The speaker's crude view that thinking models differ from earlier ones because the base model
+      can emit higher-level steps such as verifying an answer, backtracking, revisiting, and planning.
+      With a much larger token budget, RL over these steps yields long reasoning traces, and models
+      lacking those behaviors do not benefit.
+    tags: [thinking-models, llm-reasoning]
+    timestamps: ["01:08:32", "01:08:52", "01:09:57"]
+    relations:
+      - target: Test-Time Compute
+        type: enables
+        note: Long chains of macro actions use more compute at test time
+      - target: Group Relative Policy Optimization
+        type: uses
+        note: Trained with the same policy-gradient family
+
+  - name: Test-Time Compute
+    aliases: [test-time scaling, inference-time scaling]
+    definition: >-
+      Improving answers by letting the model use more tokens per problem (longer responses, more
+      thinking, self-correction) instead of using a bigger model. The slides present it as a new scaling
+      paradigm and pose training as maximizing success under a fixed per-problem compute budget.
+    tags: [thinking-models, scaling]
+    timestamps: ["01:09:21", "01:09:38"]
+    relations:
+      - target: Macro Actions in Thinking Models
+        type: related_to
+        note: Macro actions are how the extra budget is spent

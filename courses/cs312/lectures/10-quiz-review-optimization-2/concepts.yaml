@@ -1,0 +1,195 @@
+concepts:
+  - name: Linear Mode Connectivity
+    aliases: [LMC]
+    definition: >-
+      Whether the loss stays low along the straight line between two trained
+      solutions. In the forked-run grid, branches from a long shared prefix are
+      linearly connected, while at higher LR and longer branches they sit in
+      different basins and the interpolation crosses an error barrier.
+    tags: [loss-landscape, mode-connectivity]
+    timestamps: []
+    relations:
+      - target: Weight Averaging
+        type: enables
+        note: Averaging helps only when the endpoints share a basin
+      - target: Learning Rate
+        type: related_to
+        note: Higher LR gives higher error barriers (Altintas et al.)
+
+  - name: Weight Averaging
+    aliases: []
+    definition: >-
+      Taking the 0.5/0.5 average of the weights of two branches. It beats the
+      best endpoint only in the same basin, and it is never better than the
+      prediction ensemble. Its gain shrinks as the fork point moves later, and
+      linear decay to zero removes most of it.
+    tags: [optimization, averaging]
+    timestamps: []
+    relations:
+      - target: Linear Mode Connectivity
+        type: prerequisite_for
+        note: Needs connected endpoints
+      - target: Exponential Moving Average of Weights
+        type: related_to
+        note: Both average weights to imitate LR decay
+
+  - name: Exponential Moving Average of Weights
+    aliases: [Weight EMA]
+    definition: >-
+      An evaluation-only moving average of parameters (decay .999, window about
+      1,000 updates). At constant LR it closes about 73% of the gap to linear
+      decay, but it cannot rescue a too-high LR. With decay to zero it only
+      slightly hurts at the very end, and decay is generally more effective.
+    tags: [optimization, averaging, lr-schedule]
+    timestamps: []
+    relations:
+      - target: Polyak Averaging
+        type: related_to
+        note: Same idea of averaging iterates
+      - target: Annealing Area
+        type: contrasts_with
+        note: Decay is generally more effective than EMA
+
+  - name: Learning Rate Transient Timescale
+    aliases: []
+    definition: >-
+      After an LR change, the loss effect decays over about $1/(\eta\lambda_{wd})$
+      updates, roughly 3,333 for $\eta=.003$ and weight decay .1. It explains
+      why fixing a wrong peak LR late is costly and why a too-high start is
+      first ahead and then behind.
+    tags: [lr-schedule, weight-decay]
+    timestamps: []
+    relations:
+      - target: Weight Norm Equilibrium
+        type: related_to
+        note: The transient is the time the norm needs to re-equilibrate
+      - target: Learning Rate
+        type: related_to
+        note: Applies after any LR change
+
+  - name: Weight Norm Equilibrium
+    aliases: []
+    definition: >-
+      With weight decay and normalization, the weight norm settles to about
+      $\sqrt{\eta C/(2\lambda)}$ (Konsson et al.). A too-high LR gives a larger
+      norm (.228 vs .111 RMS), hence a lower effective LR, as if cooling down
+      early.
+    tags: [weight-decay, normalization]
+    timestamps: []
+    relations:
+      - target: Learning Rate Transient Timescale
+        type: related_to
+        note: Sets how fast the norm moves toward the new equilibrium
+      - target: Weight Decay and Sharpness
+        type: related_to
+        note: Norm shrinkage compensated by norm gains
+
+  - name: Annealing Area
+    aliases: []
+    definition: >-
+      The area removed from the LR curve by a dip (a dip's forward-area deficit),
+      which in A2 was the key to overshoot after the dip. Deep-short and
+      shallow-long dips of equal area give similar overshoot and different
+      trough depth. Tissue et al. model loss as $L_0+AS_1^{-\alpha}-CS_2$ with
+      $S_1$ the summed LR and $S_2$ the annealing area.
+    tags: [lr-schedule, scaling-laws]
+    timestamps: []
+    relations:
+      - target: Learning Rate Rewarm
+        type: related_to
+        note: Rewarms reshape the area and the transient
+      - target: Learning Rate
+        type: related_to
+        note: Area is taken from the LR schedule
+
+  - name: Learning Rate Rewarm
+    aliases: []
+    definition: >-
+      Raising the LR back up after a dip or cooldown. An instant jump back to
+      peak beats a gradual linear rewarm in the undertrained quiz setting
+      (-.010 in final loss), since gradual rewarming wastes useful high-LR steps.
+    tags: [lr-schedule]
+    timestamps: []
+    relations:
+      - target: Annealing Area
+        type: related_to
+        note: Rewarm shape changes the effective annealing
+
+  - name: Edge of Stability
+    aliases: [EoS]
+    definition: >-
+      Under gradient descent the top Hessian eigenvalue rises until
+      $\eta\lambda_{\max}\approx 2$ and then hovers there. In the quiz data, a
+      large step ($\eta=.2$, $N=256$) overshoots, with the median
+      $\eta\lambda_{\max}$ near 4.6, and larger sample size means the run does
+      not fall off the edge.
+    tags: [loss-landscape, sharpness, stability]
+    timestamps: []
+    relations:
+      - target: Progressive Sharpening
+        type: prerequisite_for
+        note: Sharpening drives the run to the edge
+      - target: Learning Rate
+        type: related_to
+        note: Edge threshold is $2/\eta$
+
+  - name: Progressive Sharpening
+    aliases: []
+    definition: >-
+      The rise of $\lambda_{\max}$ during training. The quiz data show deeper
+      nets cross $\eta\lambda_{\max}>2$ sooner (225, 375 and 575 updates for
+      depths 16, 8 and 4), and the EoS paper finds more sharpening for narrow,
+      deep nets and large datasets.
+    tags: [loss-landscape, sharpness]
+    timestamps: []
+    relations:
+      - target: Edge of Stability
+        type: enables
+        note: Sharpening reaches the stability threshold
+
+  - name: Weight Decay and Sharpness
+    aliases: []
+    definition: >-
+      Higher weight decay yields higher final $\lambda_{\max}$ (2.55, 5.95 and
+      14.9 for decay 0, .1 and .3) because decay shrinks matrices that RMSNorm
+      gains compensate. Decaying the gains as well removes this compensation and
+      lowers sharpness, and a fixed $\eta w$ does not fix it.
+    tags: [weight-decay, sharpness, normalization]
+    timestamps: []
+    relations:
+      - target: Weight Norm Equilibrium
+        type: related_to
+        note: Shrunk matrices are offset by larger gains
+      - target: Edge of Stability
+        type: related_to
+        note: Sharpness is the quantity at the edge
+
+  - name: Top Hessian Subspace Gradient Projection
+    aliases: []
+    definition: >-
+      Removing the top-k Hessian eigenspace component from each update costs
+      nothing under SGDM, and keeping only it makes no progress because those
+      directions are small. Fed to AdamW, the tiny top-10 component makes the
+      loss blow up from 3.32 to 6.86.
+    tags: [loss-landscape, optimization, adam]
+    timestamps: []
+    relations:
+      - target: Adam Optimizer
+        type: uses
+        note: Second-moment normalization amplifies the tiny gradient
+      - target: Edge of Stability
+        type: related_to
+        note: Top eigenspace is where sharpness lives
+
+  - name: Adam Optimizer
+    aliases: []
+    definition: >-
+      Normalizes updates by a running second-moment estimate. When the gradient
+      is replaced by a very small component, small gradient norm combined with
+      normalization produces large effective steps and a loss blowup (+3.5).
+    tags: [optimizers, adam]
+    timestamps: []
+    relations:
+      - target: Top Hessian Subspace Gradient Projection
+        type: related_to
+        note: Q7 blowup example

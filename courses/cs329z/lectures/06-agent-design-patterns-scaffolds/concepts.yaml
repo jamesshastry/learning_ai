@@ -1,0 +1,244 @@
+concepts:
+  - name: Prompt Chaining
+    aliases: []
+    definition: >-
+      A workflow pattern that decomposes a larger task into a series of smaller LLM calls, optionally with a programmatic gate (if/else check) between steps. It trades latency for accuracy, since two calls are usually slower than one, and helps when the task benefits from decomposition. Example: extract events from an email, then pick an emoji, instead of one combined prompt.
+    tags: [workflows, design-patterns]
+    timestamps: ["07:55", "09:00"]
+    relations:
+      - target: Routing Workflow
+        type: related_to
+        note: Another of Anthropic's five workflow patterns
+      - target: STORM
+        type: part_of
+        note: STORM chains topic, survey, and outline steps
+  - name: Routing Workflow
+    aliases: [LLM routing pattern]
+    definition: >-
+      A workflow pattern in which an LLM classifies the input and dispatches it to a downstream model, specialized model, prompt, or workflow, acting like a switch statement. It helps when categories need different handling and saves cost and time by sending easy cases to small models. Example: a difficulty classifier sends easy math to a ~3B model and frontier problems to a frontier model.
+    tags: [workflows, design-patterns, cost]
+    timestamps: ["09:16", "10:06"]
+    relations:
+      - target: Parallelization
+        type: contrasts_with
+        note: In routing an LLM chooses the branch, in parallelization the program always branches
+  - name: Parallelization
+    aliases: [Sectioning and Voting]
+    definition: >-
+      A workflow pattern where the program always branches into concurrent calls. Sectioning splits independent work (e.g. a safety classifier running alongside response generation, or scoring all rubric items of an LLM judge at once). Voting runs the same input several times and an aggregator picks the consensus, an inference-time scaling technique.
+    tags: [workflows, design-patterns, inference-time-scaling]
+    timestamps: ["10:35", "11:28"]
+    relations:
+      - target: Orchestrator-Workers
+        type: contrasts_with
+        note: Parallelization has fixed branching, orchestrator-workers decides dynamically
+      - target: Self-Consistency
+        type: related_to
+        note: Voting over repeated samples is the same idea
+  - name: Orchestrator-Workers
+    aliases: [Orchestrator-Worker Pattern]
+    definition: >-
+      A workflow pattern in which one LLM dynamically breaks a task into subtasks and delegates them to worker LLMs. It resembles parallelization, but the number and nature of subtasks are decided at runtime, which suits tasks like building a large application where subtasks cannot be anticipated.
+    tags: [workflows, design-patterns, multi-agent]
+    timestamps: ["12:12", "17:44"]
+    relations:
+      - target: Parallelization
+        type: contrasts_with
+        note: Dynamic versus fixed fan-out
+      - target: STORM
+        type: part_of
+        note: STORM's LLM-chosen set of perspectives is orchestrator-workers
+      - target: Context Isolation
+        type: related_to
+        note: Sub-agents give workers isolated contexts
+  - name: Evaluator-Optimizer
+    aliases: [Generator-Evaluator Loop]
+    definition: >-
+      A workflow pattern where one LLM generates an output and another evaluates it and gives feedback, looping until the output is accepted. It needs clear, articulable feedback, an evaluator (LLM or external verifier) capable of giving it, and a generator that can improve from it.
+    tags: [workflows, design-patterns, evaluation]
+    timestamps: ["14:22", "14:43"]
+    relations:
+      - target: Reflexion
+        type: related_to
+        note: Reflexion is an evaluator-optimizer loop across attempts
+      - target: Archon
+        type: related_to
+        note: Archon's critic and verifier components follow this paradigm
+  - name: STORM
+    aliases: []
+    definition: >-
+      A workflow system that turns a topic into a full Wikipedia-style article with citations. It surveys related articles, identifies perspectives, runs question-and-answer conversations between perspective askers and a search-backed expert, builds an outline from them (in parallel with a direct draft outline), then writes the article. It composes orchestrator-workers, evaluator-optimizer-like loops, prompt chaining and parallelization, and beat RAG baselines on similarity to human articles and rubric scores.
+    tags: [workflows, case-study, writing]
+    timestamps: ["15:18", "18:41", "24:16"]
+    relations:
+      - target: Orchestrator-Workers
+        type: uses
+        note: LLM decides how many perspectives to generate
+      - target: Prompt Chaining
+        type: uses
+        note: Topic to survey to outline to article
+      - target: Parallelization
+        type: uses
+        note: Two outline branches run in parallel and merge
+  - name: Archon
+    aliases: [Archon architecture search]
+    definition: >-
+      An architecture search framework for inference-time techniques. Given target benchmarks, an inference budget and a pool of LLMs, it uses Bayesian search over combinations of building blocks (generator, fuser, critic, ranker, verifier, unit test generator/evaluator) and outputs a workflow architecture. With larger token budgets its discovered math pipelines outperformed o1.
+    tags: [workflows, inference-time-scaling, architecture-search]
+    timestamps: ["25:11", "26:24", "32:50"]
+    relations:
+      - target: Evaluator-Optimizer
+        type: uses
+        note: Critic and verifier blocks implement feedback loops
+      - target: Parallelization
+        type: uses
+        note: Samples many candidates from several generators
+  - name: ReAct
+    aliases: [Reason + Act]
+    definition: >-
+      An agent pattern that interleaves a reasoning thought before each action, described as chain of thought for agents. The original paper found prompting alone scaled poorly against parametric knowledge but fine-tuning on ReAct trajectories worked very well, and agentic post-training is now standard. Thoughts before actions remain the core loop of many agents, including Pi.
+    tags: [agents, reasoning, acting]
+    timestamps: ["34:06", "35:52", "36:02"]
+    relations:
+      - target: CodeAct
+        type: prerequisite_for
+        note: CodeAct keeps the ReAct loop but makes actions code
+      - target: ReWOO
+        type: contrasts_with
+        note: ReWOO plans without interleaving observations
+      - target: Pi Agent Harness
+        type: component_of
+        note: Pi's agent loop is ReAct-style
+  - name: Reflexion
+    aliases: [Verbal Reinforcement Learning Agent]
+    definition: >-
+      An agent pattern where an actor LLM produces a trajectory, an evaluator scores it (e.g. with unit tests), and a self-reflection LLM writes what went wrong. The trajectory and reflection are stored as episodic memory for later attempts. Ablations show the reflection itself, not only past trajectories, drives the gains, and it avoids pure self-critique failures by using external environment feedback.
+    tags: [agents, reflection, memory]
+    timestamps: ["37:38", "40:14", "40:37"]
+    relations:
+      - target: LLM Self-Correction Failure
+        type: contrasts_with
+        note: Pure intrinsic self-correction can hurt, Reflexion uses external feedback
+      - target: Evaluator-Optimizer
+        type: example_of
+        note: Evaluate trajectory, reflect, retry
+  - name: LLM Self-Correction Failure
+    aliases: [Large Language Models Cannot Self-Correct Reasoning Yet]
+    definition: >-
+      The finding that prompting a capable LLM to review and correct its own answers, with no external feedback, lowered accuracy on GSM8K and CommonsenseQA once baselines are set correctly. It predates reasoning models that self-correct inside their reasoning traces, so explicit self-reflection steps should be benchmarked before use.
+    tags: [reasoning, evaluation, self-correction]
+    timestamps: ["40:53", "41:37", "41:57"]
+    relations:
+      - target: Reflexion
+        type: contrasts_with
+        note: Reflexion works around it with external feedback
+  - name: CodeAct
+    aliases: [Code as Action]
+    definition: >-
+      An agent pattern in which the model writes executable code as its action, with tools exposed as callable functions, rather than emitting one JSON or text tool call per turn. Loops, conditionals and built-ins like min can run inside one program, giving higher success rates and fewer turns across tested models. It is still ReAct-style, since the model can write more code after seeing results.
+    tags: [agents, acting, code]
+    timestamps: ["45:29", "46:47", "48:01"]
+    relations:
+      - target: ReAct
+        type: uses
+        note: Same thought-act-observe loop with code actions
+      - target: Progressive Disclosure
+        type: related_to
+        note: Used to avoid exposing too many tools
+  - name: ReWOO
+    aliases: [Reasoning WithOut Observation]
+    definition: >-
+      A plan-then-execute pattern where the model generates the whole tool-call plan up front, with the outputs of earlier steps referenced as inputs of later ones. A worker executes the graph with no LLM in the loop and a final call produces the answer. It used fewer tokens and gained accuracy over ReAct, effectively turning agent execution back into a workflow.
+    tags: [agents, planning, workflows]
+    timestamps: ["49:12", "50:43", "51:58"]
+    relations:
+      - target: ReAct
+        type: contrasts_with
+        note: ReAct interleaves observations, ReWOO does not
+      - target: "LLM Compiler"
+        type: related_to
+        note: LLMCompiler adds parallel execution and replanning
+  - name: "LLM Compiler"
+    aliases: []
+    definition: >-
+      A plan-then-execute pattern like ReWOO that compiles a user request into a directed acyclic graph of tool and LLM calls, executes independent nodes in parallel, and dynamically replans when an external verifier reports failure. It reduces latency while preserving accuracy, and today's parallel tool calling and code generation largely subsume it.
+    tags: [agents, planning, parallel-execution]
+    timestamps: ["52:14", "52:33", "53:07"]
+    relations:
+      - target: ReWOO
+        type: related_to
+        note: Extends the idea with parallelism and replanning
+      - target: CodeAct
+        type: related_to
+        note: Generating a program is a more flexible form of the same compile idea
+  - name: Context Engineering
+    aliases: []
+    definition: >-
+      The practice of choosing which docs, tools, instructions and history go into the LLM's window, as prompt engineering gave way to managing large possible contexts. It rests on two principles, keep the context focused (avoid bloat) and preserve continuity (keep requirements, goals, constraints, progress, and the KV cache). Even the best models do better with good context engineering.
+    tags: [context, agents, design-patterns]
+    timestamps: ["56:17", "57:36", "58:00"]
+    relations:
+      - target: Persistent Event Log
+        type: composes
+        note: One pattern for building context
+      - target: Observation Masking
+        type: composes
+        note: Another pattern for compressing context
+      - target: Context Isolation
+        type: composes
+        note: Another pattern for keeping contexts small
+  - name: Persistent Event Log
+    aliases: [Event Stream]
+    definition: >-
+      A context-management pattern, shown with OpenHands, in which every user message, action, observation and tool response is appended as a tagged event to an immutable log. For each LLM call the input is rebuilt by filtering, grouping and converting events to messages, so compaction or truncation only changes rendering, not history. It also enables hooks for external observers.
+    tags: [context, openhands, architecture]
+    timestamps: ["59:07", "01:00:37", "01:01:21"]
+    relations:
+      - target: OpenHands
+        type: example_of
+        note: OpenHands event stream
+      - target: Observation Masking
+        type: enables
+        note: Masking is implemented in the log-to-input converter
+  - name: Observation Masking
+    aliases: [Observation Truncation]
+    definition: >-
+      A context-management pattern that truncates or deletes old tool observations instead of having an LLM summarize the history. Observations, not reasoning or actions, dominate the context budget in coding agents. In the cited study it performed comparably to LLM summarization, with no summarization latency, but it invalidates the KV cache, so apply it in batches.
+    tags: [context, compaction, cost]
+    timestamps: ["01:04:39", "01:05:36", "01:06:43"]
+    relations:
+      - target: Context Compaction
+        type: contrasts_with
+        note: Programmatic truncation versus LLM summary
+      - target: KV Cache
+        type: related_to
+        note: Each change invalidates cached prefix
+  - name: Context Isolation
+    aliases: []
+    definition: >-
+      Keeping the working context small by splitting it. Sub-agents get their own window, flood it with search and reasoning, and report only a brief summary back. Progressive disclosure also reveals tools and context, such as skill files, only when needed.
+    tags: [context, subagents, progressive-disclosure]
+    timestamps: ["01:07:30", "01:08:21", "01:09:01"]
+    relations:
+      - target: Progressive Disclosure
+        type: uses
+        note: Skill files load on demand
+      - target: Orchestrator-Workers
+        type: related_to
+        note: Sub-agent delegation
+  - name: Pi Agent Harness
+    aliases: []
+    definition: >-
+      A minimalist production agent harness that people extend rather than reconfigure. It enables only read, bash, edit and write by default, runs a ReAct-style loop over JSON tool calls, stores context as a branchable tree, uses skill files and standard cutoff-based compaction, and has no sub-agents, plan mode, to-do lists, background bash or permission checks.
+    tags: [harness, case-study, coding-agents]
+    timestamps: ["01:12:07", "01:12:39", "01:14:31"]
+    relations:
+      - target: ReAct
+        type: uses
+        note: Agent loop
+      - target: Persistent Event Log
+        type: uses
+        note: Event log converted to LLM input
+      - target: Context Compaction
+        type: uses
+        note: Keeps entries after a cutoff verbatim and summarizes earlier ones

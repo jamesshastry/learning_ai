@@ -1,0 +1,736 @@
+[00:00] Today we'll be talking about imitation learning.
+[00:08] Great.
+[00:09] So as a partial recap from last time, we started talking about some of the notation that we
+[00:14] use for representing behavior and formulating problems as a decision-making problem.
+[00:21] We talked about states and observations where we either have access to something that can
+[00:26] fairly completely represent the state of the world, or a more partial representation that we will refer to as an observation.
+[00:34] We also will be representing actions or decisions with a t.
+[00:39] And then we can think about a trajectory as an example of behavior that we've taken over time.
+[00:49] We also introduced this notion of a reward function, which is how good is a given state and action.
+[00:55] And lastly, this kind of notion of a policy, which is either conditioned on the current state, what actions do we want to take, or conditioned on a history of observations, what actions should we take?
+[01:08] And usually this policy is the behavior that we're trying to learn.
+[01:14] We briefly mentioned how this kind of policy can be represented using a generative model, and we'll actually touch on that a little bit more today.
+[01:21] And the last thing that's not on the slide is that we talked about how the goal of reinforcement
+[01:27] learning problems is usually to maximize the expected sum of rewards. And today we'll be
+[01:33] talking about one way to do that by trying to imitate a good policy. And in particular,
+[01:40] the plan today is to go over some of the basics for imitation learning. Then we'll talk about
+[01:44] learning expressive policy distributions and why that's important for imitation learning.
+[01:50] Then we'll talk about learning from online interventions.
+[01:53] And time permitting, we'll talk a little bit about how to collect demonstrations in the
+[01:57] first place.
+[01:58] Yeah, so some of the key learning goals.
+[02:01] This is a little bit, in some ways, kind of orthogonal to the main topic of the class,
+[02:05] but it's actually very important to understand in order to get performant imitation learning
+[02:09] systems.
+[02:10] So we'll be talking about how to represent distributions using neural networks rather
+[02:13] than deterministic functions.
+[02:15] We'll also be talking about why expressive distributions matter for imitation learning.
+[02:20] And one challenge that can come up with imitation learning, which is compounding errors and how to address compounding errors.
+[02:28] Great. So what is the goal of imitation learning?
+[02:32] Like the goal of reinforcement learning, we want to try to achieve high reward.
+[02:36] We want to get a good policy that can do the task well.
+[02:39] well. And the way that we'll try to do that is we'll assume that we're given some trajectories
+[02:46] that are collected by an expert. This is our data. And we'll refer to these trajectories
+[02:51] as demonstrations. So it's kind of like a special kind of trajectory that is demonstrating
+[02:56] how to perform the task. And we'll use D to denote these demonstrations. Like a trajectory,
+[03:04] be a sequence of states and actions. And as an example of what this demonstration data might look
+[03:10] like, if we wanted to learn how to autonomously drive a car, we could have demonstrations that
+[03:16] are in the form of people driving cars, because people are pretty good at driving cars most of
+[03:21] the time. And so we could record from the sensors on a car, as well as record kind of steering
+[03:29] commands, acceleration, and so forth. And using a data set of human drivers driving,
+[03:35] we could then try to mimic that in order to train an autonomous driving agent.
+[03:42] Now, we don't know exactly how humans drive. We don't know the policy that humans are using in
+[03:50] order to drive. So we can think about this demonstrations data set as being sampled
+[03:56] from some unknown policy pi expert. And then the goal is to learn a policy that performs
+[04:04] at the level or similar to the level of the expert policy by mimicking what's present in
+[04:10] the demonstration data set. Cool. So this is the problem setup. Now let's think about
+[04:17] out version zero of how we could try to do this. So a very simple way that we could do
+[04:27] this is first we're given our demonstration data set. So this is some data set that contains
+[04:37] state action pairs. We can think of, yeah, these are each of the state actions in each
+[04:44] the demonstration trajectories. And then we can say that we want to train some policy to mimic
+[04:53] the demonstration. So we would be training some policy, and in particular we can think about
+[05:04] the actions that this policy is going to take. So if we were to take one of the states in our
+[05:10] demonstrations and run it through our policy then we would get some sort of predicted action a hat
+[05:17] so let's say that this is sampled from pi theta given a state in the demonstration
+[05:26] and then we could try to basically say we want this predicted action to be as close
+[05:30] as possible to the action that the demonstrator took so we could then minimize the difference
+[05:39] between the predicted action and the action in the data set. And we could do this minimization
+[05:47] over all of the states and actions in our demonstration data set. Once you train a policy
+[05:53] such that the predicted actions are as close as possible to the actions in your data set, then
+[06:00] you can just deploy your policy. This is a policy that should be mimicking
+[06:04] the actions in your dataset. This is version zero of imitation learning. So given demonstrations
+[06:13] collected by an expert, you essentially do supervised regression to the expert actions.
+[06:21] If your policy is a neural network, this means doing a forward pass on, you sample a mini batch
+[06:28] from here, do a forward pass on your neural network to get the predicted actions,
+[06:32] compute the loss and then back propagate the loss into the parameters of the neural network and you
+[06:38] do that iteratively with your favorite optimizer some form of stochastic gradient descent in order
+[06:43] to optimize your policy so it's essentially a form of supervised learning and then from here
+[06:52] you can then deploy your learn policy and it should be able to mimic the expert and do something
+[06:59] sensible. Yeah, so in this case, we're considering a deterministic policy, yeah, and we're just
+[07:06] essentially doing L2 regression. I guess here I wrote it as a stochastic policy, but let's, yeah,
+[07:13] let's correct that and let's have this be a deterministic policy.
+[07:19] The expert might not be deterministic, and that might lead to some issues, so let's actually
+[07:26] talk about that a little bit. So what could go wrong? Let's go back to our driving example.
+[07:32] So we have a data set from human drivers and we recorded the states or the observations,
+[07:37] we recorded the steering commands and any other actions that we might want to use.
+[07:43] And let's say that for this particular car, in some cases, some human drivers might decide to
+[07:50] to go straight and other drivers might decide to merge left maybe because they want to move
+[07:56] to a faster lane. So our dataset might contain both examples of going straight in situations
+[08:03] like this and examples of merging left in situations like this. Now, a question for
+[08:12] you, if you train a policy with L2 regression on a dataset that has these kinds of examples,
+[08:22] what would a policy that was trained with L2 regression do in a situation like this?
+[08:28] Yeah, so the policy might go to the middle of the Tulane.
+[08:33] Let's see why that is.
+[08:34] In this example, say we have the steering command.
+[08:45] And if we thought about the distribution over actions that are covered in the data set for
+[08:50] drivers that chose to go straight, their distribution of actions would look maybe
+[08:58] something like this, where this is like zero steering command. This is like kind of staying
+[09:02] straight. And for the drivers that chose to merge left, their distribution over actions for the
+[09:10] steering command might look something like this. So this is the probability over actions.
+[09:21] And then if we think about the, these are kind of the two examples. This is if they're deciding to
+[09:27] merge left, they maybe have a steering command of negative two. This is if you stay straight,
+[09:32] that might have a steering command of zero. And then in your dataset, the kind of overarching
+[09:38] distribution over actions represented in the dataset might look something like this,
+[09:47] where maybe more likely people are to go straight than to merge left. But you get this kind of
+[09:52] multimodal distribution that has two peaks, one at going straight and one at merging left.
+[10:00] And then when you use L2 regression to try to fit this data,
+[10:05] what it's gonna do is it's gonna predict the mean.
+[10:07] So it's gonna predict the mean action.
+[10:09] In this case, the mean action
+[10:11] would be something like here.
+[10:14] And that would be probably not very good action to take
+[10:17] because that might kind of straddle the lines on the highway.
+[10:24] And also we can see that this action
+[10:26] actually has very low probability
+[10:28] under the data distribution.
+[10:30] So it's also kind of objectively or mathematically
+[10:32] a poor choice because it had low probability
+[10:36] under what the data was doing.
+[10:39] Yeah, so L2 regression is the equation
+[10:42] from the previous slide.
+[10:42] So basically minimizing this squared loss
+[10:45] between the predicted action and the true action.
+[10:48] And then the other question was,
+[10:50] what is the difference between the green and the red here?
+[10:53] So essentially what I'm drawing in the green
+[10:55] is this is the distribution over kind of expert actions,
+[11:01] maybe I'll use expert to refer to that,
+[11:04] conditioned on only the data that chose to go straight.
+[11:13] The blue is the distribution over expert actions
+[11:19] if they choose to merge left.
+[11:21] And then the red is the distribution of actions represented in the dataset for a given state.
+[11:35] So the red is actually what your data looks like.
+[11:38] And this is, I'm just showing, this is what the distribution looks like for kind of one part of this one subset of drivers and the other subset of drivers.
+[11:46] You're asking, can you sample from the dataset and do what was in the dataset?
+[11:51] basically. Yeah. So the tricky thing with sampling from the data set and doing what's in the data set is that
+[11:57] that would look kind of like a nearest neighbors approach, kind of within the realm of machine learning. And it is in some
+[12:03] ways a viable approach to a number of machine learning problems. But one big challenge is that ultimately when the car is
+[12:09] driving, or when you're kind of have some sort of autonomous driving agent, it's going to face scenarios that are
+[12:15] different from what's in the data set. And when it's in those different positions,
+[12:24] you won't necessarily have examples in your data set that you can just pick from.
+[12:30] So you won't necessarily be able to say like, oh, I saw what the expert did in exactly this situation
+[12:34] because ultimately you'll be evaluating scenarios that are different. So what would you do if the
+[12:39] the actions are not numerical.
+[12:41] We will also, in like a slide or two,
+[12:44] we'll talk about discrete actions as well.
+[12:48] So to go over this example on the slides,
+[12:51] we can say that the data for staying straight is in yellow,
+[12:53] the data for merging left is in blue.
+[12:57] The combined dataset,
+[12:58] maybe because more people decided to stay straight,
+[13:01] is shown in black, the black dotted line.
+[13:05] And then if we train a model to minimize
+[13:09] the L2 error, then the deterministic policy will choose to take an action that's right
+[13:16] here, which is the mean of the black distribution, which has low probability under the data.
+[13:26] Now you might be wondering how often does this actually happen in practice?
+[13:28] So like this is kind of maybe you might think that there's kind of a contrived example where
+[13:34] there is kind of variability in what people would do.
+[13:37] It turns out that this action actually happens all the time.
+[13:41] People and demonstrators often do things in different ways,
+[13:44] not just in driving and not just in key decision states.
+[13:47] And this happens especially when data is collected
+[13:51] by multiple people,
+[13:53] because people have different preferences,
+[13:54] they have underlying ways that they like about doing things
+[13:57] and you can't directly observe all of those preferences
+[14:00] and all the things that might affect their behavior.
+[14:04] And so as a result, there are some scenarios
+[14:06] where if you have like one expert policy
+[14:08] that's kind of always takes a consistent strategy,
+[14:11] it's okay to use a deterministic policy,
+[14:14] but in many other cases,
+[14:16] it's actually very important to make sure
+[14:18] that you account for this kind of multimodality in the data.
+[14:22] And so the natural question that arises from here is,
+[14:26] instead of just learning the mean,
+[14:28] could we actually learn to represent more of the distribution
+[14:33] of the expert data and not just the mean?
+[14:36] Cool. And so this is where kind of learning distributions with neural networks comes in.
+[14:45] And in particular, let's see, let's start a new whiteboard.
+[14:55] So in the case of the deterministic policy, we had some neural network.
+[15:02] I will use a box to represent a neural network.
+[15:07] And we just were taking as input some state and we're outputting the mean action, kind of the mean of a distribution.
+[15:16] Because it's only representing the mean, it's hardly a distribution at all.
+[15:20] And instead what we'd like to be able to do is have this neural network actually output the kind of parameters of a distribution over actions.
+[15:35] And if you can output a distribution over actions, then we should be able to capture more than just the mean.
+[15:45] Cool. So this is often the way that we try to learn distributions with neural networks,
+[15:53] is we actually output the parameters of those distributions. So you can think about it as this,
+[15:57] you have a neural network, outputs parameters. If the distribution class that you choose is
+[16:02] very expressive, then you should be able to get an expressive distribution as output.
+[16:09] Now let's think about a couple examples of what this might look like. So if your actions are not
+[16:15] continuous and if instead they are discrete actions so maybe you're trying to train a policy
+[16:22] to play a video game like Super Mario then the actions might be something like up arrow down
+[16:27] arrow press a press b right arrow something like that and what you could do is what the neural
+[16:33] network could output is basically this categorical distribution over actions where it's going to in
+[16:40] And in this discrete case, it will output the probability of the first action, the probability of the second action, the probability of the third action, and so forth.
+[16:50] And so you can think of this sort of as a classification problem.
+[16:55] And this distribution is actually maximally expressive.
+[17:00] And what I mean by that is that there isn't any distribution over actions that this cannot represent.
+[17:06] because it's a fairly simple kind of categorical or pretty simple set of discrete possible options.
+[17:16] So this is actually really nice. We can get a really expressive distribution this way.
+[17:19] Unfortunately, a lot of the world is not just one-dimensional discrete action choices. We often
+[17:25] have much more complex actions, and that's why we need to think about how to model distributions
+[17:30] over those actions. So if we move towards continuous actions, like in a driving scenario
+[17:40] where you have steering commands, for example, the most natural thing to do is to use a Gaussian
+[17:46] distribution. We talked about outputting just the mean of a Gaussian distribution, which corresponds
+[17:50] to minimizing the squared error. But you can also have the neural network output the variance.
+[17:58] Unfortunately, if you have it output the variance, it's not going to do anything
+[18:03] particularly helpful in this example. It'll just output a wider variance Gaussian in order to try
+[18:09] to cover more probability mass. And it's not very expressive. And so we want to be able to use
+[18:15] distribution classes that are more expressive so that we can try to ultimately get actions
+[18:23] that are high probability. Yeah, so the question was, if we have some action distribution
+[18:29] that looks like this, for example, would we be happy if we can perfectly model this?
+[18:36] Or would that still lead to issues where you might have like an indecisive policy that
+[18:39] chooses one mode and then chooses another mode? The answer here is that if you have a good state
+[18:47] representation then you should be happy and in particular say you modeled this perfectly and
+[18:53] for example you chose like this and then you merge left you start merging left then if you know that
+[18:58] you've started to merge left and your velocity is moving left then the data should continue moving
+[19:04] left and so then at that point the distribution of reactions should look kind of something more like
+[19:10] this once you are in that state at that point. So if you have a good demonstration data set
+[19:18] and a good state representation, if you perfectly model the demonstrations, you will get a good
+[19:23] policy out. So the question is, is the goal is the only goal in imitation learning to mimic
+[19:28] the expert or is there some assumption that the expert was maximizing some reward? Generally,
+[19:33] you want you kind of assume that what you're trying to imitate is good uh the um but it doesn't
+[19:41] necessarily need to be the optimal policy uh and in many cases um like many real world practical
+[19:48] messy scenarios getting the optimal policy is like hopeless in some ways um so yeah generally
+[19:53] we assume that you're trying to mimic something good and really the focus is on trying to imitate
+[19:57] that. Yeah, so the question is, in this case, like,
+[20:00] are we happy if we do this perfectly?
+[20:02] And are we happy with sampling a mode that is underrepresented?
+[20:07] There are scenarios where you might want to try
+[20:10] to essentially do better than the expert.
+[20:11] And maybe in some cases, this mode is actually better,
+[20:14] or maybe in some cases, this mode is really better.
+[20:17] If you want to outperform the expert,
+[20:20] that's more where reinforcement learning comes in
+[20:22] and other tools come in.
+[20:23] You could also try to curate your dataset
+[20:25] to try to contain more of the stuff that you think is better.
+[20:29] But yeah, with imitation learning, generally everything that we'll talk about in this lecture is trying to meet expert performance or meet the demonstrator performance and not exceed it.
+[20:39] Yeah, so the question is, should the parameters of the distribution over actions be state dependent?
+[20:44] And yeah, absolutely.
+[20:45] I've been writing this as kind of the parameters of P of A, but everything here is implicitly dependent on the state because this is the output of a neural network that was conditioned on the state.
+[20:56] And so in some states, it might choose to output a distribution that's really multimodal.
+[21:01] In other cases, it might choose to output a distribution that is much more unimodal.
+[21:07] Cool. So let's talk about some more interesting expressive distributions with neural networks.
+[21:11] And some of these will build upon tools in generative modeling.
+[21:15] And in particular, if we think about some examples of generative models,
+[21:20] we won't go into all the details of these.
+[21:22] But one example of a generative model that you might have seen before is called a diffusion model.
+[21:27] And this is a model that can output and generate images of different people, can be used to generate videos and so forth.
+[21:35] It's very popular for generative models over visual data.
+[21:39] And the thing that's really cool about these kinds of image diffusion models is that they are able to represent a very diverse distribution over images,
+[21:48] images including images that are completely different from one another. Another example
+[21:55] of a generative model is an autoregressive model. You can think about this as essentially like
+[22:01] what happens with language modeling where you're predicting one kind of token or one word at a time.
+[22:09] And this is also a really powerful model and it's much more powerful than just outputting
+[22:15] the distribution, the distribution like at the mean and variance of a Gaussian and much more powerful
+[22:20] than outputting, for example, the categorical distribution over one dimension. So you can think
+[22:26] about these two as most typically used to represent either the probability of an image given a text
+[22:34] description or the probability of the next word given the word so far. And the reason why they're
+[22:42] often used in these contexts is because these are very common problems that people work on a lot,
+[22:48] and also because they're very well suited for addressing these kinds of problems.
+[22:52] But the underlying technique behind image diffusion models and autoregressive models
+[22:58] is extremely general. And you can use the same idea to learn a distribution over actions
+[23:04] given observations or given state. So let's talk a little bit about how we might use some of these
+[23:11] tools to learn that distribution. So our goal is to approximate P of A given S. One example,
+[23:21] one kind of maybe form of generative model that's simpler than those two that we'll start with is a
+[23:27] mixture of Gaussians. And the mixture of Gaussians is already a lot more expressive than just a
+[23:32] single Gaussian. And so it's a case where we're trying to model a distribution as a combination
+[23:37] of Gaussians. And so in this case, instead of just having the neural network output mu,
+[23:45] we'll have it output the parameters of a Gaussian mixture model distribution. And so in the case of a DMM,
+[23:57] it will output the mean, sterile deviation, and weight associated with one Gaussian,
+[24:05] also the mean, standard deviation, and weight of a second Gaussian, and so on.
+[24:13] And if you have n different components, it will output n different parameters for different Gaussians.
+[24:22] Yeah, so the question is, can we elaborate more on what does it mean for
+[24:29] these distributions to be more or less expressive?
+[24:31] Yeah, so essentially it is referring to, if you have some underlying distribution, it's like how,
+[24:41] maybe I'll actually rephrase it slightly differently. So one way to think about it is
+[24:45] it's essentially the number of different distributions you can capture, like perfectly,
+[24:51] with that chosen representation. And so if you only use a Gaussian, then you can only perfectly
+[24:59] model gaussian distributions whereas if you use a gaussian mixture model you can represent any
+[25:04] individual gaussian but you can also represent um any other dis any distribution that is can be
+[25:09] represented perfectly as a combination of gaussians and so it's strictly more expressive
+[25:13] than using a single gaussian now in some cases it can be difficult to like compare two different
+[25:20] distribution classes because in some ways some might be more expressive or less expressive but
+[25:24] But in the case of Gaussian mixture models, it's like strictly more expressive than a Gaussian.
+[25:30] Yeah, the question is, do you need to pick the number of Gaussians ahead of time?
+[25:33] Yes, you do.
+[25:34] You can think about it as a hyperparameter and you could experiment and look at how well are you fitting the data with different numbers of mixture components.
+[25:43] Okay.
+[25:45] And then there's two other examples of generative models that we could use.
+[25:50] The second one is autoregressive, discretized and autoregressive.
+[25:54] which is just like language models.
+[25:56] And the third would be to use something like diffusion,
+[25:59] but diffusion over actions instead of diffusion over images.
+[26:04] And so we talked a little bit just now about mixtures of Gaussians,
+[26:08] where we'll be outputting basically the parameters of a Gaussian mixture model.
+[26:14] Now let's talk a little bit about kind of a scenario where we could try to use an autoregressive model,
+[26:22] like a language model in order to generate action.
+[26:27] So in this case, there's a couple scenarios where you might want to use this.
+[26:35] So you might be in a scenario where your actions are already discrete,
+[26:39] and you actually don't need to discretize in that case.
+[26:43] Or you might be in a scenario where it's multidimensional,
+[26:47] or you might be in a scenario where they are actually continuous and multidimensional,
+[26:50] And then you need to discretize or tokenize first and then use an autoregressive model.
+[26:55] And so if we think about this back in the driving example, so this will be if we use discretize plus autoregressive.
+[27:11] In this case, let's say that we're in the driving case and we'll just consider a simplified
+[27:19] driving case where the first action is the steering angle and the second action is the
+[27:30] acceleration.
+[27:34] So if we wanted to represent a distribution over these actions using an autoregressive
+[27:40] model there's two things that we would want to do. The first would be to discretize and the second
+[27:46] then would be to formulate the autoregressive model and in particular when we use autoregressive
+[27:52] models it means that we're going to be essentially predicting one dimension at a time. So if we first
+[27:57] want to model a distribution over the first dimension of the action what we would do is in
+[28:04] In the case of steering, so we have P steering.
+[28:13] Say that we wanted our prediction
+[28:16] to look something like this.
+[28:19] Now a Gaussian can't represent this.
+[28:21] And so we would choose to discretize it
+[28:24] and represent a discretized distribution.
+[28:26] And what that would look like is essentially kind of
+[28:29] creating bins for the different steering angles.
+[28:34] And you would then output a probability for each bin.
+[28:40] And then this kind of something that looks a little bit closer to like a staircase,
+[28:48] these bars would be the distribution that you're actually using to approximate the original distribution.
+[28:58] And so you could then, in this case, output.
+[29:02] So for the first dimension, you would be outputting each of the probability values for each of these bars, like the height of each of these bars.
+[29:11] So this gives you a fairly expressive distribution over angle, and then you could choose to have a more fine discretization or a more coarse discretization.
+[29:20] And if it's more fine, you get more expressivity in terms of what you can represent, but you also have to output more numbers, so there's a tradeoff there.
+[29:27] And then once you output a distribution over the angle, then you would want to output a distribution over acceleration.
+[29:36] And in particular, in the case of merging left versus going straight, if you're merging left, probably you would be accelerating more because there was a car kind of back into the left.
+[29:46] Whereas if you're going straight, you're probably more likely to be kind of keeping your current speed.
+[29:53] And so they want our distribution of our acceleration
+[30:00] to be conditioned on which steering angle we chose.
+[30:07] So what we will do is we'll predict kind of P angle,
+[30:14] and then we will sample a steering angle from this.
+[30:18] We'll refer to this for now as AT1,
+[30:22] because it's the first dimension of the action.
+[30:25] We'll sample it from this distribution here.
+[30:28] And then we want to get a distribution over the second dimension conditioned on the first dimension.
+[30:38] And to do this, we'll then pass our predicted action or the sampled action back into our model and then have our model output another distribution.
+[30:48] And in this case, if you are conditioning on AT1 equals maybe an angle that's like negative
+[31:02] two, so something more left, then you might output a distribution over acceleration that
+[31:08] is kind of more, has more probability on higher accelerations versus if you condition on a
+[31:21] steering angle that is something more like zero, then you might output a distribution over
+[31:27] accelerations that is smaller.
+[31:32] Yeah, so the question is, how do you build your training data when you are discretizing
+[31:38] like this. So to do this, let's see. So when you build your training data, you'll have
+[31:48] the state action pairs and you'll be sampling state action pairs. And in order to kind of
+[31:57] convert it into something like this, what you'll do is you'll sample a state action pair, then
+[32:01] and you'll bin the action according to your binning strategy.
+[32:05] And then you'll apply a loss
+[32:09] that is between the model's predicted distribution
+[32:13] and the sampled action, which would be like one of these bins.
+[32:17] And the loss, you can actually just use
+[32:19] the cross entropy loss here.
+[32:20] And so you can think about it as you're doing
+[32:22] a classification problem for each dimension of your actions.
+[32:27] One other diagram that I think would be helpful here to think about how we go about doing
+[32:34] this is when you have a model that's kind of autoregressive, that's predicting actions,
+[32:41] you often use a sequence model.
+[32:44] And so if you think about kind of a sequence neural network, something like a transformer
+[32:48] or something like that, you would pass as input your state and then you pass as input
+[32:56] then you're kind of predicting a distribution over the first dimension of your action. So this
+[33:05] is kind of a distribution over steering angle. Then you would then kind of sample from this
+[33:12] distribution. And then you'll pass this sampled action or your kind of chosen steering command
+[33:22] back into your model and then output the next the distribution over the next action.
+[33:28] This is exactly how language models work where you'll have some sort of kind of beginning token
+[33:35] you'll predict a distribution over the next word you'll sample a word from that
+[33:40] pass that sampled word back into the model and then predict a distribution over the next word
+[33:45] except now we're doing it over dimensions of our action sequence rather than over different words
+[33:52] in a sentence yeah great question how do you determine the order of these different dimensions
+[33:57] in language models it's very natural because like there's a natural ordering to like words in a
+[34:02] sentence for example although even across different languages there's some variation there
+[34:07] it's something that generally you kind of pick by hand you could also in some ways treat it as
+[34:12] a hyperparameter. In other cases there might also be somewhat natural choices for the ordering.
+[34:17] So if you're controlling a robot arm for example, you can kind of go down what's called the kinematic
+[34:21] chain of a robot arm where you start with the kind of the base dimension and then you go to the next
+[34:26] joint and the next joint and so forth. The good news is that in principle the kind of the expressive
+[34:36] power of this distribution doesn't change with the order. Essentially your goal is trying to represent
+[34:41] the full joint distribution over all dimensions. And the only reason why you're doing an ordering
+[34:46] here is because if you tried to represent a joint distribution over all the dimensions at once,
+[34:54] there's a lot of pairwise probabilities that you would have to predict. And it's a lot more
+[34:58] efficient to do it one more dimension at a time to represent the full joint.
+[35:03] Yeah, so the question is, in the case of a video game, it was pretty discreet. Here,
+[35:08] we're in a more continuous case um are we discretize like whenever we want to use an
+[35:12] autoregressive model does that mean we should be discretizing right cool um so there's actually
+[35:18] kind of two reasons to be using um uh discretization uh one reason to use discretization is it allows
+[35:26] you to model a very multimodal complex distribution uh and so you can these the kind of these bars
+[35:32] can be any height that you want and so it actually can model things that are way more expressive
+[35:36] than a mixture of gaussians up to how fine your discretization is um the challenge with
+[35:43] discretization is that if you have like a lot of bins like you might have a hundred bins for one
+[35:47] dimension and then you're trying to represent like a i don't know 10 dimensional action or something
+[35:52] like that then the dimensionality of your discretized actions is going to blow up um if
+[35:57] you try to model all like that full 10 to the 5th um matrix over probabilities and so using an
+[36:04] autoregressive model helps you deal with that dimensionality. You could in principle also use
+[36:10] an autoregressive model with a mixture of gaussians for example and that would be completely
+[36:17] fine as well. This is, yeah, it's not a common choice per se because if you're going to go through
+[36:25] the trouble of using an autoregressive model usually discretization is a pretty powerful choice
+[36:30] but yeah you can also use it with like a gaussian mixture model or gaussians or something like that
+[36:36] yeah so the question was around how we actually kind of train this and maybe let's just like walk
+[36:41] through how we go about training this so it's actually going to look well yeah let's walk
+[36:50] through how we train it so we're given some data set so we're given some data set that has
+[36:56] state action pairs. And we're going to want to train our neural network. And we're going to
+[37:03] follow a typical way of training neural networks, which is to sample an example from your data set
+[37:11] or sample a mini batch of examples. I'll write it up for a mini batch size of one,
+[37:16] just for simplicity, but you can kind of extend it. So we're going to be sampling a
+[37:22] state action pair from our data set. And once we sample this,
+[37:34] we will essentially be running a forward pass through our network and a backward pass through
+[37:40] our network. And the key question that comes up is like, doing the forward pass is kind of fairly
+[37:46] straightforward and when we do the forward pass we'll be getting kind of some probability over
+[37:51] the actions of each dimension and then we need to figure out what should the objective be and the
+[37:58] objective that there's actually kind of a common objective that we can think about for all of these
+[38:03] generative models and that objective is that we want we're outputting these kind of probability
+[38:10] distributions we want to be maximizing the probability of the actions represented in the data
+[38:16] or equivalently we'll write this as minimizing the log probability of
+[38:28] i'll write this as pi theta of a given s and this is with respect to theta
+[38:37] and so what this means is we're going to be evaluating how likely is the action that was
+[38:41] sampled under our policy. And then we'll be trying to make the probability of the action in the
+[38:51] data set as high as possible, or the negative log probability as low as possible. Now in practice,
+[38:57] what this log probability looks like is going to be different for different models. For a
+[39:03] Gaussian mixture model, what you'll do is you can write down the probability density function for
+[39:08] a gaussian gaussian mixture model and then just differentiate with respect to the mean
+[39:15] variance and weight that is outputted by the neural network and for the case of a
+[39:23] kind of the autoregressive model it's a little bit different so we will
+[39:29] what this looks like for the autoregressive model is we will have um we essentially get like
+[39:36] the probability of At1 and the probability of At2 given At1 and so forth. And this probability
+[39:56] for this first dimension, it will just be the cross entropy loss.
+[40:00] that corresponds to trying to maximize the log probability of this value for a discrete categorical variable.
+[40:11] And for the second dimension, that's where things get a little bit more complicated because you'll have this,
+[40:18] this will just be the cross entropy loss, but you need to figure out which action you want to use here.
+[40:24] And oftentimes you will use the action in the data set.
+[40:29] So for the inputs, you'll often actually pass as input the state and the dimensions that
+[40:35] were chosen in the dataset.
+[40:36] And then for each of these probabilities, you'll be applying the cross entropy loss
+[40:41] and back propagating the cross entropy loss back into the network.
+[40:45] And then at test time, you'll then actually be using your own predictions and passing
+[40:50] your own predictions into the neural network.
+[40:54] This is really the, this objective right here is really the core loss function.
+[40:59] And this corresponds to a form of cross entropy loss for discretized distributions.
+[41:06] And for Gaussian mixture models, you write down the PDF and differentiate.
+[41:10] Yeah, so the question was, it seems a little odd to discretize and do a categorical distribution over a continuous variable,
+[41:17] especially given that a loss function like cross entropy won't take into account the fact that two bins are like,
+[41:22] that sort of error is probably less costly than an error that is for two bins that are like very far apart from one another.
+[41:30] This is kind of one downside to using discretized kind of discrete, discretized actions.
+[41:38] In practice, often that sort of distance is something that is fairly quick to learn.
+[41:44] and so the outcome is often still pretty good, but you might need more data and how fine your
+[41:55] discretization is a really important hyperparameter because if it's too fine, then it'll be very hard
+[42:00] to get signal because if you're off by one, you'll get like zero loss function. There are also other
+[42:06] things that you can do to try to smoothen out the data and smoothen out the labels so that
+[42:12] the label isn't just like a one-hot vector. You can kind of smooth around it a little bit.
+[42:18] So that's one thing that can also help with that, although it's a little bit more advanced.
+[42:24] Oh, yeah, awesome question. I didn't actually get to write the third example. And so, yeah,
+[42:31] so when you are outputting the probability over the third action, it will be conditioned on
+[42:36] everything so far. And often the way that you do that is if you're using a sequence model,
+[42:41] you can then output the prediction like a sample from this distribution so AT2 and then output the
+[42:51] probability over the third action right here and if you have a sequence model that has that takes
+[42:56] into account everything from the past then it will already condition on all the actions so far.
+[43:01] So how does backpropagation handle this when it's discrete? So only the output is discrete and so
+[43:10] can think about it as a classification problem and so if the weights are discrete that's that's bad for
+[43:16] for back propagation but when it's only at the labels you're only just computing the loss function
+[43:21] on those discrete variables and then that loss is you can yeah back propagate in a direct way
+[43:29] and that's because you're comparing the output it's outputting a probability and computing a
+[43:35] loss on that probability and then you can back propagate that loss on that probability
+[43:39] So the outputs are actually still continuous values because you're outputting the height of each of these bars.
+[43:49] Cool. So this is a visualization of this kind of discretized case where outputting the first dimension, the second dimension given the first dimension, the third dimension given the first two dimensions of the action, and so forth.
+[44:02] and so forth. And this is very scalable, it allows you to handle like fairly long sequences
+[44:08] of actions, similar to language models. The last thing that I put up on here is diffusion.
+[44:15] Diffusion is also a very appealing choice, especially for continuous actions. It can
+[44:21] model very complex distributions over continuous variables, including high dimensional continuous
+[44:26] variables like images or actions. And it does so by using this kind of denoising process
+[44:31] where you start with complete noise and denoise it iteratively to make it a less and less noisy
+[44:37] version of the action to ultimately generate hopefully a clean action prediction. And one
+[44:45] thing that's kind of notable is both this model and diffusion models do have some sort of iterative
+[44:50] process. In the case of autoregressive models, it's iterative over the dimensions of your prediction,
+[44:57] And in the case of diffusion, it's iterative over this denoising process.
+[45:02] Now, one question I have for all of you.
+[45:04] So we've talked about these more expressive distribution classes.
+[45:10] And none of what we talked about has actually really changed the architecture of the model.
+[45:16] And I'm curious.
+[45:20] One very important question is, instead of having these more complex distributions,
+[45:27] we could just still use the L2 error like the L2 norm as the loss function,
+[45:32] but just make the neural network bigger.
+[45:34] And bigger neural networks are generally more expressive than smaller neural networks.
+[45:39] So does anyone have thoughts on how what we talked about here is different from just making the model bigger with the L2 law?
+[45:48] Yeah, so in the driving example, even if you make the network like really, really large, it's still going to output just the mean.
+[45:55] mean. It might output the mean very, very accurately, but it doesn't actually change its ability to
+[46:00] represent a more complex distribution. And so the expressive power of a distribution that
+[46:07] you're trying to represent is actually in many ways separate from the expressive power of the
+[46:13] function itself. And if you think about this picture again, where you have a neural network
+[46:18] that's outputting parameters of a distribution, there's the expressive part of this function of
+[46:22] of how many functions can you represent
+[46:26] that go from S to parameters?
+[46:28] And then there's the expressive power of this top part
+[46:30] that how many different distributions
+[46:32] can those parameters even represent in the first place?
+[46:35] And this is a really important point
+[46:37] where kind of neural network expressivity is distinct,
+[46:39] often distinct from distribution expressivity.
+[46:43] Yeah, so the expressivity of the,
+[46:46] of like this output,
+[46:48] the expressivity of the distributions that it can represent is kind of captured by what kind
+[46:57] of distribution you're allowing it to represent. And if it only outputs the mean invariance,
+[47:00] it can very expressively represent functions that go from state to mean invariance,
+[47:04] but it can't represent anything more complex than a Gaussian.
+[47:08] Okay, so we walked through this a bit. So we are given some demonstrations.
+[47:12] We're trying to train a generative model over actions. And this is trying to minimize the
+[47:17] the log likelihood of the negative log likelihood of the expert's actions given
+[47:24] the states in the demonstration.
+[47:30] And so this equation looks, I mean, maybe a little bit complicated,
+[47:33] but the log pi is the log probability under the policy.
+[47:38] The blue part is the demo actions that are sampled from the demonstration data set.
+[47:44] And this probability is under the policy that we're trying to learn.
+[47:52] Cool. And then once we fit this, we should have a policy that's better at actually matching what the expert is doing.
+[47:59] And as a result, it should be better at performing the test.
+[48:03] Okay. So now why did we learn all this?
+[48:06] How well does the generative model work compared to just using an L2 loss?
+[48:12] There's a couple of works that have evaluated this more explicitly.
+[48:17] So here's a transport task where you need to have one robot kind of transport a tool
+[48:24] to another robot and the policy is controlling both of these robots.
+[48:29] And we'll be comparing diffusion and a Gaussian mixture model.
+[48:32] Diffusion is actually is a lot more expressive than what you can even represent with a Gaussian
+[48:36] mixture model.
+[48:38] And we'll be looking at two different demonstration data sets.
+[48:40] One was a dataset that was just collected by one person, and then the other one is a
+[48:44] dataset that was collected by multiple people.
+[48:46] And we'll look at success rate.
+[48:49] And we use diffusion, we see that on both datasets it's able to do pretty well, although
+[48:54] it does degrade with multiple humans in the dataset, which means that as you add more
+[48:58] diversity in the dataset, performance can go down.
+[49:03] And with the Gaussian mixture model, we see that it, well, first it does worse than diffusion,
+[49:08] So expressivity is very helpful.
+[49:11] Expressive distributions is very helpful.
+[49:12] And second, it actually goes down a lot more for the multi human data set, which means
+[49:17] that like the expressivity of the distribution is especially important for data sets that
+[49:25] have more different kinds of behaviors in them.
+[49:29] We can also see this on a on a real task on a real robot.
+[49:35] This is a task that's actually pretty difficult, hanging a shirt on a hanger.
+[49:39] The dataset was collected by lots of different people, because it's actually a pretty large dataset.
+[49:46] And once you scale up, it's very hard to have a single person with one consistent strategy collect all of your data.
+[49:51] So it has different people and different strategies.
+[49:55] And it compares using either Diffusion, which is very expressive, or an L1 loss.
+[50:00] which is a deterministic policy.
+[50:03] And what we see first, it's not as successful as the simpler simulated task.
+[50:09] But here we see again that having an expressive distribution is really critical
+[50:13] for being able to do the task successfully.
+[50:16] And if you just use L1 loss, the success rate of the policy drops by nearly 50%.
+[50:21] Is there any scenario where you'd want to use a mixture of other models instead of a Gaussian?
+[50:25] Oftentimes other models might already be quite expressive.
+[50:32] So not to my knowledge, but it's not completely inconceivable.
+[50:41] Okay, now if you actually look at some of the big models that people have been developing in robotics,
+[50:49] they build on what we covered so far in lecture.
+[50:54] And so these are kind of foundation models trained on lots of different demonstration
+[50:58] data sets by companies like NVIDIA, Figure, Pi, and this kind of open source vision language
+[51:05] action model using expressive distributions when you have large scale data sets is a key
+[51:09] component of these models.
+[51:13] And if you look at some of the big models that people have been developing for autonomous
+[51:17] driving at Waymo and Wave, the first one uses discretized and autoregressive prediction,
+[51:22] And the second one also uses discretized actions with autoregressive prediction.
+[51:27] Great. So a summary so far of what we've talked about.
+[51:30] If you have data from one consistent demonstrator, you should learn a unimodal policy distribution.
+[51:36] If you have multimodal data from multiple demonstrators, you should learn a distribution.
+[51:40] You need an expressive generative model when you have data from multiple people.
+[51:45] Very important.
+[51:46] And one other thing that I'll mention here is that the algorithm is fully offline.
+[51:53] And this is getting into a notion that's very important in reinforcement learning more generally,
+[51:59] which is offline algorithms are a bit different from online algorithms.
+[52:04] So offline algorithms use only an existing data set,
+[52:07] and they don't use any new data from what you're learning.
+[52:12] And online means that you're using new data from your learned policy.
+[52:17] This distinction is important in a couple different ways. Online means that you're going to have to actually kind of recollect data as you run the algorithm.
+[52:28] And this can be expensive. It can also, if your policy might be like under trained in some scenarios, it might be unsafe to run your policy.
+[52:37] your policy. Like if you're in like a medical domain for example you might not want to collect
+[52:42] online data from a policy that doesn't work fully yet. And so there's kind of thinking about offline
+[52:49] algorithms and online algorithms is generally, yeah it's a key distinction and a key way to think
+[52:55] about different algorithms. So for what we've covered so far we also we don't need any data
+[53:02] from the policy so this is offline um we also don't need to define a reward function
+[53:07] uh last time we talked about defining reward functions for examples for some examples and we
+[53:11] talked about how in some examples it might be kind of hard to write down the reward function
+[53:16] so this is pretty nice like in driving you don't have to write down all of the ways in which you
+[53:20] might want it to drive um the downside is that you might need a lot of data for reliable performance
+[53:26] you might need a lot of demonstrations and that ties into how we might try to learn from online
+[53:34] interventions yeah so the question was um for the kind of previous videos that i showed uh
+[53:40] imitation learning seems straightforward like what is like the research in it um uh and is it
+[53:46] just doing what we talked about today um there are a couple well i guess there's a number of
+[53:50] different things that went into those different examples. So I can walk through maybe a couple
+[53:59] examples. So in the case of the first demonstration, a lot of things went into curation of the data
+[54:08] and also the architecture of the model. And so those were two kind of things that were novel
+[54:13] about this. In the case of the NVIDIA example, a lot of work went into trying to use data from
+[54:18] simulation especially because collecting data on humanoids is quite challenging and trying to figure
+[54:22] out how to leverage that simulation data in the case of the figure example there was also some
+[54:28] architectural design choices that made it helpful especially in terms of running models
+[54:32] at very high frequency and in the openvla example that was also an example where there's a lot of
+[54:37] architectural choices in terms of the models and so it's not just exactly what we talked about so
+[54:44] there is a bit more to it um but the what we talked about is a huge driving factor behind
+[54:50] these different examples how and these these two um a lot of that also went into different like
+[54:56] co-training objectives and architectures so uh we talked about a lot about how to um
+[55:04] how to train models with imitation learning and there's one important thing that we haven't
+[55:08] covered yet which is what can go wrong and why imitation learning is kind of challenging so
+[55:14] For this it's helpful to look at supervised learning. So in supervised learning we have some
+[55:19] data and it's usually kind of trained from one data set that stays fixed
+[55:26] and we try to and kind of the inputs to the model are completely independent from the predictions
+[55:32] that the model makes. Now this all changes in imitation learning. So say you have a demonstration
+[55:40] that is in your data set. And so each of these dots is like a state and then an action, state action,
+[55:49] something like this. And now you're trying to mimic this demonstration.
+[55:57] If you're trying to mimic it and then you roll out your policy, the starting from the state,
+[56:03] maybe at the beginning of the trajectory, it's able to do pretty well. But at some point it might
+[56:09] like make a mistake, the policy isn't going to be perfect.
+[56:12] And so if it makes a mistake, maybe it kind of ends up over here a little further from
+[56:17] where the demonstration covered.
+[56:20] And now from this state, it's possible that it actually doesn't have that much data from
+[56:25] where it ended up after it made this mistake, even if it was a small mistake, it's going
+[56:29] to be kind of potentially underrepresented in the data.
+[56:33] And if it's underrepresented, it's actually even more likely to make a mistake in the
+[56:37] future.
+[56:38] if it's more likely to make a mistake it might actually kind of drift away from the distribution
+[56:44] even more i mean at that point maybe here it's actually very far away and it makes maybe an even
+[56:49] bigger mistake so this is often referred to as compounding errors because these mistakes because
+[56:57] they can start drifting off the distribution when you make mistakes those mistakes can then compound
+[57:02] as you roll out your policy. And as a result of this, and kind of one thing that you see here is
+[57:09] that the distribution of states, this pen, the distribution of states that are visited by your
+[57:17] policy is actually different from the distribution of states that's visited by the expert. And
+[57:26] And this means that you actually,
+[57:30] it kind of differs fundamentally from supervised learning.
+[57:35] So errors can lay away from the distribution,
+[57:37] errors can then compound.
+[57:40] The states visited by the expert are different
+[57:42] than the states visited by the learned policy.
+[57:44] This is referred to as covariate shift.
+[57:46] So it's a kind of distribution shift.
+[57:50] And that sort of distribution shift
+[57:51] can lead to worse performance.
+[57:54] and also makes it different from supervised learning.
+[57:59] So this is one of the reasons why fitting the distribution really well is very important,
+[58:05] because if you don't fit it well and you learn only the mean, for example, then you're even
+[58:10] more likely to have these kinds of compounding errors.
+[58:15] But even if you do fit it well, you might still make mistakes and might drift off the
+[58:18] distribution.
+[58:21] So how can we address this?
+[58:26] One solution is just to collect a ton of data, train for as long as possible to fit the data
+[58:30] as well as you can, and hope for the best.
+[58:34] If you have the capacity to do this, it's not a terrible solution.
+[58:38] But there's also some other solutions.
+[58:41] And these solutions are actually quite popular in practice.
+[58:45] And one of the, basically the key alternative solution is to try to collect corrective data.
+[58:52] And so if we're in this scenario, what we can try to do is if as the policy starts to
+[59:00] make a mistake, we could try to say, okay, if you're here, the correct action is to do
+[59:06] this.
+[59:07] And this kind of green data can be very, very helpful to allow the policy to recover from
+[59:13] mistakes that it made. So the corrective data would be kind of ideally, you would learn
+[59:24] kind of something like this that tells your policy exactly how to recover. And then if
+[59:28] you collect this corrective data, then you could combine the data in green with the data
+[59:32] in black, train a policy on that combined data. And then if it makes a mistake, it should
+[59:40] actually have examples of how to recover and get back to the distribution because we're
+[59:44] actually running our policy and then getting examples of how to recover after running our
+[59:49] policy.
+[59:50] Does this not overfit the model and make it less generalizable?
+[59:55] You would need to make sure that when you collect online data, you collect it in diverse
+[59:58] scenarios and not just very...
+[01:00:00] narrow scenarios. If you only collect it in a very small amount of scenarios, then these corrections
+[01:00:04] won't be as diverse as your original data set. Yeah, so the main difference between the learned
+[01:00:09] policy distribution and the expert distribution is just kind of how the actions led to particular
+[01:00:17] states. And the reason, yeah, and this is, I'm kind of using this as shorthand for the states
+[01:00:22] visited by the policy. And when you start to incorporate these, these corrections, you're
+[01:00:30] kind of expanding the distributions of states that you have data for, and you're kind of
+[01:00:36] making your data set, your distribution of states seen in your data set wider to include
+[01:00:42] kind of both PFS and the states that your policy might be likely to visit if it makes mistakes.
+[01:00:48] So in terms of what this looks like as an algorithm, we will first roll out our policy.
+[01:00:57] So this is what's shown in blue here.
+[01:01:00] Then we will query an expert at the states that you visited.
+[01:01:06] And these actions in green are the same as kind of the orange A star on the slide.
+[01:01:14] And then we will aggregate the corrective data with the existing, the first demonstration
+[01:01:20] data set.
+[01:01:23] And then we'll update the policy on the aggregated data set.
+[01:01:27] And this updated policy, you could kind of fine tune the policy so kind of warm started,
+[01:01:34] train on the original data set, and then update it with fine tuning.
+[01:01:38] You could also train from scratch if you're concerned about, I don't know, some biases
+[01:01:41] or something like that, oftentimes you might fine tune.
+[01:01:45] And then you can actually repeat this process.
+[01:01:46] So you can train on the corrective data, get a better policy,
+[01:01:49] and then maybe your policy actually starts making you have kind of another policy
+[01:01:54] and maybe it makes mistakes in a different way.
+[01:01:57] And in that case, you'd want to then kind of collect some corrective data
+[01:02:02] from that second policy if a new failure mode or a new kind of mistake emerges.
+[01:02:06] And so this is sort of repetitive process.
+[01:02:12] This name has a terrible algorithm because it's not very descriptive, but it's called
+[01:02:15] data set aggregation or DAGGER because you're aggregating data.
+[01:02:21] It's important and helpful to know terminology, but this is, I think was a bad choice.
+[01:02:25] And it's a data efficient way to learn from an expert, but it can be hard to query an
+[01:02:31] expert.
+[01:02:32] And so getting these green actions can be a little bit tricky.
+[01:02:36] you might have to actually ask a person like okay this is what my car did on the road like
+[01:02:42] what steering command should have done instead in those scenarios and so this sort of data actually
+[01:02:47] can be potentially very hard to collect yeah so how do we get the corrective data um what this
+[01:02:53] would look like is you would uh run your policy to get this blue trajectory um and so this would be
+[01:02:58] a uh this trajectory is like a sequence of like s1 a1 s2 a2 and so forth and then you would basically
+[01:03:10] like this is not possible in some scenarios but you'd ask a person like for this s what should
+[01:03:16] the a have been and for this s what should the a have been and for this s what should the a have
+[01:03:21] been now there are scenarios where you can't do that and where this algorithm is just not possible
+[01:03:25] to run and that kind of leads into potentially a scenario like another way that we might be able
+[01:03:33] to collect corrective data we might not be able to tell exactly like this is exactly the steering
+[01:03:37] command you should have done because that's very hard to do and so what we could do instead is
+[01:03:44] instead of saying like for each of these actions we want the we want to query what the expert would
+[01:03:50] have done we're actually going to let the expert take full control at some point and so what this
+[01:03:55] this would look like is something where you start drifting off,
+[01:03:58] the expert notices that a mistake was made,
+[01:04:00] and then takes full control,
+[01:04:03] for example, starts driving the car rather than
+[01:04:06] letting the policy drive the car.
+[01:04:09] Then in this case, you can then add
+[01:04:11] those partial demonstrations to your dataset,
+[01:04:16] instead of trying to query the expert on the policy states.
+[01:04:20] Here you would start to roll out the learned policy.
+[01:04:23] The expert intervenes when the policy makes a mistake.
+[01:04:27] The expert provides a partial demonstration from the state that the policy visited.
+[01:04:33] So they take full control and then aggregate this partial demonstrations
+[01:04:37] with the original data set in order to then update the policy.
+[01:04:42] And again, you can kind of repeat this process
+[01:04:45] so that you can cover different potential failure modes of the policy.
+[01:04:49] Yeah.
+[01:04:49] So in all of these cases, the best performance of the policy
+[01:04:53] is upper bounded by the expert. The question was if we're detecting a mistake, is that mostly if
+[01:04:58] you've collided with something or something else? This is something that's subjective and is kind of
+[01:05:04] up to the demonstrator in many ways. Oftentimes you want to be a bit more proactive and before
+[01:05:14] the car hits something you would want to take control. And so one of the downsides of this
+[01:05:18] algorithm is that it can sometimes be hard to catch mistakes quickly. Like if the policy decides to
+[01:05:22] like, I don't know, drastically changed the action and it was unpredictable, that can be very hard to
+[01:05:28] to proactively prevent. And you want ideally this to be a scenario where you can predict,
+[01:05:34] like if the policy is starting to drift into another lane, kind of recentering it, that sort
+[01:05:39] of thing. This is actually something that companies do in driving, where they let the policy run,
+[01:05:45] they have a safety driver, and then the safety driver will take full control if it seems like
+[01:05:49] the policy either doesn't know what to do and it's like stalling or it's starting to make a mistake.
+[01:05:56] We've seen failure modes of that. We've seen cases where safety drivers were not able to prevent
+[01:06:01] a mistake that was more major. And so there's downsides to this kind of relying on the
+[01:06:08] demonstrator to proactively prevent a huge mistake from happening. But it is a more kind of,
+[01:06:15] it is a practical interface for providing corrections in a lot of scenarios.
+[01:06:19] and can help improve performance significantly.
+[01:06:23] Yeah, so the question was, can you explain again why if you're correcting a narrow corrective data,
+[01:06:27] why that would lead to overfitting?
+[01:06:30] So let's take the driving example.
+[01:06:32] If your original driving data was like all over the United States,
+[01:06:36] and then your corrective driving data was only on Stanford's campus,
+[01:06:40] then when you combine the data set, it might only learn kind of that corrective behavior in a more
+[01:06:46] narrow set of scenarios and might also overfit to the Stanford data, leading to a policy that is
+[01:06:51] perhaps less generalizable. And ideally when you collected corrective data,
+[01:06:56] it would be in a broader set of scenarios than campus.

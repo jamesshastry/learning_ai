@@ -54,7 +54,7 @@ Shunyu Yao provides a comprehensive history and theoretical framework for LLM ag
 - Long-term memory types: episodic (event logs in generative agents), semantic (reflections about others), procedural (code skills in Voyager)
 - **Reflexion:** After task failure, agent reflects on mistakes and persists insights for future attempts — a new form of learning through language rather than gradient descent
 - Language model weights themselves can be viewed as long-term memory (via fine-tuning)
-- **KOALA framework:** Any agent can be expressed through memory (where info is stored), action space (what agent can do), and decision procedure (how to choose actions)
+- **CoALA framework (Cognitive Architectures for Language Agents):** Any agent can be expressed through memory (where info is stored), action space (what agent can do), and decision procedure (how to choose actions)
 
 ### New Applications: Digital Automation [43:49–52:00]
 - LLM agents enable practical digital automation (code writing, web interaction, scientific discovery)

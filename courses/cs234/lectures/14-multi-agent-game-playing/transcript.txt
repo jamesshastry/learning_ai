@@ -1,0 +1,1147 @@
+[00:00] All right, they should be up now.
+[00:30] Thank you.
+[01:00] All right, just take a second and then compare your answers to someone near you.
+[01:09] The reason I'm asking you about these particular algorithms is because some of the ideas today,
+[01:13] even though we're going to be talking about AlphaGo and Monte Carlo Tree Search, will
+[01:16] be related to some of the things that helped make those advances possible.
+[01:20] So just check, get your hands to refresh your understanding of how upper confidence bound
+[01:24] algorithms work.
+[01:25] Thank you.
+[01:55] And the one I thought might be somewhat controversial in particular is the third one.
+[02:11] Of whether or not if you have a reward model and it's known,
+[02:14] whether there's still any benefit to using that per confidence bound algorithm.
+[02:25] Thank you.
+[02:55] All right, let's come back together.
+[03:05] So the looks like there was good agreement on the first couple.
+[03:09] So the first one is true, which is you can think of upper confidence bounds as
+[03:14] being a way to balance between our uncertainty over outcomes when we have
+[03:18] limited amounts of data and yet use that information to still try to acquire high
+[03:23] reward.
+[03:24] And these algorithms can be used both in bandits and Markov decision processes.
+[03:30] The third one is a little bit tricky.
+[03:32] Actually, either answer would be fine depending on which setting you're looking at.
+[03:36] So does somebody wanna argue why if the reward model is known,
+[03:39] there is no benefit to using upper confidence bound algorithms?
+[03:43] So in some settings, there would not be.
+[03:49] Someone tell me a setting where if you knew the reward model,
+[03:53] You should not use an upper-competence-bound algorithm.
+[03:57] Something that we saw over the last couple of weeks
+[03:59] that was different than the reinforcement learning framework.
+[04:05] The multi-armed bandits.
+[04:07] That's right, yeah.
+[04:07] So in the multi-armed band-aid case, where there's no state,
+[04:10] there's no dynamics, the decisions that you make
+[04:12] don't influence the next state at all.
+[04:15] Then exactly what said, if you knew what the reward model is,
+[04:17] you'd know how to act.
+[04:19] Like if I knew whether a customer liked add A or add B better,
+[04:23] I would just show them at A.
+[04:25] So in a multi-armed banded setting,
+[04:29] so in a MAD setting, this is true.
+[04:37] In general it's not true.
+[04:39] In RL, that is generally false.
+[04:45] Somebody wanted to tell me why in general it's false.
+[04:47] Even if you know the reward model,
+[04:48] in reinforcement learning you might still want to
+[04:51] use an upper confidence bound based algorithm.
+[04:58] Because what we want to know is the value function
+[05:02] rather than just the immediate reward.
+[05:04] That's right, so assuming that you don't know what
+[05:06] said which is, assuming you don't know the dynamics model,
+[05:09] so you don't know how to compute what your optimal value
+[05:12] function is, it's still often helpful to use
+[05:14] upper confidence bounds.
+[05:16] And in fact in many cases you might know the reward
+[05:18] function for when you reach a state,
+[05:20] Like you know when a customer clicks on something that's good,
+[05:23] but the hard thing is maybe to drive them into states
+[05:26] where they are going to click on something
+[05:27] or they are going to make a purchase.
+[05:29] So in RL, this is generally false,
+[05:31] and we'll see some other examples today
+[05:33] where it's helpful to use an upper confidence bound algorithm,
+[05:36] even though we know quite a lot about the world.
+[05:42] So what we're going to be talking about today
+[05:45] is Monte Carlo Tree Search in AlphaGo.
+[05:48] Before we get into that, I'll just remind us a little bit about where we are in the course.
+[05:52] So we have just a few more weeks left.
+[05:55] You should have all gotten feedback on your projects.
+[05:58] If I encourage you to come talk to me or anybody else about any questions you have.
+[06:02] I have two office hours this week because I was traveling late last week for a conference.
+[06:07] So you're welcome to come to my office hours today, which are right after this class or
+[06:10] on Thursday.
+[06:11] There's also a lot of other office hours.
+[06:13] In addition to that, a week from this Wednesday, we're going to have a quiz.
+[06:18] The quiz will send more details out about on-ed, but the main idea is that it's going
+[06:22] to be multiple choice.
+[06:24] It is designed to be easier than the midterm, but will give you the full amount of time.
+[06:28] People generally take the full amount of time just to check their answers.
+[06:32] And it will cover the entire course.
+[06:34] So everything up through the day before.
+[06:37] Does anybody have any logistics questions before we get going?
+[06:44] All right, so we're going to talk about Monte Carlo Tree Search and AlphaZero.
+[06:49] So as many of you may know, there was this amazing series of results from DeepMind in kind of like the 2016 to 2019 time period
+[06:58] around showing how you could use reinforcement learning and AI to conquer the board game Go.
+[07:05] And this happened about a decade earlier than people expected.
+[07:09] And this was really considered one of the huge achievements in AI.
+[07:13] So people really thought it was going to take a lot longer to do this.
+[07:16] Chess had already been mastered.
+[07:18] Checkers longer before that.
+[07:21] But there was a lot of different innovations that came out of a long history of work that
+[07:26] DeepMind used to make this possible.
+[07:28] And I also think that it incorporates a lot of interesting different ideas that one might
+[07:33] think could be helpful to try to solve other problems. The other thing that I
+[07:37] think is interesting about this is it's quite a different form of reinforcement
+[07:39] learning than we've seen before. It's really reinforcement learning for
+[07:42] computation and we'll see a lot more about that. Okay so what we're going to
+[07:48] start with is thinking about simulation based search and simulation based search
+[07:53] is going to sound quite familiar because we've been seeing ideas around this with
+[07:56] Monte Carlo search, Monte Carlo methods, but then we're going to think about
+[08:01] combining these with using different parts of the sort of stochastic
+[08:04] decision-making process. So in particular one of the major ideas that we're going
+[08:10] to be looking at today is the idea that we're going to be mostly focusing on how
+[08:15] to make figure out what we should do in the current state only. So in general in
+[08:22] class whenever we've been competing a policy or a value function we've been
+[08:25] competing it for the entire state space. So we might have a policy and if anybody
+[08:30] gave us a state we could immediately tell you what action or action distribution we should use,
+[08:34] or we compute a Q function for the whole space. One of the key ideas today is to say, well maybe,
+[08:40] particularly if we've got an enormous space that we don't really care about trying to compute an
+[08:46] optimal policy for everything in the space, maybe we just want to use our current, use our computation
+[08:52] to really focus on a good decision for right now, or for whatever state that you might end up in.
+[08:57] And there are lots of reasons to think that that might be important, particularly in really large
+[09:01] domains. So you could imagine like, you know, if you're the Fed and you're trying to make
+[09:06] sort of federal monetary policy, you probably don't care about doing this for all the scenarios
+[09:10] which the U.S. is not in. You really want to figure it out for the current scenario.
+[09:14] In the case of the board game Go, as we'll see, there's just an enormous space of potential states
+[09:20] you could end up in. And it may not be important to have a perfect way of acting in all of those.
+[09:26] So one big idea here is that we're going to be mostly focusing on computation to figure out what's the right thing to do in the current space.
+[09:35] So one thing you might do in this case, given all the ideas we've seen in class, is you might simulate.
+[09:43] So imagine that someone gives you a policy, and what you want to do is try to do at least as good as that policy and maybe a little bit better.
+[09:51] So one thing you could do is say, well, I'm in a current state, like a current real state,
+[09:55] say st.
+[09:57] And what I'm going to do is I'm going to say, think about...
+[10:00] all the different actions I could take next,
+[10:02] and then I'm gonna roll out using my default policy
+[10:05] from those states.
+[10:07] So this is just like for K episodes
+[10:11] from the current real state,
+[10:12] I'm gonna roll out in my brain what might happen.
+[10:15] Now this means that I need some access to a dynamics model.
+[10:18] So I can only do this if I have access to a model,
+[10:22] and what I'm gonna mean here by a model is
+[10:25] dynamics
+[10:28] and reward model.
+[10:30] So you might imagine that you actually know how the world works or that someone,
+[10:35] that you've learned some sort of model from the past.
+[10:37] This could be estimated or true.
+[10:39] And so then what we can do is we can just do sort of Monte Carlo evaluation.
+[10:44] And what we're getting here is an estimate of the Q function.
+[10:46] It says if I start in this state and I take this action and I roll out under my simulation policy,
+[10:52] what is my expected return?
+[10:54] So that just gives me an estimate of the Q function.
+[10:56] We've seen this before with Monte Carlo methods.
+[10:59] And then you could just pick whatever the real action is,
+[11:02] like this is what you're going to take in the real world,
+[11:05] with a maximum value.
+[11:06] And what you can think of what this is doing,
+[11:09] and I'm just going to augment this with pi to make that even more clear,
+[11:12] is what I'm essentially computing is from the current state,
+[11:15] what is the q value of my simulation policy.
+[11:18] And so I could roll out under those policies,
+[11:22] and then I'm going to do sort of one step of policy improvement, given that.
+[11:25] And so if someone gave you a budget of computation,
+[11:29] this would be one reasonable thing you could do with it.
+[11:32] And then we're gonna see a lot of things
+[11:33] that you can do that are much better than this.
+[11:35] But this is one thing you could do
+[11:36] that would be viewed sort of as simulation-based search,
+[11:38] which would allow you to do better
+[11:40] than the current policy you have.
+[11:43] All right, I think it's helpful to think about this
+[11:45] in terms of sort of what the tree structure is.
+[11:48] So the idea in this setting is that we start in some state
+[11:52] and we're gonna roll out under,
+[11:54] and we're gonna take a certain action.
+[11:56] So that's gonna be our action A.
+[11:59] I'll label it here.
+[12:01] That's our action A.
+[12:02] And then after that, we're going to get to the next state, S prime.
+[12:09] And then from then onwards, we're going to follow our policy pi.
+[12:12] So this here is policy of S prime.
+[12:16] We're going to sample an action according to that.
+[12:19] So at the root for my current state, I'm going to consider all possible actions.
+[12:24] But then after I take that action and transition to our next state,
+[12:27] I'm just gonna roll out by following my policy pi. Okay, and then I do that all the
+[12:33] way out till I hit a terminal. So t here equals a terminal state. And so one thing
+[12:43] you could do is just do the simulation and then average over the root nodes, but
+[12:47] you also now have a whole bunch of data. So you could do other forms of
+[12:50] reinforcement learning given that data.
+[12:53] Can it be really optimal for this ?
+[12:56] Yes?
+[12:57] Good question. So it depends how we think of what this is computing.
+[13:01] So if this is just computing q pi of s a,
+[13:09] it's just- it's just doing one separate policy evaluation.
+[13:12] So this will work whether pi is a good policy or a bad policy.
+[13:16] But exactly I think to point,
+[13:18] if pi isn't very good,
+[13:19] then you probably aren't going to get a very good,
+[13:22] Like you're just doing one step of policy improvement here.
+[13:25] You're not necessarily gonna get q star,
+[13:28] unless pi is really close to optimal.
+[13:30] Okay, so this is one thing you could do,
+[13:32] but I think the nice thing of visualizing the tree
+[13:34] in this case is it starts to make it really obvious
+[13:36] that you could do other things that could be better
+[13:38] than just following whatever your current policy is.
+[13:42] Okay, or whatever policy you might have access to.
+[13:46] And I'll just make this clear with the model,
+[13:48] and a default file.
+[13:57] So we might instead,
+[14:00] if we have limited amounts of computation,
+[14:02] instead of just doing rollouts,
+[14:03] we might want to try to get something
+[14:04] that's closer to Q star.
+[14:07] And one way we could try to do this
+[14:08] is by trying to construct an expectimax tree.
+[14:12] So raise your hand if you've seen either minimax trees
+[14:15] or expectimax trees before.
+[14:18] Okay, like a few people but not everybody.
+[14:20] Okay, so it'll be a quick introduction to those.
+[14:23] But the idea is if we think about what this forward search is,
+[14:28] really what we are doing when we construct this tree,
+[14:32] so this is the action, so this could be like say a2 and this is a1,
+[14:36] and this is the next state.
+[14:38] Imagine that you just have a few states in these examples.
+[14:42] So the black nodes are all actions and the white nodes are all the states.
+[14:47] You could think of this, and we've seen similar graphs to this a while ago,
+[14:51] think of this as just sort of rolling out your Bellman backups. Okay, so you could think of what
+[14:56] happens in the world is I take an action, I transition to some state, and then I take another
+[15:00] action and I transition to some states, and sometimes I terminate. And what I would do
+[15:05] normally in this case is then I would back up along this tree. So whenever I have states, I would take
+[15:14] like an average or an expectation. And this is really just representing the
+[15:22] probability of s prime given sa. So it's representing that sum. And then every
+[15:30] time I have actions I would take a max. And this is just representing inside of
+[15:35] the Bellman backup that I take the max over the actions. So you could think of
+[15:39] this is just approximating the max over max over ARS a plus gamma sum over s
+[15:49] prime of the best prime given SA V of s prime except for instead of having B of
+[15:55] s prime then you would just expand this out all the way until you hit the
+[15:58] terminal state okay and this would require us also to keep track of the
+[16:03] rewards we obtain as we go down this tree so for example here you might get
+[16:09] reward of s prime a. So does that make sense? So if you have access to a Markov
+[16:16] decision process and its dynamics model and its reward model, one way you could
+[16:20] use that to figure out what's the optimal thing to do in your current state
+[16:25] is you build this tree. Build this tree until at a leaf you reach a terminal
+[16:31] node or for a fixed horizon h, and then you back up by doing wherever you see it
+[16:37] branching according to states, you take an average weighted by the probability of
+[16:41] each state and whenever you get to an act a set of action nodes you take the max.
+[16:46] Any questions about that?
+[16:49] We might get to this later but like if we're considering like complex games like Go, like the state space is like massive right?
+[16:56] It's very unlikely that you're gonna run into the same like composition of the
+[17:01] board twice. Like how do you deal with that?
+[17:02] Great question. Hold on to that. We'll get to it. Yes. Yeah absolutely. So right now
+[17:06] Well, in fact, on the next slide, we'll talk about how big this tree is.
+[17:09] But this at least conceptually should be something that you think, yeah, we could do this.
+[17:12] I could imagine doing this.
+[17:14] So why might this be better than before?
+[17:16] Well, this might be better than before because you're not actually solving the whole MDP.
+[17:20] You're only doing sort of Bellman backups starting from the current state you're in.
+[17:25] And so you might imagine that if the space is enormous, even though you're sort of rolling
+[17:28] this out in terms of this kind of exponentially growing tree, it still might be smaller than
+[17:32] your whole state space.
+[17:34] But, as I was saying, this is huge in general.
+[17:40] So if you want to actually expand the whole tree, in general the size of the tree is going
+[17:44] to scale by the size of your state space times the size of your action space to the H. H
+[17:49] here would be her horizon.
+[17:52] And so as you could imagine, this is going to be terrible really quickly.
+[17:56] Like we don't want to, if you think about Go or you think about Mountain Car or other
+[18:00] games where you might be, or other environments where you might be having sort of a hundred
+[18:04] or to a thousand steps, this is going to be completely intractable.
+[18:07] All right, but as you might notice, when we're looking at this, here when we wrote it out,
+[18:14] we sort of thought about all the next states we could reach.
+[18:19] But if that's a really large set, we know that we don't necessarily actually have to
+[18:22] sample all of them and compute that exactly in order to get a good estimate of the expectation.
+[18:28] We know that in fact we can just sample.
+[18:30] So if you sample what's the next state 100 times,
+[18:33] an average overall of their values,
+[18:35] that's a pretty good approximation of what the average value is,
+[18:38] even if there are 10 billion states.
+[18:41] Because you can approximate an expectation by an average,
+[18:45] and that tends to concentrate really quickly.
+[18:49] So that's going to be one of the really big ideas
+[18:51] of using Monte Carlo Tree Search,
+[18:52] is that we're not going to have to expand all the next states.
+[18:55] We're just going to sample them.
+[18:57] So let's see how that might work.
+[19:00] So this is where we get into Monte Carlo tree search.
+[19:02] And note, I highlighted in tree here
+[19:04] because we're not doing Monte Carlo search anymore.
+[19:06] We're not just rolling out with a policy.
+[19:08] We're essentially gonna try to sample parts of that tree.
+[19:13] Okay, but we're not gonna just do single pie rollouts.
+[19:16] So we're gonna build a search tree
+[19:19] rooted at the current state.
+[19:20] We're gonna sample actions in next states.
+[19:23] And we're going to explore different parts of that tree.
+[19:26] We're not gonna always follow
+[19:27] the same simulation policy pie.
+[19:30] Okay, and then after the search is finished, we're gonna take an action in the real world by whatever has the highest value as we estimate at the root.
+[19:39] At least that's one way we could do things. We'll see some other ways to do it.
+[19:47] You know, well, let's let me just explain a little give a little bit of intuition of why does this work? This works because what we're doing in this case
+[19:55] is we are approximating
+[20:00] expectations with averages.
+[20:07] So we're not actually trying to expand all the next state, we're just going to
+[20:12] approximate it with averages and that will turn out to concentrate pretty
+[20:15] quickly and that's going to be really helpful. Okay so let's do a quick check
+[20:20] your understanding. So, oops, well there you go. It's okay you can think about
+[20:24] whether or not you agree with this. Monte Carlo tree search involves deciding
+[20:27] on an action to take by doing tree search.
+[20:31] So think about whether it's a good choice
+[20:33] for short horizon problems and why,
+[20:36] long horizon and large state and action space.
+[20:44] And actually the middle of this is slightly debatable,
+[20:46] so take a second and think about this.
+[20:48] I'll cover this so that when I upload it later people can.
+[21:18] So why might the first part be false? Why would we not want to do this for...well
+[21:26] first of all, does anyone have any questions on what Monte Carlo Tree Search is doing in terms
+[21:31] of how it's different than the other things that we could do? And tell me why it's not probably a
+[21:43] good choice for short horizon problems with small state and action spaces.
+[21:47] What would you do instead in those cases? Yeah?
+[21:49] .
+[21:52] We better do what?
+[21:54] .
+[21:56] Maybe, I guess what I was thinking more is in that case,
+[21:59] maybe we should do dynamic programming.
+[22:01] Yeah, if the state space and the action space is really small,
+[22:03] you can just do value iteration.
+[22:05] Yeah, in Monte Carlo search could work too.
+[22:09] But in particular, if things are really small,
+[22:12] If you think back, it's been a long time, I know,
+[22:14] but in Monty, in sort of standard dynamic programming,
+[22:20] it's only like S squared times A for each backup,
+[22:24] and then you're just doing that.
+[22:25] If you're only just doing that each times, that's nice.
+[22:27] You don't have any exponential dependence in that case.
+[22:30] So if it's really small,
+[22:36] just do Bellman backups.
+[22:42] And the order of that is roughly s squared a times the horizon h, roughly.
+[22:50] Okay, so at least it avoids the exponential.
+[22:54] It will be a good choice for long horizon problems with a large state space and
+[22:59] actions, small action space, because what we're doing in this case is we're
+[23:03] approximating that expectation by samples.
+[23:07] So we approximate, so this is true, this is false.
+[23:11] Approximating expectation by samples. And so that means instead of us having to get that
+[23:23] like enormous state space that we're multiplying by, whether s squared or such, we're just sampling
+[23:28] from that. And so we can have something that's more like a constant with respect to how much
+[23:32] we're sampling. Now the middle one is actually a little bit controversial, and we're going to see
+[23:37] different ways to tackle this. Why should this be somewhat controversial? Well, in Monte Carlo
+[23:42] Tree Search, the initial way we're getting the big gain is we're sampling next states instead
+[23:46] of enumerating them. But it shouldn't be obvious that, like, for actions we want to maximize.
+[23:52] For actions we want to take the best over all the actions. And so Monte Carlo Tree Search,
+[23:57] a priori, still has to just sample the whole action space. And so it's not clear yet that,
+[24:02] unless we do something special, that Monte Carlo Tree Search is necessarily going to help us when
+[24:06] we've got really big action spaces.
+[24:08] Because in general, we've replaced the expectation
+[24:11] by a set of samples, but it hasn't told us yet
+[24:14] how to do anything smart in terms of the action space.
+[24:17] Okay, so this one is sort of debatable.
+[24:21] Maybe false.
+[24:24] Depends how you think about it,
+[24:25] but of course there are a lot of algorithms
+[24:27] that combine with Monte Carlo Tree Search
+[24:28] to show us how we might be able to tackle this problem.
+[24:32] So what we really want to be able to do
+[24:34] is solve long horizon problems
+[24:35] with enormous action spaces and enormous state spaces.
+[24:38] And so we're gonna need ideas beyond Monte Carlo Tree Search
+[24:41] to tackle that.
+[24:45] And upper confidence tree search is one idea
+[24:47] for how to do this.
+[24:48] And I think UCT came out in around maybe like 2007, 2008.
+[24:53] People started using it for go around then.
+[24:55] And the idea in this case is that in addition
+[24:58] to doing the sampling over next states,
+[25:01] let's be strategic over what action we take
+[25:04] when we're expanding in our tree.
+[25:06] So when we decide to sample the next action,
+[25:09] doesn't have to be from a default policy pie,
+[25:12] let's think carefully about essentially
+[25:14] where do we want to fill in our search tree.
+[25:17] And this is one of those other really big ideas
+[25:19] because this is really where we're gonna start
+[25:21] to think about ideas from reinforcement learning,
+[25:23] essentially to optimize computation.
+[25:27] Because right now, we're still assuming that we know the MDP.
+[25:31] We know what the dynamics model is,
+[25:32] and we know what the reward model is.
+[25:34] So in theory, if computation was no issue,
+[25:37] we could just do value backups.
+[25:39] The challenge is this is gonna be completely enormous
+[25:41] and that's totally intractable.
+[25:43] So the idea here is to say,
+[25:45] well maybe if we have access to those,
+[25:48] we can still think of trying to approximate,
+[25:50] sort of like Bellman backups or approximate maxes,
+[25:53] but we don't actually have to want to enumerate
+[25:55] all the actions as much and we wanna really focus
+[25:58] where we're using our computation.
+[26:00] And DeepMind's been really a pioneer
+[26:02] and thinking about using reinforcement learning
+[26:05] to prioritize computation
+[26:07] to solve a lot of really important problems.
+[26:08] And I'll try to come back to that at the end.
+[26:11] Okay, so how does UCT work?
+[26:15] The idea is, and this is why I asked you guys about this
+[26:17] and refresh your understanding,
+[26:19] is we're gonna treat each node,
+[26:21] each node that was sort of like a state node
+[26:23] inside of our tree search as a bandit.
+[26:27] And so it's like we have many, many, many, many
+[26:29] bandit problems inside of our search tree.
+[26:32] And we're going to then maintain an upper competence bound over the reward of each arm inside of a node.
+[26:38] So the first node you would have is your root node.
+[26:47] And so it would have, say, A1, A2, A3.
+[26:52] And we would think of that as a MAB, as a multi-arm bandage.
+[26:56] And then when you get further down in the tree, so let's say this goes to next S prime.
+[27:02] This would be another A1, A2, A3.
+[27:08] And this would be another multi-arm bandit.
+[27:10] And you'd have to store in memory lots and lots and lots of different multi-arm bandits.
+[27:17] So you're maintaining huge numbers of multi-arm bandits.
+[27:19] And just like what we normally do in upper confidence bound,
+[27:22] we're going to maintain an upper confidence bound over each arm.
+[27:25] But what we're going to be thinking of that is essentially what would happen
+[27:29] if I take this action and then act optimally till the end. Now one big
+[27:36] challenge is of course we don't know what the reward would be of acting
+[27:38] optimally, so there's gonna be a lot of different sort of policies that are
+[27:43] moving at once. But let's see what that might look like. Okay, so here's the idea.
+[27:48] Okay, so let's say what we're gonna call, we're gonna say we have a node I. So this
+[27:53] could be our root node or it could be any other node. The way we are going to, I'm
+[27:57] I'm just gonna call this AI.
+[28:01] We're gonna try to maintain an upper confidence bound
+[28:04] over what is the potential expected discounted sum
+[28:07] of rewards we'd get starting in this node
+[28:10] and taking this action as the following.
+[28:14] Let's say that we've been in that particular node
+[28:16] and we have rolled out from it using some strategy
+[28:19] that we haven't really talked about yet, NIA time.
+[28:23] So this is the number of times we've been to this node before
+[28:25] we've happened to expand the A action.
+[28:29] What we do is we look at all the returns we've gotten
+[28:32] under those cases.
+[28:33] So what's a return again?
+[28:34] So a return would be,
+[28:37] you go back to here.
+[28:41] So let's say you've done this.
+[28:43] Okay, what you would do,
+[28:44] what your return in this case would be
+[28:46] is it would be a sum of all of these rewards
+[28:50] you've gotten along the way.
+[28:52] Okay, so G we're gonna use to denote the return.
+[28:55] So this would be reward from starting in state S,
+[28:59] taking A1, and giving the rewards out to the terminal state.
+[29:03] And maybe next time you go down this action,
+[29:07] you actually get to here and you get a different return.
+[29:10] So those are just like your Monte Carlo returns from before.
+[29:13] And it's just for all the other times you went through that action.
+[29:18] Okay, so that's part of it.
+[29:20] So that's just an average.
+[29:21] And it's kind of a weird average, right?
+[29:23] Because it might be that which nodes you visited and which actions you took have changed.
+[29:28] So we're not committing it to it to be a particular policy.
+[29:30] It's just like we've taken some action and we've made a series of decisions
+[29:35] until we got to a terminal state.
+[29:36] We added up the rewards and we keep track of that here.
+[29:40] So that's one thing and we'd probably look at it and think
+[29:43] this is a very loose approximation of what the optimal Q value is for that state in action.
+[29:49] The second term looks like upper confidence bound.
+[29:53] which is you have some constant C,
+[29:55] you have some log term which depends on
+[29:58] the number of times you visited this node.
+[30:00] divided by NIA, number of times we've been in that node and taken that
+[30:04] particular action. Okay, so this just looks like a bandit term. It's an upper
+[30:09] confidence bound over the reward that we can get. And so what upper confidence
+[30:17] tree does is that the way it picks the action, the next action to take from the
+[30:22] current node, is it picks whichever one of these has this higher upper confidence
+[30:26] bound. Now it should seem slightly suspicious that this works because in
+[30:32] bandits when we took an action we knew that this really was an unbiased estimate
+[30:37] of the reward of that action because we just would see that one action and then
+[30:42] we knew from hofting that this really was an upper confidence bound on the true
+[30:46] value of that arm. But now we're in a much more weird case right where we are
+[30:51] thinking of this for a sequence of actions we're going to take. We're trying
+[30:54] to do expectations over states and the actual actions we're taking from this node onwards
+[31:00] may not be optimal.
+[31:02] One time we might go through, I guess I'll draw it on board, like one time we might go
+[31:09] through this zigzag, another time we might go through this zigzag, another time we might
+[31:14] come back to here and then we take a different action.
+[31:18] So it's not like we're not doing one step of policy improvement here.
+[31:21] We just have lots of different things that we're trying and we're averaging over them.
+[31:26] Okay, so you might, should be slightly suspicious whether or not this is going to be doing a
+[31:30] reasonable thing.
+[31:32] Okay, but it's only something you could do, something you could imagine coding.
+[31:37] And then we'll do this many, many times and then at the very end, so this will expand
+[31:42] essentially different parts of your tree.
+[31:44] Okay, and when you're following this, in particular, you're going to start to expand parts of the
+[31:49] tree which look promising more. Okay so if this one happens to have been getting,
+[31:54] you know, this one gets like plus 100 and this gets plus 100 and this gets plus 90.
+[32:00] Whereas let's say one other time when you took this action, you went down here and
+[32:05] you got minus 10, well then when next time you get to your root node you're
+[32:09] probably going to be more likely to keep going down this path. So it's going to
+[32:14] to sort of selectively expand parts of your tree.
+[32:18] It's not going to, and you'll sort of have these like unbalanced trees where you'll often
+[32:22] see like parts of things are getting filled in and then maybe if something else becomes
+[32:26] more promising, you'll switch to another part of the tree and fill in things there.
+[32:30] So it's sort of this unbalanced construction of your forward search tree.
+[32:34] And the way that it's unbalanced is that you're using the Monte Carlo aspect to approximate
+[32:40] all the expectations and you're using this upper confidence bound to sort of select
+[32:43] selectively prioritize across your actions.
+[32:47] That's what's gonna help with our sort of enormous action space.
+[32:52] Now you still might be concerned that when there's really
+[32:54] like a really enormous number of actions,
+[32:56] like we're gonna see in Go in other cases,
+[32:58] that this still isn't gonna be enough.
+[33:00] Right, because if the number of actions you have is like,
+[33:03] you know, like a million,
+[33:07] these things generally, you'll have zero for this part, right,
+[33:11] before you have taken any actions,
+[33:13] And your counts will all be the same.
+[33:16] So it should still be concerning
+[33:18] because what should you do
+[33:19] if you have these 1,000 different actions
+[33:21] and you might not be able to do anything essentially
+[33:24] until you visited everything once.
+[33:28] Because before then, as long as you've defined something
+[33:30] that's a reasonable upper confidence bound,
+[33:33] everything is gonna look awesome.
+[33:34] It's like, oh, action 99 will be awesome.
+[33:36] Action 100 will be awesome.
+[33:37] And so you'll have to sample all of them at least once.
+[33:40] And that generally will be completely intractable.
+[33:43] So we'll see ways to further reduce this,
+[33:46] but what you can think of this part as doing is saying,
+[33:48] well if you can at least sample every action once,
+[33:52] you can at least mean that you're not gonna have to focus
+[33:54] on unpromising actions later,
+[33:56] because you're gonna quickly use this upper confidence bound.
+[34:04] So these sort of Monte Carlo tree searches
+[34:06] were starting to look really promising.
+[34:08] You know, a lot of people have used
+[34:09] tree search based algorithms,
+[34:11] as some of us you might have seen
+[34:12] other machine learning algorithm, or sorry, other AI classes probably in particular.
+[34:17] But what this Monte Carlo and UCT based approach is,
+[34:20] is they're sort of this highly selective best first search, but with simulations as well.
+[34:26] And they're using sampling to break the curse of dimensionality and UCT.
+[34:31] and UCT to help with large action spaces.
+[34:45] And the other really nice benefit of these ones is they're paralyzable.
+[34:56] So when you're sampling things, you can certainly imagine trying to expand, do these sort of
+[35:01] rollouts many, many times, and then sort of collect the results.
+[35:05] So you can start to parallelize these methods as well, and
+[35:07] that's gonna be really helpful.
+[35:10] Okay, so that's the background between Monte Carlo Tree Search.
+[35:13] But now, of course, the really big breakthrough that this allowed,
+[35:18] or people built on these ideas, is to achieve AlphaGo.
+[35:23] AlphaGo and then AlphaZero and then MuZero, so there's a whole sequence of them.
+[35:27] And let's just get up a movie for that for a second.
+[35:37] And who here's played Go?
+[35:40] Okay, a few people.
+[35:41] I was thinking it could be fun to have us all play it
+[35:43] so we could see that it's really quite hard.
+[35:45] But we'll have another time.
+[35:49] Go is the world's oldest continuously played board game.
+[35:53] It is one of the simplest and also most abstract.
+[35:58] Beating a professional player at Go is a long-standing challenge of artificial intelligence.
+[36:06] Everything we've ever tried in AI just falls over when you try the game of Go.
+[36:10] The number of possible configurations of the board is more than the number of atoms in the universe.
+[36:15] AlphaGo found a way to learn how to play Go.
+[36:21] Building suspense.
+[36:22] I will see how the network goes.
+[36:24] This is a documentary of DeepMind's efforts to try to beat the world-class people in Go.
+[36:30] Let me see if I can make it work.
+[36:32] I think it's probably decided it doesn't like the internet right now.
+[36:35] Let me just double-check if I can get that to work.
+[36:39] So what they ended up doing is they are going to use reinforcement learning to help solve this problem.
+[36:44] We'll see whether or not the technical difficulties resolve.
+[36:47] And then what they did is they started playing against grandmasters,
+[36:50] and then they played against Lisa Dahl, who was one of the best people in the world at Go.
+[36:55] And I think one of the really interesting things about this is that it really shows that,
+[36:59] A, it's now possible to use AI to beat the best people in the world at Go,
+[37:04] but also the types of strategies that it built were very different than what people were doing before.
+[37:11] And so I think this is a pretty important aspect for AI,
+[37:14] because we've often thought of AI as sort of automating things that people already know how to do.
+[37:20] And I think this illustrated that there are really starting to be places where computers go beyond even the best humans and what we know how to do.
+[37:29] And since then, there's been a recent paper, I think maybe a year or two ago, by Bean Kim trying to look whether or not you can teach grandmasters using the strategies that AlphaGo and its descendants invented.
+[37:42] And so then there's this really interesting opportunity and question to think about can
+[37:46] we actually learn from computers in these new ways and try to sort of exceed both human
+[37:51] level performance and computer level performance.
+[37:54] So I will post this later.
+[37:56] You guys can look at it.
+[37:57] Let's go back to there.
+[38:00] Okay.
+[38:01] All right.
+[38:03] So how does Go work?
+[38:04] Well, it's a really, really old game.
+[38:06] It's considered sort of one of the classic hardest board games.
+[38:10] And it was considered a grand challenge for AI for many, many decades.
+[38:14] The sort of game tree search that we saw before, something like a forward search.
+[38:19] Now it couldn't be Expectimax in this case because it's a two-player game.
+[38:23] Go is what's considered a zero-sum game, meaning that someone either wins and loses.
+[38:29] And in this case, whenever we sort of think of a next state, rather than it be an expectation,
+[38:33] it's really a mini-max problem because each opponent is playing to win.
+[38:39] So in this case, it's good to think about sort of, you know, what is actually uncertain
+[38:43] in this case.
+[38:46] When we're playing Go, the rules of the game are known.
+[38:49] They actually have another descendant now where you didn't have to know the rules of
+[38:52] the game, but certainly for the first few, the rules of the game were known.
+[38:56] So what's unknown in Go if we wanted to think about sort of building a tree or trying to
+[39:01] learn in this case?
+[39:03] Like, is the, are the, if we know the rules, yeah.
+[39:07] Well, you might expect your adversary to play the best.
+[39:12] No, that might not always be true.
+[39:14] They might be seeking different strategies, so you wouldn't know that.
+[39:17] It's your point.
+[39:18] So it might be as you're saying that you might not know exactly what the best strategy is,
+[39:23] or you might not know whether someone's going to play the best strategy.
+[39:27] I think the other thing that I think of is that we don't always know what the best strategy is,
+[39:30] which is incredibly hard to compute this in this case.
+[39:33] And so in this case, that sort of next state, if that next state is really from an adversary,
+[39:39] it's not clear. You've got stochasticity in that because you don't know what the optimal game is.
+[39:43] Now, of course, once someone picks a move, everything is deterministic.
+[39:47] So in some ways, it's all deterministic. It's all known.
+[39:50] The key thing is that because it's sort of this adversarial game, it's not clear what the optimal strategy is.
+[39:55] So that's kind of one of the really hard parts.
+[39:59] All right.
+[40:00] couple basics of the rules of ghosts. So normally it's played on a 19 by 19 board, but when people
+[40:04] first started to, well, kids and also when AI researchers started tackling this game in earnest,
+[40:10] starting like the late 2000s or 2000s, David Sildor, who's one of the authors of this and an
+[40:15] amazing researcher, I think as part of his PhD in the late like 2008, 2009, he was doing things on
+[40:21] sort of a nine by nine board. And just as a couple basics, there's two different players,
+[40:26] either someone played the black stones or the white stones,
+[40:30] and you're trying to surround stones that are captured.
+[40:34] And then you win the, as I said, it's a 0-1 game.
+[40:37] 0-1.
+[40:41] Game, which means a winner takes all.
+[40:44] One of the interesting things about Go is that in general,
+[40:46] there's no intermediate reward.
+[40:48] So you have to play until the end of the game to see if he's actually winning.
+[40:52] And so there's just a single reward at the end,
+[40:53] which also makes it very hard for credit assignment
+[40:55] and to understand what moves caused the resulting game.
+[41:03] So AlphaGo and AlphaZero, AlphaGo was the first one that was used.
+[41:08] Then they developed a number of variants. They then played against Lee Sedol,
+[41:12] and then there was AlphaZero. And what they exhibit in this case is a number of different
+[41:17] really interesting features. So they have self-play, strategic computation, highly selective
+[41:23] best-first search, they use the power of averaging, they leverage local computation, and then
+[41:28] they learn and update heuristics. For those of you that have seen tree search-based methods
+[41:33] before, you've often probably seen ideas around heuristics, which are other ways to sort of think
+[41:37] about how do you expand the tree. One of the interesting ideas in these papers is that they're
+[41:43] going to learn those heuristics and update them over time. That's another important aspect. So
+[41:48] So let's see how it works.
+[41:50] So how does self play work?
+[41:54] So the key idea in this case
+[41:55] is that we're gonna have the agent play itself.
+[41:59] So there's gonna, you can think of it
+[42:00] as there being two copies of the same agent right now.
+[42:04] And what will happen when they're playing a game
+[42:06] is they compute the best move at the current state
+[42:09] and then the opponent does the same
+[42:10] and they have access essentially to the same policy
+[42:13] or the same sort of algorithm,
+[42:15] but they're both just using that in an adversarial way.
+[42:18] And so that means like the only bottleneck in this case is computation.
+[42:22] We have no humans involved.
+[42:23] And self-play also provides a well-matched player.
+[42:27] So take a second and think about like what are the benefits that will happen with self-play
+[42:35] and what's going to be like the reward density.
+[42:38] Are there going to be lots of rewards when you do self-play?
+[42:40] Are there going to be little rewards?
+[42:41] Let's just take a second and I'll check and see whether I can make the networks work.
+[42:48] Maybe talk to our neighbor and see if you guys both have the same idea of whether self-play
+[42:57] will be helpful or not.
+[43:03] All right, what does this do to policy training?
+[43:15] What happens when you do self-play?
+[43:20] Like, do you have high reward density,
+[43:23] do you have low reward density, what happens?
+[43:30] Okay, raise your hand if you think
+[43:31] you have high reward density.
+[43:34] Raise your hand if you think you have low reward density.
+[43:36] Okay, so that's, all right.
+[43:38] Well, somebody who thinks we have high reward density
+[43:40] wanna explain why?
+[43:42] That's right, we do a pretty high reward density.
+[43:44] Why do we get that when we do self-play?
+[43:47] What happens?
+[43:49] Or I think it's easy, maybe easiest to think of like,
+[43:52] if you play against someone that's much, much better
+[43:55] than you, what happens?
+[44:01] Lose all the time, right?
+[44:03] You know, I mean, everyone's probably done this before.
+[44:04] You play against like a friend of yours is maybe much better
+[44:06] at a board game than you or something like that, right?
+[44:08] Or your friend of yours is much better than you at tennis
+[44:10] or something and you go play with them
+[44:12] and it's not normally that fun
+[44:13] because you just lose all the time.
+[44:16] And when you lose all the time,
+[44:17] you may not get very much signal
+[44:18] about what things are even doing better or worse at
+[44:20] because you always lose.
+[44:22] And so that would be a case
+[44:23] where the reward density is very low
+[44:25] because the players are really mismatched.
+[44:28] And it means that most of the time,
+[44:29] the agent is not winning.
+[44:31] Now the same thing is true
+[44:32] if the agent is much better than the other agent.
+[44:35] But self-play means you're sort of matched,
+[44:37] you know, you're like matched at the same level,
+[44:39] someone who plays tennis the same level as you,
+[44:41] or you're matched with someone
+[44:42] has the same ELO score as you in chess or Go,
+[44:47] which is sort of a way to quantify the player's skill.
+[44:50] And the nice thing about that is that you would expect
+[44:51] that roughly, if you play someone
+[44:53] that's exactly the same level,
+[44:54] now here you're an RL agent,
+[44:55] so you're gonna play someone that's actually you,
+[44:57] just on the other side,
+[44:59] so they're exactly the same level as you,
+[45:01] and that means you'd expect you'd win about half the time,
+[45:04] like on average.
+[45:05] So that's really good density for something
+[45:08] that is a zero-one game,
+[45:11] because you're not just like every 3,000 games
+[45:14] getting a zero or a one.
+[45:16] Here about half the time you'd expect to get a one
+[45:18] and half the time you'd expect to get a zero.
+[45:21] And the reason that might be beneficial
+[45:22] is hopefully that's gonna give you a lot more signal
+[45:25] of how you should change your policy
+[45:27] in order to figure out how to get better.
+[45:30] So I think that self-play is a really interesting one
+[45:33] because you could think of it in some ways
+[45:34] as kind of providing an automatic curriculum.
+[45:37] Let me go to the next one.
+[45:39] So the rewards are gonna be pretty dense.
+[45:41] And for those of you that have seen curriculum learning before and other machine learning stuff,
+[45:46] just like in classes where you often sort of build up with math over time and you don't start with calculus,
+[45:50] you start with like addition or what a number is, and then you slowly build up.
+[45:54] So you're always trying to be on roughly the right level.
+[45:57] Similarly here, the agent should do that automatically because they're going to start off and they're going to both be terrible at go,
+[46:04] but they're still going to get pretty high density reward because they're both terrible at go.
+[46:08] and then over time the agents are going to get better and then now they're automatically always
+[46:13] playing an agent that's roughly the same level as them. Now we'll have to see why the algorithm
+[46:19] will help them get better but intuitively as we saw even with like the Monte Carlo simulation
+[46:23] not even tree search there it was doing like one step of policy improvement. So you can imagine
+[46:29] that if even if each round we're just doing kind of like one step of policy improvement
+[46:32] over time we would hope that we're going to get better and better.
+[46:37] So this idea of self-play I think is a really interesting one.
+[46:40] It works really well in games and it's been exploited a lot.
+[46:44] I've often thought it would be really interesting to see
+[46:47] are there other places you can set up to essentially be like a game.
+[46:50] Because what you could think of here is what self-play is leveraging
+[46:53] is that for the dynamics part of your environment,
+[46:58] you now have a simulator you can plug in,
+[47:01] which is the agent itself.
+[47:04] Now, in general cases, you can't do that.
+[47:06] Like, if I'm going to simulate patient dynamics,
+[47:09] I can't just plug in, like, you know,
+[47:11] I can't do self-play for that, right?
+[47:13] Like, an action is how the patient responds to some treatment.
+[47:17] And I can't, like, play against two agents, you know,
+[47:20] two patients, that doesn't make sense.
+[47:22] But I think in some cases here,
+[47:24] it's really a very reasonable thing to do to use self-play,
+[47:27] and it can be really efficient.
+[47:28] Because you can think of it in a way as like it's changing the strategies in a way that's sort of iteratively updating the complexity of the environment you're trying to solve.
+[47:39] I think I have a good idea about what is the exact definition of reward density and what is it meant with respect to?
+[47:47] Good question.
+[47:48] So here I just mean about, it could mean lots of things.
+[47:50] Here what I mean by reward density is how often you're going to win.
+[47:54] So here rewards only happen at the end. So it would just be of the games you play,
+[48:02] are you going to get a lot of reward? You're going to get zero. If the agents are really
+[48:05] mismatched in general, the reward density is going to be either saturated, which means you
+[48:10] always win, or near zero because you're never going to win. And neither of those are very
+[48:15] informative. And the idea is that if you're getting word about half the time, that might
+[48:19] be really informative because you can just say you get lots of signal of like that thing worked,
+[48:23] that didn't work, that thing worked, that didn't work.
+[48:25] And so you're going to have a lot of stuff to estimate kind of a gradient or an improvement
+[48:29] for your decision policy.
+[48:31] Yeah?
+[48:32] With self-play, can we say that if you play against someone who has a completely new strategy,
+[48:40] might not be able to generalize well enough?
+[48:44] Because I was always playing against myself and always using the same kind of strategies.
+[48:49] Great question.
+[48:50] So that's a really great question, which is, okay, well, so self-play might be good, but then what if you suddenly play against someone really different?
+[48:57] So what we're going to have to see in this case is whether or not over time you do get to something that's essentially like a minimax policy.
+[49:06] So if you get to the optimal policy, you could hope that you really are at, you know, like Grandmaster or beyond.
+[49:12] And one of the exciting things here is that they will get to that.
+[49:16] So as this ratchets up and ratchets up, after lots and lots of training, and after using
+[49:20] very, very complicated networks, you can get to that level.
+[49:27] Does that work for games where moves are not deterministic?
+[49:35] Like, I don't know, like the gambling games like poker or something, where there is some
+[49:39] sort of probability?
+[49:40] Yeah, interesting.
+[49:41] So there's also been a lot of work that there are really, really good AI agents for poker
+[49:45] now.
+[49:45] I think it was 2019 that Noam Brown did a paper in science showing that you could beat,
+[49:53] I don't know if you could beat, but it was certainly sort of competitive with top humans, I believe.
+[49:58] So Thomas Sandholm and Noam Brown.
+[50:00] who did his PhD at CMU had got an agent to do well at poker. The algorithms are
+[50:05] slightly different but yes you can this but it's a good question here we're
+[50:09] assuming that it's also going to leverage the deterministic nature.
+[50:16] Okay so how does this work? Let's go through sort of what it's doing because
+[50:22] it relates to upper confidence tree search but there are many changes so
+[50:26] So there are many improvements that were needed for it to get much better.
+[50:30] But it is going to be similar in the sense that it's going to try to compute.
+[50:34] First we're going to start with it's going to simulate many, many, many games.
+[50:37] And it's going to iteratively try to learn better strategies.
+[50:40] One of the things that is going to be different compared to sort of naive upper confidence
+[50:45] tree is that we're going to actually maintain a neural network.
+[50:50] So let me just get back to that.
+[50:53] Okay, so what we're gonna do in this case is we're gonna have a neural network that
+[51:04] given a state can produce both an estimate of V of s and a policy distribution for that
+[51:12] state over actions.
+[51:14] So we're gonna maintain a single neural network, this is what alpha zero does, maintains a
+[51:18] single neural network that given an input state will output both an estimate of the
+[51:22] value of that state and a policy for that state, a distribution of our actions.
+[51:28] And we're going to talk about how we train that shortly, but for now just assume to start
+[51:33] that we've already trained that or that we have access to that.
+[51:35] We're going to use that now when we're going to play a number of games.
+[51:41] Okay, and in particular let's first think about how we're going to compute the first
+[51:45] move in a single game.
+[51:47] So we're going to do some self-play in this case between two agents.
+[51:51] values the same. What we're going to do is we're going to do an upper confidence
+[51:54] bound based thing. What is these upper confidence bounds going to be based on?
+[51:58] And then we're going to decide the max between them. So this is
+[52:03] going to look like UCT but slightly different. So what U is going to be equal
+[52:08] to in this case, so U of IA, so let's say this is node I, it's going to be
+[52:15] proportional to the following. It's going to be proportional to PSA.
+[52:21] This is from our policy network.
+[52:39] So this is from our policy network. This means that our upper confidence bound is
+[52:44] going to include in it a bias towards some actions versus others. So our policy
+[52:50] network is going to say if you give me a state I will give you a distribution
+[52:53] over actions. Okay and that's this and that is going to help us with the fact
+[52:57] that we have an enormous number of actions and so this is going to prioritize
+[53:00] some actions that we think in general might be better for these types of
+[53:04] states. So this will be a deep neural network like that neural network up there
+[53:08] is going to be a huge crazy deep neural network and it's going to try to leverage
+[53:11] similar types of states to suggest which actions might be useful in this
+[53:16] particular state. The other thing you can see here is that this is going to decay
+[53:21] as we visit a state in action more. Here in this case, so I'll just be a little
+[53:27] careful, where this is all going to be operating I believe this part it's
+[53:34] It's really I, so this is I think at the node level.
+[53:38] I'll double check that, but.
+[53:42] The PSA has to be at the state level,
+[53:44] so remember you'll be in some state at this point
+[53:46] and you could feed this into like a convolutional
+[53:48] neural network, it's an image of the board,
+[53:51] or you know, some other deep neural network.
+[53:52] So that part has to generalize,
+[53:54] but I'm pretty sure I'll double check this,
+[53:56] that the count here is actually specific
+[53:58] to this particular node.
+[54:01] Now why is this U interesting?
+[54:02] It's interesting both because it incorporates
+[54:04] of a priority function over actions. You might say some actions are better or worse and that's
+[54:09] going to change which ones we expand. The other is that we are decaying faster than normal
+[54:14] upper competence bounds. So recall like uct, u is proportional to one over square root.
+[54:28] So this is going to decay a lot faster. This means we're being a lot more aggressive in our upper
+[54:33] competence bound. We're shrinking fast. And so what that means is that we're
+[54:37] going to do a lot less exploration of things that we think are not so good.
+[54:40] Okay, so that's one really important part of how we're going to pick what to
+[54:44] expand. The other part is this notion of Q. So how are we defining Q for this
+[54:49] node? Q is going to be equal to 1 over n by a, and again I'll double check this
+[54:56] is nodes rather than states. Sum over s prime, v of s prime. What this means here
+[55:05] is that this is going to be an empirical estimate of what the value is over the
+[55:10] states that we've reached by following this particular action in this node.
+[55:14] And we're gonna see where that comes from shortly. It's gonna be a little bit
+[55:20] different than what we saw before, but these are the two components that we're
+[55:24] going to use to decide which action to expand.
+[55:28] So yeah.
+[55:29] By referring to the node here,
+[55:32] we're talking about the identity of the node in the matrix
+[55:35] or the state of the node and the state?
+[55:37] The state.
+[55:38] So you can think of sort of like what a node here is,
+[55:41] this case, is it is a particular board game configuration.
+[55:45] So it's like saying the white pieces are here
+[55:49] and the black pieces are here.
+[55:50] So it's like you could think of it as just like an image,
+[55:52] an image of the board.
+[55:54] Okay. And the earlier work in fact was using
+[55:57] convolutional neural networks to take in essentially images and features. Yeah.
+[56:02] Is there a meaningful difference between nodes and states?
+[56:05] Yes. So it's a great question.
+[56:06] So in general, there may be a difference between nodes and states because,
+[56:11] well this is, I'm not a Go expert so I don't know,
+[56:13] but in general for these type of algorithms you could reach
+[56:15] the same state as at different parts of the tree.
+[56:18] And if you, if you can do that,
+[56:20] then you'd have different bonuses there.
+[56:22] Now I don't know enough about Go to know whether that's always possible.
+[56:25] It's certainly possible in some cases that, you know, it would be isomorphic that like
+[56:29] the nodes and states would be identical.
+[56:31] But in general, these sorts of algorithms can work in cases where you can certainly
+[56:35] imagine for like checkers or chess and stuff, you could end up in the same board game state
+[56:39] later on, but it would be a different part of the tree.
+[56:43] All right, so this is just the start.
+[56:47] This is just starting at the root, trying to figure out which action we're going to
+[56:50] take from the root.
+[56:52] And then what we do is we repeatedly expand.
+[56:55] So in this case, we would follow the right-hand side.
+[56:59] Now what we would do in this case, which is pretty interesting, is so this would deterministically,
+[57:03] you know, I would put down say a piece on the board.
+[57:05] In this case, I decided to put down this piece.
+[57:12] And then what I would do is I would flip over and pretend to be the opponent, and it would
+[57:17] do the same thing using its Q and U.
+[57:20] Okay, now it's Q and U are going to use the same neural network approximation.
+[57:25] So this is just self-play.
+[57:27] But it's just useful to know in this case that they're going to be optimizing for the
+[57:30] opposite.
+[57:31] You know, one's trying to optimize that the black pieces are going to dominate, the other
+[57:34] one is going to try to optimize that the white pieces dominate.
+[57:37] So now we're going to have that the opponent selects the max Q plus U.
+[57:48] So it's just useful to think of like you know you're sort of repeatedly
+[57:52] flipping back and forth between these two but you're using exactly the same
+[57:56] neural network parameters when you do that. So this is going to continue going
+[58:01] all the way down until we hit a leaf node. So we just read this is again we
+[58:05] haven't even selected a single action to take. All of this is going to help us
+[58:08] finally take a real action in one game. So right now we're just going to do a
+[58:12] whole bunch of computation to figure out what that action is. And just to note
+[58:18] again here, so we're assuming that we have access to this parameterized deep neural network, and
+[58:23] whenever we do this expansion, we are using our p function, because that's what was going into our
+[58:29] upper confidence bound. So our u was a function of p. So it's a function of these probabilities,
+[58:39] and so we could weight different actions more. So we keep going all the way down until we hit
+[58:45] a leaf node and at that point we plug in V of s. So when we hit a leaf node, so if this is terminal,
+[58:54] we're going to do V of s. We're going to use our neural network to plug in V of s.
+[59:05] So this is different than what we saw before because before we were thinking we'd actually
+[59:10] get the rewards along our trajectory until we get to the final end, or if we didn't have any
+[59:15] any awards we just get whether we sort of thought we were in a winning or losing state at that point.
+[59:19] We are not doing that anymore. We are plugging in an estimate of the value of the final state
+[59:24] according to our value network. And that means also that we can either go all the way out till
+[59:30] we win or lose a game or we can terminate. We can, you know, say after 700 steps, plug in our
+[59:34] V of S which would give us an estimate of how likely we were to win the game at that point.
+[59:40] So once you have that, we're going to propagate all of this stuff back up.
+[59:43] So if we're going to select that, you know, once we go all the way down and we get to some V, this is going to go back up.
+[59:56] And remember, what this is going to do is we're going to update our Q function.
+[01:00:00] was equal to 1 over NIA sum over all of our times V of S bar. So we're going to update our value all
+[01:00:11] the way back up. So we used our P function when we're expanding out to figure out which actions
+[01:00:16] to take as well as our upper confidence bound and then we use our V prediction to do the backups.
+[01:00:23] So the way that it would work is we go all the way out to a leaf node and then we go all the
+[01:00:28] back up along the ancestors to the root node and then we do the whole thing again. We do that many,
+[01:00:34] many, many, many times. I have to remind myself, I think it's like say for example it might be 160,000
+[01:00:39] times for example, just to give you a sense of the scale. So it could be something like 160,000
+[01:00:45] times and that means you're going to fill in parts of the tree and then after all of that we have to
+[01:00:49] decide what actually to do. Okay so that's just to compute a tree to decide the current move.
+[01:00:55] Okay, so we do this many, many, many times.
+[01:01:08] So we do this many times, and then at the end, we are going to decide what to do with
+[01:01:13] our root node by the following, and this again is a little bit different than what we've
+[01:01:16] seen before.
+[01:01:18] We are going to compute a policy for the root node by figuring out which actions did
+[01:01:23] we mostly visit underneath it. So we're going to look at NSA, so sort of which
+[01:01:31] actions, how many times do we take each of the actions from the root node to 1
+[01:01:35] over tau. I think this should be minus, let me just double check. Yeah I guess it
+[01:01:43] just depends how you set tau. So tau is just going to be a temperature parameter.
+[01:01:47] Okay, so if tau, for example, was minus one in this case, then it would be one over NSA.
+[01:01:57] You'd be proportional to that.
+[01:02:05] Or if n was one, you would be sort of proportional, you would take things according to that divided
+[01:02:10] by the total.
+[01:02:11] if tau is one, tau is equal to one,
+[01:02:14] then it would be NSA divided by N of S.
+[01:02:21] And as you increase or decrease this,
+[01:02:24] then you get things closer to taking a max
+[01:02:28] or just averaging.
+[01:02:30] So this allows you to sort of like have a stochastic policy
+[01:02:33] at the root node instead of necessarily
+[01:02:35] just taking the argmax.
+[01:02:38] So this is quite interesting.
+[01:02:40] So this is what they're gonna end up doing
+[01:02:41] After you do all of this, you're going to actually take an action.
+[01:02:44] And then you're going to get a policy.
+[01:02:47] And then you are going to sample from that policy
+[01:02:49] to actually make a decision.
+[01:02:51] OK, so this is how a game works.
+[01:02:53] You do an enormous amount of computation.
+[01:02:55] At the end, you get this policy according
+[01:02:58] to the number of times you've taken each action from the root
+[01:03:00] node.
+[01:03:01] And then you sample from that policy.
+[01:03:04] You reach a new state.
+[01:03:05] So let's say you put down that board, that thing.
+[01:03:08] Then the opponent does exactly the same thing.
+[01:03:10] and they put down something, and you repeat this all the way out until the game ends.
+[01:03:14] Now even if you're a deep mind, you care about computation, and so in some cases,
+[01:03:19] they will truncate games if they think there's definitely going to be one outcome or the other.
+[01:03:23] Okay, but in general, you would just keep going this all the way out,
+[01:03:26] and z here would be who won or lost the game.
+[01:03:29] Yeah?
+[01:03:36] So you said they will truncate games, but like, how do they actually sit behind the computer and watch games being played or like?
+[01:03:45] No, no, it's absolutely all automated.
+[01:03:47] So this is going on, you know, billions of times.
+[01:03:50] And what they will do is if like, I think it's after 700 moves, if they're not sure, if they think either it's going to enter a draw or it's definitely going to be a lose.
+[01:03:58] And then they try to bound like false positives and stuff like that.
+[01:04:01] But it was interesting to me that they included that.
+[01:04:04] just indicates that it probably saved them a substantial amount of computation time.
+[01:04:07] But yeah, everything is totally automated.
+[01:04:09] Okay, so what they do is now at this point, so this is like a single game,
+[01:04:13] as you could imagine, this is an enormous amount of computation.
+[01:04:15] After a single game, but a lot of this could be paralyzed.
+[01:04:18] We are now going to train our neural networks.
+[01:04:21] So remember that we used a neural network to both give us an estimate of the probabilities,
+[01:04:25] like give us a policy for each state, as well as a value.
+[01:04:28] And what we do is now we have, so from that game, that one game,
+[01:04:33] we have one observation, so this is our z.
+[01:04:36] Now who won?
+[01:04:38] Who won the game?
+[01:04:41] And we had, from each step,
+[01:04:43] we had these policies that we computed.
+[01:04:46] And we're gonna use those as targets
+[01:04:47] to train a neural network.
+[01:04:49] So what we do is we go back and we say,
+[01:04:50] okay, well in that time when you were in state s,
+[01:04:53] and you computed a policy,
+[01:04:56] and eventually you got a value of z,
+[01:04:59] you either won or lost the game,
+[01:05:00] we are now going to train our crazy big
+[01:05:03] deep neural network to predict for this state,
+[01:05:05] this is the policy and for this state that is the value.
+[01:05:09] And this is just a supervised learning problem.
+[01:05:13] And then they do the same thing for
+[01:05:16] every state that was reached in that particular game,
+[01:05:18] all using the same final state,
+[01:05:20] which is either you won or lost.
+[01:05:23] Okay. And so this is just an enormous network.
+[01:05:27] I can't remember, I think it's maybe like,
+[01:05:29] let's say 40 layers and they try,
+[01:05:32] And we'll see shortly like the influence of architecture too.
+[01:05:35] The architecture matters.
+[01:05:38] But, and so again, just this neural network goes directly from states to both predict.
+[01:05:43] It's got two output heads, both predict policies and values.
+[01:05:47] In their earlier work, they had separate neural networks, but one for policy, one for values.
+[01:05:52] Here they just combined it.
+[01:05:54] All right.
+[01:05:55] So that is sort of like how it works in a nutshell in terms of what they're doing.
+[01:05:59] And then they do this for an absolutely enormous amount of time.
+[01:06:03] The final thing I think was trained for 40 days over like many TPUs, etc.
+[01:06:07] Yeah.
+[01:06:08] Does this mean like if you think about this is kind of like a loss function with
+[01:06:12] respect to the value, the policy is not actually a component of that loss function?
+[01:06:16] Is that what you're saying?
+[01:06:17] Yeah, that's a great point.
+[01:06:18] So what I was going to say is a really good point.
+[01:06:19] So these are just two different heads.
+[01:06:23] And you can think of it as what they're sort of assuming in this case is that the
+[01:06:27] representation you're learning is going to be helpful for both, but this value may or may not
+[01:06:33] relate to this policy. And this is just saying like we think that like the features we're going
+[01:06:38] to learn about this, like the sort of way that we're encoding the game states. And also just to
+[01:06:43] note here, it's not just the current board that they're using, the states they use tend to use
+[01:06:47] history as well. Because again, I'm not an expert in Go, but there are various rules in Go which
+[01:06:52] mean like I think you can't repeat a move and stuff. So because of that, they have to maintain
+[01:06:56] a short history of the previous game states.
+[01:07:00] So you can think of S really as being like multiple game board states of the past.
+[01:07:06] And I think the intuition for this is that you're going to learn feature representations
+[01:07:10] from that that are going to be helpful for predicting both of these.
+[01:07:13] Now ultimately, you would hope that there is some relationship between these two,
+[01:07:17] but they're not constraining it.
+[01:07:18] So just to recap, what are the key features that they're using?
+[01:07:27] So I guess also to specify in this case,
+[01:07:30] they're gonna do this across many TPUs over many, many, many days.
+[01:07:35] And what they're doing when they do this is that they're constantly retraining
+[01:07:40] these neural networks.
+[01:07:43] And at the end of all of this, when they actually play kind of test games,
+[01:07:46] say against other human players or against other AI agents,
+[01:07:52] is they're going to still do the Monte Carlo tree search.
+[01:07:55] So they're going to take sort of their final neural networks
+[01:07:58] and then they're still going to do the Monte Carlo tree search method
+[01:08:02] that we've just seen before they make decisions.
+[01:08:07] And so we'll see in a second sort of whether that's important or not.
+[01:08:10] So in particular, some of the important questions
+[01:08:13] that they consider in this paper is, you know,
+[01:08:15] What is the influence of architecture?
+[01:08:17] Does it matter which architecture you use in these cases?
+[01:08:21] What is the impact of using MCTS?
+[01:08:23] Obviously, they're still learning a policy,
+[01:08:25] and they're learning a value function.
+[01:08:27] And the question is, how much additional gain do you get,
+[01:08:30] even after 40 days of training this,
+[01:08:33] by doing Monte Carlo Tree Search?
+[01:08:35] And how does it compare to human play, or using human players?
+[01:08:38] So the first way that they did this
+[01:08:40] is they, instead of having this neural network that
+[01:08:43] was predicting a policy and a value,
+[01:08:45] is they'd actually did supervised learning on human play.
+[01:08:48] And that gave you a way to prioritize actions.
+[01:08:52] So that's what they'd done when they did AlphaGo to start,
+[01:08:54] and I think that's what they did also
+[01:08:55] for when they won against Lee Seedal.
+[01:08:57] And then what they've been trying to do in this paper
+[01:08:59] and others is to kind of remove some of those assumptions
+[01:09:02] to see if you could learn without even human knowledge.
+[01:09:06] Now here, I'll just specify that they still
+[01:09:10] know the game rules.
+[01:09:12] And then they have later paper where they want to not even need that.
+[01:09:17] But here the algorithm is.
+[01:09:20] So the first thing to note is that higher is better.
+[01:09:23] This is talking about the performance of the resulting approach under different architectures.
+[01:09:31] So what they do is they actually have the same training data that they use and they
+[01:09:34] just use different architectures.
+[01:09:37] They use data in this case from one of some of the runs of alpha zero which is the algorithm
+[01:09:41] we've been talking about. So all of these have the same data and then they look at
+[01:09:45] what the performance is if you train the neural networks without that data. So
+[01:09:49] same data just differences architecture and there is a huge difference. Okay this
+[01:09:54] is like from 3,000 to 4,500. So their current one so this is a
+[01:09:58] a convolutional
+[01:10:00] neural network, which is separate, meaning that you have a different policy network from
+[01:10:03] a value network, whereas this is a ResNet, and they're using a dual representation.
+[01:10:09] So you can see that you get a significant benefit by leveraging representational strength
+[01:10:14] across both of these targets, and also that this is better than using convolutional neural
+[01:10:20] networks.
+[01:10:21] So I mean, I think this is a good reminder that when we're doing reinforcement learning
+[01:10:24] or we're doing decision-making, we still want to build on all the amazing advances that
+[01:10:28] are happening in deep learning in general and the complexity of the neural networks
+[01:10:32] that we use and the functions they can represent really matters.
+[01:10:35] Okay, so that's sort of the take home from this part.
+[01:10:37] This is a huge difference in performance.
+[01:10:40] Um, the second is the impact of Monte Carlo Tree Search.
+[01:10:43] So I think this is important to know.
+[01:10:44] This is if you use the raw network.
+[01:10:47] So you take the network,
+[01:10:48] I think this is after those 40 days of these crazy numbers of TPUs,
+[01:10:51] and you don't do Monte Carlo Tree Search on top in kind of your evaluation games.
+[01:10:55] And again, this is much, much, much worse.
+[01:10:57] Okay, so this is AlphaGo zero, the algorithm we've been talking about.
+[01:11:01] AlphaGo master was another one they developed shortly before this.
+[01:11:04] This is the one that beat Lee Seedal.
+[01:11:06] AlphaGo, what they call fan, is sort of the first big AlphaGo paper.
+[01:11:10] And these are some of the other approaches that happened before their methods.
+[01:11:14] And again, you can see that even though they now have all this beautiful,
+[01:11:17] different architecture, et cetera, if you don't do Monte Carlo Tree Search on top of
+[01:11:21] that, you miss a lot.
+[01:11:22] So it really is important to do this last mile of additional computation,
+[01:11:27] even after you have these really, really good neural networks.
+[01:11:29] This kind of local computation matters.
+[01:11:33] This gives you a sense of sort of the training times involved.
+[01:11:36] So this is the Lisa Dole paper, or Lisa Dole method.
+[01:11:39] I don't think they published this before.
+[01:11:41] This is sort of one of their master methods they had.
+[01:11:44] And this is showing for a particular size approach how long it took of
+[01:11:49] training before you got something that exceeded all of those.
+[01:11:52] So it gets there, but it also just highlights the enormous amount of computation needed
+[01:11:59] and the importance of the architecture.
+[01:12:02] So I know we're also out of time, but I just want to highlight two things.
+[01:12:05] So again, in this case, it didn't need any human data, no supervised learning.
+[01:12:09] And they noted though that it was less good at predicting human play than some of the
+[01:12:13] other prior methods.
+[01:12:15] So that again just highlights that these methods really are helping agents to discover
+[01:12:20] strategies that are not necessarily the ones that are used by humans. They're just going
+[01:12:25] to be different ways of solving these sort of incredibly complex optimization tasks.
+[01:12:29] And I think that's really interesting in terms of sort of the future of human AI collaboration.
+[01:12:35] We're almost out of time for today. I'll just highlight as well that these sorts of ideas of
+[01:12:40] how to use RL to optimize computation and solve really, really big search problems have also been
+[01:12:46] used by DeepMind to solve things like alpha tensor and these other ways of sort of trying
+[01:12:50] to start automatically searching for new algorithms, which I think is really, really exciting because
+[01:12:56] you can think of sort of the space of algorithms or the space of sort of different search algorithms,
+[01:13:00] et cetera. And those are enormous. And so you could think of using these types of strategies
+[01:13:05] to prioritize which things are most effective. All right, so I'll leave this here because we're
+[01:13:10] out of time. You're welcome to look at this to think a little bit more about the aspects of UCT
+[01:13:14] search. And then on Wednesday we're going to think more about rewards in RL and what are the
+[01:13:20] implications of which ones we're choosing. I'll see you then.

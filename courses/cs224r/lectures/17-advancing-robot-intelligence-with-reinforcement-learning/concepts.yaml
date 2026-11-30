@@ -1,0 +1,241 @@
+concepts:
+  - name: Rapid Motor Adaptation
+    aliases: [RMA]
+    definition: >-
+      A two-phase sim-to-real method for legged robots. A base policy is trained with PPO while seeing a
+      latent encoding of privileged environment parameters, and an adaptation module is then trained to
+      estimate that latent online from recent state-action history. This lets one policy adapt to new
+      terrain, payload or friction in fractions of a second, without fine-tuning on hardware.
+    tags: [robotics, sim-to-real, adaptation]
+    timestamps: ["08:45", "11:18", "18:50"]
+    relations:
+      - target: Extrinsics Vector
+        type: uses
+        note: The base policy is conditioned on this latent
+      - target: Adaptation Module
+        type: composes
+        note: Phase 2 component that estimates extrinsics at test time
+      - target: Sim-to-Real Transfer
+        type: example_of
+        note: Zero-shot deployment on a real quadruped
+      - target: In-Context Learning
+        type: related_to
+        note: Adaptation happens in the forward pass over history
+
+  - name: Extrinsics Vector
+    aliases: [environmental factor latent, extrinsics]
+    definition: >-
+      A low-dimensional latent (about 8 dimensions) produced by an environmental factor encoder from
+      privileged parameters such as mass, center of mass, friction, terrain height and motor strength
+      (17 to 18 raw values). The base policy is conditioned on it. It is available in simulation but
+      unknown on hardware, so it must be estimated.
+    tags: [robotics, representation]
+    timestamps: ["09:57", "26:04"]
+    relations:
+      - target: Adaptation Module
+        type: prerequisite_for
+        note: The module regresses this target
+      - target: Domain Randomization
+        type: uses
+        note: The parameters are randomized during training
+
+  - name: Adaptation Module
+    aliases: [adaptation network]
+    definition: >-
+      A network that takes the last 50 state-action pairs and regresses the extrinsics latent, replacing
+      the privileged encoder at deployment. It runs at 10 Hz while the base policy runs at 100 Hz, and
+      turning it off (freezing the first estimate) degrades performance on payloads and foam.
+    tags: [robotics, adaptation]
+    timestamps: ["12:24", "13:08", "15:20"]
+    relations:
+      - target: Privileged Teacher-Student Distillation
+        type: example_of
+        note: The student half of the teacher-student pair
+      - target: DAgger
+        type: uses
+        note: Trained with DAgger-style supervision from the teacher latent
+
+  - name: Privileged Teacher-Student Distillation
+    aliases: [teacher-student training, privileged information distillation]
+    definition: >-
+      First train a teacher with RL using simulator-only information, such as environment parameters or
+      exact terrain height. Then train a deployable student (history encoder or depth encoder) to
+      reproduce the teacher's latents by supervised learning on the student's own rollouts. This avoids
+      rendering vision inside the RL loop, which would be far slower.
+    tags: [robotics, distillation, sim-to-real]
+    timestamps: ["12:31", "33:48", "34:06"]
+    relations:
+      - target: Distillation
+        type: related_to
+        note: Policy and representation distillation from teacher to student
+      - target: DAgger
+        type: uses
+        note: Data collection and labeling procedure
+
+  - name: DAgger
+    aliases: [Dataset Aggregation]
+    definition: >-
+      Roll out the student policy to generate the state distribution, label every visited state with the
+      teacher, and train the student on the aggregated data by supervised learning. In this lecture the
+      adaptation module starts from random weights, and each round gives better data than the last.
+    tags: [imitation-learning, robotics]
+    timestamps: ["12:38", "28:17"]
+    relations:
+      - target: Imitation Learning
+        type: part_of
+        note: Interactive imitation algorithm
+      - target: Distribution Shift
+        type: related_to
+        note: Student on-policy rollouts fix the train-test mismatch
+
+  - name: Sim-to-Real Transfer
+    aliases: [sim2real]
+    definition: >-
+      Training policies in simulation, where rewards are computable and evaluation scales with compute,
+      then deploying them on real hardware without tuning. The lecture's examples are zero-shot
+      quadrupeds, hands, drones and humanoids, trained with PPO in Isaac Gym.
+    tags: [robotics, sim-to-real]
+    timestamps: ["06:34", "06:45", "42:47"]
+    relations:
+      - target: Domain Randomization
+        type: uses
+        note: Randomization is the basic transfer mechanism
+      - target: Rapid Motor Adaptation
+        type: enables
+        note: Online adaptation closes the remaining gap
+
+  - name: Domain Randomization
+    aliases: []
+    definition: >-
+      Randomizing physical parameters (mass, friction, terrain) in simulation so that a single policy
+      covers many conditions. The lecture contrasts a robust blind policy, which ignores the parameters
+      and is conservative, with RMA, which gives the policy the parameters in simulation and estimates
+      them online.
+    tags: [robotics, sim-to-real]
+    timestamps: ["09:32", "18:32"]
+    relations:
+      - target: Sim-to-Real Transfer
+        type: component_of
+        note: Standard transfer ingredient
+      - target: System Identification
+        type: contrasts_with
+        note: Alternative that estimates parameters explicitly
+
+  - name: System Identification
+    aliases: [SysID]
+    definition: >-
+      Explicitly estimating physical parameters such as friction and mass and passing them downstream.
+      This is hard because slip and mass may not be fully observable, and it is unnecessary for robust
+      walking. Predicting the compressed extrinsics did better, and even a robust blind policy beat
+      explicit estimation.
+    tags: [robotics, baseline]
+    timestamps: ["19:12", "19:29"]
+    relations:
+      - target: Rapid Motor Adaptation
+        type: contrasts_with
+        note: RMA predicts a learned latent rather than raw parameters
+
+  - name: Proprioception
+    aliases: []
+    definition: >-
+      The robot's internal sense of joint positions, commanded actions and foot contact. The history of
+      commanded versus achieved motion reveals slips, payload and contact. Blind quadruped locomotion and
+      in-hand rotation both rely on it.
+    tags: [robotics, sensing]
+    timestamps: ["15:00", "39:36", "39:49"]
+    relations:
+      - target: Adaptation Module
+        type: component_of
+        note: Its input signal
+      - target: In-Hand Object Rotation
+        type: enables
+        note: Used as contact detection
+
+  - name: Map-Free Perceptive Locomotion
+    aliases: [egocentric depth locomotion, vision-coupled locomotion]
+    definition: >-
+      Feeding egocentric depth directly into a recurrent policy trained by teacher-student distillation,
+      instead of building an explicit terrain map. Noisy maps destroy information the policy could use,
+      so this approach goes further on stairs and stepping stones, where average distance was 31.24 vs
+      6.74 on stairs and 18.83 vs 1.09 on stepping stones.
+    tags: [robotics, perception, locomotion]
+    timestamps: ["29:08", "30:32", "37:11"]
+    relations:
+      - target: Privileged Teacher-Student Distillation
+        type: uses
+        note: Depth encoder regresses privileged terrain latents
+      - target: Recurrent Neural Network
+        type: uses
+        note: Gives the policy a longer context
+
+  - name: Emergent Gait and Footstep Planning
+    aliases: []
+    definition: >-
+      With no predefined gait or foot trajectory, RL discovered behaviors suited to the small robot, such
+      as swinging legs sideways to climb stairs and stepping only when needed. The speaker credits this
+      to letting RL search freely, and he says that avoiding explicit maps and gaits is critical.
+    tags: [robotics, emergence, locomotion]
+    timestamps: ["35:50", "36:10"]
+    relations:
+      - target: Map-Free Perceptive Locomotion
+        type: related_to
+        note: Both come from avoiding hand-designed intermediates
+
+  - name: Locomotion Reward Design
+    aliases: []
+    definition: >-
+      Reward composed of velocity tracking (the task) plus terms that minimize energy and ground impact,
+      with stability and hardware-damage penalties because simulation has no damage. RMA used ten terms,
+      balanced by adding one at a time and tuning only that coefficient. Velocity tracking alone fully
+      specifies locomotion, unlike manipulation.
+    tags: [reward, robotics]
+    timestamps: ["10:02", "10:27", "26:43", "45:03"]
+    relations:
+      - target: Reward Shaping
+        type: related_to
+        note: Auxiliary terms bias toward transferable behavior
+
+  - name: Enabling Ingredients for On-Policy RL
+    aliases: [well-specified rewards and scalable evaluation]
+    definition: >-
+      The lecture argues that AlphaGo, LLM reasoning and robot locomotion share two ingredients:
+      well-specified, automatically computable rewards, and scalable policy evaluation by simulation or
+      clusters. Robotics gets both from simulation, and manipulation lacks both today.
+    tags: [reinforcement-learning, robotics]
+    timestamps: ["04:26", "04:33", "05:01", "06:15"]
+    relations:
+      - target: On-Policy vs Off-Policy
+        type: related_to
+        note: The contrast framing on-policy RL against imitation learning
+      - target: Sim-to-Real Transfer
+        type: prerequisite_for
+        note: Simulation supplies the ingredients for robotics
+
+  - name: In-Hand Object Rotation
+    aliases: [in-hand rotation]
+    definition: >-
+      A dexterous manipulation task solved with the RMA recipe. One simulation-trained policy rotates
+      objects of 5 to 198 g with varied friction, center of mass and shape, zero-shot on a real hand.
+      Proprioceptive history serves as contact detection, from which shape and size can be inferred.
+    tags: [robotics, manipulation]
+    timestamps: ["38:26", "39:49"]
+    relations:
+      - target: Rapid Motor Adaptation
+        type: uses
+        note: Same two-phase adaptation structure
+      - target: Proprioception
+        type: uses
+        note: Contact detection from joint-versus-action mismatch
+
+  - name: Bitter Lesson
+    aliases: [Sutton's bitter lesson]
+    definition: >-
+      Rich Sutton's observation that general methods leveraging computation are ultimately the most
+      effective, by a large margin. The speaker uses it to argue for betting that simulation (deformables,
+      complex contact) will improve with compute, enabling manipulation sim-to-real.
+    tags: [ai-scaling, robotics]
+    timestamps: ["46:46", "46:56"]
+    relations:
+      - target: Sim-to-Real Transfer
+        type: related_to
+        note: Applied to improving simulator fidelity

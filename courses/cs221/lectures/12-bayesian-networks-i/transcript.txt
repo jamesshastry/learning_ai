@@ -1,0 +1,980 @@
+[00:00] So welcome back everyone.
+[00:07] So today we're going to switch gears a bit and talk about Bayesian networks.
+[00:13] And to motivate this shift, let's just review what we've done in this class so far.
+[00:20] So when we started, we talked about the ingredients for intelligence.
+[00:24] So an agent has to perceive the world.
+[00:27] It has to reason with that knowledge.
+[00:30] It has to act and it has to learn.
+[00:33] So where we started was just with machine learning, where we take percepts and return actions.
+[00:40] So we train these predictors.
+[00:42] They could be linear or they could be deep neural networks.
+[00:45] But the basic idea was that you just take whatever you sense in the environment and then you just produce a prediction or an action.
+[00:52] And then over the last weeks or so, we looked at state-based models for reasoning.
+[01:00] And the idea is that agents, in order to be intelligent, can't just reactively predict based on the environment.
+[01:08] It has to do some thinking or planning.
+[01:11] And so along these lines, we looked at search problems.
+[01:15] These are models where the actions have deterministic consequences.
+[01:19] so the agent can think about finding the minimum cost path.
+[01:24] Then we looked at Markov decision processes
+[01:26] where the eight actions have stochastic outcomes,
+[01:30] but the distribution over those outcomes is known.
+[01:35] And then you can do things like value iteration.
+[01:38] And then we also looked at games
+[01:40] where we know how the world works,
+[01:43] except for there's an adversary
+[01:45] who's trying to get us
+[01:47] or more generally unknown opponent strategy and we want to be conservative.
+[01:51] And then we had to do things like minimax.
+[01:55] Okay, so in each of these cases, we looked at both model-free and model-based approaches.
+[02:03] So model-free approaches essentially says we just need to know just enough to know what actions to take
+[02:13] and how much utility it will produce.
+[02:15] Okay? So examples include classification, regression, SARSA, Q-learning, TD learning.
+[02:22] These are all approaches to try to directly get at the actions given the state or the environment.
+[02:30] We briefly looked at model-based methods as well.
+[02:36] And the idea of model-based methods is that we're not content just to be able to predict the right action.
+[02:42] we will actually have to understand how the world works.
+[02:47] So when we did search or we did value iteration or minimax,
+[02:51] these are model-based in the sense that we have a model of the world.
+[02:55] We understand if we take this action, we know what will happen,
+[02:59] and then that allows the plan.
+[03:01] So we take this action, this will happen,
+[03:03] and then we take that action, this will happen, and so on and so forth.
+[03:06] So in some sense, it's a more powerful way of doing things,
+[03:10] but it is harder because just being able to know what action to take seems like a simpler problem than understanding how the world works.
+[03:21] So model-free methods are direct and cheaper, which is why I think a lot of practical applications,
+[03:28] people just go to them because they're faster.
+[03:33] But model-based methods are more flexible.
+[03:35] For example, if you had a model of how the world works, you can change the reward function
+[03:43] on the fly and then have the transitions the same and then you compute the optimal policy.
+[03:50] Whereas if you had a Q value, that sort of compiles down all the information about the
+[03:56] rewards and transitions.
+[03:58] So you can't really, the Q value doesn't know, am I taking this action because it's
+[04:02] It's more likely that I'm going to get something good or is it because the expected outcome is more?
+[04:08] Right.
+[04:08] So if you have model base, it gives you more power.
+[04:14] So then there's a question of, okay, so if we buy into this idea of modeling the world,
+[04:21] how should we represent the state of the world?
+[04:25] Seems like a very daunting thing.
+[04:28] So that's going to be the topic of Bayesian networks.
+[04:31] So Bayesian networks is going to be about how you represent the world and how you reason about the world in face of uncertainty.
+[04:40] Okay, so it's going to be a pretty different shift in the way we think about problems.
+[04:46] And hopefully it will become clear as we go along.
+[04:50] So to introduce Bayesian networks, we need to first introduce the rules of probability.
+[04:57] Now all of you should have taken probabilities.
+[05:00] So this hopefully should be a review.
+[05:03] But I will do it in a slightly maybe unorthodox way, which will make it more interesting.
+[05:13] Okay, so we want to represent the state of the world by a set of variables.
+[05:19] And these variables, also called random variables, are going to represent attributes of the world.
+[05:26] Okay, so as a very simple example, you might have two variables.
+[05:30] S, which represents whether the sun is shining or not.
+[05:36] So one means it is, and zero means it's not.
+[05:39] And another variable, R, which is whether it's raining or not.
+[05:48] Okay?
+[05:50] So given these two variables, we can now characterize what state the world could be in.
+[05:58] And these are called assignments to random variables.
+[06:01] So if you have s equals 0, r equals 0, that means it's not sunny and it's not raining.
+[06:07] Um, s equals 0, r equals 1, it's not sunny but it is raining.
+[06:13] Um, s equals 1, r equals 0, it's sunny but it's not raining.
+[06:17] And here it's both sunny and raining.
+[06:20] Okay, so these are given two variables.
+[06:23] You just look at all the possible values that they can take on
+[06:27] and those are your possible assignments.
+[06:31] So next step is that we want to make each assignment,
+[06:37] associate each assignment with a probability.
+[06:41] So we think about a joint distribution over a set of random variables
+[06:45] as providing a probability for each assignment.
+[06:49] So maybe the probability of S equals zero, R equals zero,
+[06:53] So no sun, no rain, is 0.2.
+[06:59] And this might be 0.08, 0.7.
+[07:05] And the probability of it being sunny and rainy is 0.2,
+[07:10] which makes sense because it usually isn't
+[07:13] sunny and rainy at the same time.
+[07:16] And because we're in California, the probability of sunny and not
+[07:18] rainy is pretty high.
+[07:22] And I guess if it's not sunny and it's not rainy, it's probably, I don't know,
+[07:26] nighttime or something.
+[07:31] Okay, so what I'm gonna do now is I'm going to represent this in code.
+[07:39] So I have this class called prob table.
+[07:42] And it basically is a wrapper around a NumPy array.
+[07:46] So in this NumPy array is a matrix.
+[07:50] And you can think about the first element of the first axis of the matrix, meaning the rows, are the values of S0 and the columns are, sorry, the values of S and the columns are the values of R.
+[08:10] Okay? So just to be very, very clear about this, so you have S, N, E, F, R, you have 0, 1, 0, 1,
+[08:20] and I think what were the values here? 0.2, 0.08, 0.08, 0.7, 0.08,
+[08:37] wait, 0.7, 0.7, 0.02.
+[08:46] Okay, so this is this matrix or tensor, as we'll see later,
+[08:53] that represents the joint probabilities.
+[08:56] Okay, now in this blue, what I've done is I've sort of rolled out this into a matrix
+[09:03] because once we have four variables, it's going to be really hard to draw four-dimensional tensors.
+[09:10] So basically, this is equivalent representation where for every variable assignment, I have a probability.
+[09:20] So the probability of sun and rain is 0.02.
+[09:25] All right, so this is a joint distribution over all the variables.
+[09:33] So every assignment gets a number, which is a probability.
+[09:37] And now, okay, so the first operation is called marginalization.
+[09:44] And marginalization intuitively just collapses, it sort of ignores a variable.
+[09:53] And what I mean by ignoring the variable is that it's going to collapse all assignments that only differ in.
+[10:00] So if you have probability of S equals zero,
+[10:05] that's S equals zero, R equals zero, plus S equals zero, R equals one, right?
+[10:10] We don't care what value of R takes because R is being marginalized out.
+[10:15] So we sort of collapse these two assignments into one and add the probabilities.
+[10:20] So that gives us 0.28.
+[10:23] And then the probability of S equals one is you collapse these two assignments,
+[10:28] which differ in R but don't differ in S.
+[10:30] Okay, so pictorially this corresponds to combining these first two rows,
+[10:37] that's probability of S equals zero, and the second two rows,
+[10:41] which is the probability of S equals one.
+[10:46] Okay, and if you marginalize multiple variables,
+[10:49] then you're collapsing potentially many more rows as well.
+[10:54] Okay, so the output of marginalization is a table that has, is smaller.
+[11:08] And here comes the cool part.
+[11:11] So you thought you were done with INOPs, but it's coming back now.
+[11:16] So probability tables are just tensors, right?
+[11:18] So this thing on the board is a matrix, but it's also a tensor.
+[11:21] And therefore, we can actually use INOPs to express computation.
+[11:27] And it turns out all the laws of probability are essentially all covered by INOPs.
+[11:33] So hopefully this will give you a deeper appreciation of INOPs.
+[11:41] So just to write out formally what the marginal probability is.
+[11:49] So this says that the probability of S equals S is the summation over R,
+[11:56] the variable you're marginalizing out of the joint.
+[11:59] Okay, so this is for all values of S, and you're summing over all values of R.
+[12:07] So if you remember INOPs, if you see something like this,
+[12:11] then you should be able to just have a one-liner that represents that computation.
+[12:15] And what I'm doing here is, so PSR is this table, the joint distribution.
+[12:24] I have a dot P because it's just that the PSR is this probability table and dot P gives you the underlying tensor.
+[12:34] And that's what Einstein takes.
+[12:37] So it's a bit of a just notational nuisance, but don't worry about it too much.
+[12:43] Okay, and then remember the description says I label the axes of this tensor.
+[12:53] And so the first axis is S, second one is R.
+[12:59] And then the output tensor has the label S here.
+[13:04] So the way to interpret this is that for all values of S,
+[13:08] I look at this and I sum over R,
+[13:13] or in general the variables that don't show up on the right-hand side.
+[13:17] I know INOPs was a bit confusing at first,
+[13:20] so maybe I'll just pause and make sure that people understand
+[13:23] INOPs or marginal probabilities.
+[13:28] All right, so the other major operation in probability is conditioning.
+[13:35] So intuitively, the way to think about conditioning is that
+[13:38] when you condition on a partial assignment,
+[13:42] like R equals 1, rain, it's raining,
+[13:45] means that you're only selecting the assignments
+[13:47] that satisfy that condition.
+[13:51] Okay?
+[13:52] So the way we're going to do this is
+[13:58] we're going to say,
+[14:00] well, look, these are the possible assignments.
+[14:04] R equals 1 means I'm only going to pay attention
+[14:07] to the rows where R equals 1.
+[14:10] So there's two rows where R equals 1,
+[14:13] where S is 0 and R is 1,
+[14:15] and S equals 1 and R is 1.
+[14:19] The other two rows just don't matter.
+[14:22] In general, I'm always going to be conditioning
+[14:23] on a particular value here,
+[14:26] which means I'm selecting a set of rows.
+[14:30] Okay?
+[14:32] And then I compute the probability
+[14:36] of the conditioning event, which I'm going to call the evidence.
+[14:42] So I observe evidence.
+[14:43] I look outside, and I see it's raining, okay?
+[14:46] And so now I want to condition on that evidence to make other inferences.
+[14:52] So then I have to compute the probability of this evidence,
+[14:55] which is essentially the sum over all the assignments,
+[14:59] probabilities of all the assignments that are left after the selection process.
+[15:04] So here I have 0, 1 and 1, 1, which has probability 0.1.
+[15:14] Okay.
+[15:16] And then finally, I divide by this probability.
+[15:19] So S equals 0 given R equals 1 is the selected joint probability divided by this probability of evidence.
+[15:31] And same for S equals 1.
+[15:34] Okay.
+[15:41] So this, you can think about this as a renormalization.
+[15:44] So first select based on the evidence.
+[15:46] So I look at only the assignments that matter, but these are really low probabilities because
+[15:50] the probability of rain itself is small.
+[15:54] And so when you condition, you're saying like if it rained, so that means you're sort of
+[15:58] dividing by the evidence.
+[16:00] So even if the probability of evidence is small, you're sort of like blowing up these probabilities
+[16:05] so that they sum to one.
+[16:08] Okay, so you can also use INOPs to compute this conditional distribution.
+[16:14] There's just a few more steps, but hopefully this math makes it clear.
+[16:20] So the first thing we're going to do is how do we do the selection?
+[16:24] I'm going to introduce this tensor R1.
+[16:28] So this is basically saying if I put in a value of r, it's going to tell me whether the constraint is satisfying or not.
+[16:37] So I put in 0.
+[16:38] That's 0 because r is, that's false.
+[16:42] And if I put in 1, I get 1 or true, which means that it's true.
+[16:52] Okay, so then what I'm going to do is take my joint distribution, PSR, this thing over here, and then I'm going to essentially multiply this by R1.
+[17:07] Okay, and that's going to zero out a bunch of things.
+[17:10] Okay, so now I have two tensors here.
+[17:13] And just to keep track of the axes, so the first tensor is just labeled with S and R.
+[17:19] And the second one is labeled with R. And then the output is, I want S.
+[17:28] Okay, because I could put R here, but R is always going to be 1,
+[17:30] because that's what I selected for.
+[17:36] Okay, so that gives me this quantity, which is what I had before.
+[17:42] So this is the selection of this with this evidence R equals 1,
+[17:48] where I simply drop the R.
+[17:53] So R doesn't show up on the right-hand side.
+[17:58] Okay, and then it's basically the same thing as before.
+[18:02] We compute the probability of the evidence,
+[18:05] and the way you do that in INOPs is you look at this probability table,
+[18:15] and which is indexed by s.
+[18:19] And then you don't have an output,
+[18:21] which means that it just sums over all the elements here.
+[18:25] And that gives you 0.1.
+[18:28] And then finally, you just divide.
+[18:34] So this, when you divide probability of s equals s,
+[18:39] r equals 1 divided by probability of r equals 1,
+[18:41] you get probability of s equals s,
+[18:43] condition r equals 1.
+[18:45] And you can see that that gives you 0.8 and 0.2.
+[18:50] The question is, are you going to represent this last step with any, um, I'm sum?
+[18:56] Right now, this, this is just a scalar, so you don't really need anything fancy.
+[19:01] Yeah, so the question is, uh, whether this works for discrete or continuous variables.
+[19:06] So everything we do in this class will have discrete random variables here, and you can use I'm sum.
+[19:12] If you have continuous variables, then you need, when you do marginalization, you have to do integrals.
+[19:20] And, you know, conditioning with conditional variables becomes a little bit, you know, dicey because you can condition on basically probability zero events.
+[19:28] So you have to be careful there.
+[19:32] Okay.
+[19:32] So let me summarize.
+[19:35] summarize. So, you know, I think many of you probably have experienced probability and done
+[19:43] probability before. I think it is important to have the right kind of conceptual intuitions for
+[19:50] what all the probabilities represent. So joint distribution, we can think about this as a source
+[19:58] of truth. Remember, we're modeling states of a...
+[20:00] So for every assignment, which is a save the world,
+[20:04] I have the probability that that state occurs.
+[20:10] And then everything derives from the joint distribution.
+[20:13] So marginalization, the intuition is that you're collapsing assignments
+[20:17] that only differ in the marginalized variables.
+[20:19] So you're ignoring some variables, so
+[20:21] you're ignoring kind of differences in some variables.
+[20:25] And then conditioning, you should think about is
+[20:28] you observe something in the world, like it's raining,
+[20:32] and you want to condition on that,
+[20:33] which means that you select by the evidence,
+[20:36] compute the probability of evidence, and you divide.
+[20:39] And that gives you the renormalized probability
+[20:42] of whatever you're interested in conditioned on that event.
+[20:47] And finally, the probability tables are tensors,
+[20:50] so we'll be using INOPs to express these computations.
+[20:54] Okay, so now I introduce basic probability.
+[21:05] Let me talk a little bit about probabilistic inference in general.
+[21:10] Here's just another example.
+[21:11] So suppose you have four random variables now, sunshine, rain, traffic, and whether
+[21:16] it's autumn or not.
+[21:19] Now the joint distribution will look like this, probability of SRTA.
+[21:27] And what do you do with this joint distribution?
+[21:32] So what you do with it is that you can ask questions of it.
+[21:36] For example, if you're interested in knowing what is the probability that it's going to
+[21:39] rain given that there's going to be traffic and also it's autumn.
+[21:47] And the task of probabilistic inference is to answer questions such as these based on
+[21:52] the joint distribution.
+[21:54] So an analogy you should have in your head is that the joint distribution is like a SQL
+[21:59] database.
+[22:00] And probabilistic inference is essentially doing SQL queries on that database.
+[22:05] And there's actually a much formal relationship here, which I'm not going to get into, but
+[22:11] I think that's the mental model.
+[22:13] You have your database with all the facts and you just ask questions.
+[22:17] You know, what is the tallest, you know, building in the Europe or something like that.
+[22:27] Okay, so what is the type of question we can answer?
+[22:34] They're all going to look like this.
+[22:36] So they're always going to have some evidence that we're conditioning on.
+[22:40] And the evidence selects a subset of the variables such as T and A and
+[22:46] basically assigns them to particular values.
+[22:50] So in this case, it's traffic and autumn.
+[22:53] And given the evidence, we're interested in a query, rain, for example.
+[23:02] So in probability notation,
+[23:05] what we're asking for is the probability of rain given the evidence, T equals one, A equals one.
+[23:14] And notice that not all the variables are mentioned.
+[23:17] The variables that are not in either the evidence or the query are assumed to be marginalized out.
+[23:24] For example, S here is sunshine.
+[23:27] It's not mentioned.
+[23:28] So I'm going to remember collapse assignments that have the same, um, that have, that don't have the same value of S.
+[23:41] Okay.
+[23:42] So, so now let me go through another example.
+[23:46] Um, now what we're going to do is we're going to start, um, introducing Bayesian networks.
+[23:51] So far, there's nothing Bayesian networks about it because Bayesian networks is
+[23:57] built on top of probabilities, so we have to understand probabilities first.
+[24:01] And the whole point of Bayesian networks is that it will make things
+[24:06] easier to define joint distributions.
+[24:09] So that's where we're going.
+[24:10] So I'm gonna start with an example.
+[24:12] And let's try to solve it using a Bayesian network.
+[24:17] Later I'm gonna define formally what a Bayesian network is.
+[24:20] But by that time, hopefully you'll already understand through examples.
+[24:24] So this is a problem of earthquakes, burglaries, and alarms.
+[24:30] So we're going to assume that earthquakes and burglaries are independent events,
+[24:37] and each happens with probability 0.05, so 5% chance, which is actually kind of high,
+[24:44] but let's go with that.
+[24:48] So you've installed an alarm in your house, and the alarm will go off if there's an earthquake or a burglary.
+[25:00] And suppose that you're away on a trip somewhere, but of course your alarm is hooked up to your phone, and you see, oh, there's an alarm.
+[25:11] And suppose that this alarm doesn't tell you why the alarm is going off.
+[25:15] It just tells you that there's this alarm.
+[25:16] Okay, so then you probably know at this point something's wrong.
+[25:21] Okay, but you don't know what it is.
+[25:24] So now here's the question.
+[25:29] So suppose you then, you know, you pull up the news and you see that, oh, there was actually
+[25:36] an earthquake, you know, near where you are, where your house was.
+[25:42] So how does hearing the news change the probability of the burglary?
+[25:48] So I'm going to ask you, I'm going to take a poll on this.
+[25:52] So there's three options.
+[25:54] The probability of the burglary, given that there's an earthquake and alarm, goes down,
+[26:03] it goes up, or it stays the same.
+[26:08] So this is what you might be thinking.
+[26:11] Well intuitively it seems like it should go down.
+[26:16] But then, hmm, they're supposed to be independent.
+[26:19] So if they're independent, why would it go down?
+[26:22] Because like what do burglaries and earthquakes have to do with each other?
+[26:26] Nothing, right?
+[26:27] Okay so there's a parent like paradox here which we're gonna resolve.
+[26:31] So just hang tight.
+[26:34] Okay, so the way we're gonna resolve this is to be, define a Bayesian network and
+[26:39] then everything will become crystal clear.
+[26:43] So what we're gonna do is define a joint distribution over earthquake,
+[26:48] burglary, and alarm.
+[26:49] And then what we want to know is which is larger or whether they're the same.
+[26:56] The probability of a burglary given the alarm only, or
+[27:00] the probability of burglary given alarm and there's an earthquake.
+[27:05] Okay, so now I've formally specified what I'm interested in,
+[27:12] in terms of probabilistic inference.
+[27:16] Okay, so then we're gonna solve this problem using Bayesian networks.
+[27:19] So we're gonna do two things.
+[27:20] We're gonna construct a joint distribution.
+[27:23] And then once we do it, then we can do probabilistic inference.
+[27:26] Okay.
+[27:28] All right, so
+[27:30] So let's first construct a joint distribution.
+[27:34] So we could just write down this huge table directly, right?
+[27:38] So it's not that big.
+[27:40] There's eight possible assignments to three variables, two to the third.
+[27:44] So we can just write them all down.
+[27:46] But it's gonna be much nicer to do this in a more intuitive way.
+[27:51] And the more intuitive way has four steps here.
+[27:54] First, I'm going to define the variables.
+[27:57] Then I'm going to connect the variables with directed edges.
+[28:01] Then I'm going to write down a local conditional probability
+[28:04] for each variable.
+[28:06] And then finally multiply everything together
+[28:08] to get the joint distribution.
+[28:10] So I'm going to do this in a more modular way.
+[28:12] And I'm going to go through the four steps.
+[28:14] But that's the roadmap here.
+[28:18] OK, so the first step is you define the variables.
+[28:22] OK, so what are the variables?
+[28:25] Well, there's B, which is, is there a burglary?
+[28:29] E, is there an earthquake?
+[28:30] And A, is there an alarm going off?
+[28:33] Okay, done.
+[28:35] Usually that's the easy part.
+[28:38] Step two, we're going to connect the variables with directed edges,
+[28:43] which just suggests direct influence.
+[28:48] And here I want to be a bit careful because the natural thing would be to say it causes,
+[28:53] But causality is a pretty tricky topic.
+[28:56] So technically Bayesian networks do not, are not automatically, you know, imply causality.
+[29:06] So, but if you want, you can think about it as a cause if it helps your intuition.
+[29:11] Just know that it's not completely formal.
+[29:14] Okay, so here are my three variables.
+[29:16] Each variable is a node.
+[29:18] And the idea is that, well, there's burglaries and earthquakes, and then alarm depends on burglary or earthquake, right?
+[29:29] So alarm goes off if B or E.
+[29:31] So that's why alarm is sort of derived from B or E.
+[29:39] Okay.
+[29:40] So now we have this probability.
+[29:44] Now I'm going to, let me just do it on the board here, just so we have it as a reference.
+[29:53] So we have probability of B, A, and...
+[30:00] Oh, sorry.
+[30:02] B, E, A.
+[30:05] And we have these edges here.
+[30:08] And then, so now, for each node, every variable,
+[30:12] I need to specify how it behaves.
+[30:16] And here I'm going to write down a local conditional distribution
+[30:22] of a node given its parent.
+[30:24] So here I have the probability of a burglary.
+[30:28] Here I have the probability of a, you know, an earthquake.
+[30:32] And then here I have the probability of alarm given burglary and earthquake.
+[30:41] Okay?
+[30:43] And for each of these, I need to specify the probability table.
+[30:48] So I'm gonna assume based on the problem statement that the probability of a rare event is epsilon,
+[30:56] which is 0.05. And so the first probability local distribution is probability of B equals B.
+[31:09] So the probability of no burglary is 0.95, probability of burglary is 0.05.
+[31:15] Okay, the same for earthquake. Probability of no earthquake is 0.95, probability of earthquake is 0.05.
+[31:22] Okay?
+[31:24] So you can think about each of these tables as sitting on a node.
+[31:29] And now here, just to explain this a bit.
+[31:36] So now I'm giving you the probability of A given B and E.
+[31:41] And in code I have this, you can do this trick which gives you a compact way of representing this table.
+[31:50] table. So instead of specifying every single combination, you can write a function that
+[31:55] computes every single value. And the function here is basically called for every row, and it takes
+[32:04] the value of b, value of e, and value of a, and returns the probability. Okay, so what this is
+[32:10] doing is saying, let's see if a is equal to the prob, b or e. So if it's equal, then it has
+[32:17] probability 1, and if it's not equal, it has probability 0.
+[32:22] So for example, if B is 1, E is 0, A is 0, that's, uh,
+[32:28] 0 is not equal 1 or 0, so that's a 0, whereas 1 is equal to 1 or 0, so that's a 1.
+[32:35] So that's how all of these probabilities are filled out given this, um, this function.
+[32:44] Okay?
+[32:45] So now I have these three local conditional distributions, one for each of these variables.
+[32:56] And that's the end of step three.
+[33:00] Step four is defining the joint distribution as a product of the local conditional distributions.
+[33:10] And here, this means for every possible assignment to B, E, and A,
+[33:19] the joint distribution is defined to be the product of the local conditional distributions.
+[33:25] Again, whenever you see something like this where there's a bunch of for alls and then some,
+[33:31] remember each of these is going to be represented as a tensor,
+[33:34] and you multiply the tensors together, then you can use, you know, I and some.
+[33:39] and let's just see what's happening.
+[33:41] So I have PB, PE, and PA given B and E.
+[33:45] And I'm multiplying all these things together.
+[33:48] That's what I'm sum does.
+[33:49] And this strain tells me how all the indexes are going to behave.
+[33:55] So PB is this tensor corresponds to indexing B.
+[34:02] This one corresponds to indexing E.
+[34:04] And then this one, I have B, E, and A.
+[34:07] Okay, and the output is B, E, and A. Okay, so I'll just show you what the result looks
+[34:16] like. Probability of B, E, and A. I mean, numbers aren't too important, but they're
+[34:23] just, you know, this basically is the product of these three probability tables. And just
+[34:33] to sanity check, the probability of nothing happening is 0.9.
+[34:37] So that's reasonable.
+[34:39] Nothing usually happens.
+[34:40] The probability of, you know, the probability of there's a burglary
+[34:43] and an earthquake and your alarm goes off is pretty low.
+[34:54] Okay.
+[34:55] So let me pause here.
+[34:58] So these are the four steps,
+[35:00] and we've defined the joint distribution over all random variables,
+[35:04] and that characterizes the problem setup precisely.
+[35:10] The next part is once I have this joint distribution, this is our database.
+[35:15] Now I'm going to do equivalent of SQL queries, and that's probabilistic inference.
+[35:20] So now we can answer any queries we want.
+[35:23] So I'm going to do a few, and we're going to look at what the results tell us.
+[35:30] So first, let's just warm up with something very simple.
+[35:35] So let's compute the probability of a burglary.
+[35:40] Okay?
+[35:41] So every one of these queries is going to begin with this joint distribution.
+[35:45] That's our database.
+[35:48] And do a bunch of marginalization conditioning as needed.
+[35:53] So this is fairly straightforward.
+[35:56] I have this joint distribution, and I erase E and A, which means I'm marginalizing out,
+[36:02] and then that gives me probability of B.
+[36:08] Okay, and you'll notice that this is the exact same as the local conditional distribution of B that I had earlier,
+[36:19] which is good.
+[36:21] I want to take this opportunity to point out that I'm explicitly differentiating
+[36:30] between these local conditional distributions, which I'm using a lowercase p,
+[36:36] and the marginal distributions, which I use uppercase p.
+[36:42] And the way to think about this is that local conditional distributions are just defined.
+[36:48] I just defined the local distribution in, you know, I just wrote it down, like up here.
+[36:55] And these marginal distributions are basically mathematically derived based on the laws of probability from the joint.
+[37:04] Right?
+[37:04] So anytime you see a big P, that means it's derived from the joint.
+[37:10] Okay?
+[37:11] So these are mathematically two different objects.
+[37:13] It's not maybe obvious at first sight that they should be the same, but
+[37:19] you know, they happen to be the same in all cases, which is why sometimes people just
+[37:24] mix up the two.
+[37:25] But I think just if you want to understand rigorously where things are coming from,
+[37:30] there's the local distributions that define the probabilities and then the marginals which
+[37:34] are derived.
+[37:35] Okay.
+[37:36] So the probability of burglary in this case is 0.05.
+[37:41] Okay.
+[37:42] So it's pretty low.
+[37:43] You know, that's as advertised.
+[37:47] And then now let's do burglary given alarm only.
+[37:52] Okay, so how do I do conditioning?
+[37:55] We've done this before.
+[37:56] We first select based on the evidence.
+[37:59] So evidence says A is equal to 1.
+[38:02] I'm going to multiply A1, the selection tensor, into the joint distribution.
+[38:08] And furthermore, this joint distribution, and I'm going to multiply this selection tensor here.
+[38:18] And then here I'm also going to simultaneously just erase E and A because I marginalize them out because I'm only interested in B.
+[38:29] Okay?
+[38:29] So you can see, kind of see why I and sum is so powerful, right?
+[38:33] Because I'm doing like two things here.
+[38:34] I'm both selecting and I'm also marginalizing at the same time.
+[38:38] Okay, so this gives me this tensor.
+[38:45] So this is the probability of ignoring earthquake, probability of a burglary and alarm.
+[38:51] So notice that the joint distributions are always small values, okay,
+[38:55] because both burglaries and alarms are pretty low probability.
+[39:01] Now I'm going to, I need to convert this into a conditional.
+[39:05] So what do I do?
+[39:06] I compute the probability of the evidence.
+[39:08] which means I'm adding these two things up, a B to nothing.
+[39:14] And then I divide by the probability of the evidence.
+[39:18] And that gives me this.
+[39:21] Okay, so I'm going to take this tensor and I'm going to divide by 0.09.
+[39:26] And usually when you divide by the evidence,
+[39:29] that bumps up all the, scales up all the probabilities
+[39:32] because they have to normalize to one.
+[39:34] Notice that these don't sum to one, right?
+[39:36] They would sum to 1 if you, well actually, yeah, these don't sum to 1.
+[39:42] So it's only when you divide by the probability of evidence
+[39:45] then you get a distribution.
+[39:48] And just to remind you, when you see a probability,
+[39:53] when you sum over the left-hand side, that's when you get to 1.
+[39:57] The right-hand side is, you're not summing.
+[40:00] over that. Okay, so the probability that there is a burglary given that there's
+[40:07] alarm is a little bit over 50%. Okay, this sort of makes sense. You see the alarm,
+[40:14] so you're thinking, well, it could be burglary or earthquake or maybe, you know,
+[40:18] both. So it should be pretty high. You should be really worried at this point.
+[40:24] Okay, so burglary is much more likely.
+[40:26] Okay, so now we come to the final, you know, everyone's in their seats waiting for the answer here.
+[40:35] So what's the probability of burglary given that there's an alarm and earthquake?
+[40:41] Okay, so here I have two pieces of evidence.
+[40:45] So I'm going to define these two selection tensors, A1 and E1.
+[40:50] And then I'm going to, again, do this mega operation where I take the joint distribution probability of B, E, and A.
+[41:00] I take the selection tensor A1 and E1.
+[41:07] And then I'm going to multiply this to zero out the rows where the evidence is not true.
+[41:15] And then I'm going to also drop E and A.
+[41:18] And that gives me probability B, A is 1, and E is 1.
+[41:25] Okay, so let's see what that gives us.
+[41:27] It gives us this.
+[41:29] Okay, and then the rest is the same as before.
+[41:32] Compute the probability of the evidence, which means add these two numbers up.
+[41:37] And then divide by the probability of evidence to give us the probability of burglary given alarm and earthquake.
+[41:46] And you notice that now the probability of the burglary has indeed decreased to 0.05.
+[41:55] Okay, so the people who had kind of followed your intuition were correct.
+[42:01] And so now the question is like, wait, wasn't this sort of thing about kind of independence here?
+[42:08] So why would burglaries or knowing about earthquakes affect burglaries?
+[42:17] And the intuitive reason is that if you think about why did the alarm sound?
+[42:26] It must have been because of an earthquake or a burglary.
+[42:29] And when you see the, when you observe earthquake, then this explains away the alarm.
+[42:39] Meaning that, oh, it's probably the earthquake that's generating the alarm, not the burglary.
+[42:44] So it sort of takes the pressure off of the burglary and puts it on earthquake.
+[42:50] That's sort of the intuitive reason why it holds.
+[42:54] And this, and the reason, well, I mean, this is just math, so it's just true.
+[43:01] But, you know, in case you're still wondering about why there's this sort of, you know, independence, what happens if it's independence?
+[43:09] And the key thing here is that B and E are not, are independent if you don't have A.
+[43:20] If you don't observe A, these are independent.
+[43:22] But when you observe variables that are downstream of things that are independent, and you observe them, that makes the variables upstream not independent anymore.
+[43:36] Okay?
+[43:37] And so the reason why I think Bayesian networks are powerful is that there's all, you know,
+[43:47] people before, I think they really nailed these things down probabilistically,
+[43:51] they had all these sort of heuristic ways of reasoning about uncertainty.
+[43:55] And they were all sort of inconsistent and kind of broken.
+[43:58] And only when you lay kind of mathematical clarity to this,
+[44:03] then it sort of makes sense.
+[44:08] Okay, so this idea of explaining away is actually quite general and powerful,
+[44:14] and it's sort of a defining feature of a Bayesian network.
+[44:17] So the general idea is that you have two causes.
+[44:22] In this case, it's a burglary and earthquake.
+[44:25] Positively influencing an effect, A.
+[44:29] So if you condition on an effect and then you further condition on one of the causes,
+[44:37] that reduces the probability of the other cause.
+[44:39] In other words, E explains away the evidence and
+[44:43] you don't need the other cause to explain.
+[44:47] So in symbols, the relationship between the probability of B conditioned on both
+[44:54] other cause and effect is less than the probability just conditioned on the effect.
+[44:59] And the important and the cool thing is that this is true even if the causes are independent.
+[45:10] Okay, just a quick note about notation.
+[45:13] I'll just emphasize this again.
+[45:16] I'm using lowercase and uppercase deliberately here.
+[45:20] Lowercase names represent particular values.
+[45:26] So, for example, I think up there I had, let's see, okay.
+[45:35] For example, the probability of a random variable, uppercase, equals a particular value, which is a lowercase.
+[45:43] So that's convention.
+[45:45] And then secondly, I'm using lowercase p to denote the local conditional probabilities, which are given by definition.
+[45:56] and uppercase P to denote the marginals and conditionals which are derived from
+[46:00] the joint distribution by the laws of probability.
+[46:03] So I already mentioned this.
+[46:04] And furthermore, if I write P of E, that is the whole probability table.
+[46:12] And if I write P of E equals a particular value,
+[46:15] that is a probability which is a number, okay?
+[46:19] All right, to summarize,
+[46:24] And what we've done so far is we've defined a joint distribution via this four step procedure.
+[46:30] You define what the random variables are, what the edges between the random variables are.
+[46:34] For each node slash variable, define a local conditional probability,
+[46:40] and then multiply them together to produce a joint distribution.
+[46:44] So this is an intuitive way of defining these joint distributions
+[46:47] rather than slavishly going through and writing out every probability.
+[46:54] Now, we also did probabilistic inference, which basically said select based on, select assignment rows based on the evidence,
+[47:05] compute the probability of the evidence, and then divide by that probability.
+[47:10] And then, so that's mechanically what happens.
+[47:15] And then we also saw that explaining away was this really cool phenomena that happens.
+[47:23] It's a qualitative reasoning pattern that follows from the math.
+[47:30] So let's move on.
+[47:31] Let's do another example.
+[47:33] This is going to be similar to Alarm.
+[47:36] It's four nodes instead of three nodes.
+[47:39] But hopefully it'll just give you reinforce these ideas if you see it another time.
+[47:45] So here the problem is, I guess a lot of people are sick these days.
+[47:51] So if you have, if you're coughing and you have itchy eyes, what is the probability that you have a cold?
+[47:58] So I should preface this with saying I don't know anything about, you know, the, the, don't trust the medical sciences.
+[48:05] This is just an example.
+[48:06] Don't take this as medical advice.
+[48:10] Okay, so let's model this problem using a Bayesian network.
+[48:15] So step one, define the random variables.
+[48:18] So what's going on here?
+[48:21] There's potentially you have a cold.
+[48:26] Either you have a cold or you don't.
+[48:28] You have allergies or you don't.
+[48:30] You're coughing or you're not.
+[48:32] And if you're itchy eyes or you're not.
+[48:35] And of course, this is a simplification because there's degrees of which you can have these.
+[48:39] But again, this is just a toy example.
+[48:41] Step two, connect the variables with directed edges.
+[48:46] So again, using my very sketchy medical prior knowledge,
+[48:53] we say that, well, cold and allergies,
+[48:57] let's say they're just independent.
+[48:59] So there's nothing connecting them.
+[49:01] And so these are the potential problems.
+[49:06] problems and the symptoms are you cough when either you have a cold or allergies and you
+[49:16] have itchy eyes only when you have allergies.
+[49:20] Okay.
+[49:20] So this is what it looks like.
+[49:24] And so now let's step three, write down the local conditional probabilities for every
+[49:33] variable.
+[49:33] So there's four variables here and we're gonna go through each variable and write it down.
+[49:38] So, um, oops.
+[49:48] Okay. Okay, here we go.
+[49:51] Um, so we have probability of C. So for C, I write down, well, you know, colds are
+[50:00] You know, 10% chance you have a cold.
+[50:02] Allergies, 20% chance you have allergies.
+[50:07] Here is, this is a little bit more complicated,
+[50:12] but this is what's the probability that you have a cough
+[50:15] given that your state of cold and allergies?
+[50:19] So this is a local conditional distribution
+[50:22] where I'm conditioning on C and A,
+[50:25] and I want to know what the probability of H is.
+[50:28] So here what I've written down this function as, well, if H matches C or A,
+[50:38] then that's gonna happen with probability 0.9 and otherwise with probability 0.1.
+[50:43] So before I just had 1 and 0, but now because it's just to make things a little bit,
+[50:52] hedge our bets a little bit, we're gonna make them a little bit smoother.
+[50:55] So 0.9 and 0.1.
+[50:58] Okay, so for example, just to be clear, this entry says that if you have a cold and you
+[51:06] have no allergies, then the probability you have a cough is 0.9.
+[51:11] Okay, and then the fourth variable is I given A. So this is the probability of itchy eyes
+[51:21] given allergies.
+[51:23] I'm just going to assume that it's 0.9 if the two are agreed.
+[51:28] So probability of allergies, sorry,
+[51:32] itchy eyes given allergies is 0.9.
+[51:35] The probability of not itchy eyes given allergies is 0.1.
+[51:40] OK.
+[51:41] So now I've defined these four local conditional distributions.
+[51:45] I can define the joint distribution
+[51:48] by just multiplying them all together.
+[51:50] And this gives us this pretty horrendous mess.
+[51:54] But, you know, conceptually, it's hopefully clear
+[51:58] that you just take the local conditional distributions
+[52:01] and you multiply them all together.
+[52:03] And you just have to make sure that you put all the right indices here.
+[52:08] Okay.
+[52:09] So for each of these four local conditional distributions,
+[52:14] you have to write down the variables in the order that it came.
+[52:19] And just as a convention, I'm, you know, this is written H given CA, and I always write the conditioning variables first,
+[52:29] and then the variable that you're, the actual variable itself last.
+[52:38] Okay, so that gives me this database table of probabilities, and you can spot check things here.
+[52:47] So most of the time, 0.6% of the time, nothing is happening.
+[52:53] And the probability that you have a lot of things going wrong is much lower.
+[53:04] Okay, so now we do probabilistic inference.
+[53:08] We can answer any question we want.
+[53:10] So what is the probability of cold given cough?
+[53:13] And I think I'm going to go through these a little bit faster because it's the same kind of idea.
+[53:20] But you can go through the lecture notes afterwards.
+[53:24] So you first select based on the evidence and marginalize out the variables that you're not interested in.
+[53:31] So we're only interested in cold and cough, right?
+[53:34] So allergies and itchy eyes, just forget about it.
+[53:38] Just collapse them.
+[53:38] Okay, so this gives us the probability of cough and, sorry, cold and cough equals one.
+[53:48] Compute the probability of the evidence, which is just adding these up,
+[53:52] and then dividing by the probability of the evidence to get a normalized answer.
+[53:59] So the answer is the probability that you have a cold given that you have a cough is 0.28.
+[54:06] Okay, so let's do another one.
+[54:11] Let's compute the probability you have a cold given you have a cough and itchy eyes.
+[54:17] So now let me ask you this question.
+[54:20] So this probability was 0.28.
+[54:26] What do people think about if you have itchy eyes, does that increase,
+[54:31] increase, decrease, or keep the probability of the cold the same.
+[54:38] Okay, so let's look here.
+[54:40] So this is a little bit tricky.
+[54:42] So I think a lot of tenuous hands there, which is to be expected.
+[54:46] That's why we have math, and you can just, we can do it.
+[54:52] Okay, so here is, I'll go through this quickly.
+[54:58] So you select based on the evidence.
+[55:01] So you multiply this joint probability by h equals 1 and i equals 1.
+[55:05] And that gives you a probability of over probability of cold and h equals 1 and i equals 1.
+[55:14] Compute the probability of evidence, summing these two, and then dividing.
+[55:19] And you see that the probability of cold has gone down.
+[55:26] Okay.
+[55:26] So at this point, you're thinking like, what's going on here?
+[55:31] So let me explain.
+[55:33] So why is the probability, actually, let me ask you this question.
+[55:37] Why is the probability of cold lower if you add itchy eyes?
+[55:43] So the probability of cold given just cough is 0.27,
+[55:48] and the probability of cold given cough and itchy eyes is 0.13.
+[55:52] So it's almost half.
+[55:55] Yeah, exactly.
+[55:56] So basically, this is an example of explaining away again.
+[56:02] So what was explaining away?
+[56:05] You have an effect.
+[56:06] You have two causes.
+[56:08] But the itchy eyes is not a cause of this effect.
+[56:14] There's no edge from I to H.
+[56:17] But I is connected to A.
+[56:20] So if you observe you have itchy eyes,
+[56:23] that actually increases the probability of allergies.
+[56:27] And now increasing the probability of allergies
+[56:29] now explains away the cough
+[56:32] and why you're less likely to have a cold.
+[56:39] Okay?
+[56:40] So I think this is really neat
+[56:42] how you just define the Bayesian network
+[56:45] and all these kind of reasoning patterns pop out.
+[56:49] I don't think anyone probably would have
+[56:51] like 100 really good confidence to just intuitively think, well, if you have itchy eyes, how much
+[56:57] would the probability of a cough change? But if you have the Bayesian network, it handles things for you.
+[57:07] Okay, so to summarize this, same recipe here, joint distribution. Once you define it, you can do
+[57:15] probabilistic inference. We see that explaining way shows up again, now a little bit more complicated.
+[57:21] And in general, I think you could imagine, let's say, 100 variable Bayesian network, right?
+[57:27] And you're conditioning on like 17 of the evidence variables.
+[57:30] And all the variables are sort of interacting with each other.
+[57:35] And intuitively, you can think about them as propagating evidence.
+[57:38] If you observe one node, that sort of suggests the values of other nodes.
+[57:44] But then, you know, the other values will also propagate.
+[57:49] So it can be rather complicated.
+[57:53] And in general, computing these quantities is actually, you know, can be NP-hard.
+[57:57] So it's not actually a pretty sophisticated operation here.
+[58:05] Okay, so finally, we've seen two examples of Bayesian networks, alarm and medical diagnosis.
+[58:14] So let me introduce the general case here.
+[58:16] So in the general case, the same four step procedure,
+[58:20] you define a set of random variables.
+[58:22] Often I'll denote these as x1 through xn.
+[58:26] I define any directed graph, a cyclic graph over the variables.
+[58:30] So any graph, but there can't be cycles.
+[58:35] And for each node, I'm xi, I'm gonna define a local conditional distribution,
+[58:42] xi given the parents of xi.
+[58:45] And then define the joint distribution by just multiplying all the local conditional distributions together.
+[58:53] Okay.
+[58:53] So important reminders because it, you know, it's easy to kind of make this mistake.
+[58:58] You have one local condition distribution per node, not edge.
+[59:03] And also the local conditional distribution depends on all the parents at once.
+[59:09] Okay.
+[59:09] So don't forget to write down probability of C just because there's no edge from it.
+[59:15] And don't write down probability of H given C times probably H given A.
+[59:19] That's incorrect. You have to tie the, um, the parents together.
+[59:24] In the literature, they call this the, the parents are married.
+[59:28] So just maybe if that's a helpful way to think about it.
+[59:32] Um, okay. And then finally,
+[59:35] know the difference between local distributions and the,
+[59:38] the joint, um, distribution.
+[59:41] Okay? All right. So then when you do probabilistic inference, you're given this Bayesian network,
+[59:51] which defines this joint distribution of all n variables. There's some evidence,
+[59:57] usually written as e equals little e.
+[01:00:00] where big E is a subset of X's, the variables.
+[01:00:05] So for example, you can say,
+[01:00:07] I observe that X3 and X7 are zero and one respectively, for example.
+[01:00:13] And then you're interested in a set of query variables,
+[01:00:15] which could be any other subset of nodes, which like X2 and X4.
+[01:00:22] And anything that's not mentioned, like X1 and X5, X6,
+[01:00:26] are assumed to be marginalized out.
+[01:00:29] Okay, and the output is this probability table which gives us the probability of
+[01:00:34] every assignment to Q condition on E equals E.
+[01:00:43] Okay, so one, so Bayesian networks actually show up in a bunch of places.
+[01:00:53] Usually you don't think about them, but I'll just give you some examples.
+[01:00:56] So for example, autoregressive language models.
+[01:01:00] So if we put on Bayesian network hats,
+[01:01:04] then autoregressive language model is actually a Bayesian network.
+[01:01:06] So the random variables are the tokens.
+[01:01:09] Suppose you're going to generate t tokens.
+[01:01:12] So the tokens are x1 through xt.
+[01:01:15] There's edges from all previous tokens to a current token.
+[01:01:21] The local conditional distribution is given by this transformer.
+[01:01:26] usually in language modeling.
+[01:01:29] And then the joint distribution is still the same.
+[01:01:31] That's a product of xt given all the previous xts.
+[01:01:39] Okay, so if you were to draw the network for a language model,
+[01:01:46] it would look something like this.
+[01:01:48] So every, it just happens that every variable is connected to all previous variables and so on and so forth.
+[01:02:08] Okay, so typically if you have a language model, you just sample forward.
+[01:02:12] Okay, so if you're given a prompt, x1, x2, x3, and you sample x4 given the previous,
+[01:02:19] and then sample x5 given x1 through x4, x6 given the past, and so on and so forth.
+[01:02:24] This is basically what you do in language modeling.
+[01:02:28] But so now the interesting thing is what would probabilistic inference mean here?
+[01:02:33] So the probabilistic inference really means kind of reversing and changing.
+[01:02:37] You can, the whole idea of probabilistic inference, you can reason about any subset of variables
+[01:02:42] given other subset of variables.
+[01:02:43] So one thing you might want to do is what's the probability of,
+[01:02:48] suppose I see a response X4, X4, 5, X6,
+[01:02:54] I want to figure out what prompt generated that response.
+[01:03:00] So this has an application in jailbreaking language bottles.
+[01:03:06] So for example, you could ask what is a given response?
+[01:03:10] Sure, here's how you make a bomb or something, you know, dangerous.
+[01:03:14] And then you ask the language, you basically,
+[01:03:17] problem of significance is figuring out the prompt that leads to the response.
+[01:03:24] Okay.
+[01:03:25] So this is very uncommon, mostly because it's language models are designed to just go forward.
+[01:03:34] But it is interesting to note that once you define a joint distribution,
+[01:03:39] you can mathematically go in any order you want.
+[01:03:42] And going in different orders actually gives you some interesting insights.
+[01:03:49] The downside is that this is an extremely computationally expensive task.
+[01:03:55] And it's, in general, exponentially hard.
+[01:03:57] But this paper has some interesting ideas on how you can make this faster using variational inference.
+[01:04:06] Okay, I just want to pop that example there.
+[01:04:08] so that you can see how this topic might connect to some more modern ideas.
+[01:04:15] Okay, in the last 10 minutes, I'm going to talk about two things.
+[01:04:21] One is a different way to think about Bayesian networks.
+[01:04:25] And then that's going to allow us to do something called rejection sampling
+[01:04:30] for approximate Bayesian inference.
+[01:04:33] Okay, so, so far we've defined these Bayesian networks as just writing down these local conditional distributions, right?
+[01:04:41] And that's fine.
+[01:04:43] That's better than writing down the whole probability table, which, uh, no, no one really does for a large number of variables.
+[01:04:50] But now we're gonna define these via probabilistic programs.
+[01:04:54] So there's a whole field called probabilistic programming, which explores the interaction between programs and distributions.
+[01:05:01] So we'll give you a taste of this.
+[01:05:05] And the ideas are fairly natural and elegant.
+[01:05:09] So let's revisit our old alarm example.
+[01:05:12] So we have the burglar, blurglary, earthquake, and alarm.
+[01:05:16] And I'm going to define a function, a program called alarm.
+[01:05:20] That's just going to give me a random sample according to the joint distribution.
+[01:05:25] So how this is gonna work is I'm going to set B equals to this Bernoulli 0.05.
+[01:05:34] And all Bernoulli does is it just returns one with this probability.
+[01:05:39] So this is backed by MP random.
+[01:05:43] And then I'm gonna set earthquake to be the same.
+[01:05:47] So this is a random function.
+[01:05:49] And I'm gonna set A equals B or E.
+[01:05:52] And I'm gonna just return the assignment, okay?
+[01:05:58] So if I sample again,
+[01:06:01] I think I might not get anything other than 000 because,
+[01:06:06] remember, the probability is 0.05, so it's pretty low.
+[01:06:11] But, okay, so that's it, right?
+[01:06:15] So this is actually a formal definition of a Bayesian network.
+[01:06:19] It's just unusual because it's just a program,
+[01:06:21] but it's one way you can, you know, define.
+[01:06:25] And it's, you know, the thing I like about this is it's really transparent what's going on.
+[01:06:31] Three lines of code.
+[01:06:34] Okay.
+[01:06:36] So now let's do probabilistic inference.
+[01:06:39] So how would you do probabilistic inference using this probabilistic program,
+[01:06:43] which represents a Bayesian network and therefore a joint distribution?
+[01:06:47] Suppose you wanted to compute the probability of B given A equals 1.
+[01:06:51] Okay? So because we've written the joint distribution in a program,
+[01:06:59] this gives us a natural way to compute this probabilistic inference,
+[01:07:04] and it's a way called rejection sampling.
+[01:07:07] And the key idea here is that I'm just going to draw a ton of samples just like this.
+[01:07:13] I'm going to select the samples that match a piece of evidence,
+[01:07:17] And I'm going to record a histogram over different queries of the samples I see.
+[01:07:23] Okay, so here I'm going to generalize the evidence.
+[01:07:28] So we've been thinking about evidence as a particular assignment to a variable.
+[01:07:32] And a query to be like a particular set of variables.
+[01:07:36] But they can be any function really.
+[01:07:39] So the query is going to, I'm going to think about it as taking a sample and returning.
+[01:07:45] So remember a sample looks like this.
+[01:07:47] It's a joint assignment to all the variables.
+[01:07:50] And I'm going to just return some value.
+[01:07:53] In this case, I'm gonna pluck out B because I'm interested in probability of B.
+[01:07:59] Okay, and the evidence is gonna be a function that takes a sample, and
+[01:08:02] I'm gonna return whether it matches the evidence.
+[01:08:05] So I'm gonna look at peak inside to look at the value of A, and
+[01:08:10] that equals one, then I return true.
+[01:08:13] Okay, so this is evidence is a function that tests whether a sample
+[01:08:17] satisfies a particular criteria.
+[01:08:20] Okay, so now rejection sampling is literally five lines of code.
+[01:08:24] Okay, for some definition of five.
+[01:08:29] So I'm going to keep track of counts here.
+[01:08:35] So I'm gonna iterate number of samples times.
+[01:08:38] I'm gonna draw a sample and I'm gonna test whether the evidence
+[01:08:42] of that sample is satisfied.
+[01:08:45] And then if it is, then I increment the counts.
+[01:08:50] I don't know if that's in this run.
+[01:08:51] I don't think in this run I'll actually get a sample.
+[01:08:54] But if I did, it would increment the count.
+[01:09:01] And oh, I get one, I guess.
+[01:09:07] OK, so then I have the, so a count of the number of particular query
+[01:09:13] values I see and then I normalize that to get a probability and I return it.
+[01:09:21] So in that case it wasn't very interesting because I only got one value.
+[01:09:27] But if I do this a thousand times, we'll see that this gives me an estimate of the
+[01:09:34] probability of the query, the histogram of the probability of the query given the evidence.
+[01:09:45] So remember the query here was probability of B. So the probability of B given A equals
+[01:09:50] one given A equals one is 0.56. So remember the true number was 0.51 or something. So
+[01:09:58] It's close, but it's not.
+[01:10:00] exactly right because this is just a sampling algorithm.
+[01:10:04] So this algorithm can be very inefficient, especially when the evidence is rare, right?
+[01:10:12] Because you're essentially sampling from the prior and if you have a rare event, you're
+[01:10:17] just like if the event happens with probability 0.001, then most of the time you're just gonna
+[01:10:24] waste your time sampling.
+[01:10:25] So it's not a very efficient algorithm, but mathematically I think it's very clean.
+[01:10:31] There is a guarantee that if you are very patient and
+[01:10:33] you increase the number of samples to infinity,
+[01:10:36] then this actually converges to the true probability.
+[01:10:40] And in this class, we've seen a lot of times where we do sampling,
+[01:10:43] like we do policy evaluation, we just sample, expect to max,
+[01:10:47] we can sample and so on.
+[01:10:50] Okay, let's do the medical diagnosis example.
+[01:10:55] So in medical diagnosis, remember we have, we're interested in the probability of cold given cough equals one.
+[01:11:01] So here is the four-line Bayesian network.
+[01:11:05] So cough, allergies, and then, sorry, cold, allergies, cough, and itchy eyes.
+[01:11:15] So again, very, very simple.
+[01:11:18] And if I, the query is C, and the evidence is testing whether H equals one or not.
+[01:11:30] And then I do rejection sampling.
+[01:11:32] I get the probability of cough equals one, given H equals one as 0.26,
+[01:11:39] which is actually pretty close to the right answer.
+[01:11:42] And you see that this is closer even with 200 samples
+[01:11:45] it's because the probability of these events are higher.
+[01:11:52] Here's another fancier example, and it shows you the power of probabilistic programming or the succinctness.
+[01:12:01] So there's these things called hidden Markov models that kind of look like this.
+[01:12:05] They can be used for object tracking.
+[01:12:07] So imagine there is some object and H1, H2 represents the position of that object at successive times.
+[01:12:15] And then you don't see the object position.
+[01:12:19] Instead, you get a noisy sensor reading of the object.
+[01:12:23] And so the goal is, for example, to figure out, let's say you observe E5.
+[01:12:30] What is the probability of H3?
+[01:12:33] Okay, so this is, you know, fairly complicated.
+[01:12:37] There's a lot of things happening here.
+[01:12:39] But rejection sampling is a fairly, like, you know, black box way of handling this.
+[01:12:43] So hidden Markov model, here's what we're going to do.
+[01:12:47] We're going to iterate for five steps.
+[01:12:50] And for each step, what I'm going to do is I'm going to look at the previous step,
+[01:12:55] and I'm going to add either one with probability 0.5 or zero with probability 0.5.
+[01:13:00] So 0.5 probability I stay in the same state, probability 0.5 I advance to the next state.
+[01:13:08] And then this E is basically the noisy sensor observation where I get, I have my true location and I either add one or add zero depending on.
+[01:13:26] And then you return basically the sequence of H's and E's.
+[01:13:32] Okay.
+[01:13:32] So this gives you a sample.
+[01:13:33] the query here is I'm interested in H2, 2 because it's a zero base instead of one base,
+[01:13:43] and evidence E4, and testing that equals 2.
+[01:13:50] Okay, so now if I do rejection sampling, I can estimate the probability of H3 given E5 equals 2.
+[01:14:01] And basically I infer that the object most likely was in position one, but
+[01:14:08] you know, maybe it was in position zero.
+[01:14:11] Okay.
+[01:14:13] All right.
+[01:14:16] So to summarize, this section was brief, but I think it has a lot of important insights.
+[01:14:25] insights. The probabilistic programming is another way to think about programs as
+[01:14:33] representations of distribution. So this is sort of a pretty different way of
+[01:14:39] thinking about probability, which I think has some attractive features, because
+[01:14:45] once you can sample, you can do a lot of things. For example, rejection sampling,
+[01:14:48] you can just draw samples and then compute or estimate at least the
+[01:14:53] probability of various queries that you're interested in.
+[01:14:57] Okay, so quick maybe discussion here.
+[01:14:59] One is that if you're used to thinking about building classifiers,
+[01:15:03] which we're all used to in modern machine learning,
+[01:15:06] using Bayesian networks requires a shift in mindset.
+[01:15:10] So for example, if you wanted to predict whether you have a cold versus a cough,
+[01:15:14] right, in traditional machine learning, you would say, okay,
+[01:15:17] let me train a classifier that maps my input into output.
+[01:15:21] So the input here is whether I have a cough, and the output is whether I have a cold.
+[01:15:28] But in Bayesian networks, you're often going from output to input, right?
+[01:15:33] Because the way you think about it is, you know, I am interested in the cold,
+[01:15:41] and that I'm defining Bayesian network that takes cold and generates what are the things I observe.
+[01:15:48] And then you're using probabilistic inference to kind of go backwards.
+[01:15:53] So why would you do this?
+[01:15:56] One advantage is that it handles missing information.
+[01:15:59] So for example, if your data points have a missing value, sometimes the doctor didn't record whether you had itchy eyes or not.
+[01:16:06] Bayesian models allow you to automatically take that into account.
+[01:16:11] If you have prior knowledge about how things work, like you know your alarm system, what it reacts to,
+[01:16:17] You can just write down what it does instead of trying to learn that.
+[01:16:21] You can interpret all the intermediate variables here.
+[01:16:25] It gives you interpretability, which is often missing from big end-to-end systems.
+[01:16:30] And then you can answer questions about causality, which is beyond the scope of this class.
+[01:16:37] But Bayesian networks give you a way to do that.
+[01:16:41] Okay, so to final summary.
+[01:16:44] So probability, there's joint distributions.
+[01:16:46] You can marginalize them.
+[01:16:47] you can condition.
+[01:16:48] These are all tensors, you can use INOPs.
+[01:16:51] Bayesian networks gives you a convenient way
+[01:16:53] to define joint distributions.
+[01:16:56] Probabilistic inference says, give me a joint distribution,
+[01:16:59] I can answer questions, which look like probability of query
+[01:17:03] given evidence.
+[01:17:04] And then finally, I showed you probabilistic programs
+[01:17:08] as a way to represent programs as joint distributions.
+[01:17:11] And finally, rejection sampling, which
+[01:17:13] is a very simple and generic way to do probabilistic inference
+[01:17:19] in any Bayesian network.
+[01:17:22] But it is very slow.
+[01:17:24] And so next time, we're going to try to improve the algorithm
+[01:17:28] and look at other alternatives.

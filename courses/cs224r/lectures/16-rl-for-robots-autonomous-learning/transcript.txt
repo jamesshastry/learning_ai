@@ -1,0 +1,720 @@
+[00:00] For today, we're going to be talking about autonomous learning, specifically in the context
+[00:10] of reinforcement learning for robots. And this lecture and the next lecture are going to be
+[00:15] focusing a bit more on robotics use cases. Today we're going to be talking about autonomy,
+[00:20] and on Wednesday we'll be talking about, we have a guest lecture talking about
+[00:24] sim-to-real transfer and humanoid robots. So we'll be talking about why robots
+[00:31] aren't autonomous already, defining the problem of autonomous reinforcement
+[00:35] learning, and then developing the algorithms, specifically thinking about
+[00:39] learning policies without human intervention, and a formulation of
+[00:43] reinforcement learning called single life reinforcement learning. So the goal
+[00:50] here will be to think about how we can imbue intelligent machines with autonomy, the ability
+[00:56] to allow them to on their own learn, interact, practice, get better without a human in the
+[01:04] loop. Cool. So let's start with some of the motivation. So we've been talking a lot about
+[01:14] reinforcement learning. We also talked a little bit about imitation learning, where imitation
+[01:18] learning, typically we are training an agent to mimic some demonstrations that
+[01:23] are provided from an expert, whereas in reinforcement learning the agent is
+[01:27] practicing through trial and error. And this sort of notion of practicing is
+[01:32] something that is already more autonomous because the agent is learning
+[01:36] from its own experience in the world, but it actually isn't entirely autonomous in
+[01:42] practice when you think about running these algorithms on physical robots.
+[01:48] In particular, if we think about saying that we want some robot that's going from some
+[01:53] initial state distribution, some distribution over initial states, so this is kind of the
+[02:01] starting conditions that our agent might be faced with when it's actually deployed to
+[02:09] some kind of region in the state space that has high reward, then typically when we think
+[02:13] about this learning process we will collect trials. So for example maybe at the beginning
+[02:20] the first attempt at the task will look something like this where because we haven't learned
+[02:28] anything yet maybe we haven't practiced very much we don't have a trajectory that is very
+[02:32] good. And then from there typically we've thought about okay can we retry the task and
+[02:39] attempt the task again where we again start from a state in our initial state distribution and
+[02:46] kind of roll out our policy again. Now when we're rolling out these policies we are
+[02:55] kind of sampling actions from our policy distribution and acting according to the
+[03:04] agent's own actions and so each of these trajectories are under the control of the robot or the agent
+[03:13] and as you're rolling out your policy this part is fully autonomous it's kind of fully control
+[03:19] is fully with the policy pi but one thing kind of one little catch is that after you've attempted the
+[03:27] task once you're in a state over here and we've been thinking about when you then attempt the task
+[03:33] again, magically you'll somehow get back over here and attempt the task from this starting place.
+[03:41] And we haven't really talked about like how do you get from here all the way back to here.
+[03:48] And in practice when you take kind of traditional reinforcement learning algorithms that we've been
+[03:52] talking about, we've been assuming that a human or somehow you'll magically get reset to this
+[03:58] initial starting place and in practice that mean that might mean that a human is actually physically
+[04:03] moving the robot or physically moving the objects in the scene back to some set of initial conditions
+[04:09] and as a result this process isn't actually fully autonomous. So on the slides we'll execute actions
+[04:17] from our policy, observe data from the environment, update our policy, repeat that process
+[04:22] and eventually we'll get a policy that is able to get high reward. For example in this problem
+[04:30] reaching a state within some region of goal states and we think about that as rolling out
+[04:37] some trajectory of length h and then rolling out another trajectory of length h and so forth.
+[04:44] But we need to think about like how do we get from the end of one trajectory to the start of
+[04:51] of another trajectory. Now if we're in a simulation based environment then what we can do is we can
+[05:00] create the environment, take actions for a thousand time steps, and then once we're done then we can
+[05:07] call env.reset which is a very nice little friendly utility, but that's something that we can only
+[05:14] really do in simulation. We can't kind of reset the physical world to our own will.
+[05:22] And so as some specific examples say that you are trying to learn how to navigate to a basketball
+[05:29] court. Maybe you have a small mobile robot that is trying to deliver something to the basketball
+[05:33] court or an autonomous vehicle that's trying to navigate to the basketball court. As it tries to
+[05:40] explore and attempt this task, it might make a wrong turn and rather if it makes that sort of
+[05:45] wrong turn, it ends up in that physical location and would need to, for example, figure out how to
+[05:51] navigate either back to the starting position or find its way from that wrong turn back to where
+[05:56] the basketball truly is. If we have a robot manipulator, we might want to learn how to grasp
+[06:03] the mug. As we're learning how to grasp the mug, the robot might make a mistake and knock the mug
+[06:09] over and then if it wants to attempt and learn how to grasp things again then somehow it needs to
+[06:17] be within reach of the robot. For kind of more of a mobile system and we want to learn how to
+[06:24] put books on the bookshelves again we might make some mistakes and need to figure out how to kind
+[06:33] of get back to some starting position where the book is in reach or some kind of initial state
+[06:39] distribution if our goal is to go from one set of initial states to regions with high reward.
+[06:47] Okay and one of the reasons why this is actually especially important is that reinforcement
+[06:52] learning often takes many attempts. It's not a matter of taking like trying three times and then
+[06:58] solving the task. Oftentimes there's many different trials that you'll be attempting
+[07:02] and practicing over and over again and every time the agent tries again that means that you have
+[07:08] some human intervention or some other intervention that is bringing you back to the initial state
+[07:14] distribution. Okay, as more kind of real examples, this video on the left is a video of a robot
+[07:23] learning how to hit a hockey puck into a goal. And you can see that the human here, this is a friend
+[07:31] of mine, Yevgen, he's probably doing more work than the robot is right now as it attempts to do this.
+[07:37] Here is another example where Ali is closing the doors so that the robot can learn how to open them.
+[07:43] And here's an example where Archit, who you gave a guest lecture earlier this quarter,
+[07:49] is resetting the robot so that it can attempt to fold the towel.
+[07:57] Okay, so how do we think about this problem?
+[08:02] The problem is this sort of reset often in practice requires some sort of human intervention
+[08:09] that we want to be able to ideally eliminate so that our agents can practice and get better
+[08:14] on their own rather than requiring some expert or some human.
+[08:20] Now one way that we could look at this is, I mean, what if we could just increase H?
+[08:24] What if we just increase the length of the episodes in which our agents are attempting
+[08:28] the task. And if we increase the length of the episodes then in principle we won't require as
+[08:34] much human supervision and we might be able to apply the same exact reinforcement learning algorithms
+[08:39] that we've learned about in the course just with less supervision during the learning process.
+[08:49] So we can do that and so we'll see an example of what increasing age looks like in a minute
+[08:56] but generally kind of the definition of what we want to accomplish is initialize
+[09:00] the scene, the environment, maybe it's already initialized in some way, then we
+[09:05] do that once we have the agent interact autonomously with the world without any
+[09:10] sort of environment resets. We can also relax this constraint occasionally to
+[09:15] only reset at a very low frequency, for example if H is very large. Now as we
+[09:22] start to think about these systems we need to think about how we actually want
+[09:25] evaluate these systems and there's actually a couple different ways there's actually a couple
+[09:30] different things that we might care about. So one thing that we might care about is after we've
+[09:37] for example autonomously learned in some environment we might care about maybe let's
+[09:46] kind of well let's say that we've autonomously explored and for example we have
+[09:54] of some experience that we've collected.
+[10:00] maybe that looks something like this, where there's no resets, no kind of going back to the initial state.
+[10:06] One thing that we might care about is we might care about, did you achieve high reward as you kind of went about
+[10:14] the agent's experience and basically did it actually complete the task at the end of the day as it was learning?
+[10:20] And that would be looking at like, what is the sum of the rewards that it accomplished over its lifetime?
+[10:26] And alternatively, instead of thinking about evaluating autonomous RL from that perspective,
+[10:32] we could think about after the learning process, did we learn a good policy that we could then
+[10:37] deploy and be able to repeatedly do the task? And so that would be looking at, like if we,
+[10:42] instead of looking at the rewards of this red trajectory, it would be saying after the learning
+[10:46] process, if we've learned some policy, how well, how good is it at, for example, going to the goal?
+[10:53] How good is the policy that learned as an outcome of the reinforcement learning process?
+[11:01] So two things here.
+[11:03] One, it could be the amount of reward recovered over the course of its life.
+[11:08] As one example of this, imagine that you're deploying the Mars rover,
+[11:12] and you want the rover to be able to collect scientific data.
+[11:17] you don't really care about whether it learned a good policy that you're going to deploy
+[11:24] after the learning process. You really care about whether or not it did a good job
+[11:30] as it was deployed, as it was learning, and so forth. So that's more like trying to measure
+[11:37] how good is this red trajectory. And so here's my graphical depiction of this on the slide.
+[11:47] Or you could learn about the quality of the learn policy. An example of this is that if you're learning how to cook meals, maybe there's some sort of training process.
+[11:56] You don't really care that much about during the training process how well it was able to cook as it was learning.
+[12:03] But then you really care about then can I deploy this system and have it be able to cook meals effectively, repeatedly for a variety of customers in the future.
+[12:17] Cool, so that would be kind of a typical like if we kind of then took a policy that we learned,
+[12:23] initialized it at the starting state, and ran it, does it achieve good reward under those conditions?
+[12:32] So we'll think about these as two different things. So we can
+[12:38] first let's think about what we'll call like deployed policy evaluation.
+[12:42] So how good is the policy that we learned if we were to then deploy it?
+[12:45] And the objective for this circumstance can be defined as an objective that looks very
+[12:52] similar to what we've been seeing in the course previously, which is that you would sample
+[12:59] a state from your initial state distribution and act according to your policy and measure
+[13:07] the sum of rewards or the sum of discounted rewards that was observed after starting,
+[13:15] after running an episode, this should be an expectation, after starting from the state
+[13:23] and acting according to the policy. So this is deployed policy evaluation. How good is
+[13:31] the policy if it's starting from the initial state distribution and acting according to the policy?
+[13:35] Alternatively, if we were to think about more like the kind of continuing policy evaluation,
+[13:43] how good are we if we kind of just deployed the system and it's trying to learn as it goes and
+[13:49] how good is it during that learning process, then we'd actually be considering something a little
+[13:54] bit different. We would want to be considering what is the average reward that it saw during
+[14:05] that learning process. And so we would be looking at something like the some kind of
+[14:16] average quantity so we'll call we'll write this as 1 over h if t equals 1 to h of the reward and
+[14:29] we if h is small this is not going to be averaged over a small thing so we want to
+[14:37] be evaluating this usually as our lifetime might be getting longer and longer so this would be
+[14:43] a limit kind of evaluating average reward in the limit in which h goes to infinity.
+[14:51] So something like this and there should be an expectation over this quantity. Now this
+[15:02] expectation isn't under a single policy, it's over the learning process itself. So that's
+[15:11] another difference from measuring how good a learned policy is. Cool. So we'll
+[15:18] look at algorithms for both these circumstances. Yeah so the question is
+[15:21] why do we need an expectation if we're just like running one trajectory? If you
+[15:29] want to like evaluate just like a single like lifetime or a single rollout of
+[15:36] your learning process then you could just like measure exactly precisely that like run it and see
+[15:42] how well it does. Now in practice there's variability that's caused by variability in
+[15:47] the environment, variability in your learning process like how you sample batches and so forth
+[15:52] and you may want to measure like at the algorithm level how good is your algorithm
+[15:57] at this sort of problem and if you want to measure how good the algorithm is you'll want an
+[16:03] expectation over multiple runs of the algorithm. Why is this important? We've
+[16:09] already talked a bit about the motivation, but to kind of elaborate on a
+[16:14] little bit more, we want robots to operate with minimal human supervision,
+[16:18] but we also want them to train with minimal supervision as well. And generally
+[16:26] reinforcement learning on real robots is a kind of a promising path towards
+[16:29] achieving really high success rates, really high reliability compared to
+[16:32] imitation learning and if you're able to train with minimal human supervision
+[16:38] then you're able to collect more data and more data may also unlock both
+[16:43] greater reliability and also greater generalization as if these systems are
+[16:48] able to be deployed at scale in a variety of real-world environments. So
+[16:54] that's the problem setup. Now let's dive a bit into algorithms. So we like to
+[17:02] learn policies without human supervision and we talked about this question before
+[17:07] of like what if we just increase the length of the episode and can we just
+[17:14] take a traditional kind of standard reinforcement learning algorithm in this
+[17:17] case I think we'll be looking at soft vector critic and just run it with
+[17:22] longer and longer episodes which in principle should require less and less
+[17:26] supervision. If we do this we see performance changes a bit. So this is a
+[17:35] plot that's evaluating how good is the learned policy after training for some
+[17:40] number of steps shown on the x-axis. So the y-axis is reward accomplished by
+[17:46] kind of the deployed policy so it's this blue measuring this blue equation right
+[17:51] here and this green line is if you run with an episode length of a thousand steps. If you run
+[17:59] SAC you get a learning curve where it's able to learn a policy that's able to effectively complete
+[18:04] the task. Now if you increase the length of the episodes during training by a factor of two we
+[18:12] see that the algorithm does worse and then we increase it by a factor of ten we see that it
+[18:19] even worse. Basically as we increase and make the episode length longer and as a result reduce the
+[18:26] supervision required for training, the algorithm at the very end is hardly able to learn how to do
+[18:34] the task at all, how to learn how to a policy that can do the task at all. I should mention this is
+[18:39] kind of a very simple kind of fish control task where your goal is to navigate with what the fish
+[18:47] could do to a different a particular position. It's a pretty simple task even for the simple task
+[18:54] if you increase your episode length and don't give it resets very frequently you aren't able to learn
+[18:59] a good policy. Now why is this the case? I guess does anyone have hypotheses for why like why we're
+[19:06] not getting a good policy if we only reset every like 50,000 steps or 100,000 steps? Yeah so the
+[19:15] The first issue that can happen is it can make a mistake and kind of do something that's
+[19:21] bad, maybe leads it to a part of the state space that is very hard to recover from.
+[19:26] In this particular environment, I don't think it's possible for it to break its tail or
+[19:29] something, but you can basically drift away from the state distribution that's good.
+[19:36] And so if we were to think about this, maybe that diagram is getting a little bit messy.
+[19:41] Our goal is to learn a policy that goes from some initial state distribution to some goal
+[19:48] as a simple reinforcement learning problem.
+[19:50] As we're learning we might simply kind of deviate from the kind of where the set of good states
+[19:58] is and be
+[20:00] Because of this drift, it might be very hard to recover and get closer to the parts that
+[20:05] have high reward.
+[20:06] So that's one challenge.
+[20:09] Does anyone else have ideas on another challenge?
+[20:13] The other challenge is actually a little bit more nuanced.
+[20:16] And in particular, say that we drift away, but maybe either in another episode after
+[20:22] one reset or even for this episode if you are able to eventually get to the goal which
+[20:31] is good you got reward from there you might simply kind of stay in this region of the
+[20:40] state space and if you start collecting a lot of data in this part of the state space
+[20:45] you're getting lots of reward and so you're kind of the learning process is great but
+[20:50] But then if your goal is to learn a policy that starts from here and goes to here, you're
+[20:56] not actually visiting the states that will yield a good policy.
+[21:02] And so you might actually not be visiting the states that allow you to actually kind
+[21:08] of go effectively from one initial state to the goal.
+[21:15] So two challenges.
+[21:17] If we think about this row star as the optimal state distribution for getting from start
+[21:23] to goal, then in episodic learning you can always retry the task from the initial state
+[21:28] distribution.
+[21:30] Whereas in autonomous learning or non-episodic learning, you'll continue from where you left
+[21:36] off and that sort of exploration might lead you to drift away from the set of good states
+[21:43] for getting to the goal.
+[21:46] And then even if you do eventually get to the goal,
+[21:48] your state distribution in your replay buffer might collapse
+[21:52] and might be kind of concentrated around the goal
+[21:58] rather than capturing the state distribution
+[22:01] that's around the optimal policy.
+[22:04] If you don't have states from the optimal policy,
+[22:06] you won't know what to do or what actions to take
+[22:09] when you're in this part of the state space.
+[22:11] Cool. So as an outcome of this, you'll never actually learn a good policy.
+[22:19] So how can we learn an effective policy? So if the agent is allowed to reset from the
+[22:27] initial state distribution, we do learn successfully. And so one very simple idea is to try to learn
+[22:34] a policy that brings us from wherever we ended up after attempting the task back to the initial
+[22:42] state distribution. And we can call this idea, we can think of this as like a reset policy
+[22:48] or a backwards policy that's trying to undo the task rather than do the task forward.
+[22:56] And so we can think of this as a kind of forward backward RL because we will be
+[23:01] learning a forward policy that does the task and a backward policy that undoes the task.
+[23:07] And where to put this?
+[23:14] Maybe let's do it over here. So you'll first, maybe step zero is to initialize and sample
+[23:24] an initial state from your initial state distribution, basically initializing the agent,
+[23:31] and then you're going to repeatedly run your forward policy, which I'll call pi f,
+[23:43] then update your forward policy by trying to maximize the sum of rewards,
+[23:52] and this will be using the reward function for completing the task.
+[23:59] I'll call that RF, the forward reward function.
+[24:03] And then we'll reach some state we won't reset,
+[24:08] and we'll run our backward policy, pi b.
+[24:13] And then we can likewise update our backward policy.
+[24:19] In this case, we need to update it for the reverse of the forward task.
+[24:25] And so we'll actually rely on a reward function that will tell us if we are reaching the initial state distribution.
+[24:33] And so this is going to require a second reward function, RB, that is going to serve as a reward for the backward policy.
+[24:43] Now, in terms of these update steps, you can use your favorite reinforcement learning algorithm for this.
+[24:49] And critically, after we run the backward policy, we're not going to reset.
+[24:55] We'll then kind of go back to running the forward policy again.
+[25:00] And so what this would look like is we will define this backward reward function,
+[25:07] which rewards us for reaching states in the initial state distribution.
+[25:13] Then we'll initialize them and repeatedly roll out the forward policy.
+[25:17] then update the forward policy with respect to reaching the goal,
+[25:21] roll out the backward policy, which is going to try to go back to the initial state distribution,
+[25:27] then update the backward policy, and then without resetting, again try to roll out the forward policy,
+[25:34] roll out the backward policy, and repeat this process.
+[25:36] You can also have a reset very infrequently, so occasionally reset it just in case.
+[25:43] It does kind of get stuck in a really challenging state.
+[25:46] And then at test time, once you're done with this process, you can discard the backward
+[25:53] policy and just deploy your forward policy, which should have learned, ideally, how to
+[25:59] get efficiently from the initial state distribution to the goal, or generally to maximize the
+[26:06] forward reward function.
+[26:09] One other small note here is that we're going to be typically, you need to decide how long
+[26:13] to roll out the forward policy for.
+[26:16] The simplest thing to do is simply to roll it out for h time steps.
+[26:19] So choose a constant number of time steps to roll it out for.
+[26:23] You could imagine doing something more sophisticated.
+[26:25] For example, before the forward policy has learned anything, the backward policy, like
+[26:30] if it's not moving anywhere, the backward policy won't really have any job to do at
+[26:33] the beginning.
+[26:34] And so you, for example, could run this for a little bit longer at the beginning.
+[26:38] But then at some point, you'll also need to run the backward policy for a little bit longer.
+[26:41] and it's a bit simpler to just use a fixed number of steps.
+[26:46] And ideally, if this process is autonomous,
+[26:48] then the number of time steps actually matters a little bit less
+[26:51] because you can go to sleep while your robot is trying to learn.
+[26:57] So the question is, is there any information sharing
+[26:59] between the forward policy and the backward policy?
+[27:02] If you're using replay buffers,
+[27:03] you could consider sharing data between the two
+[27:05] and relabeling the rewards for the forward policy,
+[27:09] for the backward policy, and vice versa.
+[27:11] In practice, it's fairly common to actually not share much information.
+[27:17] You could also share like an image encoder, for example, like share some of the weights
+[27:22] that can be helpful, but they are actually trying to learn in some ways very different
+[27:27] things and so that makes it a little bit tricky.
+[27:29] We'll also see some algorithms later on that do more sharing.
+[27:33] Okay, so the upside of this algorithm is quite simple.
+[27:38] One of the downsides is that this backward policy that's trying to undo the task,
+[27:43] ultimately this is not particularly useful. So in some ways it seems a little bit wasteful to
+[27:51] learn this policy, but it does enable kind of the sort of autonomous learning which is quite nice.
+[27:58] So this is kind of like the most simple algorithm you could use for trying to learn
+[28:05] autonomously. But there are also some alternatives that in some ways have a number of appealing
+[28:11] properties. So first, for your backward policy, you can actually change the reward function that
+[28:18] it uses to actually not reset all the way back to the beginning, but potentially to reset from
+[28:24] a larger variety of states. Second, we could instead of learning forward and backward just
+[28:32] for one task, we could think about practicing a cycle of different tasks and not just learning
+[28:39] kind of a forward task and a backward task. We'll talk about that a bit. And then the other option
+[28:43] is you could also set up a task that can be done repeatedly where you can just kind of keep on
+[28:47] attempting the task over and over again in kind of certain special circumstances. I will talk
+[28:52] about that briefly as well. Cool. Let's first talk about learning to reset to a different initial
+[29:00] state distribution from the initial state. And so the motivation here is that in forward backward
+[29:06] RL we're kind of trying the task going back, trying the task going back, and ultimately we
+[29:15] want to be able to complete the task from the initial state distribution, but we also need to
+[29:20] know how to take good actions all along the expert state distribution as well. And so one of the
+[29:27] things that we could do is instead of going back all the way to the beginning every single time,
+[29:32] we could actually reset two different states along the expert state distribution.
+[29:39] And there's actually work that shows that if you were to do this and had a way to do this,
+[29:44] then you'd actually learn a bit more efficiently than always starting from the initial state
+[29:49] distribution even in episodic learning settings. And so the way that this works is basically
+[29:55] going to be the same exact thing as before.
+[30:00] But with basically like two small modifications.
+[30:04] And the first is that if we want to be able to reset and learn a policy that brings us to the expert state distribution,
+[30:11] then we need a way to approximate what that expert state distribution is.
+[30:15] And so we'll assume that we have a few demonstrations.
+[30:18] And so maybe step negative one here is you're basically given some set of expert trajectories or expert demonstrations.
+[30:35] And these will be examples of ways to accomplish the task.
+[30:38] And then you need to change the reward function for the backward policy where the reward function
+[30:46] shouldn't be to reach the initial state distribution, but instead it should be to reach states that
+[30:55] the expert visits.
+[30:58] And so in particular, we'll be given a small set of demonstrations and ideally what we
+[31:03] want this to look like is we'd run our forward policy and then we run our backward policy
+[31:08] After it's kind of learned something reasonable, ideally it would kind of just bring us back to the set of states in the expert distribution.
+[31:19] Then we run our forward policy again, and then it would bring us back again somewhere in this pink region that is showing the distribution of states that are visited by the expert.
+[31:28] And so the forward-backward process is the same, but we have this modified backward reward function,
+[31:40] and we're actually going to learn this reward function.
+[31:45] And in particular, we talked about in the lecture on learning reward functions,
+[31:51] how you can train discriminators to discriminate between good states and bad states and use states
+[32:00] from the policy as examples of bad states. And we can do the same exact thing here where this reward
+[32:08] function will be trained to distinguish states visited by the policy and states visited in the
+[32:14] demonstrations. And then you'll be trying to, when you're training the backward policy, you'll be
+[32:20] trying to trick this reward function into thinking that the states that's
+[32:24] visiting are states from the expert and not from the policy. And then again we'll
+[32:30] discard our backward policy when we're done and deploy our forward policy.
+[32:37] Cool, so assume some demonstrations, run our forward policy, backward policy and
+[32:41] so forth. This and forward backward URL addresses the challenge of
+[32:47] preventing the agent from drifting away and it also avoids collapsing the distribution that we
+[32:54] talked about before as well. Cool and then the upside that we that I mentioned very briefly is
+[33:02] that if you try the task from a wide set of initial states both easier states like states that are
+[33:09] closer to the goal and further states then you could actually improve the efficiency of the
+[33:14] the entire reinforcement learning algorithm.
+[33:18] The last thing that I'll mention is that you can actually use these demonstrations in the
+[33:23] like replay buffers as data to help train the forward policy and the reverse policy
+[33:28] as well.
+[33:29] So the question is if the agent finishes the task, does the backward policy just stay there?
+[33:35] And here the example, the answer is no.
+[33:38] So in the case of forward backward RL, it would go back to the initial state, whereas
+[33:42] Whereas in the case of this kind of metal algorithm, it'll kind of try to push the policy
+[33:48] to a state in the expert state distribution.
+[33:52] And specifically when we're training the classifier to classify between policy states and expert
+[33:59] states, we're using all of the states in the trajectories, all the states in the demos.
+[34:05] And so it's going to, for example, like in this graphic, go back to somewhere over here
+[34:11] that the policy then learns and practices how to do the task from here rather than only practicing
+[34:16] it from the goal state. Right the question is what prevents it from actually staying in the goal state
+[34:22] because the goal state is part of the demonstrations. The specifics of, I was thinking
+[34:29] about not going into this, but basically the specifics of this reward function is actually
+[34:33] kind of a state distribution matching objective where its goal is to match the states that it
+[34:41] visits with the states in the demos and if it only resets to the goal state then the classifier
+[34:49] or the discriminator this reward function will learn that if you're only in the goal state then
+[34:53] that's probably coming from the policy and not from the expert demos and it will be able to
+[35:00] distinguish that and the way that you can kind of formalize that is you can actually think about it
+[35:05] as a divergence between the states, the distribution of states visited by the backward policy
+[35:10] and the distribution of states visited by the experts. Cool, so let's actually briefly look
+[35:19] at how these algorithms perform. So there's actually a benchmark for kind of this sort of
+[35:26] autonomous reinforcement learning setting called EARL. And during training you only get a reset
+[35:33] every 200,000 environment steps, so very infrequently. And the evaluation is how good is the
+[35:40] policy when you start it from some initial state distribution. The benchmark has a few different
+[35:46] tasks. This is probably the simplest task in the benchmark where you can basically try to like
+[35:52] grab a cup and move it and there's this very simple grabbing mechanism that makes the task simpler
+[36:00] and then we'll also look at a more complex task on the next slide.
+[36:06] And if we look at what different algorithms do in this environment where they only get
+[36:11] resets every 200,000 steps, first if we just run SAC without a backward policy
+[36:17] where it only gets very infrequent resets, like we saw with the fish, the performance isn't very
+[36:22] good and it doesn't learn a good forward policy. If we use an oracle that is able to get resets
+[36:32] much more frequently, then it is actually able to learn a good policy. And then there's a few
+[36:38] algorithms, kind of reset-free algorithms. One is something that tries to perturb it and encourage
+[36:44] it to visit novel states. Another shown in orange is kind of the vanilla forward backward
+[36:49] reinforcement learning algorithm. We can also give it some sort of goal curriculum. I didn't talk
+[36:56] specifically about this algorithm and then the blue algorithm is the algorithm that's trying to
+[37:02] reset back to states in the demonstrations. And so we see that first I guess the kind of
+[37:09] main takeaway here is that these algorithms that are specifically designed for this kind of
+[37:15] autonomous or reset free learning setting are able to do much better than if you don't design
+[37:20] it for that case. And in this simple environment they all perform kind of fairly similarly
+[37:27] and then as we move towards more complex environments we see that forward backward
+[37:32] RL and METAL are able to kind of do the best, whereas simply if you instead try to kind of
+[37:40] encourage it to visit various states or goals, those algorithms aren't doing quite as well.
+[37:47] Yeah, the question is, we're assuming some expert trajectories. How are those generated? So
+[37:56] there's a variety of ways that you can generate them. On a real robot, you would typically use
+[37:59] some sort of teleoperation device. And that could be using like a puppeteering-like setup,
+[38:08] or a VR controller, or a 3D mouse, or a keyboard. In simulation, it can either be something that's
+[38:14] like a scripted policy that is designed by a person, or it could be a policy that's trained
+[38:21] with RL ahead of time just to test the algorithms. Can I describe what the episodic part is? So
+[38:28] So episodic is a term that often refers to the traditional reinforcement learning setting
+[38:33] where we can attempt the task and reset and attempt the task again, where each attempt
+[38:39] is like an episode.
+[38:40] And so it's very episodic.
+[38:41] You get one episode, you try again, you get another episode.
+[38:44] And then it's not the best term, but that's one term.
+[38:48] And then non-episodic refers to the setting where you don't get those resets.
+[38:53] You just let it go.
+[38:54] And so it's no longer like a bunch of episodes.
+[38:57] just like one long learning process. Sometimes that learning process is also
+[39:03] called reset free because there are no resets in the process. Oh the other thing
+[39:09] that I should mention actually that's kind of cool about this particular task
+[39:12] is the forward task is to close the door and the backward task is to open the
+[39:16] door and the backward task is actually depending on where the arm starts can
+[39:20] actually be quite a bit harder than the forward task and so you could sometimes
+[39:24] to have these sort of mismatches between how hard it is to do the forward task and how hard it is to
+[39:28] do the backward task and that can make these algorithms that can generally sometimes make the
+[39:33] learning process a bit more challenging because the forward policy and the backward policy will
+[39:37] learn at different rates. Similarly if you could imagine like if your forward task is like to do a
+[39:43] backflip for example maybe doing a backflip is really challenging but like getting up and standing
+[39:48] up to start doing the backflip is comparably easier and so that's it's
+[39:53] kind of fairly common to have a mismatch in that sort of difficulty. These sorts
+[39:59] of algorithms have also
+[40:00] like you can actually run them on real robots and it's kind of cool you can
+[40:03] like watch time lapses of them. The left video is running forward backward RL
+[40:09] where it's learning a forward policy learning a backward policy and you can
+[40:12] see that both policies kind of make mistakes and it's able to I don't know
+[40:18] if you can see it in the context of this single video but it is able to improve
+[40:22] just by kind of through kind of a fully autonomous process and then the right is
+[40:28] the middle algorithm and you can see that like for example if the forward policy
+[40:33] misses then the backward policy doesn't really have much to do and so you do see
+[40:37] yeah that another property of the algorithm in the video.
+[40:45] Cool, one of the things that I'll mention is that rewards are also something that
+[40:49] the real world doesn't provide and so using reward learning algorithms in
+[40:54] conjunction with autonomous or reset free algorithms is also quite common and in both
+[40:59] of these circumstances the rewards were using models rather than using humans so that this
+[41:05] entire process can be kind of autonomous and like you can actually like run it overnight
+[41:10] for example.
+[41:11] Yeah so the question is it seems like for some of these tasks like if you don't have
+[41:16] a good backward policy then it's really hard to learn the forward policy and also vice
+[41:19] versa like if you don't have a good forward policy then you're never actually going to
+[41:23] picking up the towel and then you need to figure out like how to you're not
+[41:30] really getting actually any good states. In general one of the things you
+[41:34] can do is you can provide demonstrations both for the forward task and for the
+[41:37] backward task and use that to help bootstrap the learning process for both
+[41:41] of them. Other than that it is just generally a challenge and to yeah to
+[41:49] try to balance these two things and yeah in general the algorithms are able to
+[41:56] work in some settings. I should also mention that like these works that are
+[42:01] doing these like they're kind of still I mean certainly still in like the
+[42:07] research stages I think. This is not something that like that like robot
+[42:11] companies are using today. Yeah cool so we've talked about kind of algorithms
+[42:18] that learn a reset policy to help learning a forward policy.
+[42:22] Now we can also think about a slightly different setting, which is that if we're trying to
+[42:28] learn not just one task but multiple tasks, then we can actually think about not just
+[42:35] kind of going forward and backward, but practicing like kind of going in cycles and practicing
+[42:40] different tasks depending on what state you're in.
+[42:43] So for example, if you have a robot that's trying to make coffee, maybe the first task
+[42:49] is to put, or the first subtask is to put the cup in the coffee machine.
+[42:55] And maybe if it attempts that, it actually drops the cup on accident.
+[43:00] And then kind of traditionally what you would do is you would have a human kind of reset
+[43:04] the cup back to where it started.
+[43:07] But we don't want to do that.
+[43:09] And so instead, maybe the second task is instead of because it made a mistake, the second task
+[43:15] shouldn't be to like turn on the coffee machine, instead it should be to pick up the cup.
+[43:21] And so we can imagine having these different cycles where we practice task one, then if
+[43:26] we fail, we practice task two, and then task two maybe is kind of resetting task one, we
+[43:31] maybe then go back to task one, which is to put the cup in the coffee machine.
+[43:36] If we didn't succeed at task 2, we might keep trying it.
+[43:39] If we do succeed at task 1 at putting it at the coffee machine, we might move to task
+[43:43] 3, and so on and so forth.
+[43:47] So we can have this sort of graph or cycle of different tasks that we're trying, and
+[43:51] at different points in time, depending on the state we're in, we'll practice a different
+[43:55] task that is possible to practice from that state and exclude tasks that are not feasible
+[44:01] from that state.
+[44:03] Cool.
+[44:04] Cool. So what this would look like is we will be learning a task condition policy, so like a multitask policy.
+[44:15] And we will be in some state, and so we'll observe the state that we're in.
+[44:29] And then based on the state that we're in, we'll propose a task that we want to practice from that state.
+[44:34] So we'll have a step that is proposing a task, but we can use zi to denote the task that we're proposing.
+[44:46] And this would, this could be like the descriptor for that task.
+[44:49] And then we will run the policy for that task.
+[44:56] and so this could be a multitask policy
+[45:00] that's conditioned on zi
+[45:05] and then we can also have an update step
+[45:12] where we update our policy
+[45:13] if we have a more on policy algorithm
+[45:16] then this would be updating it for this particular task
+[45:19] if we have an off policy algorithm
+[45:20] we could update it for any of the tasks
+[45:23] and then repeat this process
+[45:25] where after we've run it for that task for some number of steps,
+[45:30] we'll then propose a different task and practice that task.
+[45:34] So initialize our policy, propose a task, roll out the policy for H steps,
+[45:40] and then update, and specifically we'll be updating it with the reward function
+[45:44] that takes into account the tasks that we're practicing.
+[45:49] So we'll need a reward function for all of the tasks that we might be doing.
+[45:51] Yeah and then again we won't have resets or we'll have a very infrequent reset.
+[45:58] And then at test time we can then deploy this multitask policy which can do not just one task
+[46:05] but multiple different tasks. And as an example this is a robot system that is the goal is to
+[46:14] pick up this basically different stages and different tasks are different stages you want
+[46:19] pick up this object, slip it over and rotate it. And there are different subtasks here.
+[46:28] And so at the beginning, it doesn't know how to flip it. It certainly doesn't know how
+[46:33] to rotate it. Or maybe it does actually know how to flip it, but it isn't very good at
+[46:38] rotating it. It's something where at the beginning, you don't know how to flip it or rotate it.
+[46:43] And you'll basically just be like practicing picking it up from the hand and putting it
+[46:48] back, picking it up, putting it down, and then once you get better at picking it up,
+[46:54] then you'll start to actually kind of rotate it or flip it over and rotate it.
+[47:00] And so depending on which state you're actually in, you'll actually practice
+[47:04] something that makes sense for that given state. And this can actually address some
+[47:08] of the challenges that we talked about with regard to imbalance in tasks, where
+[47:13] where if you haven't actually yet successfully run the forward policy to actually change
+[47:19] the state, and you may not even be in a state where it makes sense to run the backward policy,
+[47:23] then you can keep on running the policy for a task that makes sense.
+[47:30] As a couple of examples, more examples of this, this example on the left, you're trying
+[47:36] to learn both for running walking forward and walking backwards and also you also at the same
+[47:45] time are actually learning how to get back up and so you can see it kind of transitioning between
+[47:50] going forward going backward if it's too far to the back then it'll then it will doesn't want to
+[47:56] keep on going backwards and so then you'll practice the task of going forwards and likewise this
+[48:01] example on the right there's actually it's like a seven stage task where you need to pick it up
+[48:05] position it and like screw repeatedly and so it's running these different policies or these different
+[48:14] controllers based on the state that it's in and eventually it will also run kind of the backward
+[48:20] policy of putting the wrench back on the table. Yeah so the question is like how do we select
+[48:27] these tasks basically. Yeah so there is basically kind of two approaches that
+[48:35] have been done here and this is also kind of it like it's sort of at the
+[48:38] bleeding edge of research in some ways. The first is that you could pre-define a
+[48:43] set of tasks and also pre-define that graph saying like if you failed task one
+[48:47] then you should go to you should practice task two and obviously at the
+[48:50] upfront pre-define that graph what you should do in different circumstances and
+[48:56] and then act according to that graph. Alternatively you could also kind of
+[49:02] train a model that proposes tasks for you to do and so for example in general
+[49:08] I think it's kind of an open question with regard to like which tasks you pick
+[49:11] to collect for at a given point in time but you could for example ask a language
+[49:15] model to say like what are the different things that I could do in this
+[49:18] environment to get better and actually then practice the tasks that it describes
+[49:23] as output. And so as an example of that if we are at if this is the kind of the
+[49:32] frame that we're in then there's certain things that we can do in this task we
+[49:35] could like open this toy microwave we could pick up the banana we could like
+[49:39] push the eggplant move the pot but if we instead told it to like pick up the
+[49:43] carrot that's not something that you can do in the scene and if we're trying to
+[49:48] actually trade it to do lots of different things these tasks are gonna be scene
+[49:51] independent. So then you could ask a VLM to understand, like, think about what are the
+[49:58] things that you can do in this environment.
+[50:00] and then have it predict, for example, take the banana out of the silver pot.
+[50:05] And then from there, actually have it practice doing this task
+[50:09] versus practicing doing some other task.
+[50:13] The question is, how is this different from hierarchical learning?
+[50:16] So it's a good question.
+[50:19] So this task proposer, you can sort of think of it like it shares some similarities
+[50:24] with the high-level policy that's telling you what to do in a certain circumstance.
+[50:27] but its purpose is actually quite different. So the purpose here is actually having it propose
+[50:33] things that you could do in the environment that you could practice, whereas in a hierarchical
+[50:39] system the high-level policy goal is to say like what is the next subtask that will achieve some
+[50:44] outcome at the end of the day. And so this is actually something where you want it to give you
+[50:49] lots of different things that allow you to learn lots of different things, whereas a high-level
+[50:54] policy you're much more goal-directed in terms of accomplishing some sort of long-term objective.
+[50:57] This particular work chooses to actually use a hierarchical method.
+[51:05] It sort of actually kind of builds upon one of the works that we talked about previously,
+[51:13] where it actually then feeds this into an image editing diffusion model
+[51:17] to generate an image of a generated goal.
+[51:20] And then it trains the policy to try to reach this goal image.
+[51:24] One of the things that's nice about this is that with this sort of approach, you need to update this using a reward function for each task.
+[51:35] And it can be quite challenging to define a reward function for all of the different tasks.
+[51:40] Whereas if you have an image of the task that you're trying to accomplish, then your reward function can be based on whether or not you're close to this image.
+[51:49] And so it makes it easier to define the reward functions.
+[51:51] Your question is, would this proposer give those outputs?
+[51:58] Yeah.
+[51:59] Yeah, absolutely.
+[52:00] So this sort of framework was applied to these simple robot scenes, but you could also,
+[52:06] for example, in the hockey example, ask it, what are the things I could do in this situation?
+[52:10] Should I practice passing?
+[52:12] Should I practice shooting?
+[52:14] For those particular examples, I think it's also reasonable to just, there's only a limited
+[52:20] number of things that you need to practice and so you could just have one session on practicing goals,
+[52:23] one session on passing, but yeah you could also use an idea like this to actually propose
+[52:30] what to try to do in different situations. Those are a couple autonomous learning algorithms,
+[52:36] the first category being like algorithms where you try to do the task and then kind of undo the
+[52:40] task in various ways, the second where you're trying to then kind of try to do one task and
+[52:44] then another task and then another task and try to just get better at lots of different tasks all at
+[52:48] once. There's also actually some scenarios where you can actually set up
+[52:52] the task in a way that you can do it repeatedly. And there isn't necessarily a
+[53:00] lot of research on this particular idea, but in this particular example the goal
+[53:04] is to fold napkins for businesses where you need to fold lots of napkins. So
+[53:11] those are all circumstances where we want to learn a policy and our
+[53:15] goal is to get a good policy rather than simply kind of the Mars rover example
+[53:20] where we want to maximize rewards. There's also the second category of
+[53:24] problems and the motivation is that you've been trying to learn policies
+[53:31] without resets, you'd improve the quality of policy through practice, but
+[53:35] then at some point we're actually gonna be deploying the policy and ideally this
+[53:39] policy will be pretty good and maybe you're in a scenario where obviously
+[53:43] like everything's going to work perfectly, nothing will ever go wrong when you actually go and deploy your policy.
+[53:49] But in practice, that's not the case.
+[53:51] And in the natural world, things will go wrong despite having a lot of training.
+[53:57] And this latter setting is thinking about after we learn some sort of policy,
+[54:02] when it's out in the world on its own, can it recover from mistakes and learn kind of after the deployment process?
+[54:11] And this is something that even humans do to some extent.
+[54:17] So here's a video where a person is trying to open the door.
+[54:21] And if you look really carefully, you'll notice that actually the person makes a mistake
+[54:25] and then adapts really in like a split second in order to accomplish the task.
+[54:31] So if you play this video again, we'll see that right here, the person is trying to apply force
+[54:37] and the key actually isn't correctly in the hole.
+[54:39] And then they kind of try again by removing the key backwards
+[54:45] and then putting it back into the keyhole.
+[54:49] And there's lots of examples like this,
+[54:52] hopefully, that you've encountered in your own deployed policy.
+[54:57] And we'd like to think about this setting where we could actually
+[55:00] adapt within an episode during deployment.
+[55:06] So in terms of how this compares to previous algorithms,
+[55:08] we've talked about like a lot of the course has been talking about this episodic setting where you
+[55:12] attempt it from the initial state repeatedly and then deploy the policy once. We also talked today
+[55:18] about this reset free setting where you learn how to kind of attempt the task, undo the task
+[55:24] repeatedly and then want to deploy your policy. And this more recent setting is something where
+[55:31] you have some prior training data, maybe you've trained a policy and you're in some sort of new
+[55:37] out of distribution circumstance and as you're trying to actually do the task
+[55:44] because you're in some new circumstances you need to do some problem solving and
+[55:47] actually adapt and learn during deployment during a single episode
+[55:52] without resets. As you can sort of think of this as like after kind of previous
+[56:00] data or previous training you have one life to autonomously complete the task.
+[56:07] As a fairly simple example, maybe you have training experience on like in a flat, like
+[56:13] running in like flat ground, and then at some point you encounter some obstacle that you
+[56:17] haven't seen before, and you need to figure out how to get over this obstacle despite
+[56:22] not having seen this during training, and you want to use reinforcement learning or
+[56:26] use some ideas from reinforcement learning to adapt to the new circumstances live within
+[56:32] an episode.
+[56:35] So one thing we might think about is can we just run, can we continue to fine-tune our
+[56:40] policy with reinforcement learning at test time?
+[56:44] If for example we make a mistake, like maybe we can just update our policy with like TD
+[56:47] updates or policy gradients, like live as we're rolling out our policy.
+[56:56] And so if we actually do that, so we trade a policy and then try to fine-tune it at test
+[57:03] time with this sort of obstacle, we get something that looks like this. So the
+[57:09] policy actually does figure out how to get over the first obstacle even though
+[57:12] it has never seen that obstacle before. And then eventually it actually kind of
+[57:18] gets stuck on like flipped over and even though it's running reinforcement
+[57:23] learning and you can see it's kind of it is somewhat like trying to get up, it
+[57:28] essentially gets stuck. And even though you're kind of still running reinforcement
+[57:32] still running the policy and still running updates, it isn't able to recover from these
+[57:37] kinds of states that it hasn't seen before without like on its own without interventions.
+[57:44] And ideally we'd have a policy that could figure out like how to get up and how to retry
+[57:49] like during deployment in these sort of new circumstances.
+[57:54] Now this is also something that's like kind of bleeding edge of research and I'll just mention
+[58:01] a few ideas that have been proposed that seem to be quite helpful for addressing this sort of problem.
+[58:09] One is that when you're getting stuck you're kind of you end up in this state that it's hard to
+[58:15] recover from and if you're doing reinforcement learning updates say that you are like running
+[58:20] your policy and somehow you get kind of stuck right here. If you're running reinforcement learning
+[58:24] updates you are running reinforcement learning updates with regard to the task of getting to
+[58:29] to the goal. And if instead of trying to run RL updates to get to the goal, if you instead
+[58:36] tried to run RL updates to kind of get back to states that are familiar, like good states
+[58:41] that you visited in your previous experience, then you might have a better time at getting
+[58:46] unstuck where, for example, these states might be closer to the ones that are at the goal
+[58:52] and help perturb the agent kind of back to something that it knows so that it could then
+[58:56] continue doing the task. So that's one idea. And then another idea is to try to leverage
+[59:03] pre-training. So if you're trying to run reinforcement learning on the policy weights, like in the
+[59:11] low-level action space, you can only change the policy so much. And there's only so many
+[59:17] ways you can adapt. And if instead you can adapt in a higher level space, like if you
+[59:22] had some set of pre-trained skills, then you might be able to actually adapt more drastically and
+[59:28] actually try to change a strategy that you're taking rather than just changing the weights or
+[59:32] the actions that you're using. So for example, if you learned a skill for a kind of a pre-trained
+[59:37] skill for walking forward and a pre-trained skill for kind of getting back on your feet,
+[59:42] then instead of trying to kind of continue walk forward in that new state, if you tried to explore
+[59:47] the different skills that you have and explore the state of getting back up, then you might be
+[59:52] be able to actually be more successful at handling these sort of circumstances.
+[59:55] Because you're basically able to try different strategies rather than just trying different
+[59:59] actions.
+[01:00:00] or different weights. The other thing here is that kind of pre-trained
+[01:00:05] LLMs might have some sort of common sense reasoning that can allow an agent
+[01:00:09] to adapt in novel circumstances as well and try different strategies. Let's look
+[01:00:14] at a couple examples of these ideas in practice. So if we take the first idea
+[01:00:19] that's trying to guide the agent with reinforcement learning to familiar
+[01:00:22] states rather than to the goal, we can actually run it on that same example and
+[01:00:28] And we see that the agent does actually, I mean, this is still an out-of-distribution environment.
+[01:00:35] It does get stuck on its back, but it is able to, for example, get back up after trying.
+[01:00:43] So here it's stuck on its back.
+[01:00:45] It's trying to get back to a state that's familiar, for example, a state where it's on its feet.
+[01:00:49] And it's able to eventually recover from that after a bit of attempts.
+[01:00:54] and then make it to the goal state.
+[01:01:02] And then in terms of adopting,
+[01:01:04] and we talked about adopting the low-level space
+[01:01:06] and in the high-level space,
+[01:01:07] this first example is a system that was trained
+[01:01:10] to be able to adopt kind of in the low-level space
+[01:01:14] from recent history.
+[01:01:16] And this is able to handle kind of some small
+[01:01:19] auto-distribution scenarios
+[01:01:21] where it's like on different trains.
+[01:01:22] But if you have things that are kind of more drastically different from what you've seen
+[01:01:29] before, it can be very helpful to adapt in a more high level space. And so what that could look like
+[01:01:34] is say that you have this legged robot that's trying to reach a goal over here, then if for
+[01:01:42] example, all the agent sees is this image right here, tries to go forward, goes backward. If you
+[01:01:49] just keep on running a policy without any sort of context, it'll just keep on trying to go forward
+[01:01:53] because it doesn't know that it kind of tried going forward before. If instead you try different
+[01:02:01] strategies like moving left, moving backwards with context and adaptation, then you can figure out
+[01:02:06] how to ultimately, even though the agent in this particular case has never seen this environment
+[01:02:12] before, it's able to kind of problem solve its way through these different obstacles and navigating
+[01:02:19] to a goal position. This is something where if you adapted in like kind of the
+[01:02:23] low-level motor space like trying out different like different like positions
+[01:02:29] of your joints then it would be very tricky to try to problem-solve through
+[01:02:33] this sort of circumstance. Cool so that was a brief foray into this sort of
+[01:02:39] single-life reinforcement learning setting. Yeah good question so how do we
+[01:02:44] vacant safety constraints. So another circumstance that might require human oversight is if you're in
+[01:02:52] scenarios where you could make safety critical mistakes. Like if you are a legged robot, you can
+[01:02:59] fall in a way that damages the robot. If you're a manipulator, you could drop a glass onto the
+[01:03:05] floor. You could also like hit objects pretty hard. There's actually work that
+[01:03:13] that builds very directly upon some of these ideas where you actually try to learn
+[01:03:17] learn some notion of safety and learn when you're actually in a high-risk state and then go back to
+[01:03:22] a state that is less risky. So you could actually learn for example like a recovery policy that
+[01:03:27] tries to get back to states that you are known to be less risky and more safe. And so these ideas
+[01:03:34] actually, some of these ideas actually were actually like several years ago
+[01:03:40] studied in sort of safety settings. The other practical thing to do is to try to
+[01:03:46] to the extent possible try to impose safety constraints on the controller
+[01:03:51] itself so that for example you're not using the motors to the point in which
+[01:03:57] they'll overheat or minimize like have a box around the robot that doesn't allow
+[01:04:02] it to for example like apply a lot of force to different parts of the state space. Now that's
+[01:04:08] not possible everywhere and learning notions of safety might be the only way to actually kind of
+[01:04:15] address the problem in general, although to learn safety you need examples of failing,
+[01:04:19] so it's generally a pretty tricky problem. And yeah I guess those are my main thoughts on that.
+[01:04:26] Yeah, so you could also, the question is maybe you could, when navigating around people, you could try to ask a VLM like what you might try to do like at a high level in different circumstances.
+[01:04:38] And this work right here actually was using a VLM to indicate with past experience what are good strategies to try.
+[01:04:47] And so these models may have some sort of common sense.
+[01:04:50] So you just say like maybe you shouldn't like walk or run into a person, for example.
+[01:04:55] or maybe you should wait, that sort of thing.
+[01:04:59] And so leveraging that sort of common sense
+[01:05:02] in those models is fairly promising.
+[01:05:07] Cool.
+[01:05:08] Great.
+[01:05:09] So to summarize, we talked about
+[01:05:10] why reinforcement learning algorithms
+[01:05:13] don't already give robots autonomous learning capabilities
+[01:05:15] and kind of define the problem,
+[01:05:19] define a couple instances of this problem
+[01:05:21] where we either want to think about
+[01:05:23] like the lifetime of rewards
+[01:05:24] or learning a good policy.
+[01:05:26] And we talked about algorithms for each of those
+[01:05:28] where we try to, for example, learn a backward policy,
+[01:05:32] learn a task graph and try different tasks
+[01:05:35] and also single-life RL to prevent drift.

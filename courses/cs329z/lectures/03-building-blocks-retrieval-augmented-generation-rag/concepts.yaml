@@ -1,0 +1,328 @@
+concepts:
+  - name: RAG
+    aliases: [Retrieval-Augmented Generation, Retrieval Augmented Generation]
+    definition: >-
+      A pipeline in which a retriever p(z|x) returns top-K passages for a query
+      and a generator p(y|x,z) writes the answer conditioned on them,
+      marginalizing over passages. Facts are updated by editing the index rather
+      than the weights, and the model can cite its sources. In the original
+      formulation the retriever and generator are trained jointly while the
+      document index is frozen.
+    tags: [retrieval, rag, grounding]
+    timestamps: ["07:47", "11:14", "13:08", "20:00"]
+    relations:
+      - target: Chunking
+        type: uses
+        note: Retrieval units are chunks with embeddings
+      - target: Dense Passage Retrieval
+        type: uses
+        note: Original RAG retriever is DPR with BERT encoders
+      - target: Agentic RAG
+        type: prerequisite_for
+        note: Agentic variants make retrieval a decision inside the loop
+
+  - name: Chunking
+    aliases: [Document Chunking, Text Segmentation]
+    definition: >-
+      Splitting documents into the basic unit of retrieval. Fixed-size chunks of
+      100-500 tokens with 10-20% overlap are the baseline, since small chunks lack
+      context and large ones average many topics. Alternatives are semantic
+      splits on sentences or headings, context-enriched chunks with metadata or
+      summaries, and LLM-detected break points.
+    tags: [indexing, rag]
+    timestamps: ["23:46", "26:23", "27:19", "28:10"]
+    relations:
+      - target: Contextual Retrieval
+        type: prerequisite_for
+        note: Contextual retrieval repairs chunks that lose their surrounding context
+      - target: Late Chunking
+        type: contrasts_with
+        note: Late chunking embeds first and splits after
+      - target: RAG
+        type: component_of
+        note: Defines the retrieval unit
+
+  - name: Contextual Retrieval
+    aliases: [Contextual Embeddings]
+    definition: >-
+      An Anthropic technique where an LLM is prompted with the whole document and
+      one chunk and returns 50-100 tokens situating the chunk, which are prepended
+      before indexing. The contextualized chunk is indexed twice, as an embedding
+      and in BM25. It cut the top-20 failed-retrieval rate from 5.7 to 3.7 for
+      embeddings, and from 5 to 2.9 for the hybrid setup, at the cost of one LLM
+      call per chunk.
+    tags: [indexing, rag, hybrid-search]
+    timestamps: ["29:27", "30:54", "32:35", "33:42"]
+    relations:
+      - target: Chunking
+        type: uses
+        note: Enriches each chunk with document-level context
+      - target: BM25
+        type: uses
+        note: Contextualized chunks are also indexed sparsely
+      - target: Late Chunking
+        type: contrasts_with
+        note: Late chunking needs no LLM call and adds no tokens per chunk
+
+  - name: Late Chunking
+    aliases: []
+    definition: >-
+      Embed the whole document with a long-context encoder first, then split and
+      pool the token vectors within each chunk's span, so each chunk vector
+      carries document-level information. It needs no LLM call and no added
+      tokens. The gain over naive chunking is largest for small chunk sizes.
+    tags: [indexing, embeddings]
+    timestamps: ["34:25", "35:05", "36:02"]
+    relations:
+      - target: Chunking
+        type: contrasts_with
+        note: Reorders embedding and segmentation
+      - target: Contextual Retrieval
+        type: contrasts_with
+        note: Carries context in the vector rather than in added text
+
+  - name: RAPTOR
+    aliases: [Recursive Abstractive Processing for Tree-Organized Retrieval]
+    definition: >-
+      A hierarchical index built bottom-up by embedding chunks, clustering them,
+      summarizing each cluster with an LLM, embedding the summaries and repeating
+      to a root. Retrieval runs across all levels, so detail questions match
+      leaves and thematic questions match summary nodes. It helps when an answer
+      is spread across a document.
+    tags: [indexing, hierarchical, rag]
+    timestamps: ["36:58", "37:35", "37:56"]
+    relations:
+      - target: "Graph RAG"
+        type: related_to
+        note: Both add higher-level structure beyond flat chunks
+      - target: Chunking
+        type: uses
+        note: Leaves are chunks
+
+  - name: "Graph RAG"
+    aliases: [Graph RAG]
+    definition: >-
+      An index in which an LLM extracts entities and relations from chunks into a
+      knowledge graph, which is clustered into communities. At query time each
+      community summary partially answers the question and the partial answers are
+      merged into a global answer. It suits questions that synthesize across many
+      documents, and extends to molecules, social and citation networks.
+    tags: [indexing, graph, rag]
+    timestamps: ["38:45", "39:12", "39:47"]
+    relations:
+      - target: RAPTOR
+        type: related_to
+        note: Structured indexes for higher-level questions
+      - target: RAG
+        type: example_of
+        note: A graph-structured variant of RAG
+
+  - name: HNSW
+    aliases: [Hierarchical Navigable Small World]
+    definition: >-
+      A widely used approximate-nearest-neighbor index with layered proximity
+      graphs. All vectors are in layer 0 and higher layers are thinner random
+      samples. Search starts at the top, greedily hops toward the query and
+      descends when stuck, taking about log N hops. Each node's top layer is
+      chosen at random at insertion, with cross-cluster links preventing traps.
+    tags: [vector-search, ann, indexing]
+    timestamps: ["46:35", "47:03", "47:46", "47:54"]
+    relations:
+      - target: RAG
+        type: component_of
+        note: Makes top-K vector search fast at scale
+
+  - name: BM25
+    aliases: [Okapi BM25]
+    definition: >-
+      A 1990s TF-IDF-style lexical scoring function that sums, over query terms,
+      an IDF weight times a saturating, length-normalized term frequency. The
+      k1 parameter controls how quickly repeated terms stop adding score. It needs
+      no training or vectors and is very hard to beat on exact terms, but misses
+      paraphrase.
+    tags: [retrieval, sparse]
+    timestamps: ["49:22", "49:56", "50:55", "52:16"]
+    relations:
+      - target: Dense Passage Retrieval
+        type: contrasts_with
+        note: Lexical match versus learned semantic match
+      - target: Hybrid Retrieval
+        type: component_of
+        note: Sparse half of hybrid search
+
+  - name: Dense Passage Retrieval
+    aliases: [DPR]
+    definition: >-
+      A bi-encoder retriever with separate BERT encoders for questions and
+      passages. Passage vectors are computed offline, scored by inner product, and
+      trained with a contrastive loss using in-batch negatives and BM25 hard
+      negatives. DPR beat BM25 on 4 of 5 datasets, and about 1,000 labeled pairs
+      sufficed to beat BM25.
+    tags: [retrieval, dense, bi-encoder]
+    timestamps: ["15:17", "53:17", "54:35", "59:40"]
+    relations:
+      - target: BM25
+        type: contrasts_with
+        note: Semantic versus lexical matching
+      - target: Cross-Encoder Reranking
+        type: contrasts_with
+        note: Bi-encoder precomputes, cross-encoder cannot
+      - target: RAG
+        type: component_of
+        note: Retriever in the original RAG model
+
+  - name: Hybrid Retrieval
+    aliases: [Hybrid Search]
+    definition: >-
+      Running sparse (BM25) and dense retrievers together and fusing the ranked
+      lists. The two fail differently: BM25 misses paraphrase and dense retrieval
+      misses rare literals such as error codes and product IDs. Fusion usually
+      beats either alone.
+    tags: [retrieval, fusion]
+    timestamps: ["31:35", "01:00:47", "01:00:52"]
+    relations:
+      - target: Reciprocal Rank Fusion
+        type: uses
+        note: A common way to merge the two rankings
+      - target: BM25
+        type: uses
+        note: Sparse component
+
+  - name: Reciprocal Rank Fusion
+    aliases: [RRF]
+    definition: >-
+      A rank-merging method that scores each document by the sum over retrievers
+      of 1/(k + rank), with k = 60 on the slide. It merges positions instead of
+      raw scores, which are not directly comparable, needs no per-corpus tuning
+      and works with any number of retrievers.
+    tags: [retrieval, fusion]
+    timestamps: ["01:01:04", "01:01:17"]
+    relations:
+      - target: Hybrid Retrieval
+        type: component_of
+        note: Fusion step of hybrid search
+
+  - name: Retrieval Evaluation Metrics
+    aliases: []
+    definition: >-
+      Metrics for scoring a retriever against labeled relevant passages. Hit@k
+      checks whether any relevant passage is in the top k, Failed@k is its
+      complement, and nDCG@k discounts relevance by log rank normalized by the
+      ideal ranking. MRR averages the reciprocal rank of the first relevant hit,
+      and Recall@k is the fraction of all relevant passages found in the top k.
+    tags: [evaluation, retrieval]
+    timestamps: ["55:56", "56:33", "56:57", "57:54", "58:15"]
+    relations:
+      - target: RAG
+        type: related_to
+        note: Used to evaluate the retrieval component
+      - target: Contextual Retrieval
+        type: related_to
+        note: Failed@20 quantified its improvement
+
+  - name: Cross-Encoder Reranking
+    aliases: [Cross-Encoder]
+    definition: >-
+      Passing the query and passage through one model together with full
+      attention across both. It is more accurate than a bi-encoder, but nothing can
+      be precomputed. It therefore only reranks a shortlist, at roughly 10,700 ms
+      per 1k passages on the slide's figures.
+    tags: [retrieval, reranking]
+    timestamps: ["01:02:53", "01:03:05", "01:05:24"]
+    relations:
+      - target: Dense Passage Retrieval
+        type: contrasts_with
+        note: Joint versus separate encoding
+      - target: ColBERT Late Interaction
+        type: contrasts_with
+        note: Late interaction keeps document vectors offline
+
+  - name: ColBERT Late Interaction
+    aliases: [ColBERT, MaxSim]
+    definition: >-
+      Keep one vector per token and encode query and document independently, so
+      document vectors are precomputed. Interaction happens only at scoring time
+      via MaxSim, which for each query token takes the best-matching document token
+      and sums the scores. It sits between bi-encoder and cross-encoder in latency
+      (458 ms end-to-end) at the cost of a token-level index.
+    tags: [retrieval, late-interaction]
+    timestamps: ["01:03:16", "01:05:52", "01:06:09", "01:07:01"]
+    relations:
+      - target: Cross-Encoder Reranking
+        type: contrasts_with
+        note: Cheaper because document side is offline
+      - target: Dense Passage Retrieval
+        type: contrasts_with
+        note: Per-token versus per-passage vectors
+
+  - name: Self-RAG
+    aliases: [Self-Reflective RAG]
+    definition: >-
+      A model trained to retrieve on demand, critique and generate using special
+      reflection tokens. It emits a retrieval token when it needs evidence,
+      generates a segment per passage in parallel, critiques relevance and
+      support, then ranks and keeps the best. The retrieve and critique decisions
+      are trained into the generator, requiring critique-labeled data.
+    tags: [agentic-rag, reflection]
+    timestamps: ["01:09:26", "01:09:47", "01:10:23"]
+    relations:
+      - target: Agentic RAG
+        type: example_of
+        note: Trains decisions 1 and 3 into the generator
+      - target: CRAG
+        type: contrasts_with
+        note: CRAG leaves the generator untouched
+
+  - name: CRAG
+    aliases: [Corrective RAG]
+    definition: >-
+      A plug-and-play design with a lightweight evaluator between retriever and
+      generator. It scores retrieved documents, and the confidence selects an
+      action: keep and refine them, discard and rewrite the query with a web
+      search, or do both when ambiguous. The generator is not modified.
+    tags: [agentic-rag, evaluation]
+    timestamps: ["01:10:52", "01:11:04", "01:11:37"]
+    relations:
+      - target: Agentic RAG
+        type: example_of
+        note: Addresses the quality-of-retrieval decision
+      - target: Self-RAG
+        type: contrasts_with
+        note: Separate evaluator rather than a trained generator
+
+  - name: Search-R1
+    aliases: []
+    definition: >-
+      Training an LLM with RL (PPO or GRPO) to interleave reasoning with search
+      calls, instead of hand-designing the retrieval loop. During rollout, emitted
+      queries hit a search engine and results re-enter the context as information
+      tokens. The reward is outcome-only, and it beat R1, SFT and plain RAG
+      baselines.
+    tags: [agentic-rag, reinforcement-learning]
+    timestamps: ["01:12:08", "01:13:40", "01:13:54"]
+    relations:
+      - target: Agentic RAG
+        type: example_of
+        note: Learns the search policy end to end
+      - target: RAG
+        type: related_to
+        note: Compared against standard RAG
+
+  - name: Agentic RAG
+    aliases: []
+    definition: >-
+      Treating retrieval as an action inside the agent loop. The agent decides
+      whether to retrieve or answer directly, what query to issue, and whether the
+      results are good enough to stop. Self-RAG, CRAG and Search-R1 are examples.
+    tags: [agentic-rag, agents]
+    timestamps: ["01:08:57", "01:09:02", "01:14:28"]
+    relations:
+      - target: RAG
+        type: uses
+        note: Builds on the retriever and generator pipeline
+      - target: Self-RAG
+        type: composes
+        note: One implementation
+      - target: Search-R1
+        type: composes
+        note: One implementation

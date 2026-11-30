@@ -1,0 +1,792 @@
+[00:00] Great. So we had some feedback in office hours and other times that it might be helpful to
+[00:10] have like a high-level recap of the algorithms that we've talked about so far to try to understand
+[00:15] where some of the pieces fit together. So I put together one slide that is a little bit more
+[00:20] high-level but actually captures almost all the algorithms that we've seen so far. And in particular
+[00:26] we've talked about both online and offline algorithms,
+[00:30] where online refers to scenarios where the policy will
+[00:35] be used to collect data.
+[00:37] And offline means that we're given a data set
+[00:40] and we cannot do any additional data collection
+[00:43] in our environment.
+[00:45] And in the offline setting, we talked
+[00:48] about two different classes of reinforcement learning methods
+[00:52] that use on policy data collection in order to improve.
+[00:55] And we refer to the first type as on-policy RL, and the second type is off-policy RL,
+[01:00] where on-policy RL you can collect data, but only from the current policy. You can only use data
+[01:07] from the current policy, and this means that you are not going to be reusing past data, you're not
+[01:12] going to, you can't use offline data, and so forth. And this includes algorithms like reinforce or the
+[01:17] vanilla policy gradient method. And then within the realm of off-policy RL, this was where we could
+[01:23] start to reuse data from other policies, including data from policies before we took a gradient step
+[01:29] on our policy parameters. And this included algorithms like PPO and importance sampling.
+[01:37] And then we talked about algorithms that are more off policy that can reuse data from policies that
+[01:42] are even different, even more different, and where we use a replay buffer to store the data from those
+[01:49] past policies and that included algorithms like DQN and SAC.
+[01:56] And then I colored these different algorithms different colors because the blue algorithms
+[02:01] only involve training a policy and so we refer to them as policy gradient methods.
+[02:06] PPO and SAC learn both a policy and a critic and so we refer to them as actor critic methods.
+[02:12] And there's also algorithms that only learn a critic and don't explicitly learn a separate policy
+[02:18] and that those are often referred to as key learning algorithms such as DQM. I
+[02:23] should also mention that PPO is often actually referred to as a policy gradient
+[02:27] method although you do actually learn a value function and so we typically were
+[02:32] referring to it as actor critic in this class to avoid confusion. And then
+[02:38] separate from these classes of online methods we also have offline RL methods
+[02:43] that we started talking about and these built upon a lot of the ideas we saw in
+[02:47] online RL but I have to cope with the fact that you're not collecting any data
+[02:51] at all and we looked at two different approaches there what is to constrain
+[02:55] to only considering actions in the data and this includes algorithms like AWR
+[03:01] AWAC and IQL and also an algorithm like CQL that implicitly is constraining you
+[03:08] to actions in the data but not so explicitly and this is through
+[03:14] conservatism. Now for these RL algorithms generally as you move right you need
+[03:22] more online data and so that means that typically you need your they're going to
+[03:27] be kind of more expensive because online data is often more expensive than offline
+[03:31] data because you can't it's harder to kind of repeatedly collect a large
+[03:35] amount of online data. And then lastly before we talked about RL we also talked
+[03:42] about imitation learning algorithms. And this can also fall within the bucket of offline and
+[03:48] online, although there's a bit different set of assumptions. The first imitation learning algorithm
+[03:53] we covered was kind of vanilla behavior cloning, where we're taking a data set and trying to imitate
+[03:59] the actions in that data set. And then we also talked about an online algorithm that is online,
+[04:05] both in terms of the policy and in terms of querying an expert, like asking an expert,
+[04:10] what is the right action on this new data that I'm collecting. And I put these in kind of a little
+[04:17] bit of a separate category because they have different assumptions. You don't need a reward
+[04:21] function, but you do need pretty good data and you're not going to be able to outperform
+[04:28] the average behavior in your data set. Cool. So that's kind of an overview,
+[04:35] including a lot of these different terms that we see in reinforcement learning like offline, online,
+[04:39] off policy, on policy, and so forth, and imitation learning versus reinforcement learning.
+[04:47] Cool. So what we're going to talk about today is we're going to talk about model-based reinforcement
+[04:52] learning. And model-based reinforcement learning can actually be applied to all of the different
+[04:58] classes of reinforcement learning methods on the previous slide. Someone has a special place in my
+[05:04] heart because I used to do actually quite a bit of work on model-based RL. I think that there's a
+[05:09] of really cool things that you can do with model-based reinforcement learning. We'll talk about the key
+[05:14] idea behind it, how to learn models, how to use those models, including with planning and data
+[05:20] generation, and then we'll also look at one case study in dexterous robot manipulation.
+[05:25] And as a teaser for that, we'll talk about the methods that we'll be talking about today is
+[05:30] we'll allow a robot to do something like this, which is pretty cool. This hand has more than 20
+[05:35] degrees of freedom, more than 20 different joints that it's controlling. And then kind of the key
+[05:41] outcomes is trying to understand how we can learn and use dynamics models
+[05:45] and the different challenges and trade-offs with this whole class of methods.
+[05:51] Cool. So the key idea behind model-based reinforcement learning is essentially we're
+[05:56] going to try to learn a simulator. Can we learn how to predict the future for actions that we might
+[06:04] might be taking. And for robotics and driving and other physical systems, this
+[06:12] might be modeling the physics of some particular system if you can directly
+[06:18] observe the underlying kind of physical entities in that system. And
+[06:25] alternatively, if you can't directly observe the different entities in that
+[06:28] physical system and model them, then this might look something more like video
+[06:33] prediction conditioned on actions that the agent wants to take. So for example,
+[06:39] I might want to predict if I say something to someone else, how will they react? Or if I,
+[06:45] for example, move my legs in a certain way, will I fall down? Will I go that way? Will I go that way?
+[06:51] And so forth. In terms of what this video prediction might actually look like,
+[06:57] We've seen pretty cool videos coming out of large models like VO2 and Sora, and these
+[07:05] are kind of examples of generated images, videos that are generated by a neural network.
+[07:12] You can imagine that these kinds of models could be very useful for training systems
+[07:18] like cars, robots, quadrotors that are flying through different places in order to learn
+[07:25] about how their actions affect the world. Now models can look something like models of the
+[07:33] physical world, they could also look at models of other things. So for example if you wanted to learn
+[07:37] a policy to make money on the stock market then one of these simulators would be trying to predict
+[07:43] what will happen to the stock market over time and if your actions have any effect on that.
+[07:49] And then if you're trying to train an agent to play a game, then this sort of model will
+[07:56] underscore the rules of that game. And actually in a lot of games you might actually already know
+[08:01] the rules of the game, and you may not even need to learn a model in the first place. For example,
+[08:06] in chess, if you take a particular action, you know the outcome, you know how the piece will move
+[08:10] as a result of that action. And then it comes down to in two-player games or three-player games or
+[08:17] multiplayer games, you might need to model other players. Modeling other players, you
+[08:23] can sometimes consider that as part of the dynamics, but oftentimes it's actually modeled
+[08:27] separately, so you don't even necessarily need to consider it as part of this simulator of
+[08:33] the world. For example, you might be able to use the model of yourself as a model of
+[08:39] another agent.
+[08:41] Okay, so if we can learn a simulator, how would we use it?
+[08:46] So the sketch of an algorithm would be something like this, where we get some data, then we
+[08:53] learn a simulator on that data that's going to be trying to predict the future for the
+[09:00] present and some action that I might take from the present.
+[09:06] And then try to run your favorite method inside the simulator.
+[09:13] So for example, maybe you have a kind of a simple scenario where you want to get from
+[09:17] the green point to the red point.
+[09:19] You might collect some data.
+[09:23] This is collected from some policy.
+[09:25] Then you would train some neural network conditioned on a state and an action.
+[09:31] What is the next state?
+[09:34] One way that you could learn this is just by minimizing the L2 loss between your predicted
+[09:40] next state and the next state observed in the data. And then in terms of running your favorite
+[09:47] RL method, you can use one of the RL methods that we've covered, or you could use a planning method.
+[09:52] And we'll talk about a couple planning methods today.
+[09:59] Cool. So now I have a question.
+[10:00] for you. So here's a sketch of an algorithm. Does anyone have thoughts on what might go wrong
+[10:05] if you follow this sketch? Yeah, so the idea there was that your simulator might not always
+[10:12] be accurate and so similar to what we saw in reward modeling and also arguably what we saw
+[10:17] when training Q functions, you might exploit those inaccuracies. Those inaccuracies might compound
+[10:23] and then what you've learned in your kind of learned simulator might not transfer to the real
+[10:29] scenario that you're trying to learn a good policy in. Yeah, so there's also this data coverage issue.
+[10:36] So similar to what we've seen when training Q functions and other things, if this pi zero,
+[10:42] if this initial policy doesn't, is different from the policy that you're ultimately learning,
+[10:47] then you're going to have this mismatch and you might not have coverage of, your model might not
+[10:52] be accurate for the states that are visited by the policy that you're learning. Cool. So
+[11:01] this is mostly basically what's on the slide exactly. So if you have some environment,
+[11:07] maybe you want to navigate a maze, then you might collect some data set from some policy. Maybe the
+[11:14] policy does something like this yellow arrow. This is your data set. But the data set doesn't
+[11:19] cover the whole maze. And so then if you wanted to go to this part of the maze, for example, or this
+[11:24] part of the maze, then your model probably wouldn't be very accurate about the mazes in those parts of
+[11:31] the environment. And so then you wouldn't be able to learn a policy for reaching those parts of the
+[11:35] maze. And then for the second point, you might not always have an accurate simulator. So here's an
+[11:42] example of a video generated by Sora with the prompt, a humanoid robot standing near a table
+[11:48] with a red, green, and blue cubes on it, performs a cube stacking task with red on the bottom
+[11:52] and blue on the top. And you can see that the video generation does some creative things with
+[11:58] physics where it kind of changes the colors of the block and synthesizes blocks out of thin air.
+[12:06] I would love for my robot to be able to do something like this. It seems very useful,
+[12:10] but this is not kind of modeling what robots can actually do in reality.
+[12:15] And to this point, when you're actually trying to develop this kind of model,
+[12:21] oftentimes you might need to make choices that are dependent on the domain. Like if you're trying to
+[12:27] train a video prediction model versus training a model of low-level physics with friction,
+[12:34] or training a model of the stock market, you might have some choices to make in terms of what are the
+[12:38] inputs to that model, and how are you training it, what's the architecture, and so forth.
+[12:42] and some domains are going to be much easier to simulate than others.
+[12:46] And then lastly for this last part, even if you have a really good simulator,
+[12:52] this doesn't mean that it'll be easy to get a good policy or to get actions that are accurate
+[13:01] as a result. You still have to run, you still have to do the RL process using the simulator,
+[13:06] and you need to account for inaccuracies in the model during this process because usually your
+[13:13] model is not perfect. You don't have a perfect simulator of the world. That's the key idea behind
+[13:20] model-based RL. Now let's talk a little briefly about how to learn a dynamics model. We don't have
+[13:26] too much time to cover this so we'll just talk about it briefly and then we'll spend most of the
+[13:30] time on how to use a dynamics model. Okay, so in terms of learning a good
+[13:37] simulator or a good dynamics model, there are some scenarios where you might know
+[13:41] it already and you could already you could just use it and then you're in
+[13:48] great shape. There's also scenarios where you might actually know most of the
+[13:53] model. Like if you are in a simplified robotic control setting where you're trying to like push
+[14:01] an object on the table, maybe you know most of it, but you don't know the friction of the table,
+[14:05] the friction coefficient of the table. Or in driving, maybe you have a pretty good model of
+[14:13] how the car is going to like accelerate, like how it will move forward if with like a given like
+[14:21] steering command and a gearing a given thing and you just need to model some additional things.
+[14:27] In those cases you might actually be able to leverage knowledge that you know about the world
+[14:32] and then fit those unknown parameters using the data. This is actually I think one of the cooler
+[14:38] ways to try to incorporate domain specific knowledge into reinforcement learning algorithms.
+[14:44] And then in almost all scenarios in practice, you don't really know the model. And this might be
+[14:53] because you can't, for example, if you're trying to manipulate some objects, maybe you kind of know
+[14:59] roughly the law of physics, but you don't know the vast majority of how an object is going to behave
+[15:04] because it has lots of different properties and there's many different objects. Or you don't know
+[15:09] how people are going to interact in the world or other drivers are going to behave in the world and
+[15:13] so forth. And in these scenarios, the typical practice is to learn the model
+[15:19] from scratch with a neural network or some other function approximator. Now
+[15:28] there are a couple options here as well. So if you are using like image
+[15:36] observations, for example, and you're trying to predict like if your
+[15:42] your state space, for example, is like an image of, I don't know, maybe this is like,
+[15:50] you have a car and there's like other cars here, and you're trying to predict, like,
+[15:58] in video, like where those cars will be moving in the future. And maybe there's like,
+[16:04] I don't know, some like trash on the ground or something like that. One option is to
+[16:10] I'll refer to this image as st. One option is to generate like entire future video,
+[16:23] like the videos that we saw on the previous slide. This would be conditioned on actions.
+[16:32] But this might be fairly expensive to do, because you have to, if you have to basically be predicting
+[16:38] this entire video over time. That's a pretty large thing and you have to model all the different
+[16:44] details of how all of the pixels are going to change in the future. And so one alternative
+[16:51] option that is sometimes used in to learn dynamics models is instead of modeling in the image space,
+[16:59] you could instead learn some lower dimensional representation and then model in that
+[17:05] representation space. So you for example could learn for a given state you could learn some sort
+[17:13] of encoder that maps this to a lower dimensional representation space maybe we'll refer to this
+[17:20] as ZT and then instead of learning a model in the original image space we could then
+[17:26] try to learn a model that predicts future ZTs like ZT plus one.
+[17:35] This can be a good alternative in scenarios where it seems like it'll be very expensive to learn a full model.
+[17:44] It also has its own challenges because you need to figure out how to get this representation in the first place.
+[17:49] And if you have a good way to get good representations, it can be a good choice.
+[17:54] Yeah, so the question was, we are going to be losing information by going to a lower dimension.
+[17:59] And so is the main reason to do this in terms of cost?
+[18:02] Yeah, exactly. So the main reason to do this is to try to reduce some of the computational
+[18:07] costs associated with this because you might be losing information. And the key idea is that
+[18:13] there is some parts of this observation that doesn't matter, like perhaps the exact texture
+[18:18] of the road, whether it's really dark black or maybe a little bit worn down in many scenarios
+[18:25] that might not matter. And so if you can learn a representation that discards that information
+[18:28] that's irrelevant, then you don't have to spend so much compute modeling all those details that
+[18:34] don't matter. The other thing that I'll mention here is that oftentimes when you're trying to
+[18:39] learn these models, typically with supervised learning or generative modeling techniques,
+[18:44] you often will also need to learn a reward model as well. And the reason for this is that if you
+[18:50] want to be using your model to generate data or to kind of see into the future, you need to see
+[18:56] into the future not just the states but also how those predicted states will lead to rewards.
+[19:04] And so we'll talk about what that looks like on the next couple slides. The question is does
+[19:11] model learning have to happen end to end? The way that it works is we are optimizing for our ability
+[19:19] to generate future states.
+[19:22] And there are actually pros and cons that we'll talk about
+[19:26] with regard to that objective.
+[19:28] But you can think of it as like how well, one way
+[19:31] to think about it is like how well can I
+[19:33] model the distribution of P s t plus 1 given s t at.
+[19:41] Another way to think about it, especially
+[19:42] if you have more deterministic dynamics,
+[19:44] is how well can I minimize the error between my predicted st plus one and the actual
+[20:00] st plus one. So how do we go about using a dynamics model? The first approach that we'll talk about
+[20:11] is what we'll actually start by talking about planning and so this is actually going to be a
+[20:14] little bit different than simply running reinforcement learning inside your kind of
+[20:19] a learned simulator.
+[20:21] And the way that this could work is you can think about your MDP,
+[20:30] where you have your current state that you're in,
+[20:33] and then you take some action.
+[20:36] And then this affects your next action.
+[20:41] And then as a result of that, you'll also get some future reward.
+[20:48] and then this process will repeat.
+[20:50] You'll take another action that influences the state after that,
+[20:57] which will yield some additional reward.
+[21:00] This reward might also depend on the action that you took as well.
+[21:09] In some of the past reinforcement learning works that we talked about,
+[21:13] we kind of assumed that we didn't really know the relationship.
+[21:16] we kind of don't know how the actions affect future states.
+[21:21] And so we have to figure out how to optimize rewards
+[21:24] without using kind of direct gradients.
+[21:28] But if we can actually predict like what a future state is
+[21:35] and what a reward is based off of that,
+[21:37] if we train a reward model and a dynamics model,
+[21:41] then we could actually just directly back propagate
+[21:43] from rewards into actions and so we could potentially kind of directly pass gradients
+[21:53] from your words into your actions and what this would look like is your objective would be to
+[22:03] maximize the either just the current action or maybe the kind of next sequence of actions
+[22:13] for the sum of future rewards.
+[22:20] Maybe we'll do this t prime for some horizon.
+[22:24] So maybe we're optimizing for the rewards from time t to time t plus h.
+[22:36] So what this would look like specifically, I guess we can show it on the slides as well.
+[22:41] So we're trying to maximize the sum of rewards.
+[22:45] And we often refer to this kind of problem as a kind of looking into the future is planning
+[22:52] a sequence of actions that will maximize rewards.
+[22:56] And so if we have some model of how we predict future states and actions and rewards, and
+[23:02] if we're modeling that with a neural network, then we can also compute the gradients of
+[23:07] of that neural network to back-propagate rewards
+[23:11] into actions as following.
+[23:15] And so then specifically what this would look like is,
+[23:20] well, first you would collect some data,
+[23:27] then you would train your model.
+[23:29] Maybe that's to minimize f of s a minus the, this is your predicted next state, this is
+[23:45] your true next state.
+[23:48] And then once you have this model, you could then find a set of actions that is actually
+[23:57] Just to be explicit, for this optimization, we're minimizing the parameters of our model.
+[24:04] And then the third step is to try to find a set of actions.
+[24:12] This would be a hat t to t plus h. This is like, what is the course of actions that will lead to
+[24:21] good rewards. This would be the argmax of the sum of rewards.
+[24:36] well sum of t.
+[24:54] So you might, this is,
+[24:57] running gradient descent on actions is a little bit,
+[24:59] like backpropagation to actions is a little bit different
+[25:01] from the typical backprop that we look at.
+[25:03] So oftentimes when we run backprop, we're doing it with regard to parameters of a neural network.
+[25:09] Here we're actually backpropagating into these actions right here.
+[25:14] And so specifically what this kind of third step would look like is you would need to basically like initialize,
+[25:28] just like you randomly initialize your neural network parameters, you'll need to initialize your actions.
+[25:33] Then you need to compute your gradient.
+[25:40] So this would be the gradient of the sum of rewards with respect to the actions that you
+[25:56] take.
+[25:58] And to compute this gradient, this would be, you can think of it essentially, like if you
+[26:02] use the chain rule, the gradient will be the sum of rewards with respect to the states.
+[26:14] So that would just be based off of your reward model, and then you'll have that if you apply
+[26:20] the chain rule, you could then have a second term that's d states, d actions, to actually
+[26:27] get the gradient of the rewards with respect to the action.
+[26:37] And then once you have your gradient, then you could use it to update your actions with
+[26:43] gradient descent.
+[26:45] And so then maybe this is your initial a hat.
+[26:51] A hat t to t plus h is going to be your previous A hat minus alpha times this gradient right here.
+[27:05] I'm going to put this separately.
+[27:11] Yeah, great question.
+[27:12] Actions would be continuous in this setting.
+[27:14] Yeah.
+[27:14] We'll also look at scenarios where we can do it with discrete actions as well.
+[27:18] We're assuming rewards are deterministic but we've actually always assumed rewards are
+[27:21] deterministic. You can consider any sort of non-determinism being encapsulated by the dynamics
+[27:28] and in the state variable. Correct, yeah so here we have a dynamics model and I guess I didn't
+[27:34] explicitly write this but you also need to have you would also be trading some reward function
+[27:41] Maybe this is like RSI, for example.
+[27:46] And this would be using some of the reward learning techniques that we've talked about.
+[27:50] There's also some scenarios where you might know the reward.
+[27:53] So it might be, for example, like forward velocity, if you're trying to learn how to walk,
+[27:58] or some distance to some goal, that sort of thing.
+[28:01] And in those cases, you don't need to learn a reward function.
+[28:04] Yeah, so the question is, if your dynamics model is stochastic,
+[28:08] how do you backprop through it?
+[28:13] That gets into a lot of the,
+[28:17] like it kind of depends on how you're modeling
+[28:19] the stochasticity.
+[28:21] So if you're using a Gaussian, for example,
+[28:24] there are certain tricks for differentiating through samples
+[28:26] from that Gaussian.
+[28:28] Whereas if you're using something like a diffusion model,
+[28:32] it would look a bit different.
+[28:33] So it is kind of model dependent.
+[28:37] And so far, we're talking about deterministic models.
+[28:42] Yeah.
+[28:44] So the question is, will this start to exploit errors in the reward?
+[28:47] Yeah.
+[28:48] So this will start to exploit both errors in the reward,
+[28:50] but also errors in the dynamics model.
+[28:52] So if your dynamics model is inaccurate,
+[28:56] or if your reward model is inaccurate,
+[28:58] if either one of them is inaccurate,
+[28:59] then you might get actions that aren't actually
+[29:03] going to take good actions in the world.
+[29:06] and that's a problem.
+[29:09] And so we'll talk about that in a second.
+[29:11] Yeah, so this is a good question.
+[29:12] So I guess instead of repeating it,
+[29:16] I think what would be helpful is we aren't actually
+[29:19] learning a policy here, and that's essentially
+[29:20] what you're pointing out.
+[29:22] And this is essentially becoming our policy, quote unquote.
+[29:32] This is like our behavior and the,
+[29:37] do I have a good term for this?
+[29:38] I guess, I mean, yeah, this is like sort of
+[29:42] the policy in quotes.
+[29:44] And this is what we call planning,
+[29:47] where at every single state,
+[29:50] we're actually going to be planning forward
+[29:51] and thinking ahead, like,
+[29:53] what are the actions I should consider
+[29:55] that I think will lead to good reward?
+[29:57] And so we'll actually be doing this
+[30:00] optimization process every single state when we're doing planning. So on the slide, we're
+[30:09] going to be running some policy to collect data, learning a model to try to be able to
+[30:16] accurately model the dynamics, potentially also learning a reward function as well.
+[30:22] And then we'll be backpropagating through the reward and the dynamics in order to choose
+[30:29] actions. And then once we choose those actions, we'll be then be executing these actions in the
+[30:36] environment. And then after we execute those actions, we'll then be re-running this planning
+[30:42] process again. So in particular, I guess maybe to explicitly write that out, we'll have a step four
+[30:50] here that is to actually execute a hat t to t plus h and then you will kind of then kind
+[31:05] of move on back to step three after you've executed these h actions.
+[31:11] Yeah, so the question is we're only planning over a horizon of h and what if we have an
+[31:18] infinite horizon. In principle, you can like the math kind of well, it's a good question.
+[31:33] So we'll talk a little bit about this. For now, we're going to be only considering this short
+[31:37] horizon planning. And like in like eight ish slides or something, I'll talk a little bit more
+[31:43] about what happens if you want to do infinite or very long horizon things. And we'll also talk
+[31:48] about some of the shortcomings of this.
+[31:54] Okay now so far we've been talking about like we talked about kind of gradient descent
+[32:01] for optimizing actions and this is actually not the only way that you can do optimization. So it's
+[32:07] probably the optimization technique that you're most familiar with because we use it all the time
+[32:12] for neural networks but there's other ways that we can optimize a function specifically when we're
+[32:18] trying to optimize the sum of rewards. And if we think about gradient-based optimization,
+[32:25] typically we have something we're trying to optimize over. In this case, it would be
+[32:30] we're trying to be optimizing over actions, and the thing that we're trying to optimize is
+[32:37] the sum of rewards. Maybe, yeah. And so actually also there's a small mistake here. There should
+[32:45] should be a plus sign because we're maximizing not minimizing. So the way
+[32:51] that gradient descent works is you kind of randomly initialize some action like
+[32:55] right here and then you evaluate the gradient at that position so maybe you
+[32:59] find that the gradient is like pointed like this way and then you then say okay
+[33:07] I should move probably over here and then maybe you sample this you choose
+[33:11] this action because that's kind of a step size away you evaluate the gradient
+[33:15] there, and you find that the gradient maybe looks something like this. And then you say,
+[33:21] okay, maybe I should move further to the left, but a little bit less because the slope is less steep.
+[33:25] And then you get maybe something that looks like this, and you're like, okay, the gradient is zero,
+[33:31] and so maybe I won't be sampling any further actions. And then your final choice after writing
+[33:37] gradient descent is this value right here. Now an alternative way to try to
+[33:45] do a kind of optimization is instead what I'll call sampling based optimization.
+[33:50] This is also called gradient free optimization and the way that this works
+[33:55] is if you have some set of actions and some sum of rewards, instead of just
+[34:02] starting from one place and evaluating the gradient, I'm actually not going to
+[34:06] the gradients at all and we'll just sample a bunch of actions and see what the values are.
+[34:12] So maybe we'll for example sample like this action, we'll sample this action, maybe sample this one,
+[34:21] maybe sample this one and so forth. And the first version of kind of a sampling based method could
+[34:31] could just be to sample a bunch of actions,
+[34:33] a bunch of things in parallel,
+[34:35] and then pick the best one.
+[34:38] This is basically just called random sampling.
+[34:42] Sometimes it actually works better
+[34:44] than you think it might do.
+[34:46] And if we were to do that,
+[34:47] then we would say that, okay, this action has the highest.
+[34:50] And so maybe I will kind of return
+[34:53] the corresponding action for this value.
+[34:57] But you can also do something a bit better than that,
+[34:59] even without gradient optimization,
+[35:01] which is that you could look at these samples and say,
+[35:03] okay, it looks like maybe we have one more,
+[35:07] one additional sample thing that we've,
+[35:09] maybe we've also like sampled something like this.
+[35:12] And in that case, one thing that we could do
+[35:15] is instead of just considering this one and taking the best
+[35:20] is we can say, maybe we should sample more over here
+[35:23] because these are the ones that were the best.
+[35:26] And so we could fit, we could basically try to sample more from the things that were good.
+[35:33] So we could take the ones that were the best, fit some kind of distribution over those,
+[35:37] like a simple distribution like a Gaussian.
+[35:39] Say that, okay, these were the actions that were the best.
+[35:41] So maybe we could fit some Gaussian or sample more from the actions here.
+[35:46] And then do another round of sampling from that new distribution,
+[35:51] where now you're going to be sampling more from this distribution.
+[35:53] you find that like when you sample for a second round maybe you get samples that look like this
+[36:01] and that allows you to hone in on what a good action might be.
+[36:11] So on the slides, I did this on the slides instead of with actions and maximizing rewards,
+[36:17] I did it with parameters and minimizing some loss function but all the ideas are the same.
+[36:22] So for gradient descent, we pick an initial value, evaluate the gradient, move in the direction of
+[36:29] the gradient, and repeat that process. There's some underlying function that we don't know,
+[36:35] and so we're trying to get to the minimum of that function using these gradients.
+[36:43] And likewise with sampling, or another way to call this is a zeroth order optimization,
+[36:47] we're instead going to be sampling points and trying to figure out what a good value is just
+[36:54] from sampling. And again there is some underlying curve here that we don't know. We can only
+[37:00] evaluate samples or in the case of gradient descent the gradient at those samples.
+[37:06] One other nice thing about a sampling based optimization is that it means that you don't
+[37:10] need gradients. So it can apply to discrete variables, it can also apply to scenarios where
+[37:16] where you maybe know the reward function, you know you have reward values but you don't
+[37:21] know what the gradient of the reward function is.
+[37:28] Like if it's a discrete reward function then getting the gradient might be challenging.
+[37:35] And then to formalize this kind of iterative sampling process where we're trying to sample
+[37:40] more from the good actions. One method for doing this is cross entropy method. There's also a way
+[37:48] to do this with, well if you have discrete actions you could also just, well there's somewhat of a
+[37:54] different process but you could also just use random sampling if your action space is small
+[37:58] enough. So what cross entropy method does, not to be confused with the cross entropy loss,
+[38:04] is you sample from some initial distribution. This could be a uniform distribution.
+[38:08] distribution, then rank the samples according to their loss to get the, like this would
+[38:17] be the best one, this would be the second best, this third best, fourth best, and so
+[38:20] forth. And then take the best ones, like these three ones, and then fit a distribution, like
+[38:28] a Gaussian distribution, to those best samples. And then resample from your distribution,
+[38:36] re-rank and repeat this process. So it's basically like a very simple sampling based way to try
+[38:44] to get, in this case, good actions. It's kind of a general optimization technique that could
+[38:50] be used for any sort of objective. Now, cool. And then after this process, eventually after
+[38:59] you run some number of iterations, you'll return the best sample that you found in the last iteration.
+[39:06] The question is, can you also use sampling to approximate gradients?
+[39:10] Yes.
+[39:11] So there's something called finite differences,
+[39:14] where if you don't have a way to get gradients,
+[39:17] then you could try to sample basically points very close together
+[39:20] and then use that to basically look at the difference
+[39:23] between this point and this point
+[39:25] and use that to estimate the gradient.
+[39:28] There's pros and cons to it,
+[39:31] but there's definitely a valid approach.
+[39:33] Yeah, the reason is why do I put the quotes around the policy here?
+[39:38] The reason is that we're not learning a parametric policy. We're not learning a
+[39:43] neural network to represent a policy. And there's actually an optimization process underlying the
+[39:50] policy here. And so typically we don't... It's a policy in the sense that it is mapping from a state.
+[40:00] to an action or a state to actually multiple feature actions.
+[40:04] But it's often not referred to a policy
+[40:07] because to differentiate it from policies that are more
+[40:13] neural network-like, that are more compact.
+[40:16] Well, you can also have a linear function that's
+[40:19] mapping states and actions.
+[40:20] The main thing is that it's a process.
+[40:22] It's like an iterative optimization process
+[40:24] rather than some sort of closed form,
+[40:26] like here's an action for a state.
+[40:28] Yeah.
+[40:29] the question is can we talk a little bit about how this policy is stored? So the only thing
+[40:37] that we have learned at this point is a dynamics model and potentially a reward function. And so
+[40:43] the only thing that we have stored is the parameters of the model and the parameters of
+[40:49] your reward model. And then when you're actually trying to figure out what to do and what actions
+[40:57] to take, what policy to follow. We don't have a neural network that's telling us what actions
+[41:01] to take. Instead, every single time step you're thinking, okay, what's going to happen if I do this,
+[41:05] this, or this? And then choosing actions that you think are good as a result of that kind of
+[41:12] thinking process. This ends up being like you're using a lot more compute as part of this process.
+[41:17] You're doing that like in real time as you're trying to figure out what actions to take.
+[41:21] Yeah, so we're not recording what we're doing right now.
+[41:28] Yeah, so the question is, when we sample actions, can some of them be out of distribution?
+[41:35] So yeah, when you select the distribution to sample from, your actions might be out of
+[41:42] distribution compared to the data that the model was trained on, and we'll talk in the
+[41:47] next slide on how to deal with that.
+[41:49] Yeah, so the question is, because we're doing so much compute at test time, if you've finished
+[41:55] computing and by the time you finish computing the state has changed, how do you account for that?
+[42:03] Typically, I don't know if I have a great answer for you. I think that typically
+[42:07] when people run this in practice, they just try to make that compute process as fast as possible
+[42:14] so that they don't have to account for the change.
+[42:18] I guess one thing you can do is you're kind of planning actually a sequence of actions here.
+[42:26] And so if you know that, if you can estimate how long that computation took,
+[42:33] if it took like two time steps, for example, then instead of starting by executing AT,
+[42:37] You could actually start by executing AT plus three or AT plus two, depending on how the
+[42:43] off by one works.
+[42:45] And so that's kind of accounting for the fact that like you have like time has moved forward.
+[42:50] The downside there is that AT and AT plus one might be different from what was actually
+[42:55] executed.
+[42:56] And so you might be in a different state from where you thought you ended up in.
+[43:00] And so that introduces challenges.
+[43:03] And it's actually somewhat of an open research problem on how best to handle that sort of
+[43:11] thing, especially if you're basically kind of asynchronously running this process and
+[43:18] also the world is evolving as well.
+[43:23] So going back to gradient, like doing this with gradient descent versus with samples,
+[43:33] there's pros and cons to gradient based and sampling based.
+[43:36] And this helps elucidate why sampling based actually can be a good choice for planning.
+[43:41] So gradient descent is very scalable, even to very high dimensions.
+[43:47] And it works well, especially in overparameterized regimes, like when you have a big neural network
+[43:52] that's representing a function that may actually have fewer free parameters.
+[43:57] The downside is that it requires a nice optimization landscape
+[44:00] where your gradients are fairly smooth rather than not smooth, I guess.
+[44:09] With neural networks, it ends up being,
+[44:11] especially because neural networks have high dimensional parameter spaces
+[44:14] and are over-parameterized,
+[44:16] the pros end up heavily outweighing the cons here.
+[44:19] Some of the upsides with sampling based approaches is that it's really easy to parallelize because
+[44:24] you can actually like estimate multiple samples in parallel, whereas gradient descent, it's
+[44:31] inevitably has to be a very sequential process where you compute one gradient and then apply
+[44:35] it and then compute the next gradient and so forth.
+[44:37] And this parallelization can actually, in some cases, make it faster.
+[44:42] It doesn't require gradients if you don't have them.
+[44:45] The downside is that it scales poorly to high dimensions,
+[44:48] because if you have a really high dimensional space,
+[44:50] it's very hard to cover that high dimensional space
+[44:53] with lots of different samples.
+[44:56] So in one dimensions, something like this
+[44:58] can actually work really, really well.
+[45:00] But if you could imagine, instead of this being
+[45:02] one dimensional or two dimensional or 10 dimensional,
+[45:05] you have to have your samples cover that space well
+[45:09] in order to find a good optimum.
+[45:15] Cool. So specifically what the planning approach would look like with a sampling based optimization
+[45:23] is you will still run some policy and train some model like we did in the first two steps
+[45:32] and we'll also be choosing actions that are trying to maximize rewards.
+[45:38] So essentially things are the same except the way that we do this optimization problem
+[45:45] is going to change.
+[45:47] Where instead of running gradient descent, we could instead sample a bunch of different
+[45:53] actions, imagine what will happen in the future and what rewards we'll get, and then potentially
+[45:59] refine our selection of actions iteratively to then get a good outcome.
+[46:10] And so in terms of what this looks like, if we use capital A as shorthand to denote this
+[46:17] kind of AT to AT plus H, then version one is if we just do one round of sampling, then
+[46:26] We'll sample a large number of possible action choices we could take from some distribution,
+[46:34] then choose the set of actions that had the highest reward, and then run those actions
+[46:43] in the environment.
+[46:47] The technical name for this is often called random shooting because you're kind of shooting
+[46:50] out different possible samples of what could happen in the future, imagining the future,
+[46:55] evaluating the reward and then just picking the one shot that had the highest reward.
+[47:04] Now the downside and the thing that's unsatisfying about this first algorithm is that this distribution
+[47:12] may not be very good.
+[47:15] And so what we could do is we could use the cross entropy method where we're iteratively
+[47:20] improving that distribution.
+[47:21] we start from some distribution, maybe a uniform distribution, evaluate rank and pick the best
+[47:28] samples that have the highest rewards, and then refit a new distribution to those best samples
+[47:36] and repeat that process where we're then going to be resampling from that more,
+[47:42] that better distribution and then evaluating those samples and repeating.
+[47:47] If this is parallelized, this process actually can be quite fast. If you have low dimensional
+[47:56] actions, it's actually also pretty simple to implement. But like we talked about, it doesn't
+[48:01] scale well to high dimensions. And so it's best if you have a somewhat kind of low dimensional
+[48:08] space that you're considering. This includes both h and a, because the optimization that
+[48:13] you're considering is over this vector right here and you need to be the size of this is
+[48:20] the dimensionality of your action space times the horizon.
+[48:27] Cool. Let's run through an example for roughly how this would work. So let's say that we
+[48:39] are in this simple beautiful environment and you are trying to maximize reward maybe you're trying
+[48:47] to get to the highest point because the highest point you get the nicest view so your reward is
+[48:53] just like the height of where you get to you run some policy you collect some data like this and
+[48:59] maybe you learn that when you kind of train a model on this data that when you move right then you go
+[49:07] higher because generally when you move right kind of the elevation became higher and then
+[49:15] when you then kind of try to choose actions according to your model then you're going to
+[49:21] learn that you should go right so you'll learn that when you're actually kind of finding actions
+[49:27] that maximize reward, your set of actions will be to go right. And then you'll actually execute
+[49:38] those actions and you'll go right, which is good for a bit. You'll be maximizing reward for a while
+[49:43] and then at some point you'll fall off the cliff. And that's not so good.
+[49:51] And this is because the thing that we talked about at the very beginning, there's this data
+[49:55] distribution mismatch where the data that you
+[50:00] it at the beginning, it doesn't cover the data that you are taking with your final policy.
+[50:08] So we have a simple fix to this. The simple fix is that when we then execute actions in
+[50:15] our environment, we can then add those actions to our data set and refit our model to that data set,
+[50:24] learn a more accurate model, and repeat this process. So then this is starting to look a
+[50:29] little bit more like a reinforcement learning algorithm because we're actually iteratively
+[50:34] collecting data, fitting a better model, in this case a dynamics model, sampling actions,
+[50:41] choosing actions to execute, and running those actions in the environment.
+[50:47] So then when we do this we will then execute the actions that we planned. So we'll go off the cliff
+[50:53] then we'll learn that our model will become more accurate. We'll learn that if we go right past
+[50:57] this point we get a lot of negative rewards or we get a lot of like very low elevation which
+[51:04] corresponds to negative rewards and then we'll be able to learn a model that goes to the top and
+[51:10] stops. Cool. Now there is a number of things that we could still improve about this algorithm
+[51:22] and let's talk about a few of those. So, so far we've been executing this kind of set of actions
+[51:35] right here in the environment. So we've been planning out a sequence of actions,
+[51:39] executing them. And so what that looks like is we have our agent and our agent is like,
+[51:55] we're running H actions in the environment. So action AT, AT plus one, AT plus two,
+[52:03] and so forth in some environment. And we're executing those actions without actually having
+[52:11] access to the previous, the kind of intermediate states.
+[52:17] And one alternative that you can consider is something where at each time we're going to be
+[52:25] planning t to at plus h but we could also have something where we plan
+[52:34] at to t plus h but we only actually execute at in the environment and then we then get another
+[52:47] the next state back in return and then we replan at the next time step a new set of actions
+[52:55] And so the difference between these two things, this is often what's called open loop, because you're not actually using the feedback from the environment, the intermediate STs, when you are executing future actions.
+[53:14] Whereas this is often called closed loop, because you're actually kind of replanning as you get new states.
+[53:25] So here's what that looks like. Now I'm curious, does anyone have thoughts on
+[53:37] like scenarios in which it might be bad to be open loop like this, where you're not using,
+[53:45] kind of, you're not, you're only planning based off of ST and not planning based off of all of
+[53:50] the kind of future STs. Yeah so when the environment is changing a lot so if the environment changed
+[53:56] in a way that is different from what you anticipated because you maybe weren't able to
+[54:00] predict everything that would happen then you won't react to those changes when you
+[54:06] act in an open loop way and instead if you're closed loop and you're reconsidering based off
+[54:12] of the latest states then you're able to actually react to those changes and potentially in some
+[54:20] cases actually have a much much better policy. Whereas in scenarios where the world is like a
+[54:27] little bit more deterministic, it can be okay to be a little bit open loop at times, but you don't
+[54:33] usually never want to be have a to be too large, otherwise you're executing too open loop.
+[54:41] Now we talked about how we can make planning closed loop, which is instead of
+[54:46] instead of executing the entire action sequence you could just execute only the first planned
+[54:54] action. So we're still going to plan a sequence of actions because we need to consider not just
+[55:00] the first action but how all of our actions are going to affect future rewards, but then we'll
+[55:03] execute only the first one, observe the resulting state, and then we will then re-plan an action
+[55:11] sequence starting at that new next state. And then we can also, like before, kind of also add
+[55:24] the data to our data set and periodically refit our model based off of the latest data.
+[55:30] This is something, this algorithm right here is something called model predictive control.
+[55:35] It's very, very common in certain robotic systems, like very widely used. It's also used in other kind of simple control systems as well, where you can model kind of like lower dimensional systems.
+[55:53] systems. It can be quite effective for legged robots as well, where you have
+[56:01] you're trying to learn models and you're able to plan over kind of the next
+[56:06] couple seconds to figure out what will lead to good performance
+[56:14] over the next couple seconds. And this sort of replanning, when you actually
+[56:21] are considering a new plan at the next time step. If something changes or if you made a mistake,
+[56:27] you slipped or something, this replanning allows you to actually consider a completely different
+[56:31] course of action and for example correct for not just for changing environments,
+[56:42] it can also actually correct for model errors. And so generally this sort of approach, if your model
+[56:48] is accurate in a large part of the state space but in some parts of the state space it's inaccurate,
+[56:53] this sort of approach ends up actually being a lot more robust to those kinds of model errors.
+[56:58] Yeah that's a good question. So if there are multiple correct paths, the question is will,
+[57:04] in that sort of kind of multi-modality, will that lead to like oscillation between those different
+[57:10] paths? It certainly can lead to that if you're replanning all the time and you might kind of
+[57:15] start going in one direction and then maybe say like oh maybe I'll go in a different direction.
+[57:20] Sometimes you also won't see that if the state kind of indicates that you've clearly committed
+[57:24] to one direction. But so sometimes you see it sometimes you don't. The other way to accommodate
+[57:30] this and also actually address computational challenges is that you can warm start your plan
+[57:37] for any given time step to basically the plan from the previous time step.
+[57:41] And so if you planned AT to AT plus H, and that the next time step you are planning, based off of ST plus 1, you're planning AT plus 1 to T plus 1 plus H, then what you can do is you can actually warm start this using everything but the first time step of this previous plan.
+[58:08] and then you'll actually already have, and then randomly initialize the last action,
+[58:12] then you'll already have some kind of initial plan that is sensible,
+[58:17] and so you don't have to run as long of an optimization procedure.
+[58:24] And it also helps you commit to the previous action and the previous plan.
+[58:30] Yeah, you can, instead of randomly initializing, for example, in our sampling-based thing,
+[58:36] you could either here or in a sampling based approach you could initialize close to the
+[58:42] previous plan. You could also add some noise or add some variance to your sampling distribution
+[58:46] so that you're not like only considering that particular plan.
+[58:52] Cool. So replanning helps with non-deterministic environments. It also is really, really useful
+[58:56] for model errors. It is also compute intensive so the warm starting can be helpful. If you're
+[59:05] actually replanning at every single time step it means that every single time step you're kind of
+[59:09] reconsidering what action to take and so it also can introduce additional compute challenges as
+[59:15] well. Sometimes you have something in the middle where you'll have some planning horizon but then
+[59:21] maybe you'll replan not every one step but every like three steps or every 10 steps or something
+[59:26] like that or maybe your horizon is something like a hundred time steps. Yeah so it's an interesting
+[59:32] question. So the question was like as you're learning and getting more data, presumably your
+[59:36] model is going to get better and you have more confidence in your model and so maybe insofar as
+[59:41] this is really useful for correcting for model errors you might be able to replan less frequently
+[59:46] when you have a better model. So that is certainly very viable and usually at some point
+[59:55] you will have some kind of final model that you're using after the learning process and you could
+[59:59] you can kind of re-optimize.
+[01:00:00] you'd use different hyperparameters with regard to like replanning for that final policy versus during the learning process.
+[01:00:06] And during the learning process, it can also be valuable.
+[01:00:10] Like the model errors also help you explore to some extent,
+[01:00:13] because you're going to be exploring exactly the regions where the model is inaccurate,
+[01:00:17] because you'll be incentivized to exploit any inaccuracies.
+[01:00:20] Yeah, so the question is, it seems like this is an off policy algorithm.
+[01:00:25] and does it make sense like how do you choose that policy? So yes this is an
+[01:00:32] off-policy algorithm. We don't need to be using data from our current policy. You
+[01:00:37] can actually use a pretty broad policy and it makes sense to use a pretty broad
+[01:00:40] policy because then you'll get a model that's accurate in more places assuming
+[01:00:47] that your model is expressive and can fit that broader data distribution.
+[01:00:52] Okay, so far we've covered planning with models.
+[01:00:56] So we plan a sequence of actions we can do either with gradient descent or sampling.
+[01:01:01] We then update the model using data collected through this planning process and we can re-plan
+[01:01:08] to help account for mistakes.
+[01:01:10] This is a pretty simple way to use a learned model.
+[01:01:15] It's also one of the things that's like I think really cool about this is if you have
+[01:01:18] a model that's quite good, you can actually plug in different rewards or different goals
+[01:01:24] at test time even and get a policy that can follow. For example, if you have a model that's
+[01:01:33] universally good and you have a robot that's trying to walk, then with that same exact model,
+[01:01:39] you can use this process at test time and say, I want you to run forwards, I want you to walk
+[01:01:42] backwards, I want you to crouch, and this kind of model is quite task agnostic.
+[01:01:52] The downside is that it's compute intensive at test time, and so you need to account for this,
+[01:01:57] and if you have an expensive model, an expensive planning process, this kind of planning at test
+[01:02:03] time might not be suitable. And the last thing is we've been talking about this for short horizon
+[01:02:10] problems. This is not applicable to long horizon problems unless you have a shaped reward function.
+[01:02:17] So if you have a shaped reward function that is telling you a lot about what a good state
+[01:02:22] is versus what a bad state is, for example, maybe you have an infinite horizon problem
+[01:02:27] that you want to walk forward forever. You want to learn a policy that can walk forward forever,
+[01:02:31] but you have a very dense reward function that's like forward velocity,
+[01:02:35] then you can plan for a short horizon in a way that approximates the long horizon problem.
+[01:02:40] But if you have a long horizon problem that doesn't have a very dense reward signal, then this is not a good approach.
+[01:02:49] Cool. And part of the reason for this is the accuracy of the model.
+[01:02:57] Another part of this is that it's going to be expensive to be planning out a very long horizon sequence of actions
+[01:03:04] because you're not learning a policy in this case.
+[01:03:09] Okay, now the question is can we train a policy using this model?
+[01:03:20] And the first option here is you could actually distill a planner's actions into a policy,
+[01:03:26] so you could store these actions and then train a policy to match these actions.
+[01:03:34] This would address the compute intensive problem and this would make it a lot cheaper because
+[01:03:40] then you just need to run a forward pass through the neural network to get your actions.
+[01:03:45] This doesn't address the horizon problem though because we're still going to be using this
+[01:03:50] procedure to optimize for actions.
+[01:03:55] And then in terms of handling using models for longer horizon problems, there's two main
+[01:04:00] solutions. The first solution is that right now we're optimizing for a sum of
+[01:04:08] rewards from t to t plus h and if we want to optimize for a longer horizon of
+[01:04:17] rewards, so far we were only the way that we would have to do that is by
+[01:04:21] optimizing over a longer horizon of actions which gets higher and higher
+[01:04:25] dimensional. But another thing that you could do is that if you have a value function or like an
+[01:04:32] estimate of a value function, then you could actually use that value function to help this
+[01:04:38] process. Where instead of trying to maximize the sum of rewards for the next h time steps,
+[01:04:44] you could optimize for the sum of rewards for the next h time steps plus your estimate of the value
+[01:04:51] of the state that you end up at after taking those h actions. And so this would end up with an
+[01:05:02] algorithm where you're learning both a model and a value function, and then you would be running
+[01:05:07] this planning process, you'd be considering a bunch of different actions over some horizon,
+[01:05:12] and then past that horizon you're just asking your value function is that a good state or a bad state.
+[01:05:16] And so this is a valid way to combine planning with value-based RL in order to select actions.
+[01:05:29] Yeah, so the question is why use the model? Why not just use a Q function, for example?
+[01:05:37] This is why I didn't want to spend too much time on this method, is that in this case,
+[01:05:43] you are learning a value function, you have to have to learn a value function and a model.
+[01:05:47] You're learning a lot of different things and there's a lot of moving pieces.
+[01:05:51] There is still some merit to using this.
+[01:05:53] And for example, if you know the model,
+[01:05:56] then you're going to get a better estimate of future rewards than your value function.
+[01:06:02] And so you can actually get a lower, you can actually use this to kind of plan out future actions.
+[01:06:07] Like in games, it's actually really common to kind of do kind of these rollouts
+[01:06:11] through your model of the game,
+[01:06:14] and then to the extent that it's computationally feasible,
+[01:06:18] and then use your value function,
+[01:06:19] just because it's going to reduce,
+[01:06:21] it's going to be more accurate.
+[01:06:22] It's going to give you a better estimate
+[01:06:24] of how good your action is.
+[01:06:26] But it's only if you have a really good model
+[01:06:28] or if it's practical and not too difficult
+[01:06:30] to learn a good model.
+[01:06:34] And then the other approach,
+[01:06:37] which I'm thinking,
+[01:06:39] we don't have too much time,
+[01:06:41] And so I think I might cover this second approach on Friday
+[01:06:50] and then go through the case study.
+[01:06:58] So let's talk a bit about this case study.
+[01:07:06] So this case study is actually going
+[01:07:08] an example of using planning for dexterous manipulation. And the reason why I want to cover
+[01:07:16] this case study briefly is that in my mind it's actually still one of the most impressive robotics
+[01:07:22] results with a five-fingered hand. And it also has some pretty nice comparisons that are elucidating
+[01:07:28] about what is important for good performance in model-based RL and planning. So the way it works
+[01:07:35] is the states are the position of the hand and the position of objects. This assumes that you know
+[01:07:42] the kind of the the 3D position of an object which you can estimate with a computer vision system
+[01:07:48] or put like motion capture markers on the objects. Whereas the hand position you can use like sensors
+[01:07:56] in the hand itself in order to measure the hand positions. The action space is to control a
+[01:08:01] five-fingered hand. It has 24 different joints that you can control. And the reward is to target
+[01:08:09] some kind of object trajectory where there's also some penalty for dropping the object.
+[01:08:17] The model is going to be actually pretty simple. The model is going to be a neural network with
+[01:08:23] two hidden layers of size 500, but it's also going to train an ensemble of neural networks.
+[01:08:29] And this is an example that I wanted to look at because this kind of ensemble approach can also
+[01:08:35] help with model errors. And the way this works is instead of just training one neural network,
+[01:08:39] you'll train three neural networks with different random initializations and different kind of
+[01:08:43] mini-batch sampling, just with different randoms use. And then if one model is very optimistic about
+[01:08:50] what will happen, that can be counterbalanced by errors in other models. And it essentially gives
+[01:08:56] you a way to kind of deal with the fact that models will have different errors in different ways.
+[01:09:08] So you're not going to exploit the errors in any one model. And then the planner, it's a modified
+[01:09:14] version of the cross-entropy method. So it's going to be using iterative resampling of the actions.
+[01:09:19] and the modifications are that it's going to use this kind of softer reward weighted mean and it
+[01:09:29] does some sort of temporal smoothing on the actions to encourage and search over actions
+[01:09:35] that are taking smoother trajectories. But you can basically think of it as like cross-entry
+[01:09:43] method or this kind of iterative sampling based optimization and then the alternate between in
+[01:09:48] In step one, collecting 30 trajectories and updating the model.
+[01:09:57] Okay, so then in the simulated experiments, we...
+[01:10:00] We are going to see a comparison to some model-free methods, methods that are not using a dynamics
+[01:10:04] model.
+[01:10:05] We'll see soft-tactor critic and an algorithm called natural policy gradient, which is a
+[01:10:09] policy gradient method.
+[01:10:11] And then we'll also see some model-based methods.
+[01:10:13] So the proposed method is called PDDM.
+[01:10:16] We'll also see an algorithm called MPPO, a different kind of planner called PETS, and
+[01:10:23] then also a method that doesn't use ensembles and doesn't use iterative resampling.
+[01:10:29] And here are some videos of what you're able to do with this method.
+[01:10:34] So we're running planning in the loop of execution.
+[01:10:41] And we see that it's able to learn how to rotate the bowding balls in the hand and also
+[01:10:47] write digits on this piece of paper.
+[01:10:52] And we see that if we plot the reward where higher is better over the number of data points
+[01:10:59] that are collected in order to fit the model or in the policy in the case of model free methods.
+[01:11:04] We see that first for this really complex task, only the proposed method is able to solve it
+[01:11:10] because it's really challenging.
+[01:11:12] We also see that some of the methods that, for example, don't do iterative resampling,
+[01:11:16] that for example just do random sampling shown in yellow, get very poor performance because
+[01:11:21] you're not able to get to a good part of the distribution and hone in on good actions.
+[01:11:29] In the case of handwriting, which is a little bit easier, we see that some methods are able
+[01:11:33] to get good performance, like SAC and natural policy gradient get high performance, but
+[01:11:38] they need far, far more data than this model-based method, which is shown in green.
+[01:11:44] So the model-based method is using maybe on the order of 100,000 timesteps of data, whereas
+[01:11:53] the model-free methods are using half a million timesteps.
+[01:11:57] So it's a lot more efficient than model-free methods.
+[01:11:59] It's also more performant than other model-based methods.
+[01:12:03] We also see that the model needs to be sufficiently large.
+[01:12:06] You also need this ensemble for good performance.
+[01:12:10] And there's different trade-offs with regard to the planning horizon.
+[01:12:13] So you don't want to plan for too long into the future because that's too high-dimensional.
+[01:12:18] And then they also did it on a real hand using the method that we talked about.
+[01:12:24] Data efficiency is really important for fragile hardware.
+[01:12:27] robot hand is very fragile. There actually is one at Stanford in the Gates building,
+[01:12:31] and I think all the students are afraid to touch it because they don't want to break it.
+[01:12:35] And then they have to figure out how to fix it because it's also really complicated.
+[01:12:40] And the success rate for 90 degree turns is actually around 100% after just four hours of
+[01:12:46] data. For 180 degree turns, which is a bit harder, the success rate is a bit lower,
+[01:12:53] but you're still able to make significant performance with four hours of data.
+[01:12:55] They also had the, they reset the system when it dropped a ball using another robot like this setup.
+[01:13:06] Cool, that's it for today. Next time we'll cover the last part about model-based RL and RL with
+[01:13:12] multiple tasks and goals.

@@ -1,0 +1,344 @@
+concepts:
+  - name: Next-Token Prediction
+    aliases: [autoregressive language modeling]
+    definition: >-
+      A language model assigns a probability to a token sequence as the product
+      of each token's probability given all previous tokens, computed in practice
+      as a sum of log-probabilities for numerical stability. Because it models
+      the whole sequence it is called generative and can be sampled. It is
+      trained with cross-entropy loss, the negative log-probability of the true
+      next token.
+    tags: [llm-fundamentals, training]
+    timestamps: ["04:08", "05:07", "36:08", "37:30"]
+    relations:
+      - target: Decoder-Only Transformer
+        type: uses
+        note: The transformer computes the next-token distribution
+      - target: Sampling Temperature
+        type: prerequisite_for
+        note: Sampling strategies operate on the next-token distribution
+
+  - name: Sampling Temperature
+    aliases: [temperature]
+    definition: >-
+      A decoding hyperparameter T that divides the logits before the softmax and
+      renormalizes. High T flattens the distribution and gives more diverse text,
+      low T approaches picking the most likely token. It is set at inference (and
+      for RL rollouts), not learned. Math and code typically use lower values,
+      creative writing higher.
+    tags: [decoding, llm-fundamentals]
+    timestamps: ["09:40", "09:56", "11:14"]
+    relations:
+      - target: Top-p Sampling
+        type: related_to
+        note: Both control diversity of sampled text
+      - target: Next-Token Prediction
+        type: uses
+        note: Rescales the next-token distribution
+
+  - name: Top-p Sampling
+    aliases: [nucleus sampling]
+    definition: >-
+      A decoding strategy that sums the highest next-token probabilities until
+      they exceed p and samples only from that set. It sits alongside greedy
+      decoding (always the argmax), top-k (only the k most likely tokens), and
+      beam search (tracking several continuations at higher time and memory cost).
+    tags: [decoding, llm-fundamentals]
+    timestamps: ["09:04", "09:20", "10:31"]
+    relations:
+      - target: Sampling Temperature
+        type: related_to
+        note: Complementary diversity controls
+      - target: Next-Token Prediction
+        type: uses
+        note: Samples from the predicted distribution
+
+  - name: Decoder-Only Transformer
+    aliases: [transformer block, multi-head causal self-attention]
+    definition: >-
+      The architecture behind most modern LLMs. Tokens are embedded and combined
+      with positional embeddings, then pass through stacked blocks of multi-head
+      causal self-attention (Q, K, V projections, a causal mask, scaled softmax)
+      and a feed-forward layer, each with layer norm and residual connections,
+      followed by an LM head over the vocabulary. Attention gives O(1) sequential
+      steps for parallel training but O(n^2) cost in sequence length.
+    tags: [architecture, attention, transformers]
+    timestamps: ["17:45", "19:16", "21:00", "27:19", "28:49"]
+    relations:
+      - target: Attention Mechanism
+        type: composes
+        note: Multi-head causal self-attention is the core layer
+      - target: Positional Encoding
+        type: uses
+        note: Learned positional embeddings are the only ordering signal and bound context length
+      - target: Linear Attention
+        type: contrasts_with
+        note: Linear attention removes the softmax to avoid n^2 cost
+
+  - name: Linear Attention
+    aliases: [softmax-free attention]
+    definition: >-
+      Attention with the softmax dropped, so the matmul order can be changed to
+      compute K^T V first. This yields a fixed d x d state updated per token, with
+      constant memory and O(n) cost. The compressed state hurts long-context
+      retrieval (Mamba and RWKV degrade versus full attention), so models mix
+      mostly linear layers (DeltaNet, Kimi K3) with occasional global or
+      sliding-window layers.
+    tags: [architecture, attention, long-context]
+    timestamps: ["30:12", "31:48", "32:26", "34:13", "34:53"]
+    relations:
+      - target: Decoder-Only Transformer
+        type: contrasts_with
+        note: Full softmax attention is O(n^2) with a KV cache growing O(n)
+      - target: KV Cache
+        type: contrasts_with
+        note: Replaces a growing cache with a constant-size state
+      - target: Sliding Window Attention
+        type: related_to
+        note: Alternative layer mixed in to restore retrieval
+      - target: Gated DeltaNet
+        type: related_to
+        note: DeltaNet-style linear attention used in hybrid models
+
+  - name: KV Cache
+    aliases: [key-value cache]
+    definition: >-
+      During decode, the K and V activations of all previous tokens are kept so
+      each new token only computes its own row of attention. This cache is what
+      grows in memory with context length (O(n)) and must be managed. Changing
+      earlier content, such as prepending a document, shifts positions and
+      invalidates the whole cache, so contexts should be built append-only.
+    tags: [inference, memory, context-engineering]
+    timestamps: ["56:31", "56:38", "01:14:04", "01:14:37"]
+    relations:
+      - target: Prefill vs Decode
+        type: component_of
+        note: The cache is built during prefill and read at every decode step
+      - target: Context Engineering
+        type: prerequisite_for
+        note: Cache validity motivates adding to the context sequentially
+
+  - name: Prefill vs Decode
+    aliases: [prefill and decode]
+    definition: >-
+      The two phases of LLM inference. Prefill processes the whole prompt in one
+      forward pass, doing many matmuls over little data, so it is compute-bound
+      and measured by time to first token. Decode generates one token at a time
+      while rereading the KV cache, so it is memory-bound and measured by time per
+      output token. The roofline model explains why each is limited differently.
+    tags: [inference, systems]
+    timestamps: ["52:45", "54:46", "55:04", "57:26"]
+    relations:
+      - target: KV Cache
+        type: uses
+        note: Decode depends on cached K and V
+      - target: Speculative Decoding
+        type: enables
+        note: Speculative decoding better saturates compute during decode
+      - target: Roofline Analysis
+        type: uses
+        note: Compute-bound vs memory-bound framing
+
+  - name: Speculative Decoding
+    aliases: [speculative sampling]
+    definition: >-
+      A small draft model generates several tokens cheaply, then the large target
+      model scores them all in one parallel pass. Under greedy decoding each draft
+      token is accepted if it matches the target's argmax, and generation resumes
+      from the draft model after the first rejection. Acceptance is higher in
+      predictable domains such as code (HumanEval) than summarization (XSum).
+    tags: [inference, efficiency]
+    timestamps: ["57:39", "58:29", "59:20"]
+    relations:
+      - target: Prefill vs Decode
+        type: related_to
+        note: Turns memory-bound decode into more compute-efficient parallel verification
+
+  - name: Mid-training
+    aliases: [midtraining, cooldown mix]
+    definition: >-
+      A training stage between pre-training and post-training that shifts the data
+      mix toward target domains such as math, code or agentic data. Evidence cited
+      in the lecture suggests mixing target-domain data in earlier helps that
+      domain and others, and that it bridges the pre- and post-training
+      distributions. Marin uses a separate cooldown mix that upweights domains
+      like business software.
+    tags: [training, data]
+    timestamps: ["42:32", "43:04", "44:02", "52:02"]
+    relations:
+      - target: Data Mixing
+        type: uses
+        note: Mid-training re-weights the pre-training mixture
+      - target: Pre-training
+        type: related_to
+        note: Follows pre-training and precedes post-training
+
+  - name: Reinforcement Learning with Verifiable Rewards
+    aliases: [RLVR]
+    definition: >-
+      RL where the reward comes from a ground-truth check (unit tests, Lean proofs,
+      exact match, system state) rather than a learned model of human preference.
+      It suits math and code, avoids annotator unreliability and sycophancy
+      incentives, but needs careful verifier design.
+    tags: [training, reinforcement-learning, post-training]
+    timestamps: ["46:49", "47:05", "47:12"]
+    relations:
+      - target: RLHF
+        type: contrasts_with
+        note: Replaces human-preference reward models with verifiable ones
+      - target: SWE-smith
+        type: enables
+        note: Test-suite rewards make synthetic bug environments trainable
+
+  - name: SWE-smith
+    aliases: [SWE-Smith]
+    definition: >-
+      A pipeline for scaling agent training data for software engineering. An agent
+      installs a GitHub repo into a Docker image, bugs are procedurally injected
+      (reverting PRs with an LLM, deliberately breaking functions), and a task
+      description is generated, with the test suite as the reward. The lecture
+      reports it lifting Qwen 2.5 32B from about 9% to about 40% on SWE-bench Verified.
+    tags: [agent-training, synthetic-data, coding-agents]
+    timestamps: ["47:40", "48:32", "50:06"]
+    relations:
+      - target: Reinforcement Learning with Verifiable Rewards
+        type: uses
+        note: Test cases serve as verifiable rewards
+      - target: SWE-bench
+        type: related_to
+        note: Evaluated on SWE-bench Verified
+
+  - name: Inference-Time Compute Scaling
+    aliases: [test-time scaling, inference-time scaling]
+    definition: >-
+      Improving accuracy by spending more tokens at inference: chain-of-thought
+      prompting, reasoning LLMs trained to reason at length and self-correct,
+      reasoning-effort settings (GPT-OSS low/medium/high), and repeated sampling.
+      Unlike weight scaling, it is controlled by the user per task. Effort control is
+      trained via token-length penalties (Inkling) or budget-aware rewards with
+      multi-teacher distillation (Kimi K3).
+    tags: [inference, reasoning, scaling]
+    timestamps: ["59:57", "01:00:37", "01:02:07", "01:02:35", "01:03:11"]
+    relations:
+      - target: Chain-of-Thought Prompting
+        type: uses
+        note: Simplest form of spending more compute at inference
+      - target: Self-Consistency
+        type: uses
+        note: Verifier-free way to aggregate samples
+      - target: Large Reasoning Models
+        type: related_to
+        note: Models trained to reason at length
+
+  - name: Self-Consistency
+    aliases: [majority-vote decoding]
+    definition: >-
+      When no verifier exists, sample the model several times on the same problem
+      and use agreement as the verifier, taking the most frequent answer (for
+      example $18 beating $26 across samples). Accuracy improves with the number of
+      samples. With a hard verifier, plain repeated sampling instead scales the
+      chance that at least one sample is correct.
+    tags: [inference, reasoning]
+    timestamps: ["01:04:03", "01:04:27", "01:04:48"]
+    relations:
+      - target: Inference-Time Compute Scaling
+        type: example_of
+        note: Trades samples for accuracy
+
+  - name: Constrained Decoding
+    aliases: [structured output, structured generation]
+    definition: >-
+      Forcing model output into a required structure so components can parse it.
+      SGLang compiles the format into a finite-state machine, calling the model only
+      where the next token is not deterministic and restricting the vocabulary at
+      branches, which improves format accuracy and speed. Related options are DSPy
+      signatures, classifier heads, and parseable tool-call formats.
+    tags: [structured-output, tool-use, agents]
+    timestamps: ["01:05:41", "01:06:00", "01:07:02", "01:09:38"]
+    relations:
+      - target: SGLang
+        type: uses
+        note: FSM-based constrained decoding implementation
+      - target: DSPy
+        type: related_to
+        note: Signatures define typed inputs and outputs enforced via the prompt or SGLang
+      - target: Function Calling
+        type: enables
+        note: Parseable output tells the harness which tool to run
+
+  - name: Context Engineering
+    aliases: [context design]
+    definition: >-
+      Deciding what goes into an agent's context (system prompt, message history,
+      memories, tool-call results, attached files) and how to structure and trim it,
+      a layer above prompt engineering. Practical tips are avoid bloat (few tools),
+      retrieve relevant content, add content sequentially to preserve the KV cache,
+      and evaluate choices empirically.
+    tags: [context-engineering, agents]
+    timestamps: ["01:10:21", "01:10:48", "01:10:59", "01:12:58"]
+    relations:
+      - target: Context Rot
+        type: uses
+        note: Rot is the reason not to put everything in context
+      - target: Context Compaction
+        type: composes
+        note: Compaction is the fallback once context grows too long
+      - target: Prompt Engineering
+        type: contrasts_with
+        note: Context engineering supersedes phrase-level prompt crafting
+      - target: RAG
+        type: uses
+        note: Retrieval recovers only the relevant memories or files
+
+  - name: Context Rot
+    aliases: [long-context degradation]
+    definition: >-
+      Performance falling as context length grows. On the OOLONG benchmark
+      (aggregating information, such as counting economy articles per month, across
+      many documents), Gemini drops from near 90-100% with short contexts to about
+      10% with many documents, so more context is not better even if affordable.
+    tags: [long-context, evaluation, context-engineering]
+    timestamps: ["01:11:36", "01:12:15", "01:12:39"]
+    relations:
+      - target: Context Engineering
+        type: prerequisite_for
+        note: Motivates trimming and structuring context
+      - target: Linear Attention
+        type: related_to
+        note: Both involve long-context retrieval limits
+
+  - name: Context Compaction
+    aliases: [context summarization]
+    definition: >-
+      Condensing an agent's context once it has grown too long, which forces a
+      decision about what to keep. Keeping too much triggers another compaction soon,
+      and dropping too much loses critical context. In the email example, compaction
+      discarded the instruction to confirm before deleting, and the agent deleted the
+      emails.
+    tags: [context-engineering, agents, failure-modes]
+    timestamps: ["01:15:15", "01:15:32", "01:15:53"]
+    relations:
+      - target: Recursive Language Models
+        type: contrasts_with
+        note: RLMs aim to avoid compaction altogether
+      - target: Context Engineering
+        type: part_of
+        note: One of the context-management tactics
+
+  - name: Recursive Language Models
+    aliases: [RLMs]
+    definition: >-
+      An approach where the prompt is stored as a variable in a code environment the
+      model can inspect and slice, with an LLM-query function that lets it call itself
+      (sub-agents) on pieces of the context. Sub-calls return only parsed results, so
+      long context is handled without compaction. It reportedly gives GPT-5 Mini the
+      best OOLONG performance, ahead of GPT-5.
+    tags: [long-context, agents, recursion]
+    timestamps: ["01:16:04", "01:16:20", "01:17:11"]
+    relations:
+      - target: Context Compaction
+        type: contrasts_with
+        note: Different philosophy for handling very long inputs
+      - target: Context Rot
+        type: related_to
+        note: Addresses degradation on long-context aggregation tasks

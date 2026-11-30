@@ -1,0 +1,282 @@
+concepts:
+  - name: DPO
+    aliases: [Direct Preference Optimization, Direct Alignment]
+    definition: >-
+      Direct Preference Optimization fine-tunes a language model directly on preference pairs with a binary
+      classification loss on the log-ratios $\beta\log(\pi_\theta/\pi_{ref})$ of the preferred and dispreferred responses.
+      It is derived by substituting the closed-form KL-regularized optimal policy into the Bradley-Terry reward loss,
+      so the partition function cancels and no separate reward model, sampling or RL loop is needed. It optimizes the
+      same objective as RLHF but is simple and computationally cheap.
+    tags: [rlhf, preference-optimization, llm]
+    timestamps: ["26:15", "32:05", "41:15"]
+    relations:
+      - target: RLHF
+        type: contrasts_with
+        note: Same KL-regularized objective, but optimized without a reward model or PPO
+      - target: Closed-Form KL-Regularized Optimal Policy
+        type: uses
+        note: The reward-policy transformation is the heart of the derivation
+      - target: Bradley-Terry / Elo Rating
+        type: uses
+        note: The loss is the Bradley-Terry negative log likelihood expressed in policy terms
+      - target: "Direct Preference Optimization: Your Language Model is Secretly a Reward Model"
+        type: related_to
+        note: The paper presented by the guests
+
+  - name: RLHF
+    aliases: [Reinforcement Learning from Human Feedback]
+    definition: >-
+      The three-stage pipeline popularized by ChatGPT. First supervised fine-tuning on human demonstrations, then a reward
+      model fit to human preference comparisons, then policy optimization (typically PPO) against that reward with a KL
+      penalty to the reference model. The policy stage has many moving pieces and was hard to get working.
+    tags: [rlhf, llm, alignment]
+    timestamps: ["15:35", "17:04", "25:30"]
+    relations:
+      - target: Supervised Fine-Tuning
+        type: uses
+        note: Stage 1 produces the reference policy
+      - target: Reward Model
+        type: uses
+        note: Stage 2 learns a scalar reward from preferences
+      - target: PPO
+        type: uses
+        note: Stage 3 policy learning in the classical pipeline
+
+  - name: Reward Model
+    aliases: [Learned Reward Model]
+    definition: >-
+      A network mapping a prompt (or dialogue history) and a response to a scalar reward, trained with maximum likelihood on
+      human preference pairs. It can be very large (7B parameters) and its quality is checked on held-out human judgments.
+      It is only reliable near the distribution of responses it was trained on.
+    tags: [rlhf, preference-learning]
+    timestamps: ["08:04", "16:55", "22:16"]
+    relations:
+      - target: Bradley-Terry / Elo Rating
+        type: uses
+        note: The Bradley-Terry model defines its training loss
+      - target: Reward Model Over-Optimization
+        type: related_to
+        note: Optimizing against it too hard exploits its errors
+
+  - name: Bradley-Terry / Elo Rating
+    aliases: [Bradley-Terry Model]
+    definition: >-
+      A discrete-choice model in which the probability of preferring one option is the sigmoid of the difference between
+      their rewards. Fitting it by maximum likelihood is a binary classification problem with the reward difference as the
+      logit. Adding a constant to all rewards leaves the preferences unchanged, which DPO exploits to cancel the partition
+      function.
+    tags: [preference-learning, probability]
+    timestamps: ["02:35", "19:27", "31:29"]
+    relations:
+      - target: Reward Model
+        type: prerequisite_for
+        note: Supplies the training loss
+      - target: DPO
+        type: prerequisite_for
+        note: DPO plugs the policy-based reward into this loss
+
+  - name: Supervised Fine-Tuning
+    aliases: [SFT, Instruction Tuning]
+    definition: >-
+      Fine-tuning a pretrained language model on human-written demonstration responses. In RLHF it provides the reference
+      policy that later stages are constrained to, and it makes the model follow instructions so that sampled response
+      pairs are sensible enough to rank.
+    tags: [llm, rlhf]
+    timestamps: ["16:03", "17:16", "1:11:27"]
+    relations:
+      - target: RLHF
+        type: component_of
+        note: Stage 1 of the pipeline
+      - target: KL Divergence
+        type: prerequisite_for
+        note: The SFT model is the anchor of the KL penalty
+
+  - name: KL Divergence
+    aliases: [Kullback-Leibler Divergence]
+    definition: >-
+      A penalty $\beta\,\mathrm{KL}(\pi_\theta\|\pi_{ref})$ that keeps the fine-tuned policy close to the reference model so the
+      reward model is queried in-distribution. Larger $\beta$ means more conservative updates. The guests note it is a crude
+      way to encode conservatism.
+    tags: [regularization, optimization]
+    timestamps: ["22:03", "27:43", "1:06:46"]
+    relations:
+      - target: Reward-KL Frontier
+        type: related_to
+        note: The x-axis used to compare optimizers
+      - target: Reward Model Over-Optimization
+        type: related_to
+        note: Meant to limit over-optimization
+
+  - name: PPO
+    aliases: [Proximal Policy Optimization]
+    definition: >-
+      The policy-gradient algorithm used in classical RLHF to maximize the learned reward. In this lecture it is described as
+      complicated, high variance and tricky to get working, and a weaker optimizer than DPO's exact analytical solution.
+    tags: [policy-gradient, rlhf]
+    timestamps: ["09:46", "25:30", "44:55"]
+    relations:
+      - target: DPO
+        type: contrasts_with
+        note: The DPO-vs-PPO debate is a main theme
+      - target: RLHF
+        type: component_of
+        note: Stage 3 optimizer
+
+  - name: Closed-Form KL-Regularized Optimal Policy
+    aliases: [Boltzmann Optimal Policy]
+    definition: >-
+      For $\max_\pi \mathbb{E}[r]-\beta\,\mathrm{KL}(\pi\|\pi_{ref})$ the optimum is $\pi^*(y|x)=\pi_{ref}(y|x)\exp(r(x,y)/\beta)/Z(x)$,
+      the reference reweighted by exponentiated reward. Inverting it writes the reward as
+      $\beta\log(\pi^*/\pi_{ref})+\beta\log Z(x)$. This is a known result and the bridge between reward functions and policies.
+    tags: [derivation, rlhf]
+    timestamps: ["28:01", "29:49", "30:00"]
+    relations:
+      - target: DPO
+        type: enables
+        note: Gives the reward-policy transformation
+      - target: Partition Function
+        type: uses
+        note: Contains the normalizer Z(x)
+
+  - name: Partition Function
+    aliases: [Normalizing Constant Z(x)]
+    definition: >-
+      The sum over every possible response of the reference probability times exponentiated reward, $Z(x)$, which normalizes
+      the optimal policy. It is intractable, but depends only on the prompt, so it cancels when taking the difference of
+      rewards for two responses to the same prompt.
+    tags: [derivation, probability]
+    timestamps: ["28:57", "29:06", "31:53"]
+    relations:
+      - target: Closed-Form KL-Regularized Optimal Policy
+        type: component_of
+        note: The normalizer of the optimal policy
+      - target: DPO
+        type: related_to
+        note: Cancels in the DPO loss
+
+  - name: DPO Implicit Reward
+    aliases: [Implicit Reward Model]
+    definition: >-
+      The reward $\beta\log(\pi_\theta(y|x)/\pi_{ref}(y|x))$ that a DPO-trained policy implicitly defines, so the language model
+      is both a generative policy and a discriminative reward model. On RewardBench it scores as well as or better than explicit
+      reward models. Running PPO on it with perfect optimization would recover the DPO policy.
+    tags: [dpo, evaluation]
+    timestamps: ["42:53", "43:44", "44:46"]
+    relations:
+      - target: DPO
+        type: component_of
+        note: The reward DPO fits
+      - target: Reward Model
+        type: contrasts_with
+        note: Implicit versus separately parameterized
+
+  - name: Reward-KL Frontier
+    aliases: [Reward-KL Trade-off Curve]
+    definition: >-
+      A plot of achieved reward against KL to the reference model, used to judge how efficiently an optimizer trades the two off.
+      A method Pareto-dominates another if it gets more reward at equal KL. The guests argue that win rates alone hide where on
+      this curve a method sits.
+    tags: [evaluation, optimization]
+    timestamps: ["34:09", "34:42", "37:51"]
+    relations:
+      - target: KL Divergence
+        type: uses
+        note: KL is the x-axis
+      - target: DPO
+        type: related_to
+        note: DPO traced a better frontier than PPO on the sentiment task
+
+  - name: Reward Model Over-Optimization
+    aliases: [Reward Overoptimization]
+    definition: >-
+      The effect that pushing a policy harder against a learned proxy reward raises proxy reward while gold reward stagnates or
+      falls (Gao et al.). It arises from finite data: errors outside the training distribution skew both ways, and optimization
+      selects the positive ones. The lecture shows DPO checkpoints also show hump-shaped quality versus KL.
+    tags: [alignment, evaluation]
+    timestamps: ["46:23", "47:25", "58:55"]
+    relations:
+      - target: Reward Hacking
+        type: related_to
+        note: Closely related failure mode
+      - target: KL Divergence
+        type: related_to
+        note: KL budget bounds how far the policy can exploit the proxy
+
+  - name: Reward Hacking
+    aliases: []
+    definition: >-
+      A model exploiting flaws in its reward signal so it appears to do well while doing something bad, the concern behind
+      paperclip-style safety worries. The guests report it appears in direct alignment methods such as DPO and its variants,
+      possibly more than in PPO, since DPO yields the exact analytical optimum.
+    tags: [alignment, safety]
+    timestamps: ["47:28", "48:34", "50:24"]
+    relations:
+      - target: Reward Model Over-Optimization
+        type: related_to
+        note: Quantified by proxy-versus-gold curves
+      - target: DPO
+        type: related_to
+        note: Not avoided by removing the explicit reward model
+
+  - name: Length Bias in Preference Optimization
+    aliases: []
+    definition: >-
+      Humans slightly prefer longer answers, and DPO amplifies this, pushing response length far outside the data distribution
+      under every regularization level. Large DPO runs have been seen to become verbose and unable to stop, an instance of the
+      model extrapolating that longer is always better.
+    tags: [dpo, failure-mode]
+    timestamps: ["45:10", "45:44", "53:20"]
+    relations:
+      - target: Reward Hacking
+        type: example_of
+        note: Exploits an in-data correlation
+      - target: DPO
+        type: related_to
+        note: Observed in DPO-trained models
+
+  - name: Best-of-N Sampling
+    aliases: [Best-of-n]
+    definition: >-
+      Generate $n$ responses from the base model and return the one the reward model scores highest. It uses no RL or PPO, and
+      works well in controlled comparisons though usually a little below PPO. It is useful when one can train a reward model but
+      cannot retrain the policy.
+    tags: [baseline, rlhf]
+    timestamps: ["11:45", "12:12"]
+    relations:
+      - target: Reward Model
+        type: uses
+        note: The reward model acts as an external judge
+      - target: PPO
+        type: contrasts_with
+        note: Alternative that needs no policy training
+
+  - name: Nash Learning from Human Feedback
+    aliases: [Direct Nash Optimization]
+    definition: >-
+      A family of methods that skip scalar reward maximization and optimize the policy's expected win rate against a baseline or
+      adversary policy using a preference function. This handles non-transitive preferences such as rock-paper-scissors and matches
+      the win-rate evaluation used in practice.
+    tags: [preference-optimization, game-theory]
+    timestamps: ["1:00:12", "1:01:22", "1:14:16"]
+    relations:
+      - target: DPO
+        type: contrasts_with
+        note: Avoids the reward-maximization and total-order assumption
+      - target: Bradley-Terry / Elo Rating
+        type: contrasts_with
+        note: Does not need a scalar-reward preference model
+
+  - name: Weight Averaging of Models
+    aliases: [WARM, Weight Averaged Reward Models]
+    definition: >-
+      Averaging the weights of several trained models (reward models in WARM, or DPO checkpoints) rather than keeping an ensemble,
+      which empirically improves robustness against over-optimization. The guests liken it to Polyak-averaged target networks in DQN.
+    tags: [robustness, optimization]
+    timestamps: ["1:05:29", "1:05:46", "1:08:28"]
+    relations:
+      - target: Reward Model Over-Optimization
+        type: related_to
+        note: Proposed mitigation
+      - target: Reward Model
+        type: related_to
+        note: WARM applies it to reward models
