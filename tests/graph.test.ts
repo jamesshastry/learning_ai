@@ -249,6 +249,20 @@ describe('mergeAllConcepts', () => {
     expect(concepts[0].sources.length).toBe(3);
   });
 
+  it('keeps losing names as aliases so wiki links to them still resolve', () => {
+    createCourse('a', [{ id: '01', slug: 'a', concepts: [
+      { name: 'Chain-of-Thought Prompting', aliases: ['CoT'], definition: 'x', tags: [], relations: [], timestamps: [] },
+    ] }]);
+    createCourse('b', [{ id: '01', slug: 'b', concepts: [
+      { name: 'Chain of Thought', aliases: ['CoT'], definition: 'y', tags: [], relations: [], timestamps: [] },
+    ] }]);
+
+    const [c] = mergeAllConcepts(TMP).concepts.filter(x => x.nodeType === 'concept');
+    expect(c.name).toBe('Chain-of-Thought Prompting');
+    expect(c.aliases).toContain('Chain of Thought');
+    expect(c.aliases.filter(a => a.toLowerCase() === 'chain-of-thought prompting')).toEqual([]);
+  });
+
   it('resolves relation targets through aliases to the final label', () => {
     createCourse('c1', [{ id: '01', slug: 'a', concepts: [
       { name: 'Reinforcement Learning from Human Feedback', aliases: ['RLHF'], definition: 'x', tags: [], relations: [], timestamps: [] },

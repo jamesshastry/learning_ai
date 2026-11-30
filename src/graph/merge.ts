@@ -168,6 +168,15 @@ export function mergeAllConcepts(projectRoot: string): MergeResult {
       }
     }
     concept.name = best;
+    // Keep the losing spellings as aliases, so notes that link [[Losing Name]]
+    // still resolve to this node in Obsidian.
+    const seen = new Set([best, ...concept.aliases].map(a => String(a).toLowerCase()));
+    for (const name of nameVotes.get(key)!.keys()) {
+      if (!seen.has(name.toLowerCase())) {
+        concept.aliases.push(name);
+        seen.add(name.toLowerCase());
+      }
+    }
   }
 
   // Add paper nodes (papers don't merge with concepts — they are distinct node types)

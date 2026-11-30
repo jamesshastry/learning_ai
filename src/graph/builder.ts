@@ -90,7 +90,8 @@ export function buildGraph(projectRoot: string): MergeResult {
 export function generateConceptMarkdown(concept: MergedConcept): string {
   const frontmatter = [
     '---',
-    `aliases: [${concept.aliases.map(a => `"${a}"`).join(', ')}]`,
+    // JSON strings are valid YAML double-quoted scalars, so quotes in an alias are escaped
+    `aliases: [${concept.aliases.map(a => JSON.stringify(String(a))).join(', ')}]`,
     `tags: [${concept.tags.join(', ')}]`,
     `type: ${concept.nodeType}`,
     `first_seen: ${concept.first_seen}`,

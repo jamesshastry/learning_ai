@@ -8,6 +8,7 @@ import { describe, it, expect, beforeAll, beforeEach, afterEach } from 'vitest';
 import { resolve } from 'path';
 import { mkdirSync, rmSync, existsSync, readdirSync, readFileSync } from 'fs';
 import { tmpdir } from 'os';
+import yaml from 'js-yaml';
 import {
   slugifyConcept,
   generateConceptMarkdown,
@@ -105,6 +106,12 @@ describe('generateConceptMarkdown', () => {
       nodeType: 'paper',
     }));
     expect(md).toContain('type: paper');
+  });
+
+  it('escapes quotes in aliases so the frontmatter stays valid YAML', () => {
+    const md = generateConceptMarkdown(makeConcept({ aliases: ['no "Done. Finished."', 'plain'] }));
+    const fm = yaml.load(md.split('---')[1]) as { aliases: string[] };
+    expect(fm.aliases).toEqual(['no "Done. Finished."', 'plain']);
   });
 
   it('handles empty aliases and relations', () => {
