@@ -129,6 +129,11 @@ Batch Normalization: Accelerating Deep Network Training by Reducing Internal Cov
 - [[Market Model]] (related to) — shared tags: deep-learning
 - [[Competency-Based Training Simulation]] (related to) — name overlap
 - [[AES S-Box Scale-and-Shift Structure]] (related to) — name overlap
+- [[Purpose-Built Training Corpus]] (related to) — name overlap
+- [[Internal Forward Deployed Engineering]] (related to) — name overlap
+- [[Internal Skill Ecosystem]] (related to) — name overlap
+- [[Shift-Left Design QA]] (related to) — name overlap
+- [[Gatekeeper-to-Architect Shift]] (related to) — name overlap
 - [[Product-Eval-Training Surface Convergence]] (related to) — name overlap
 - [[Post-Training as Taste Preservation]] (related to) — name overlap
 - [[Post-Training Progression]] (related to) — name overlap

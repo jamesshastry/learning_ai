@@ -336,6 +336,7 @@ Playing Atari with Deep Reinforcement Learning (2013, NIPS 2013 Deep Learning Wo
 - [[Agent-as-a-Judge]] (related to) — shared tags: agents
 - [[Indirect Prompt Injection]] (related to) — shared tags: agents
 - [[CaMeL]] (related to) — shared tags: agents
+- [[Generative UI]] (related to) — shared tags: agents
 - [[Interface Agents]] (related to) — shared tags: agents
 - [[End-to-End Robot Learning]] (related to) — shared tags: deep-learning
 - [[Transformer Policy]] (related to) — shared tags: deep-learning
@@ -416,6 +417,20 @@ Playing Atari with Deep Reinforcement Learning (2013, NIPS 2013 Deep Learning Wo
 - [[Long Tail of the Web]] (related to) — shared tags: agents
 - [[Market Model]] (related to) — shared tags: deep-learning
 - [[Shared Single Environment]] (related to) — shared tags: reinforcement-learning
+- [[Figma Agent]] (related to) — shared tags: agents
+- [[Parallel Prompting]] (related to) — shared tags: agents
+- [[Human-Governed Content Agent]] (related to) — shared tags: agents
+- [[Read-Write Space]] (related to) — shared tags: agents
+- [[Mission-Scoped Collective Memory]] (related to) — shared tags: agents
+- [[Context-Skills-Agents Stack]] (related to) — shared tags: agents
+- [[Prototype Recycling]] (related to) — shared tags: agents
+- [[Agent-Generated Design Annotations]] (related to) — shared tags: agents
+- [[Multi-Pass Component Implementation]] (related to) — shared tags: agents
+- [[A2UI Protocol]] (related to) — shared tags: agents
+- [[AI-Take-the-Wheel UI]] (related to) — shared tags: agents
+- [[Delegated Application State]] (related to) — shared tags: agents
+- [[Business Requirements Document Agent]] (related to) — shared tags: agents
+- [[Hierarchical Robot Agent Stack]] (related to) — shared tags: agents
 - [[The Experience Gap]] (related to) — shared tags: agents
 - [[Compounding Systems]] (related to) — shared tags: agents
 - [[Agent as Harness, Model, and Context]] (related to) — shared tags: agents

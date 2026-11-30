@@ -120,5 +120,8 @@ Language Models Can Control Their Own Attention (2026, arXiv). Seminal paper in 
 - [[Chunked Pipeline Parallelism]] (related to) — shared tags: long-context
 - [[HiSparse]] (related to) — shared tags: long-context, sparse-attention
 - [[Control Path Governance]] (related to) — name overlap
+- [[Language as Design Medium]] (related to) — name overlap
+- [[Attention Economy]] (related to) — name overlap
+- [[Expressive Control Mapping]] (related to) — name overlap
 - [[Legal Benchmark Suite]] (related to) — shared tags: long-context
 - [[Long-Context Gap]] (related to) — shared tags: long-context

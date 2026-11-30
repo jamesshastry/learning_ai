@@ -116,6 +116,8 @@ Training Compute-Optimal Large Language Models (2022, NeurIPS 2022). Seminal pap
 - [[Ontologically Structured Contrastive Training]] (related to) — name overlap
 - [[Feasible Action for Optimal Control]] (related to) — name overlap
 - [[Competency-Based Training Simulation]] (related to) — name overlap
+- [[Language as Design Medium]] (related to) — name overlap
+- [[Purpose-Built Training Corpus]] (related to) — name overlap
 - [[Product-Eval-Training Surface Convergence]] (related to) — name overlap
 - [[Post-Training as Taste Preservation]] (related to) — name overlap
 - [[Post-Training Progression]] (related to) — name overlap

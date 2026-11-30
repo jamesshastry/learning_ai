@@ -1,6 +1,6 @@
 ---
 aliases: ["VLA", "RT-2", "transformer robot policy", "pi-0.7", "VLAs"]
-tags: [robotics, foundation-models, multi-task, transformers, transformer, vla, multimodal, frontiers, world-models, physical-intelligence, agentic-ai]
+tags: [robotics, foundation-models, multi-task, transformers, transformer, vla, multimodal, frontiers, world-models, physical-intelligence, agentic-ai, robot-learning]
 type: concept
 first_seen: cs224r/02
 sources:
@@ -19,6 +19,9 @@ sources:
   - course: agentic-ai-summit-2026
     lecture: "26"
     timestamps: ["04:41", "05:38", "06:24"]
+  - course: config-2026
+    lecture: "19"
+    timestamps: ["12:27"]
 ---
 # Vision-Language-Action Model
 
@@ -31,6 +34,7 @@ A transformer-based multimodal policy that maps images and language instructions
 - **cs4756 Lecture 19**
 - **agentic-ai-summit-2026 Lecture 21**
 - **agentic-ai-summit-2026 Lecture 26**
+- **config-2026 Lecture 19**
 
 ## Related Concepts
 
@@ -41,3 +45,4 @@ A transformer-based multimodal policy that maps images and language instructions
 - [[End-to-End Visuomotor Policy]] (example of) — A VLA is an end-to-end policy mapping observations and language to actions
 - [[Image-Based Thinking]] (component of) — pi-0.7 emits image thoughts alongside language thoughts
 - [[Inductive Bias as Training Data]] (enabled by) — Sergey argues the VLA-vs-WAM debate resolves into a question of data sources.
+- [[Hierarchical Robot Agent Stack]] (component of) — middle layer between language and motor policy

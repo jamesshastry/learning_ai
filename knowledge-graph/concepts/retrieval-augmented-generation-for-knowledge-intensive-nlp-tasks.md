@@ -171,6 +171,7 @@ Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (2020, NeurIPS 
 - [[Knowledge Base Poisoning]] (related to) — name overlap
 - [[CaMeL]] (related to) — shared tags: agents
 - [[Augmented Reality]] (related to) — name overlap
+- [[Generative UI]] (related to) — shared tags: agents
 - [[Interface Agents]] (related to) — shared tags: agents
 - [[Spatial Control Problem in Text-to-Image Generation]] (related to) — name overlap
 - [[Automatic Environment Generation]] (related to) — name overlap
@@ -235,6 +236,21 @@ Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (2020, NeurIPS 
 - [[Multi-Agent Orchestrator]] (related to) — shared tags: retrieval
 - [[Document-Based Synthetic Data Generation]] (related to) — name overlap
 - [[Template-Based Synthetic Data Generation]] (related to) — name overlap
+- [[Figma Agent]] (related to) — shared tags: agents
+- [[Parallel Prompting]] (related to) — shared tags: agents
+- [[Human-Governed Content Agent]] (related to) — shared tags: agents
+- [[Read-Write Space]] (related to) — shared tags: agents
+- [[Mission-Scoped Collective Memory]] (related to) — shared tags: agents
+- [[Generation Repeatability]] (related to) — name overlap
+- [[Context-Skills-Agents Stack]] (related to) — shared tags: agents
+- [[Prototype Recycling]] (related to) — shared tags: agents
+- [[Agent-Generated Design Annotations]] (related to) — shared tags: agents
+- [[Multi-Pass Component Implementation]] (related to) — shared tags: agents
+- [[A2UI Protocol]] (related to) — shared tags: agents
+- [[AI-Take-the-Wheel UI]] (related to) — shared tags: agents
+- [[Delegated Application State]] (related to) — shared tags: agents
+- [[Business Requirements Document Agent]] (related to) — shared tags: agents
+- [[Hierarchical Robot Agent Stack]] (related to) — shared tags: agents
 - [[The Experience Gap]] (related to) — shared tags: agents
 - [[Compounding Systems]] (related to) — shared tags: agents
 - [[Roll-Out-Able Tasks]] (related to) — name overlap

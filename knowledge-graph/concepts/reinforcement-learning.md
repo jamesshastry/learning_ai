@@ -1,6 +1,6 @@
 ---
 aliases: ["deep reinforcement learning", "deep RL", "RL post-training", "RL", "policy optimization", "reward-based learning"]
-tags: [reinforcement-learning, mdp, foundations, fundamentals, rl-paradigm, training, rl, algorithm, decision-making, model-free, model-based, machine-learning]
+tags: [reinforcement-learning, mdp, foundations, fundamentals, rl-paradigm, training, rl, algorithm, decision-making, model-free, model-based, machine-learning, robot-learning, locomotion]
 type: concept
 first_seen: cs221/08
 sources:
@@ -22,6 +22,9 @@ sources:
   - course: scientific-computing
     lecture: "98"
     timestamps: ["00:24", "00:58"]
+  - course: config-2026
+    lecture: "19"
+    timestamps: ["09:38", "09:54"]
 ---
 # Reinforcement Learning
 
@@ -35,6 +38,7 @@ A family of ML approaches where an agent learns a policy by interacting with an 
 - **cs329z Lecture 11**
 - **cs4756 Lecture 01**
 - **scientific-computing Lecture 98**
+- **config-2026 Lecture 19**
 
 ## Related Concepts
 
@@ -50,3 +54,4 @@ A family of ML approaches where an agent learns a policy by interacting with an 
 - [[Model Predictive Control]] (related to) — MPC is a model-based approach to the same sequential decision making problem RL addresses
 - [[Agent]] (composes) — RL centers on an agent that learns to act intelligently.
 - [[Reward Structure]] (related to) — RL is framed fundamentally around maximizing cumulative reward.
+- [[Sim-to-Real Transfer]] (related to) — the simulated policy is transferred to hardware

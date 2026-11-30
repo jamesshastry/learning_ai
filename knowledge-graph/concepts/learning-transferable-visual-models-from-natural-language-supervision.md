@@ -83,3 +83,14 @@ Learning Transferable Visual Models From Natural Language Supervision (2021, ICM
 - [[Visual State Change Detection]] (related to) — name overlap
 - [[Working Alliance Inventory]] (related to) — shared tags: multimodal
 - [[Multimodal Injection]] (related to) — shared tags: multimodal
+- [[Language as Design Medium]] (related to) — name overlap
+- [[Photo-as-Prompt]] (related to) — shared tags: multimodal
+- [[Physical-Digital Task Merge]] (related to) — shared tags: multimodal
+- [[Sketch-to-Build Workflow]] (related to) — shared tags: multimodal
+- [[Multimodal Design Translation]] (related to) — shared tags: multimodal
+- [[Design-to-Code Visual Verification]] (related to) — name overlap
+- [[Visual Code Editing]] (related to) — name overlap
+- [[Code-to-Figma Visual Diffing]] (related to) — name overlap
+- [[Agent Visual Feedback Loop]] (related to) — name overlap
+- [[Software-Defined Factory]] (related to) — shared tags: vision
+- [[Brand Visual Production Brief]] (related to) — name overlap

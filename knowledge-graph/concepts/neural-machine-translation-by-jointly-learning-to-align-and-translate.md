@@ -79,6 +79,7 @@ Neural Machine Translation by Jointly Learning to Align and Translate (2015, ICL
 - [[Helpfulness-Harmlessness Pareto Frontier]] (related to) — shared tags: alignment
 - [[Darwin Gödel Machine]] (related to) — name overlap
 - [[Calm Technology]] (related to) — shared tags: attention
+- [[Dark Pattern]] (related to) — shared tags: attention
 - [[Interactive Machine Learning]] (related to) — name overlap
 - [[Yerkes-Dodson Law]] (related to) — shared tags: attention
 - [[Information Overload]] (related to) — shared tags: attention
@@ -111,3 +112,7 @@ Neural Machine Translation by Jointly Learning to Align and Translate (2015, ICL
 - [[Requirement Gap]] (related to) — shared tags: alignment
 - [[Mental Models for Intent]] (related to) — shared tags: alignment
 - [[Fundamental Protection]] (related to) — shared tags: alignment
+- [[AI Slop]] (related to) — shared tags: attention
+- [[Machine-Readable Design Guidelines]] (related to) — name overlap
+- [[Multimodal Design Translation]] (related to) — name overlap
+- [[Accurate-but-Wrong Gap]] (related to) — shared tags: alignment

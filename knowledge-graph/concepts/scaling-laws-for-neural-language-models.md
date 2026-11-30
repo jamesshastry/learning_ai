@@ -134,5 +134,7 @@ Scaling Laws for Neural Language Models (2020, arXiv). Seminal paper in scaling.
 - [[Sparks]] (related to) — shared tags: scaling-laws
 - [[Agentic Scaling]] (related to) — name overlap
 - [[Strong Scaling]] (related to) — name overlap
+- [[Language as Design Medium]] (related to) — name overlap
+- [[Application Scaling Problem]] (related to) — name overlap
 - [[Three Pillars of AI Strategy]] (related to) — shared tags: compute
 - [[Synthetic Data Scaling Partners]] (related to) — name overlap

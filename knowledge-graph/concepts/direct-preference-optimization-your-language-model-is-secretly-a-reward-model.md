@@ -154,6 +154,8 @@ Direct Preference Optimization: Your Language Model is Secretly a Reward Model (
 - [[Requirement Gap]] (related to) — shared tags: alignment
 - [[Mental Models for Intent]] (related to) — shared tags: alignment
 - [[Fundamental Protection]] (related to) — shared tags: alignment
+- [[Language as Design Medium]] (related to) — name overlap
+- [[Accurate-but-Wrong Gap]] (related to) — shared tags: alignment
 - [[Model vs Harness Routing]] (related to) — shared tags: fine-tuning
 - [[Hierarchy of Pertinence]] (related to) — shared tags: fine-tuning
 - [[Crowdsourcing to Agentic Data Transition]] (related to) — shared tags: rlhf

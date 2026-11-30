@@ -1,6 +1,6 @@
 ---
-aliases: ["LaaJ", "LLM judge", "LLM-as-Judge", "model-based evaluation", "AI judge", "LLM as a judge", "LLM evaluator", "LLM Judge", "LM-as-a-Judge", "LLM-as-a-Judge", "Language Model as Judge", "AI Judge"]
-tags: [evaluation, llm-as-a-judge, methodology, verification, llm-as-judge, training, theory, llm]
+aliases: ["LaaJ", "LLM judge", "LLM-as-Judge", "model-based evaluation", "AI judge", "LLM as a judge", "LLM evaluator", "LLM Judge", "LM-as-a-Judge", "LLM-as-a-Judge", "Language Model as Judge", "AI Judge", "auto evals", "AI grading AI"]
+tags: [evaluation, llm-as-a-judge, methodology, verification, llm-as-judge, training, theory, llm, evals, automation]
 type: concept
 first_seen: cme295/07
 sources:
@@ -31,6 +31,9 @@ sources:
   - course: mit-6s191
     lecture: "07"
     timestamps: ["31:31", "32:34"]
+  - course: config-2026
+    lecture: "14"
+    timestamps: ["12:32", "12:50"]
 ---
 # LLM-as-Judge
 
@@ -47,6 +50,7 @@ Using an LLM to grade an output given the prompt, the response and a criterion, 
 - **cs336 Lecture 12**
 - **llm-agents-sp25 Lecture 02**
 - **mit-6s191 Lecture 07**
+- **config-2026 Lecture 14**
 
 ## Related Concepts
 
@@ -65,3 +69,5 @@ Using an LLM to grade an output given the prompt, the response and a criterion, 
 - [[Agent-as-a-Judge]] (prerequisite for) — Judge extended with tool use
 - [[Transformer Architecture]] (related to) — Foundational concept in modern LLM development
 - [[LLM Evaluation]] (component of) — LLM-as-judge is a metric strategy used within systematic LLM evaluation.
+- [[Grader Calibration]] (uses) — its reliability depends on calibrated human labels
+- [[Grader Miscalibration]] (related to) — miscalibrated graders propagate noise at scale

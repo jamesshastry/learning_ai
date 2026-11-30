@@ -1,5 +1,5 @@
 ---
-aliases: ["agentic evals", "evals", "golden sets"]
+aliases: ["agentic evals"]
 tags: [evaluation, reliability, deployment, quality-assurance]
 type: concept
 first_seen: agentic-ai-summit-2026/34

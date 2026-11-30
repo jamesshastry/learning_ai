@@ -135,5 +135,7 @@ Language Models are Few-Shot Learners (2020, NeurIPS 2020). Seminal paper in lan
 - [[Strong Scaling]] (related to) — shared tags: scaling
 - [[Game of Nines]] (related to) — shared tags: scaling
 - [[The Bitter Lesson for Web Agents]] (related to) — shared tags: scaling
+- [[Language as Design Medium]] (related to) — name overlap
+- [[Robot Data Pyramid]] (related to) — shared tags: scaling
 - [[Unit Economics of Post-Training]] (related to) — shared tags: scaling
 - [[Synthetic Data Scaling Partners]] (related to) — shared tags: scaling

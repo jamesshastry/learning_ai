@@ -194,6 +194,21 @@ Training language models to follow instructions with human feedback (2022, NeurI
 - [[Mental Models for Intent]] (related to) — shared tags: alignment
 - [[Competency-Based Training Simulation]] (related to) — name overlap
 - [[Fundamental Protection]] (related to) — shared tags: alignment
+- [[Human Context Window]] (related to) — name overlap
+- [[Language as Design Medium]] (related to) — name overlap
+- [[Human-Governed Content Agent]] (related to) — name overlap
+- [[Models as Collective Human Accomplishment]] (related to) — name overlap
+- [[Purpose-Built Training Corpus]] (related to) — name overlap
+- [[Feel-Based Feedback]] (related to) — name overlap
+- [[Human Verification of Design Decisions]] (related to) — name overlap
+- [[Accurate-but-Wrong Gap]] (related to) — shared tags: alignment
+- [[Human-Auto-UX Eval Layers]] (related to) — name overlap
+- [[Expert Human Evals]] (related to) — name overlap
+- [[Protecting Human Judgment]] (related to) — name overlap
+- [[Human Insight as Flaw Detection]] (related to) — name overlap
+- [[File-Scoped Instructions]] (related to) — name overlap
+- [[Agent Visual Feedback Loop]] (related to) — name overlap
+- [[Human-as-Robot Proxy Evaluation]] (related to) — name overlap
 - [[Model vs Harness Routing]] (related to) — shared tags: fine-tuning
 - [[Product Design for Feedback]] (related to) — name overlap
 - [[Product-Eval-Training Surface Convergence]] (related to) — name overlap

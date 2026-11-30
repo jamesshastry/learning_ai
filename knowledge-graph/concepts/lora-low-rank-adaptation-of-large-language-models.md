@@ -85,5 +85,6 @@ LoRA: Low-Rank Adaptation of Large Language Models (2021, ICLR 2022). Seminal pa
 - [[Domain-Specialized Retrieval Models]] (related to) — shared tags: fine-tuning
 - [[Diffusion Language Model]] (related to) — name overlap
 - [[Ontologically Structured Contrastive Training]] (related to) — shared tags: fine-tuning
+- [[Language as Design Medium]] (related to) — name overlap
 - [[Model vs Harness Routing]] (related to) — shared tags: fine-tuning
 - [[Hierarchy of Pertinence]] (related to) — shared tags: fine-tuning

@@ -1,6 +1,6 @@
 ---
 aliases: ["Code Design", "Full-Stack Co-Design", "Co-Design"]
-tags: [architecture, hardware, systems, design-process, stakeholders, equity]
+tags: [architecture, hardware, systems, design-process, stakeholders, equity, hci, co-design]
 type: concept
 first_seen: cs153/04
 sources:
@@ -10,6 +10,9 @@ sources:
   - course: cs347
     lecture: "05"
     timestamps: []
+  - course: config-2026
+    lecture: "20"
+    timestamps: ["16:59", "17:14", "17:29"]
 ---
 # Participatory Design
 
@@ -19,6 +22,7 @@ A design process that de-centers the designer's role and involves stakeholders i
 
 - **cs153 Lecture 04**
 - **cs347 Lecture 05**
+- **config-2026 Lecture 20**
 
 ## Related Concepts
 
@@ -28,3 +32,4 @@ A design process that de-centers the designer's role and involves stakeholders i
 - [[Needfinding]] (uses) — One of the phases where stakeholders are involved
 - [[Elicitation Study]] (uses) — Elicitation studies are one participatory technique
 - [[Design Empathy]] (contrasts with) — Bringing stakeholders on the team versus building empathy alone
+- [[Design Empathy]] (related to) — empathy grows into shared ownership

@@ -1,6 +1,6 @@
 ---
 aliases: ["rubric grading", "structured criteria evaluation"]
-tags: [evaluation, benchmarks, knowledge-work, methodology, training]
+tags: [evaluation, benchmarks, knowledge-work, methodology, training, evals, rubrics]
 type: concept
 first_seen: cme295/07
 sources:
@@ -10,6 +10,9 @@ sources:
   - course: cs294-agentic-f25
     lecture: "05"
     timestamps: ["08:27"]
+  - course: config-2026
+    lecture: "14"
+    timestamps: ["12:00", "15:19"]
 ---
 # Rubric-Based Evaluation
 
@@ -19,9 +22,11 @@ Projecting an open-ended artifact (e.g., an Excel model or report) onto measurab
 
 - **cme295 Lecture 07**
 - **cs294-agentic-f25 Lecture 05**
+- **config-2026 Lecture 14**
 
 ## Related Concepts
 
 - [[LLM-as-Judge]] (uses) — The judge checks each rubric property
 - [[LLM-as-Judge]] (provides input for) — Rubrics structure the grading process for LLM or human judges
 - [[Data Synthesis]] (enables) — High-quality rubrics on seed examples enable scalable synthetic data generation
+- [[Grader Calibration]] (prerequisite for) — a written rubric is necessary but not sufficient without calibration

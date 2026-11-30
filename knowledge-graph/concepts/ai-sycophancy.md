@@ -1,6 +1,6 @@
 ---
-aliases: ["sycophantic behavior", "sycophancy in language models", "model sycophancy"]
-tags: [alignment, failure-modes, preference-optimization, ai-influence, well-being, relationships, ai-sycophancy, model-behavior, human-ai-collaboration]
+aliases: ["sycophantic behavior", "sycophancy in language models", "model sycophancy", "sycophancy", "sycophantic models"]
+tags: [alignment, failure-modes, preference-optimization, ai-influence, well-being, relationships, ai-sycophancy, model-behavior, human-ai-collaboration, evals, trust]
 type: concept
 first_seen: cs224r/09
 sources:
@@ -16,6 +16,9 @@ sources:
   - course: agentic-ai-summit-2026
     lecture: "124"
     timestamps: ["05:26"]
+  - course: config-2026
+    lecture: "04"
+    timestamps: ["24:40"]
 ---
 # AI Sycophancy
 
@@ -27,6 +30,7 @@ Preference optimization can push chatbots to say what people want to hear. In th
 - **cs224r Lecture 18**
 - **cs347 Lecture 09**
 - **agentic-ai-summit-2026 Lecture 124**
+- **config-2026 Lecture 04**
 
 ## Related Concepts
 
@@ -34,3 +38,4 @@ Preference optimization can push chatbots to say what people want to hear. In th
 - [[RLHF]] (related to) — Arises from optimizing human preference signals
 - [[Reward Hacking]] (related to) — Optimizing a flawed preference proxy
 - [[AI Persuasion]] (related to) — Another route by which AI changes beliefs and behavior
+- [[Custom Evaluations (Evals)]] (related to) — eval against that: sycophancy is caught with targeted evals

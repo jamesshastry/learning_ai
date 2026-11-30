@@ -1,6 +1,6 @@
 ---
 aliases: ["Behavioral Cloning", "learning from demonstrations", "behavioral cloning", "Learning from Demonstrations", "learning from demonstration", "LfD", "IL", "BC", "imitation learning", "supervised imitation", "Behavior Cloning"]
-tags: [imitation-learning, supervised-learning, reinforcement-learning, algorithms, imitation, algorithm, model-free, decision-making]
+tags: [imitation-learning, supervised-learning, reinforcement-learning, algorithms, imitation, algorithm, model-free, decision-making, robot-learning, manipulation]
 type: concept
 first_seen: cs221/09
 sources:
@@ -40,6 +40,9 @@ sources:
   - course: cs4756
     lecture: "20"
     timestamps: []
+  - course: config-2026
+    lecture: "19"
+    timestamps: ["10:55", "11:24"]
 ---
 # Imitation Learning
 
@@ -59,6 +62,7 @@ A family of ML approaches that learn robot policies by imitating expert demonstr
 - **cs234 Lecture 08**
 - **cs4756 Lecture 01**
 - **cs4756 Lecture 20**
+- **config-2026 Lecture 19**
 
 ## Related Concepts
 
@@ -75,3 +79,4 @@ A family of ML approaches that learn robot policies by imitating expert demonstr
 - [[Distribution Shift]] (related to) — learner drifts to uncovered states
 - [[Robot Learning]] (part of) — Imitation learning is a primary ML technique in robot learning
 - [[Robot Control]] (enables) — IL produces control policies directly from demonstrations
+- [[Teleoperation]] (uses) — VR teleop supplies the demonstrations

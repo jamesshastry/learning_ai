@@ -1,5 +1,5 @@
 ---
-aliases: ["soul.md", "agents.md", "opencloud.json"]
+aliases: ["soul.md", "opencloud.json"]
 tags: [openclaw, agent-configuration, permissions, privacy]
 type: concept
 first_seen: agentic-ai-summit-2026/70

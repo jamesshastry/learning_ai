@@ -194,6 +194,7 @@ ReAct: Synergizing Reasoning and Acting in Language Models (2023, ICLR 2023). Se
 - [[CaMeL]] (related to) — shared tags: agents
 - [[Vision-Language Model]] (related to) — name overlap
 - [[Pattern Language]] (related to) — name overlap
+- [[Generative UI]] (related to) — shared tags: agents
 - [[Covert Stereotypes in Language Models]] (related to) — name overlap
 - [[Interface Agents]] (related to) — shared tags: agents
 - [[Domain-Specific Language]] (related to) — name overlap
@@ -279,6 +280,21 @@ ReAct: Synergizing Reasoning and Acting in Language Models (2023, ICLR 2023). Se
 - [[Multi-Agent Orchestrator]] (related to) — shared tags: tool-use
 - [[Multi-Turn Financial Reasoning]] (related to) — shared tags: tool-use
 - [[Blast Radius]] (related to) — shared tags: tool-use
+- [[Figma Agent]] (related to) — shared tags: agents
+- [[Parallel Prompting]] (related to) — shared tags: agents
+- [[Language as Design Medium]] (related to) — name overlap
+- [[Human-Governed Content Agent]] (related to) — shared tags: agents
+- [[Read-Write Space]] (related to) — shared tags: agents
+- [[Mission-Scoped Collective Memory]] (related to) — shared tags: agents
+- [[Context-Skills-Agents Stack]] (related to) — shared tags: agents
+- [[Prototype Recycling]] (related to) — shared tags: agents
+- [[Agent-Generated Design Annotations]] (related to) — shared tags: agents
+- [[Multi-Pass Component Implementation]] (related to) — shared tags: agents
+- [[A2UI Protocol]] (related to) — shared tags: agents
+- [[AI-Take-the-Wheel UI]] (related to) — shared tags: agents
+- [[Delegated Application State]] (related to) — shared tags: agents
+- [[Business Requirements Document Agent]] (related to) — shared tags: agents
+- [[Hierarchical Robot Agent Stack]] (related to) — shared tags: agents
 - [[The Experience Gap]] (related to) — shared tags: agents
 - [[Compounding Systems]] (related to) — shared tags: agents
 - [[Agent as Harness, Model, and Context]] (related to) — shared tags: agents

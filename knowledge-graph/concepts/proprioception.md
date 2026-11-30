@@ -10,6 +10,9 @@ sources:
   - course: cs4756
     lecture: "19"
     timestamps: []
+  - course: config-2026
+    lecture: "19"
+    timestamps: ["14:50"]
 ---
 # Proprioception
 
@@ -19,6 +22,7 @@ Internal state information about the robot itself, such as joint angles and end-
 
 - **cs224r Lecture 17**
 - **cs4756 Lecture 19**
+- **config-2026 Lecture 19**
 
 ## Related Concepts
 
@@ -26,3 +30,4 @@ Internal state information about the robot itself, such as joint angles and end-
 - [[In-Hand Object Rotation]] (enables) — Used as contact detection
 - [[Feature Tiling]] (related to) — Proprioception vectors are tiled into spatial feature maps to fuse with images
 - [[Policy Distillation]] (related to) — A student policy may rely on proprioceptive history to imitate a state-based teacher
+- [[Teleoperation]] (part of) — one of the two data streams teleop produces

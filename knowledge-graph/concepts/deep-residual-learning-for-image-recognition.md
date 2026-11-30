@@ -78,3 +78,5 @@ Deep Residual Learning for Image Recognition (2015, CVPR 2016). Seminal paper in
 - [[Visual State Change Detection]] (related to) — shared tags: computer-vision
 - [[Event-Based Spin Perception]] (related to) — shared tags: computer-vision
 - [[Market Model]] (related to) — shared tags: deep-learning
+- [[Non-Negotiable Image Components]] (related to) — name overlap
+- [[Feeder Image]] (related to) — name overlap

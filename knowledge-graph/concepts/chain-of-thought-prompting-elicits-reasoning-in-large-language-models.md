@@ -37,7 +37,7 @@ Chain-of-Thought Prompting Elicits Reasoning in Large Language Models (2022, Neu
 - [[Agentic Harness]] (related to) — shared tags: agents
 - [[Context Compaction]] (related to) — shared tags: agents
 - [[Memory Systems (Agentic Systems)]] (related to) — shared tags: agents
-- [[Agent Skill]] (related to) — shared tags: agents
+- [[Agent Skill]] (related to) — shared tags: prompting, agents
 - [[Pass@k]] (related to) — shared tags: reasoning
 - [[Self-Consistency]] (related to) — shared tags: prompting, reasoning
 - [[Grammar-Constrained Decoding]] (related to) — shared tags: agents
@@ -175,10 +175,12 @@ Chain-of-Thought Prompting Elicits Reasoning in Large Language Models (2022, Neu
 - [[Chain-of-Thought Monitoring]] (related to) — name overlap
 - [[Vision-Language Model]] (related to) — name overlap
 - [[Pattern Language]] (related to) — name overlap
+- [[Generative UI]] (related to) — shared tags: agents
 - [[Covert Stereotypes in Language Models]] (related to) — name overlap
 - [[Interface Agents]] (related to) — shared tags: agents
 - [[Gulf of Envisioning]] (related to) — shared tags: prompting
 - [[Domain-Specific Language]] (related to) — name overlap
+- [[Iterative Refinement]] (related to) — shared tags: prompting
 - [[Language-Conditioned Reward]] (related to) — name overlap
 - [[Language-Conditioned Policy]] (related to) — name overlap
 - [[Language-Conditioned Reinforcement Learning]] (related to) — name overlap
@@ -220,6 +222,7 @@ Chain-of-Thought Prompting Elicits Reasoning in Large Language Models (2022, Neu
 - [[Reasoning Graph]] (related to) — name overlap
 - [[Compositional Reasoning]] (related to) — name overlap
 - [[Multimodal In-Context Learning Degradation]] (related to) — shared tags: in-context-learning
+- [[Front-Loaded Specification]] (related to) — shared tags: prompting
 - [[Hard vs. Soft Control Surfaces]] (related to) — shared tags: prompting
 - [[Backstory]] (related to) — shared tags: agents
 - [[Deprecating Prompting]] (related to) — name overlap
@@ -250,6 +253,41 @@ Chain-of-Thought Prompting Elicits Reasoning in Large Language Models (2022, Neu
 - [[KV Connector]] (related to) — shared tags: agents
 - [[Long Tail of the Web]] (related to) — shared tags: agents
 - [[Multi-Turn Financial Reasoning]] (related to) — name overlap
+- [[Figma Agent]] (related to) — shared tags: agents
+- [[Parallel Prompting]] (related to) — shared tags: agents
+- [[Context-Direction-Iteration Framework]] (related to) — shared tags: prompting
+- [[Media Deconstruction]] (related to) — shared tags: prompting
+- [[Non-Negotiable Image Components]] (related to) — shared tags: prompting
+- [[Prompt Formula]] (related to) — shared tags: prompting
+- [[Keep-Change Edit Formula]] (related to) — shared tags: prompting
+- [[System Prompt]] (related to) — shared tags: prompting
+- [[Language as Design Medium]] (related to) — shared tags: prompting
+- [[Product Prompting]] (related to) — shared tags: prompting
+- [[Intent Reframing in Prompts]] (related to) — shared tags: prompting
+- [[Human-Governed Content Agent]] (related to) — shared tags: agents
+- [[Read-Write Space]] (related to) — shared tags: agents
+- [[Mission-Scoped Collective Memory]] (related to) — shared tags: agents
+- [[Photo-as-Prompt]] (related to) — shared tags: prompting
+- [[Markdown as Agent Interface]] (related to) — shared tags: prompting
+- [[Prompt-Only Kit Testing]] (related to) — shared tags: prompting
+- [[Prompt Presets]] (related to) — shared tags: prompting
+- [[Agent Clarifying Questions]] (related to) — shared tags: prompting
+- [[Context-Skills-Agents Stack]] (related to) — shared tags: agents
+- [[Prototype Recycling]] (related to) — shared tags: agents
+- [[Agent-Generated Design Annotations]] (related to) — shared tags: agents
+- [[Multi-Pass Component Implementation]] (related to) — shared tags: prompting, agents
+- [[Iterative Skill Refinement]] (related to) — shared tags: prompting
+- [[Prompting Practice for Research]] (related to) — shared tags: prompting
+- [[Prototyping Mindset Directive]] (related to) — shared tags: prompting
+- [[A2UI Protocol]] (related to) — shared tags: agents
+- [[AI-Take-the-Wheel UI]] (related to) — shared tags: agents
+- [[Delegated Application State]] (related to) — shared tags: agents
+- [[IEU Framework]] (related to) — shared tags: prompting
+- [[Metacognitive Prompt]] (related to) — shared tags: prompting
+- [[Business Requirements Document Agent]] (related to) — shared tags: agents
+- [[Design-Code Naming Parity]] (related to) — shared tags: prompting
+- [[Hierarchical Robot Agent Stack]] (related to) — shared tags: agents
+- [[Prompt Variable]] (related to) — shared tags: prompting
 - [[The Experience Gap]] (related to) — shared tags: agents
 - [[Compounding Systems]] (related to) — shared tags: agents
 - [[Agent as Harness, Model, and Context]] (related to) — shared tags: agents

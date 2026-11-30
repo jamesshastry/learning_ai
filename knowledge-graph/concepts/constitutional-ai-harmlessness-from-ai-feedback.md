@@ -71,6 +71,9 @@ Constitutional AI: Harmlessness from AI Feedback (2022, arXiv). Seminal paper in
 - [[Requirement Gap]] (related to) — shared tags: alignment
 - [[Mental Models for Intent]] (related to) — shared tags: alignment
 - [[Fundamental Protection]] (related to) — shared tags: alignment
+- [[Feel-Based Feedback]] (related to) — name overlap
+- [[Accurate-but-Wrong Gap]] (related to) — shared tags: alignment
+- [[Agent Visual Feedback Loop]] (related to) — name overlap
 - [[Product Design for Feedback]] (related to) — name overlap
 - [[Feedback Signal Taxonomy]] (related to) — name overlap
 - [[Feedback Acquisition]] (related to) — name overlap

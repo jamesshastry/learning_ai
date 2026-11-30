@@ -1,6 +1,6 @@
 ---
 aliases: ["sim2real", "simulation to reality", "sim-to-real transfer", "distribution shift adaptation", "transductive transfer learning", "Reality Gap", "Domain Randomization", "zero-shot sim-to-real", "simulation transfer", "Domain Adaptation"]
-tags: [robotics, reinforcement-learning, sim-to-real, training, methodology, domain-adaptation, distribution-shift, transfer-learning, simulation]
+tags: [robotics, reinforcement-learning, sim-to-real, training, methodology, domain-adaptation, distribution-shift, transfer-learning, simulation, robot-learning]
 type: concept
 first_seen: cs224r/05
 sources:
@@ -25,6 +25,9 @@ sources:
   - course: agentic-ai-summit-2026
     lecture: "23"
     timestamps: ["09:22"]
+  - course: config-2026
+    lecture: "19"
+    timestamps: ["09:50"]
 ---
 # Sim-to-Real Transfer
 
@@ -39,6 +42,7 @@ A form of transfer learning where source domain D_S (e.g., simulation) has label
 - **cs4756 Lecture 22**
 - **llm-agents-f24 Lecture 09**
 - **agentic-ai-summit-2026 Lecture 23**
+- **config-2026 Lecture 19**
 
 ## Related Concepts
 
@@ -51,3 +55,4 @@ A form of transfer learning where source domain D_S (e.g., simulation) has label
 - [[DrEureka]] (automated by) — DrEureka uses LLMs to automate sim-to-real domain randomization.
 - [[Physical Intelligence]] (enables) — Transfer from simulation is how RL policies reach real-world physical tasks.
 - [[AI Agent Factory]] (enabled by) — Reuses the same training infrastructure built for Gran Turismo.
+- [[Embodiment Gap]] (related to) — both concern mismatch between training conditions and deployment

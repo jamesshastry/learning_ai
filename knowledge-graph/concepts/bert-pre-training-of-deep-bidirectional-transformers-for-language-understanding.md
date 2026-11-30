@@ -136,6 +136,8 @@ BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding
 - [[Ontologically Structured Contrastive Training]] (related to) — name overlap
 - [[World Motion Model]] (related to) — shared tags: transformers
 - [[Competency-Based Training Simulation]] (related to) — name overlap
+- [[Language as Design Medium]] (related to) — name overlap
+- [[Purpose-Built Training Corpus]] (related to) — name overlap
 - [[Product-Eval-Training Surface Convergence]] (related to) — name overlap
 - [[Post-Training as Taste Preservation]] (related to) — name overlap
 - [[Post-Training Progression]] (related to) — name overlap

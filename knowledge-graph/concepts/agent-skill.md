@@ -1,6 +1,6 @@
 ---
-aliases: ["skills", "skill package", "procedural memory", "Runbooks (AI)", "Agent Skills", "SKILL.md", "Skill Files", "Skills (Agentic Systems)"]
-tags: [agents, coding-agents, memory, tools, architecture, application, infrastructure, agent-memory, procedural-memory, filesystem]
+aliases: ["skills", "skill package", "procedural memory", "Runbooks (AI)", "Agent Skills", "SKILL.md", "Skill Files", "custom skill", "agentic skill", "Skills (Agentic Systems)"]
+tags: [agents, coding-agents, memory, tools, architecture, application, infrastructure, agent-memory, procedural-memory, filesystem, agent-skills, context, steering, knowledge-capture, ai-workflow, prompting, verification, skills, reuse]
 type: concept
 first_seen: cme295/06
 sources:
@@ -16,6 +16,33 @@ sources:
   - course: cs329z
     lecture: "07"
     timestamps: ["41:22", "42:49", "43:58"]
+  - course: config-2026
+    lecture: "01"
+    timestamps: ["18:28", "18:48", "19:19"]
+  - course: config-2026
+    lecture: "02"
+    timestamps: ["02:59", "03:05", "19:30", "19:57"]
+  - course: config-2026
+    lecture: "06"
+    timestamps: ["04:45", "05:00", "07:38"]
+  - course: config-2026
+    lecture: "07"
+    timestamps: ["11:28", "16:52", "17:04"]
+  - course: config-2026
+    lecture: "10"
+    timestamps: ["13:02", "18:05"]
+  - course: config-2026
+    lecture: "11"
+    timestamps: ["12:33", "14:32", "16:31"]
+  - course: config-2026
+    lecture: "12"
+    timestamps: ["06:05", "08:29", "13:04"]
+  - course: config-2026
+    lecture: "13"
+    timestamps: ["05:18", "05:28", "16:44"]
+  - course: config-2026
+    lecture: "16"
+    timestamps: ["07:41", "08:01"]
 ---
 # Agent Skill
 
@@ -27,6 +54,15 @@ A folder containing a recipe for a workflow you repeat: a prompt plus any script
 - **cmu-agents-f26 Lecture 04**
 - **cs153 Lecture 03**
 - **cs329z Lecture 07**
+- **config-2026 Lecture 01**
+- **config-2026 Lecture 02**
+- **config-2026 Lecture 06**
+- **config-2026 Lecture 07**
+- **config-2026 Lecture 10**
+- **config-2026 Lecture 11**
+- **config-2026 Lecture 12**
+- **config-2026 Lecture 13**
+- **config-2026 Lecture 16**
 
 ## Related Concepts
 
@@ -37,3 +73,19 @@ A folder containing a recipe for a workflow you repeat: a prompt plus any script
 - [[Skillify]] (prerequisite for) — Skills are created and refined through the skillify process.
 - [[Procedural Memory]] (example of) — skills as procedural memory
 - [[Memory Systems (Agentic Systems)]] (part of) — filesystem-based memory
+- [[Progressive Disclosure]] (uses) — large reference sections load only when needed
+- [[Per-Agent Skill Compilation]] (related to) — the proposed way to maintain skills without surrendering judgment
+- [[Tacit Expertise Harvesting]] (related to) — skills capture best practices that otherwise live in people's heads
+- [[Skill Composition]] (enables) — skills are the units that compose
+- [[Write-As-Me Skill]] (example of) — one of the skills built in the talk
+- [[Context Engineering]] (part of) — skills are the packaging layer for personal context
+- [[Design System Compliance Check]] (enables) — the compliance check is packaged as a skill
+- [[Markdown as Agent Interface]] (uses) — skills are written in Markdown
+- [[Prototyping Playground]] (component of) — skills make the playground fast to iterate in
+- [[Multi-Pass Component Implementation]] (enables) — the implementation skill encodes the staged passes
+- [[Design-to-Code Visual Verification]] (enables) — the review skill encodes the screenshot comparison
+- [[PM Operating System]] (component of) — skills are the apps PMOS ships and users add
+- [[Prompt Engineering]] (related to) — a skill begins as a prompt saved for reuse
+- [[Local Agent Orchestra]] (enables) — shared skills are what turn individual agent use into a team practice
+- [[Cloud Agent Orchestration]] (enables) — cloud automations reuse the exact skills run locally
+- [[Team Plugin Marketplace]] (related to) — skills are shared beyond one repo through marketplaces

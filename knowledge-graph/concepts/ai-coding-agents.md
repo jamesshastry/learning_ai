@@ -1,6 +1,6 @@
 ---
 aliases: ["Coding Agents", "LLM Coding Agents", "coding agents"]
-tags: [application, optimization, infrastructure, agents, coding, theory]
+tags: [application, optimization, infrastructure, agents, coding, theory, coding-agents, tooling]
 type: concept
 first_seen: cs153/03
 sources:
@@ -13,6 +13,9 @@ sources:
   - course: llm-agents-sp25
     lecture: "05"
     timestamps: []
+  - course: config-2026
+    lecture: "13"
+    timestamps: ["01:34", "16:44", "17:34"]
 ---
 # AI Coding Agents
 
@@ -23,6 +26,7 @@ Agents such as Claude Code and Codex that work through a terminal, navigating re
 - **cs153 Lecture 03**
 - **cs329a Lecture 01**
 - **llm-agents-sp25 Lecture 05**
+- **config-2026 Lecture 13**
 
 ## Related Concepts
 
@@ -31,3 +35,4 @@ Agents such as Claude Code and Codex that work through a terminal, navigating re
 - [[Skillify]] (prerequisite for) — Agents execute skills created through the skillify process.
 - [[Verifier]] (uses) — Unit tests supply feedback
 - [[Agent]] (example of) — Most reliable real-world agent category
+- [[Vibe Coding]] (enables) — the tool designers and POs use to prototype
