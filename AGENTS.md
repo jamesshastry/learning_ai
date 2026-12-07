@@ -80,3 +80,10 @@ YAML frontmatter, then per-chapter sections. Each section: `### TL;DR`,
   copyrighted source PDFs.
 - Match existing schema when adding a course or summary.
 - The LLM note-generation key in `.env` may be invalid — prefer transcribe-only + self-generated notes when scripts fail.
+
+## Writing Style
+- Use plain, simple English in all text. This includes chat messages, code comments, docs, task descriptions, and every other kind of written text.
+- Aim for a fifth-grade reading level.
+- Use common words. Do not make up terms. Do not use analogies. Do not use a fancy word when a simple word will work.
+- Use simple grammar and short sentences.
+- Write for a reader who may not speak English as their first language and may have ADHD. Avoid long or dense sentences.
