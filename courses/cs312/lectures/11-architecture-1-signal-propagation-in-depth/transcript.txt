@@ -1,0 +1,1837 @@
+[00:05] We're going to start talking about architecture now.
+[00:07] You know, optimizers already, there was sort of weird stuff,
+[00:11] right?
+[00:11] It was like quadratic, but not really quadratic.
+[00:13] We had this adjustability thing, and it
+[00:15] was all a little mysterious.
+[00:17] But still, in some ways, compared to architectures,
+[00:19] I think optimizers is fairly straightforward in a way,
+[00:24] because optimizers, you can come from this convex optimization
+[00:28] intuition, where there's a lot of rich theory and ways
+[00:31] to think about things, and then you
+[00:32] can drop it into deep learning.
+[00:34] Architectures, I think, is a little bit less clear,
+[00:38] and a lot of how architecture developments have happened
+[00:41] is by methods that are not terribly theory
+[00:44] driven or through large scale ablation and combinatorial
+[00:50] testing of all the different aspects of an architecture.
+[00:54] And so because of this, I think I'm not
+[00:55] going to really even attempt to give you a grand unifying theory
+[00:58] of architectures.
+[00:59] I think that's really out of the scope of not only the class,
+[01:03] but of the science that we understand.
+[01:05] And so I'm going to isolate on a few components
+[01:08] that, I feel like, are more tractable and are very important
+[01:11] core ideas in deep learning architectures.
+[01:14] And then, hopefully, those will generalize
+[01:15] to help you understand how architectures work more broadly.
+[01:20] And for that, we're going to start by taking,
+[01:22] I don't know, time travel, a history lesson.
+[01:25] So in the earliest days of deep learning,
+[01:29] and this is even, really, before my time,
+[01:32] training multilayer neural networks was hard.
+[01:35] And as a fun anecdote from when I was an undergrad,
+[01:38] I was in the statistics department,
+[01:40] and I remember some senior graduate students telling me,
+[01:42] at the time, it's like, oh, this deep learning stuff.
+[01:45] Kind of cool, but only four people in the world
+[01:47] can get multilayer neural nets to work.
+[01:49] And so that's not the sound basis of a whole engineering
+[01:53] field.
+[01:53] You should go work on statistics instead.
+[01:55] And so I did that.
+[01:56] But now, we've figured out how to train
+[01:58] these deep neural networks, right?
+[02:00] For the longest time, like five layers was considered,
+[02:03] well, not super hard, but non-trivial.
+[02:05] Like, this is from Glorot and Bengio.
+[02:07] We've seen this.
+[02:07] This was the initialization paper.
+[02:10] You see that once you get to layer 4,
+[02:12] the activations are just kind of zeroed out,
+[02:15] and so training these kinds of networks
+[02:17] are just very, very difficult. And I
+[02:19] think you all probably having trained these networks now take
+[02:23] for granted that we can train an eight layer transformer,
+[02:26] and we can do all sorts of horrible things to it,
+[02:28] and it will continue to train.
+[02:29] But as you look at this, this is a non-trivial thing.
+[02:32] And so today, what we are going to do
+[02:34] is we're going to study depth.
+[02:36] We're going to study, how do we make neural network
+[02:39] train properly as we make things deeper?
+[02:42] And importantly, this is going to relate to,
+[02:45] I think, one of the most important ideas
+[02:47] in deep learning, which is the residual connection.
+[02:49] And we're going to really closely analyze
+[02:50] the residual connection, why does
+[02:52] it work, can we get the benefits of residual
+[02:54] without actually having a residual,
+[02:56] all these kinds of things.
+[02:58] And so your starting point should basically
+[03:00] be if we just stack a bunch of MLPs on top of each other,
+[03:03] training is very, very hard.
+[03:04] It's going to take a lot of exotic stuff
+[03:06] to get this to work.
+[03:08] And even though what I'll get to in about two or three slides,
+[03:12] this idea of residuals is very natural to us today,
+[03:15] that was not the first set of solutions
+[03:17] that people looked at the time.
+[03:21] At the time, I still remember this very vividly
+[03:26] from graduate school.
+[03:27] People were talking about layer by layer pre-training.
+[03:30] And so you take this very deep network,
+[03:32] and instead of training the whole thing end-to-end in one
+[03:34] go, you would figure out, what should these individual layers
+[03:37] look like beforehand?
+[03:38] You would train them individually.
+[03:39] You train them with external signals.
+[03:41] You do all sorts of stuff.
+[03:42] And then after you've done this layer-by-layer pre-training,
+[03:45] then you could train it end-to-end.
+[03:47] It's kind of like pre-training or initialization,
+[03:50] but done in very clever ways.
+[03:52] And it was thought, at the time, that these kinds of tricks
+[03:55] were very, very important.
+[03:57] But slowly but surely, people really did start
+[04:00] to figure out how to train these deeper networks.
+[04:02] And I think one thing, I'll talk about some of this as we go.
+[04:06] It's kind of not quite a side story,
+[04:08] but a supporting component, let's call it, of today's story.
+[04:11] One of the important parts of this story
+[04:13] is initialization and normalization,
+[04:15] and we've talked about this extensively.
+[04:18] But basically, the analysis of how activation signals propagate
+[04:23] and making sure that these activation signals have
+[04:25] the same order of magnitude across layers
+[04:27] and picking the right scales, this muP idea,
+[04:31] was very important in the first step of making these models more
+[04:34] and more trainable.
+[04:35] We'll talk about this later, but there's
+[04:37] more exotic initializations, like initializing matrices
+[04:40] to be orthogonal matrices, that were also developed
+[04:43] around the similar time to enable people to train
+[04:46] deeper and deeper networks.
+[04:47] So this was an important first step, let's call it,
+[04:50] towards the training of very deep networks.
+[04:54] But despite this, there were lots of limitations.
+[04:59] Now, these kinds of tricks, at the time,
+[05:01] let you push towards, like, dozens of layers.
+[05:04] But then if you wanted to get to 30, 50, 100, 1,000 layers,
+[05:08] these problems now reappear.
+[05:10] Like, there was no clear pathway towards training networks
+[05:14] that were incredibly deep, and in language modeling world,
+[05:17] we don't usually have incredible depth.
+[05:18] So especially in vision, people have, like,
+[05:20] 1,000 layer deep neural networks.
+[05:23] And so this is a plot from Kaiming's ResNet paper,
+[05:27] very influential paper that introduced and improved
+[05:30] residual networks, and he's basically
+[05:33] showing that if you look at training error,
+[05:36] a 20 layer network gets lower training error than a 56 layer
+[05:40] network.
+[05:41] And of course, a 20 layer network
+[05:42] is kind of a special case of a 56 layer network,
+[05:45] if you think about it, which means that this is really
+[05:49] a optimization problem.
+[05:50] This is going to interact with a lot of what we talked about.
+[05:53] But with 56 layered networks expressive,
+[05:56] it should have lower training error, but it doesn't.
+[05:58] So what's going on here?
+[05:59] Something about the network is not really
+[06:02] doing the right thing.
+[06:03] And this leads us, I think, to, in my mind,
+[06:07] both an important development and
+[06:08] an important conceptual idea.
+[06:11] If you try to ask a deep learning person, what
+[06:14] are some really important, high level
+[06:16] conceptual things about architecture that we should
+[06:18] understand, I would guess that they would say something
+[06:21] along the lines of, first, you need signal propagation.
+[06:25] You need your error signal at the very top of the network
+[06:27] to propagate to all the different parts of the network
+[06:29] you're trying to train.
+[06:30] That's very important.
+[06:31] The other thing you need, which we won't talk about today,
+[06:33] is the model needs to do some representation learning.
+[06:35] The whole point of deep learning is you're stacking layers.
+[06:38] The layers are doing interesting things compositionally.
+[06:41] But this idea of signal propagation is very important,
+[06:44] and in hindsight, this thing that I'm
+[06:46] showing you on this slide called the ResNet is really obvious.
+[06:49] But somehow, it took a long time for people
+[06:51] to really figure this one out.
+[06:53] And the idea, this is the original vanilla ResNet,
+[06:56] is you're just going to take your signals,
+[06:58] and you're going to propagate them straight through,
+[07:00] and maybe you have some small modules for the most part.
+[07:03] But really, you have this very strong
+[07:05] of highway almost that is connecting your inputs all
+[07:10] the way to your outputs.
+[07:11] And so what does that mean?
+[07:12] When you're propagating your forward signal,
+[07:14] things can go straight through.
+[07:16] When you're propagating your error signal,
+[07:17] they can, once again, propagate backwards
+[07:19] through this residual backbone, or they
+[07:21] skip connection backbone.
+[07:23] And then once you do this, the picture from the previous slide
+[07:26] is reversed.
+[07:27] We can now have deeper networks that attain lower train and test
+[07:31] error compared to shallower networks, and this is really,
+[07:35] I would say, the beginning of much deeper networks,
+[07:39] networks that are much easier to train, despite their depth.
+[07:41] I think it's one of the key innovations,
+[07:44] I would say, in deep learning history.
+[07:46] And so we're going to spend, basically, the entire
+[07:48] lecture thinking about depth and thinking
+[07:50] about residual connections.
+[07:52] We're going to do so in three different parts.
+[07:54] But first, I'm going to walk you through various empirical
+[07:58] analysis of the residual.
+[07:59] Because of its importance, people
+[08:02] have done lots of different ablations and interventions
+[08:05] into the residual connection, and studying this
+[08:08] will give us some insight into what
+[08:10] is the residual actually doing.
+[08:12] And then given these empirical observations,
+[08:14] we're going to move into a little bit
+[08:16] of as with optimization, theory light.
+[08:18] We're going to do muP style analysis once more,
+[08:21] except now with the focus being the architecture,
+[08:24] to try to figure out what is going on in this residual.
+[08:27] And then finally, I'm going to take us
+[08:29] towards more exotic alternatives.
+[08:32] One thing I find unsatisfying about residuals
+[08:35] is we know the answer, which is the residual.
+[08:38] And often, the theory feels like we're just
+[08:39] explaining why the residual works,
+[08:42] rather than giving something a little more predictive.
+[08:44] And so I wanted to present something
+[08:47] that I find to be very exotic, but still very interesting,
+[08:50] which is there are people who train
+[08:52] very deep networks, sometimes up to tens of thousands of layers
+[08:55] deep, without skip connections, without
+[08:57] these residual connections.
+[08:59] And that's kind of a strange, but remarkable achievement,
+[09:02] and that's basically based on a lot
+[09:04] of this kind of signal propagation or mean field style
+[09:07] theory.
+[09:09] And so I'll talk about how these two interact
+[09:10] and how maybe that's a very interesting thing
+[09:12] that we can take some insights from.
+[09:14] So that's the game plan for today.
+[09:16] Any questions on the basic residuals and depth and whatever
+[09:19] setup before I get started?
+[09:24] Good, OK.
+[09:28] So in the ResNet v1, which was the initial thing that
+[09:33] demonstrated the strength of the ResNet, what we had
+[09:36] was the left.
+[09:37] And this is taken from Kaiming's detailed study
+[09:41] into residual connections.
+[09:42] So if you want to read the original, it's up there.
+[09:45] But this was kind of the original ResNet v1,
+[09:47] and one thing you notice is the structure of a residual network
+[09:50] is you have this connection that's connecting
+[09:53] through your different layers.
+[09:54] But in the ResNet v1, not only do
+[09:57] you have this residual part, which
+[09:58] is modeling the difference, but also
+[10:01] you've got this ReLU in the middle.
+[10:03] And very, very quickly, like at the very first improvement
+[10:06] of the ResNet, people realized adding anything that's
+[10:09] not an addition in this residual connection
+[10:12] was harmful to signal propagation.
+[10:14] Because what does a ReLU do?
+[10:15] A ReLU gives you expressive power, non-linearities.
+[10:19] But at the same time, it's going to zero out half of your signal
+[10:22] each time you hit this ReLU, like roughly speaking.
+[10:25] If you're zeroing out signal, you've
+[10:26] lost that when you go backwards in your signal propagation,
+[10:29] because the gradient of a ReLU on the zero side is zero.
+[10:32] And so people quickly realized maybe we
+[10:36] should get rid of this stuff, maybe we should mess around
+[10:38] with the order of the ReLUs in the batchnorm,
+[10:41] and this leads to ResNet V2, which
+[10:44] allows you to train significantly deeper networks
+[10:47] with significantly lower error.
+[10:49] In this case, you're training a 1,000 layer network with
+[10:52] significantly lower error than the original network.
+[10:55] So this is-- yeah, go ahead.
+[10:57] Is there, like, a step feature in the graph on the right?
+[11:00] So orange is the one with ReLU, and the residual stream in blue
+[11:04] is not, right?
+[11:05] Orange is the one with the residual.
+[11:08] Yes, that's the original.
+[11:09] Yeah, I mean, yellow, right?
+[11:10] But, yes.
+[11:12] Sorry.
+[11:14] What is this drop showing?
+[11:17] By drop, you mean like, why is it discontinuous?
+[11:20] Yeah.
+[11:21] I mean, I--
+[11:23] Have a learning rate schedule.
+[11:24] There's a learning rate schedule effect.
+[11:26] Yeah?
+[11:26] They do, like, a learning rate schedule,
+[11:28] and then they drop it off randomly at some point.
+[11:30] I see.
+[11:31] OK.
+[11:31] It's similar to the case back in the day.
+[11:34] [INAUDIBLE]
+[11:36] Yeah, great.
+[11:37] All right, any other questions?
+[11:40] Thank you.
+[11:43] So I think this end of one improvement is good,
+[11:48] but also, I think, doesn't quite give us as much nice insights
+[11:51] as we could.
+[11:53] And you've actually seen a variant of this already,
+[11:55] and I'll talk about this.
+[11:57] But you might wonder, OK, what weird stuff can
+[12:01] we do to the residual?
+[12:02] Well, we can scale it by a constant factor.
+[12:05] We can add a gate that will, basically, based on the inputs,
+[12:08] decide how much of the signal continues on.
+[12:12] I can put in a convolution, a one-by-one conv.
+[12:16] I could also put in a dropout to drop out some of the signal.
+[12:21] And this exclusive gating, it's basically a weighted average
+[12:24] between these two branches, because the gate can only
+[12:27] attenuate the main signal.
+[12:28] But it doesn't necessarily preserve
+[12:30] the balance between these two.
+[12:31] So exclusive gating will basically do 1 minus this.
+[12:36] Adds up to the other weighted average.
+[12:39] And what's interesting is once you look at this,
+[12:42] basically, most of these interventions that
+[12:45] are not the original are worse.
+[12:46] Like all these interventions that, in some way,
+[12:49] touch the residual stream, just make the overall trained error
+[12:53] worse.
+[12:54] And in particular, I think one of the things that, I think,
+[12:56] is worth looking at is when you look at the scalings,
+[12:59] any sort of scalings on the skip connections
+[13:05] basically make it very difficult to train.
+[13:08] Similarly with the exclusive gates, at least some of these
+[13:11] will train based on initialization.
+[13:13] But at these initializations, if you notice,
+[13:15] these are, like, negative 6, negative 7
+[13:18] in the bias of the sigmoid, and these are basically
+[13:21] initializing to force this gate to be fully open.
+[13:24] So this is basically the same as a constant ResNet.
+[13:27] It's just kind of worse once you train it.
+[13:29] And also, dropout is catastrophic
+[13:32] in the residual connection.
+[13:33] So all of these should maybe convince you
+[13:36] that, in some sense, the cleaner the residual stream is,
+[13:40] the better the signal propagation, and the better able
+[13:43] we are to train these architectures.
+[13:47] And if you remember, we have done exactly this in lecture 1.
+[13:51] When we gave you that example question,
+[13:53] we were like, oh, look, what happens
+[13:55] if you do all these different things to the residuals?
+[13:57] Now, we get to revisit that.
+[13:58] It's exactly that example.
+[14:01] We have our baseline.
+[14:02] We can scale the skip connections.
+[14:05] We can inject some Gaussian noise.
+[14:07] One thing, once again, to notice is
+[14:09] that the effects that we see in our transformer
+[14:11] is much less dramatic than the ones that we saw in Kaiming's
+[14:16] paper, partially because his networks are much,
+[14:19] much deeper than ours.
+[14:20] Maybe there are some differences between language and vision.
+[14:23] But one thing we do see, that different skip scales do
+[14:26] make training much worse, and that Gaussian noise doesn't
+[14:30] help, and sometimes worse.
+[14:32] So slight differences in our DH setting,
+[14:34] but we see essentially similar kinds of things of,
+[14:37] like, don't mess with the residual connection.
+[14:42] Oh, one last thing I'll say is different kinds of noise,
+[14:45] if you think about the action of the gradient,
+[14:47] can either be very destructive or not.
+[14:49] One of the things that we have here
+[14:51] is that in dropout, when we go backwards, some of the signal
+[14:55] is just going to be outright killed.
+[14:56] If you drop a unit, no more gradient propagation.
+[14:59] Whereas in a Gaussian, all you're doing
+[15:01] is when you propagate the signal back,
+[15:03] you're getting a noisy signal back,
+[15:04] and that is a big difference, whether or not
+[15:06] you get any gradient signal back or just
+[15:08] a noisy version of the original gradient signal.
+[15:12] So that basically tells us, hopefully, your mental picture
+[15:16] now, at least empirically, should be, for the most part,
+[15:19] don't mess with the residual.
+[15:20] The residual should be a straight connection
+[15:22] from the input to the output, and by having
+[15:24] it as clean as possible, that helps
+[15:26] you have signal propagation.
+[15:27] That allows you to train these very deep networks.
+[15:33] So is that the only thing that matters?
+[15:36] Turns out not necessarily.
+[15:38] You can have variants that do have clean residuals, which
+[15:41] is C, D, and E, which are these three variants here.
+[15:44] And depending on where you're going
+[15:46] to put your batch norms or your values or whatever,
+[15:49] you can end up in cases, where certain variants are
+[15:52] going to work much better or much worse than others.
+[15:55] In particular, you get higher errors
+[15:58] if you end up doing ReLU before addition.
+[16:02] So if you rectify and then add back
+[16:04] to the stream, because what's happening,
+[16:06] you're only ever adding positive stuff in.
+[16:08] And so that's going to increase your norm over time.
+[16:11] We can imagine a muP style analysis, where really,
+[16:15] what you want to be doing is adding
+[16:17] both positive and negative signal and not just positive.
+[16:19] Yes, question?
+[16:21] Could you repeat what you said about adding Gaussian?
+[16:26] Yeah, yeah, right.
+[16:28] So if we're adding Gaussians to the residual stream,
+[16:33] when we take the gradients, in the backward pass,
+[16:37] we're kind of propagating cotangents backwards.
+[16:40] And the cotangents are going to be potentially noisier because
+[16:44] of the noisier inputs, but you're not
+[16:45] going to drop any of these.
+[16:47] Whereas if you're doing dropout, you're multiplying with zeros.
+[16:50] And when you go backwards, those are going
+[16:52] to get killed out immediately.
+[16:54] And so dropout, if we think about from the perspective
+[16:57] of what's happening in the backwards pass,
+[16:59] is a much more destructive operation.
+[17:04] Cool.
+[17:05] OK, great.
+[17:08] And so we will come back to this,
+[17:10] and we will do a little bit more of a careful analysis of all
+[17:13] of these norm placement issues.
+[17:15] To first order, the most important thing
+[17:18] is to have a clean residual.
+[17:20] Because if you don't have that, you're
+[17:21] not going to train at all.
+[17:22] But actually, there's still some subtleties
+[17:24] about what is being added to the residual
+[17:26] and what these components in the residual networks are.
+[17:29] And we will think a little bit more
+[17:30] about what is the scale of these things, how should we add them,
+[17:33] and how that interacts with trainability.
+[17:36] So it's not just about the residual, although that
+[17:38] is the most important thing.
+[17:40] Now, so at this point, with all these sort
+[17:43] of ResNet v2 combinations and even our newer innovations,
+[17:47] we now basically have the core components
+[17:49] we need to train very, very deep networks.
+[17:52] Now, one of the things that, I think, is very interesting
+[17:55] is how we solved deep learning, in some sense,
+[17:58] we can train deep networks.
+[17:59] Are we done?
+[18:01] One of the things that is interesting,
+[18:04] and this is partially positive, is that the network actually
+[18:09] has sort of a long tail of small contributions.
+[18:12] So if you look at a ResNet, and basically, this
+[18:16] is sorted by magnitude of how much the layers are
+[18:18] contributing.
+[18:19] You have a few layers that are contributing quite
+[18:22] a bit to the residual stream.
+[18:24] So these layers on the left are doing a lot of work,
+[18:28] and then you have this long tail that
+[18:30] is decaying of layers that are doing increasingly less.
+[18:35] And maybe more interestingly, so this is still
+[18:39] from Kaiming's paper, and this is from a different paper, which
+[18:41] has a different perspective on residual networks.
+[18:45] You can think about unrolling the signals
+[18:48] in a residual network.
+[18:49] So on here on the top left is a standard diagram
+[18:54] for residual connection or residual network.
+[18:56] F's are essentially the modules that
+[18:59] are doing the real computation.
+[19:01] The skip connections above them are, basically,
+[19:03] the straight path that your signal can travel through.
+[19:05] So this, I think, is the usual view that you look at a ResNet
+[19:08] with and this is great.
+[19:10] But now you can think about because we're
+[19:12] adding the signals up, both in the forward direction
+[19:15] and in the backward direction, we
+[19:16] can unroll all the different ways
+[19:19] that a signal can go from the start to the finish.
+[19:21] And that would be this unraveled view of the same thing.
+[19:24] And so a signal can travel through F1, F2, F3.
+[19:28] That's one path it can take.
+[19:29] It can go through F1, skip F2, skip F3.
+[19:33] So there's all this binary choices
+[19:35] of what skip directions it can go through.
+[19:37] And if you can unroll this, and you can view this
+[19:40] as each one of these paths gets a weight right,
+[19:43] based on how likely it is to coin flip into that path,
+[19:45] and then you're just ensembling all of these in certain ways.
+[19:50] And what's interesting is that under this view,
+[19:53] you would end up getting that most of the signal
+[19:56] is actually coming from a small sort of short set of paths,
+[20:01] and maybe more interestingly, and this is the experiment
+[20:04] results here, you can basically drop various layers
+[20:08] in a residual network, and that will not be catastrophic.
+[20:11] So on the bottom here, this is the residual network.
+[20:14] You're dropping random layers in,
+[20:16] or you're dropping a chosen layer by the index from this.
+[20:20] And compare that with VGG, which is a non-residual architecture
+[20:23] in orange here.
+[20:24] If you drop any of its layers, you know,
+[20:26] its test error immediately shoots up
+[20:28] to some horrific number.
+[20:30] And so because of the way that residual networks work,
+[20:33] where you have this dominant signal
+[20:35] across the skip connections and these residual modules
+[20:38] that are making error corrections to the core signal
+[20:42] in the skip connections, you can drop a lot of these layers,
+[20:46] and that won't immediately blow up the model.
+[20:48] And same thing with residual network.
+[20:51] On ImageNet, you end up with relatively low increases
+[20:54] in error relative to the original model that was trained.
+[20:57] In fact, in this case, basically, you just
+[20:59] get no impact on a lot of these.
+[21:01] These layers are almost doing nothing, which is surprising.
+[21:05] Once again, if you look at this unrolled view,
+[21:07] you can say like, OK, what fraction of the paths, what
+[21:11] is their length?
+[21:11] Like even in a longer network, like 100 layer network,
+[21:15] you're going to have path lengths that are much shorter.
+[21:18] And in fact, if you look at the gradient magnitudes
+[21:20] in the backwards, most of them are coming
+[21:23] through these very short paths.
+[21:25] So this is interesting and suggestive,
+[21:28] because what it suggests is that, yes, a residual network is
+[21:32] very deep.
+[21:33] It's got hundreds of layers.
+[21:34] But because of the way that it's kind
+[21:36] of doing these sequential connections,
+[21:38] it's shallow in a way.
+[21:39] It's not fully dependent on the computations
+[21:42] of the previous layers.
+[21:43] It's adding these connections, and much of the interactions
+[21:45] are potentially through a small number
+[21:48] of these residual modules.
+[21:52] And the final thing I'll say is that this style of experiment
+[21:56] has been done on language models before as well,
+[21:59] and there's been some interesting papers
+[22:00] very recently, where people basically drop different layers,
+[22:04] and then they see what happens to downstream performance.
+[22:07] Like in this case, MMLU, that's a question answering data set,
+[22:11] very complicated question answering questions.
+[22:14] It's not high school level, slightly more advanced
+[22:18] than high school level.
+[22:19] And so if you can take DeepSeek or Quinn or Llama
+[22:22] models, especially Llama models, you
+[22:24] can just drop a whole bunch of the later layers, basically
+[22:27] half of the later layers, and you can basically
+[22:29] get a model that is not that much worse at MMLU.
+[22:34] And similarly, if you look at different layers,
+[22:37] you can see that the angular distance, which
+[22:40] is how similar the signal is between successive layers,
+[22:45] is very, very high between adjacent layers in later parts
+[22:51] of the network, as you would expect,
+[22:53] if those parts of the network were not doing very much at all.
+[22:56] And so what am I trying to say here?
+[23:00] Residual connections are this interesting magic thing.
+[23:03] We've written the network down in terms of corrections
+[23:07] to a core backbone that has straight through signal.
+[23:11] But while this representation is very easy to train,
+[23:14] you shouldn't think of this as a free expressivity lunch.
+[23:17] We've restricted ourselves to these networks
+[23:19] that are close to, in some sense, the identity function.
+[23:22] And by doing so, we've gotten very good optimization,
+[23:26] but we have not maybe yet fully unlocked full 1,000 layers
+[23:30] of compositional representation power.
+[23:32] That's potentially a little bit much to hope for.
+[23:35] So some of the things that I'll talk about for the other parts
+[23:39] of this lecture are going to be, what
+[23:41] is it about the residual network that makes it easy to train?
+[23:44] Can we get this advantage without potentially
+[23:47] leading to dead layers, like we have here?
+[23:50] Those are the core, at least depth related,
+[23:53] concerns that a lot of people seem to have for these networks.
+[23:59] OK, so that was the very first part,
+[24:02] and the first part is just an empirical understanding
+[24:05] of residual connections and neural networks
+[24:07] as you go deeper.
+[24:09] Residual connections are probably
+[24:11] among the most important things, if not the most important thing,
+[24:13] that has happened in training these large neural networks.
+[24:17] And to first order, the cleaner the residual stream,
+[24:21] the better your performance is going to be.
+[24:23] We're going to see some exceptions at the end.
+[24:25] But for the most part, this is both
+[24:27] what the theory and empirics suggest.
+[24:30] But then finally, even though having a clean residual
+[24:34] means that you can get signal propagation,
+[24:36] that doesn't mean that these models will be good.
+[24:39] It may be that some layers don't get used,
+[24:40] and maybe, you know, this and that.
+[24:42] And so you have to still be very clever
+[24:44] about the actual design of the remainder of the network.
+[24:49] Questions for this first part on residual connections?
+[24:52] Hopefully, everyone understands what residual connections
+[24:54] are and has a rough mental picture of why they are
+[24:57] helpful and useful and so on.
+[24:58] Yes?
+[24:59] I don't really see the ensemble method,
+[25:01] like, really explains why dropping a layer necessarily,
+[25:05] like the model doesn't perform worse.
+[25:10] Yeah.
+[25:11] I mean, I think the ensemble method doesn't necessarily
+[25:14] explain why this should happen.
+[25:17] It's not like this representation immediately
+[25:20] implies this.
+[25:22] I think the assumption would be something like,
+[25:23] if you have this view, and each of these paths
+[25:27] are equally important, then no layer is contributing too much,
+[25:32] and you can start cutting off some of these.
+[25:34] So I think there's an additional assumption
+[25:36] about the nature of this ensemble that is not just
+[25:39] this picture.
+[25:40] But if you combine this general view
+[25:43] with added assumptions about what
+[25:45] is the actual most important contributors to this,
+[25:48] then you will end up here, yeah.
+[25:51] Yes?
+[25:52] Maybe also on this one, like would one implication
+[25:55] or inference be that then we should just
+[25:57] have very shallow networks?
+[25:59] Because it seems like it's suggesting that effective depth
+[26:02] is quite low during [INAUDIBLE].
+[26:05] Yeah, I mean, I think this is an interesting thing.
+[26:08] I mean, it is true that one can prune networks.
+[26:10] In practice, you can take networks, prune them,
+[26:12] and they will be as good.
+[26:14] But training them is a different story, right?
+[26:16] Like training a already pruned network is harder,
+[26:19] and so maybe there's something about optimization dynamics.
+[26:22] Training the larger models are easier, even if some of them
+[26:25] go dead.
+[26:27] It may also be the case that the small changes are
+[26:30] material during optimization.
+[26:32] So I think for many reasons, it's not clear
+[26:35] that you can actually get rid of these during training,
+[26:37] even if at the end of training, some of these layers just
+[26:40] aren't doing very much, because I mean,
+[26:42] we can actually run the experiment.
+[26:44] We do know that you can't just train massively wide networks.
+[26:48] There is a quadratic penalty once you
+[26:50] start leaving the optimal point of trade
+[26:52] off between width and depth.
+[26:53] So at least for language models, we have that to be true.
+[26:58] Great.
+[27:02] OK, so now having seen all the empirical world
+[27:08] of residual networks, we're now going
+[27:11] to move on to trying to understand
+[27:13] this in a little bit more of a conceptual slash
+[27:15] theoretical way.
+[27:17] And the high level plan that we're going to take
+[27:19] is roughly similar to muP in the sense
+[27:23] that we want to really understand what is happening.
+[27:27] We would like a conceptual framework
+[27:29] for why these things are good.
+[27:32] So the plan for this is that we would
+[27:35] like a theory that would say something a little bit less
+[27:37] trivial than just have a clean residual.
+[27:40] We already know that to be true.
+[27:41] We want something a little more sophisticated.
+[27:43] Ideally, we want our theory to be able to tell us,
+[27:46] where should I put my LayerNorms,
+[27:47] like fine grained choices about the networks.
+[27:51] We would also like to really understand whether the training
+[27:54] dynamics questions that muP answers and just the signal
+[27:57] propagation questions of architectures
+[28:00] are related or similar.
+[28:02] And then based on all of these, we're
+[28:04] going to move on to the last section of this lecture, which
+[28:07] is going to really be if these theories are true,
+[28:10] we should be able to come up with the architecture
+[28:12] that propagates signal from scratch without relying
+[28:15] on the residual connection.
+[28:16] And what would that look like?
+[28:17] So that's going to be the final thing
+[28:19] that we're going to end with, and this part of the lecture
+[28:22] is going to build on these two papers.
+[28:25] Schoenholtz has been doing a lot of really interesting signal
+[28:29] propagation work, and Greg Yang, you might recognize from UP.
+[28:32] I would say, there's a lot of different ways
+[28:36] to think about architecture.
+[28:37] Some people think about it as the brain.
+[28:39] Some people think about it in this physics way.
+[28:41] Having done a bunch of reading, at least my take
+[28:44] is that the physics-based view is a very interesting one that
+[28:47] provides some clarity into architecture design.
+[28:50] Not like a full clarity into it, but some level of understanding.
+[28:54] OK, so we're going to go back to essentially a muP style
+[28:59] analysis.
+[29:00] In some ways, what was the difficulty
+[29:02] with very deep networks?
+[29:04] The difficulty with very deep networks
+[29:05] was that they were very difficult to train.
+[29:08] And as you made them deeper, they
+[29:10] would either lose signal somehow,
+[29:12] like their gradients would vanish, or they would explode.
+[29:14] They would become unstable.
+[29:15] And these are the same concerns that we had in muP.
+[29:18] So it's very natural to reach for the same style of tools
+[29:21] of tracking, essentially, the magnitude and correlation
+[29:25] of different vectors as they propagate through the network.
+[29:28] And so what are we going to do?
+[29:30] We're going to look at basically the same model as muP.
+[29:32] That's at the very top.
+[29:34] This is just a stacked series of MLPs,
+[29:37] and we're going to have weights and biases that are initialized.
+[29:40] And unlike muP, we are not going to mess with the learning rates.
+[29:44] We are not going to mess with the output scales.
+[29:46] There's no A's in front of this thing, right?
+[29:48] And we're not going to mess with the scalings
+[29:50] of the residual connections.
+[29:52] We are really only interested in the initialization scales
+[29:56] of W's and b's.
+[29:58] So why are we interested in that?
+[30:00] Just to pause for a moment, normally we
+[30:02] think about architectures as what blocks
+[30:05] do I put into different places.
+[30:07] That's usually our conception of an architecture.
+[30:09] But another way, a much more general way
+[30:12] to think about architectures is even my initialization
+[30:15] is part of my architecture.
+[30:17] And so a micro question that we can ask about architecture
+[30:20] is, what are the right initialization scales?
+[30:23] If I can understand that, then maybe
+[30:25] I can understand more general things
+[30:27] about architecture design.
+[30:29] And what are we going to do?
+[30:31] Well, there's one thing that's going to be exactly the same as
+[30:33] before, and I'm not going to go over, really,
+[30:35] the math or the details of this, because it's literally
+[30:38] identical.
+[30:40] And the first part is going to be
+[30:41] we're going to take random inputs,
+[30:43] we're going to propagate them through the network,
+[30:45] and we're going to ask, how long is the activation and gradient
+[30:47] vectors as we propagate them both forward and backwards?
+[30:50] We did exactly this for muP.
+[30:53] In the notation of these various papers, that's ql and q tilde l.
+[30:57] The only thing that's really different in some
+[30:59] of these papers--
+[31:00] and they're not that different, but basically, conceptually,
+[31:03] they answer different questions. --is that not only are they
+[31:06] looking at magnitudes, which are important if you're
+[31:08] doing training or stability, but they're also
+[31:11] looking at geometry.
+[31:12] What do I mean by geometry?
+[31:14] This is kind of an interesting thing to look at.
+[31:16] It's basically you take two random signals,
+[31:19] and then you propagate them through the network,
+[31:21] and you ask, what happens to these signals?
+[31:24] Do they collapse on top of each other?
+[31:25] Do they basically de-correlate?
+[31:27] That is, they randomly end up in different parts of the space.
+[31:32] And if you've gone through the muP analysis,
+[31:35] this should not be surprising.
+[31:36] The goal is going to be that we want
+[31:38] this correlation between two random vectors
+[31:41] to remain the same as we propagate through the network,
+[31:44] because that's the only way that we're going to end up
+[31:46] with something non-trivial.
+[31:47] Otherwise, you're going to collapse signal,
+[31:49] or you're going to blow up signal.
+[31:50] Both of which are going to be very bad for training.
+[31:53] So there's some notation.
+[31:55] C of l is basically this correlation
+[31:57] between two random inputs a and b.
+[31:59] And then in the backwards pass, we're
+[32:01] actually not going to look at correlations per se.
+[32:03] We're actually just going to reason
+[32:05] about essentially the Jacobian.
+[32:06] The Jacobian is the Taylor expansion
+[32:09] of the backwards behavior of the model.
+[32:11] Just think of it as the Jacobian, J, is if you Taylor,
+[32:14] expand the whole model as a multivariate function
+[32:17] that takes inputs to outputs.
+[32:18] That's J.
+[32:19] What is the behavior of this function J?
+[32:21] If this matrix is low rank, if the transpose of the matrix
+[32:25] is low rank, then it's going to collapse certain gradients.
+[32:27] If it's the identity function, then it's
+[32:29] going to keep things propagating exactly as they are.
+[32:32] We'll get to it, or I'll talk about this, again,
+[32:34] when we get to it.
+[32:36] But suffice to say, really, at the high level, what
+[32:38] is the difference between the standard muP analysis and now?
+[32:42] We're no longer looking at optimizer behavior.
+[32:44] We don't care about that.
+[32:45] We are looking at variances, and we're
+[32:48] adding this one new thing, which is
+[32:49] the geometry, the representations that
+[32:52] are being tracked in this deep neural network.
+[32:55] OK, and just as a pictorial version, what's going to happen
+[33:01] is as we propagate through the network,
+[33:02] we're going to take two random vectors.
+[33:04] And we're going to ask like, what's going to happen?
+[33:06] There's going to be a variable that we care about,
+[33:08] and this is the critical variable
+[33:10] that determines the stability and learnability of the network.
+[33:14] If it's less than 1, two random vectors
+[33:16] are going to just collapse on top of each other,
+[33:19] and that's really bad, because these two were different inputs.
+[33:22] And now, the neural network can no longer
+[33:23] tell different inputs apart.
+[33:25] We do not want that as we get our network to be deep.
+[33:27] On the other hand, if chi is greater than 1,
+[33:31] then we are going to take two random inputs.
+[33:33] As we propagate them through the network,
+[33:35] they're going to get increasingly distant.
+[33:37] And not only do they get increasingly distant,
+[33:39] notice that these are actually, technically
+[33:41] speaking, random variables.
+[33:42] At initialization, I have a random matrix
+[33:45] that is acting on these, and so these two vectors may just
+[33:48] become uncorrelated at all.
+[33:50] They may no longer have the original information.
+[33:53] They might just get scrambled by the fact
+[33:55] that they're getting multiplied by these matrices repeatedly.
+[33:58] And so chi equals 1 is kind of the sweet spot, where
+[34:00] essentially, the relationships between the vectors,
+[34:02] their correlations, so to speak, remain
+[34:04] preserved for all eternity.
+[34:09] So philosophically, exactly the same kind of analysis as muP,
+[34:13] right?
+[34:14] If I were to connect both of these ideas,
+[34:19] there's a very basic requirement.
+[34:20] If we want to train super deep networks,
+[34:22] we better have networks that are non-degenerate as they
+[34:25] go to infinity in the limit of depth.
+[34:27] And we could do that analysis for learning rates.
+[34:29] We can do that analysis for representations.
+[34:31] We can do it for anything.
+[34:32] And so here, we're going to choose
+[34:33] to do it for pairs of vectors.
+[34:38] And so basically, in the Schoenholtz paper
+[34:42] and many others, basically, they can plot out.
+[34:45] Remember, we have two variables.
+[34:47] Sorry, I'm going to go back two slides.
+[34:49] We have a very simple network, and there's only
+[34:52] two variables in this world.
+[34:54] The first variable is sigma W. This
+[34:56] is, what is the standard deviation, my scale
+[34:58] of my matrices?
+[35:00] And I have sigma b, and this is, what is the standard deviation
+[35:03] of my biases?
+[35:04] So when I say architecture design, here, all I'm saying is,
+[35:08] what is the appropriate sigma W and sigma
+[35:10] b to pick as I make my network deeper and deeper?
+[35:13] It's a kind of trivial notion of architecture design,
+[35:15] but bear with me for a moment here.
+[35:18] So what's kind of interesting is that you can plot out,
+[35:21] essentially, the two coordinates of sigma b and sigma W,
+[35:25] and you can see there's a sweet spot, where you're exactly
+[35:31] at chi equals 1.
+[35:32] And if your sigma b is larger, then you're in a regime.
+[35:36] Ordered, basically, here is chi less than 1.
+[35:38] It means that the signals are collapsing.
+[35:40] Or when sigma W is much bigger than sigma b, or in a regime
+[35:43] where your signals are chaotic, you de-correlate fully, right?
+[35:48] And these are basically showing exponential drop
+[35:51] off these variance terms as you increase in layers.
+[36:01] Why did I show these?
+[36:02] I think the thing that's interesting
+[36:05] is that you can then take these predictions,
+[36:07] and you can apply them to somewhat real neural networks,
+[36:09] and you can see what they do.
+[36:12] So one thing that I'll define here in this slide
+[36:14] at the very, very top here, remember
+[36:17] chi 1 is essentially telling us how far-- actually,
+[36:20] let me go back two slides.
+[36:22] How quickly do two vectors de-correlate,
+[36:25] or how quickly do they correlate?
+[36:26] This is multiplicative.
+[36:28] And so I can define a half life for how quickly a vector would
+[36:32] collapse onto each other, and that half life is C of C
+[36:37] up there.
+[36:37] C of C, I'm going to call it the trainable depth.
+[36:41] Why is it the trainable depth?
+[36:43] If I have, let's say, 5-- if the half life for my vectors
+[36:46] to collapse onto each other is, like, five layers,
+[36:49] then as a multiple of that five layer,
+[36:52] my signal is going to vanish.
+[36:54] And so one thing that's very interesting
+[36:55] is if you take networks, and we parameterize
+[36:58] them, remember, with sigma W and sigma b,
+[37:01] as we sweep the sigma W's, we get predictions
+[37:05] for the trainable depth.
+[37:06] And those are shown in these dashed lines.
+[37:07] This C of C, this is multiplied by 2, 4, 6.
+[37:12] So these are essentially the implied trainable depths
+[37:15] for each of these noise levels.
+[37:18] Now, what you see in red is the actual accuracy
+[37:22] on, in this case, MNIST using SGD of a network trained
+[37:26] on this layer and with this sigma W.
+[37:29] And what's kind of interesting, at least to me,
+[37:32] is how cleanly these lines, these trainable depth notions,
+[37:39] line up with the actual regions where the accuracies are high.
+[37:44] So this is one constructive example, where
+[37:46] we take a simple toy system.
+[37:48] We look at essentially how good the signal propagation
+[37:51] is going to be.
+[37:52] We find regimes, where we should be able to train deeper models.
+[37:55] And low and behold, if you actually train them
+[37:57] on real data, you do actually manage
+[37:59] to train deeper networks in places where you predict
+[38:03] trainability of these networks.
+[38:05] Now, this is a different flavor of a result than muP.
+[38:08] Even though the analyzes that we're doing are very similar,
+[38:11] and muP, we were interested in like,
+[38:12] what's the right learning rate?
+[38:13] Here, we're just asking for each one of these configurations,
+[38:17] how deep of a model can I train?
+[38:18] And yet, while these questions are different,
+[38:21] we have essentially the same tools,
+[38:23] and then we can answer them to first order correctly,
+[38:26] which I think is very cool.
+[38:27] Another constructive prediction you can make,
+[38:29] I didn't go through the setup for this,
+[38:32] nor am I going to go through the details of it very much.
+[38:34] But you can do the same analysis for dropout.
+[38:36] Like if you have random dropout at each one of your layers,
+[38:39] how far will your signals propagate?
+[38:42] And these predictions also line up.
+[38:44] These dashed lines are essentially
+[38:45] the trainable depths, and the red colors that you see here
+[38:50] are the actual accuracies of models trained at these depths.
+[38:54] And so, admittedly, this is all very toy,
+[38:57] but the correspondence between trainability
+[39:01] and the actual trained performance
+[39:03] is actually kind of nice.
+[39:05] I think this is a surprisingly, I
+[39:07] would say, cool matching between these two things.
+[39:13] OK, I'll move on to batchnorm next, but I can pause here,
+[39:17] and I can answer any questions about this muP style analysis
+[39:22] before I move on, if there are any questions.
+[39:27] Yeah?
+[39:28] How is C calculated?
+[39:30] How is C calculated?
+[39:32] Yes, OK.
+[39:33] So C is calculated--
+[39:34] I mean, C is defined as this object,
+[39:36] and QA, these variables, remember,
+[39:40] are essentially the gradients for, well,
+[39:43] in this case, example A that's being propagated forward.
+[39:47] And so you do the same analysis as muP.
+[39:50] You take a random input, you compute
+[39:52] what the order of magnitudes are of this H,
+[39:54] and then you compute what C will be.
+[39:57] [INAUDIBLE] chi.
+[40:00] Chi is going to be computed out of C.
+[40:04] So you're going to look at the decay of C
+[40:06] as a function of length, and then you're going to log it,
+[40:09] and the leading order term is going to be chi.
+[40:11] So if you remember when we computed
+[40:13] the alignment variables, we extracted the leading order
+[40:16] terms by logging and then taking the limit.
+[40:17] It's exactly the same object.
+[40:21] Cool, excellent.
+[40:24] Yeah, the analysis for this, or at least the actual math
+[40:28] that's being done, is very, very similar
+[40:30] to what was done with muP itself.
+[40:35] So this next set of analyzes is not literally mu P,
+[40:41] but actually, there's a lot of similarity.
+[40:43] So I'll group them into the same category of analyzes,
+[40:46] and this now tells us, essentially,
+[40:49] more finer grained architecture decisions
+[40:53] and how they might be good or bad
+[40:55] or how they might impact the network.
+[40:58] So let's go back to both the residual stream and LayerNorm.
+[41:04] Sometimes, I'll write batch norm,
+[41:05] because for a lot of the ResNet analyzes and ResNet papers,
+[41:10] all the models use batch norm.
+[41:13] They're essentially exchangeable in your mind.
+[41:16] Like you can basically replace that with LayerNorm mentally,
+[41:20] and they will basically result in the same set of outcomes.
+[41:24] OK, what's going to happen as we add
+[41:27] different residual connections?
+[41:29] Let's say, I have a residual connection over l layers,
+[41:33] and each time, I have a linear that adds back in.
+[41:37] What happens then?
+[41:39] Well, each time I compute my residual block,
+[41:41] I multiply by a constant, and I add it back in.
+[41:44] So it's kind of like doubling the size of my vector
+[41:47] at each time, at each layer.
+[41:49] So each layer, I have my original input.
+[41:51] I have my residual input coming in.
+[41:53] That's basically both O of 1.
+[41:55] So I double my inputs.
+[41:56] I'm going to get 2 to the l-sized RMS
+[42:00] or signal size by after l layers.
+[42:02] What happens if, instead, I batch norm it?
+[42:07] If I batch norm it, each time I add my stream back in,
+[42:11] before I add it back in, then each time I add my stream back
+[42:14] in, what I'm going to get is I'm going
+[42:15] to get a unit addition, rather than something that's size l.
+[42:19] And so each time, I'm going to add a unit.
+[42:21] After l such additions, I'm going
+[42:23] to get 1 plus l roughly order of magnitude sigma.
+[42:28] I can also not only do that.
+[42:30] I can normalize by 1 over square root l.
+[42:32] And if I did that, then I would get this sum,
+[42:35] and this will limit the e, right?
+[42:37] And we remember from, perhaps, the depth muP calculation,
+[42:40] that this is exactly the kinds of things
+[42:42] that we would do to get a stable limit on our residual outputs.
+[42:46] We scaled them by 1 over square root
+[42:47] l in the case where we had totally random, uncorrelated
+[42:51] matrices.
+[42:53] And of course, we can plot all of this,
+[42:55] and I've plotted the visual version of this in log scale,
+[42:57] so the exponential is linear.
+[42:59] And you can see that even though we
+[43:01] might have a clean residual stream, if I
+[43:03] don't have any normalization, this guy is really
+[43:06] going to blow up.
+[43:07] And if I do normalization, that's actually what it's doing,
+[43:10] is it's basically messing with the ratio of the skip connection
+[43:14] to what's coming back in the residual model.
+[43:17] So the norm isn't just a stabilizing operation.
+[43:20] It actually has this very important role
+[43:22] in determining how big the residual stream is
+[43:25] relative to the skip connection, residual stream and the module
+[43:31] that's being added back in.
+[43:33] And so there's been some very interesting papers analyzing
+[43:39] these kinds of phenomena.
+[43:41] Here's one of them, which studied of the batch norm
+[43:44] placement and scalings and how this relates
+[43:47] to trainability of networks, and they have exactly
+[43:51] replicated the result that I mentioned before.
+[43:54] So if you have no norms at all, you get exponential blow up.
+[43:58] If you add a residual, then you're
+[44:01] going to get linear increases on the skip path.
+[44:04] And on the residual branch, the part that's adding back in,
+[44:07] you get constants, because this is being batch norm.
+[44:10] And you get, basically, this in the real world [? CIFAR ?]
+[44:16] version as well.
+[44:17] Now, one thing that you could do is,
+[44:19] this is the normal pre-norm setup for residual network.
+[44:23] You have a batch norm, then you have a ReLU,
+[44:25] then you have a conv, but you could have an MLP here as well.
+[44:28] We can replace this with something different.
+[44:31] We can just get rid of the batch norm and scale the output.
+[44:33] In principle, if all we wanted was stability,
+[44:38] we could do a muP style analysis.
+[44:40] We could analyze the variance of this structure
+[44:43] as it goes up, ignoring the batch norm,
+[44:46] and then we can just pick alpha for this to be stable.
+[44:49] This should be familiar to you through all the muP
+[44:53] style analyzes.
+[44:54] And this paper basically does exactly this,
+[44:57] as with many others.
+[44:58] Yes, yes?
+[44:59] Why are they swapping the ConvNet and the ReLU?
+[45:03] Why are they swapping the order of the ReLU and the conv?
+[45:07] Well, if you go back to the residual v2--
+[45:11] Or no, they're not.
+[45:12] Sorry.
+[45:12] [INAUDIBLE]
+[45:14] Great.
+[45:21] Now, we can basically do this alpha thing.
+[45:23] So on the top left is the batch norm model.
+[45:26] This is our standard ResNet.
+[45:28] We can then just remove the batch norm
+[45:30] without doing anything else.
+[45:31] This is skipping it, alpha equals 1.
+[45:33] And this is obviously catastrophically bad.
+[45:35] After 16 layers, the whole thing blows up,
+[45:38] because exponential increase is very, very bad.
+[45:41] On the other hand, we could actually
+[45:43] train this thing, if we do a 1 over square root d
+[45:45] initialization.
+[45:46] This is kind of depth muP applied to this setting,
+[45:51] and this does actually train.
+[45:52] You can go up to 1,000 layers if you're careful with things,
+[45:54] like the hyperparameters.
+[45:56] You could do another thing.
+[45:57] You could divide the residual blocks by square root 2.
+[46:01] If you do the analysis of the telescoping
+[46:03] or the cumulative variance sum, in the forward pass,
+[46:06] this is actually stable.
+[46:08] You'll find that this thing does not blow up,
+[46:10] but the backward is not.
+[46:11] And then so this actually reflects
+[46:13] in the depth as well, that it can't
+[46:14] train past a certain point.
+[46:17] Finally, this alpha is actually a trainable parameter
+[46:20] in the paper.
+[46:21] You can initialize that alpha to 0,
+[46:23] which means that your model literally starts as an identity
+[46:26] function, and then let the model learn
+[46:28] how much of these residual paths that back in,
+[46:31] and that works fine too.
+[46:32] That's just as good as, basically, the skip in it.
+[46:37] A little bit worse than the batch norm version,
+[46:39] but it's not bad at all.
+[46:42] And so what does this tell us?
+[46:43] This tells us that, I guess, two things, I think,
+[46:46] that are important.
+[46:48] One is all of these variants on that table,
+[46:52] they do have a clean residual.
+[46:53] They have this straight identity connection,
+[46:55] and yet, some of them train, some of them blow up.
+[46:57] So it's not just about the straight connection.
+[47:00] We do need to do a variance analysis
+[47:01] to make sure we understand like, how do we properly control
+[47:05] the gradient variances going forward and backward?
+[47:08] And that can be done if we carefully
+[47:10] pick things like alpha.
+[47:11] So this is a constructive prediction of stability,
+[47:15] and we end up nailing it.
+[47:16] Yes?
+[47:17] So alpha equals 0?
+[47:19] Yeah, so alpha equals 0 means we're
+[47:21] going to start this network off with an output rate of 0,
+[47:24] but this is a trainable parameter.
+[47:26] And so now, the model can learn how much to put in.
+[47:28] And as long as you init alpha 0, of course,
+[47:32] the model could set it to alpha 1 and blow up, but it does not.
+[47:35] It slowly anneals itself into a part of the objective.
+[47:41] This will turn out to be a thing that's true
+[47:44] later in the lecture as well.
+[47:45] Like, one of the keys to training
+[47:48] cursed architectures is to just initialize them at identity.
+[47:52] As long as you can do that, the model
+[47:54] will, if you tweak the hyperparameters,
+[47:56] be able to get itself into a better place in the objective
+[47:59] that does not blow up.
+[48:00] This is an example of such a thing.
+[48:03] Great, OK.
+[48:07] For language models, we have basically the same logic.
+[48:10] I don't know how many of you are familiar
+[48:13] with pre versus post-norm versus put LayerNorms
+[48:15] everywhere in language models.
+[48:19] But in language models, the original transformers,
+[48:22] our Attention Is All You Need paper
+[48:25] used this architecture here.
+[48:27] This is the post-norm, I guess, is what it's usually called.
+[48:30] I mean, now that we've gone through this whole lecture,
+[48:33] you can just glance at this and say like,
+[48:34] what is wrong with this picture?
+[48:36] Well, what is wrong with this picture?
+[48:37] I'll give you a second.
+[48:38] There's a LayerNorm in the residual path.
+[48:40] We don't want anything in the residual path.
+[48:42] So this is probably a bad idea.
+[48:45] And so one of the first things that
+[48:47] was done to modify and improve the transformer,
+[48:50] and one of the few interventions that, basically, literally
+[48:53] everybody buddy uses is the pre-norm transformer.
+[48:56] And so that involves moving the LayerNorm down here.
+[48:59] And so this is the pre-norm transformer
+[49:01] that has been a workhorse of the field.
+[49:05] One thing that is interesting, though,
+[49:08] is every time you have a thing that's
+[49:10] coming in on the residual stream,
+[49:12] you're going to divide by the norm,
+[49:14] and then this norm is going to grow
+[49:15] a little bit after I do some sort of attention
+[49:18] thing and my MLPs.
+[49:19] And then it's going to get divided again.
+[49:21] So it's going to grow, divide, grow, divide, grow, divide.
+[49:23] This is the action of how this LayerNorm is repeatedly
+[49:26] going to act on the vector.
+[49:29] And so as it does that, one of the things that is interesting
+[49:32] is that if we look at the residual stream,
+[49:36] the pre-layer norm is going to have this thing,
+[49:39] where the RMS is still going to grow because of this operation.
+[49:44] Whereas if we do post-norm, we're
+[49:46] controlling the outputs much more explicitly.
+[49:49] So the norm growth is much more controlled.
+[49:55] So going back to pre versus post-norm here,
+[49:59] one of the things that was quickly realized
+[50:01] is that in post-norm, because we're
+[50:04] controlling the residual stream sizes,
+[50:07] essentially, the last layers are always
+[50:09] dominant in their behaviors.
+[50:12] You can see this, because the LayerNorms are always
+[50:17] going to send things to unit.
+[50:19] And so anything that's at the very beginning
+[50:21] has gone through many LayerNorms,
+[50:23] getting attenuated repeatedly through the residual stream.
+[50:27] And so when we do the backwards gradient,
+[50:29] it turns out that the last layers really strongly dominate
+[50:32] the gradients at init.
+[50:34] And so in the early days, how this manifested
+[50:37] was that you would have to do this very careful warm up phase
+[50:41] in order to prevent the last layers from blowing up
+[50:43] your transformer.
+[50:45] These days, with things like QKNorm
+[50:47] and all these other more fancy things,
+[50:50] it's not the case that these guys will immediately blow up.
+[50:52] Like it's not a warm up story, but it
+[50:54] is the case that post-norm transformers are generally worse
+[50:58] to train, generally perform worse,
+[51:00] and the reason is because they're
+[51:02] dominated by the later layers in their gradients.
+[51:05] Whereas the pre-norm at init is much more even.
+[51:07] Of course, this depends on parameterization and stuff,
+[51:10] but generally speaking, it's more even here.
+[51:15] And so this has been one of the major stable innovations
+[51:20] in transformers, and you could have
+[51:22] of reason about it from first principles,
+[51:24] just looking at this diagram and knowing what LayerNorm does
+[51:27] and reasoning about the variances.
+[51:29] So tracking variances, if you take away one thing
+[51:32] from this plus the muP lecture, is tracking variances
+[51:34] across your network, very important.
+[51:36] That tells you where things are contributing
+[51:39] and how information is flowing throughout your network.
+[51:44] One thing that's interesting is that pre-norm also
+[51:49] has the reverse biases, and people have noticed,
+[51:54] and this is once again, the curse of depth paper,
+[51:57] that if you have a post-norm, as I said before,
+[52:01] the later layers are very dominant.
+[52:03] You're repeatedly dividing.
+[52:04] The last layers get most of the gradients,
+[52:06] and therefore, dropping the last layer gives you big drops.
+[52:09] On the other hand, in a pre-norm transformer,
+[52:12] you have the opposite effect, where
+[52:14] it ends up that the first couple layers end up
+[52:17] being very dominant.
+[52:18] So it's not actually very clear that pre-norm
+[52:20] is from a gradient and information propagation
+[52:24] point of view.
+[52:25] It's not clear that this is the best thing
+[52:26] to do given this kind of thing.
+[52:29] It's really just a different kind
+[52:30] of allocation of gradient weights.
+[52:33] And then finally, where has the field ended up?
+[52:37] Starting with, I think, maybe Grok
+[52:41] might have been the first network to popularize this,
+[52:45] but basically, everyone now puts layer norms.
+[52:50] Not everyone, but lots of people put layer norms
+[52:52] both in front and after to really control
+[52:55] the norms of both the input side and the output
+[52:57] side on their residual blocks.
+[53:00] And this is a good stability trick,
+[53:03] but also, perhaps, it is useful to control the norms everywhere
+[53:07] to prevent norm growth on your residual stream.
+[53:10] I won't go too much into details here.
+[53:12] The language model specific stuff is a little bit more
+[53:15] out of scope for at least this class.
+[53:18] OK, and the last thing that I want to end this section with
+[53:22] is a discussion on going beyond batch norm.
+[53:27] I already mentioned skipping it.
+[53:28] That was the alpha equals 0 trick.
+[53:31] Basically, if you have a learnable scalar,
+[53:33] and you force your network to be identity at initialization,
+[53:37] then you don't really need batch norms.
+[53:39] There have been others, like ReZero and Fixup,
+[53:42] that basically operate on similar kinds of ideas,
+[53:45] where they can remove move batch norms
+[53:48] or rescale the model to enable better signal propagation.
+[53:53] And Fixup is the one in the middle.
+[53:55] This is showing it has competitive performance
+[53:57] with batch norm, and this one on the bottom
+[53:59] is from the ReZero paper.
+[54:01] They're essentially showing as they train for longer,
+[54:06] they're able to get signal propagation,
+[54:09] so the multipliers are near one, which
+[54:12] is good for training very deep networks.
+[54:16] So what is the point of all this?
+[54:18] The point of all this is to say, if we
+[54:20] do careful variance tracking analysis, that's
+[54:23] a good way of understanding signal propagation,
+[54:25] and that allows us to do more advanced things or more
+[54:28] aggressive things, like remove batch norm
+[54:30] and be able to know that these networks will train
+[54:33] without having to train them.
+[54:35] Of course, as with all things, you
+[54:36] have to actually run the experiment to know,
+[54:38] but this is at least good, encouraging news
+[54:40] that we have a better understanding of batch norm.
+[54:45] So to put the theory part all together,
+[54:49] what was I trying to get across?
+[54:50] It's that we can now take the muP style analysis that we
+[54:53] did in the optimizer lecture, and then
+[54:57] transpose them, or move them over to the architecture part.
+[55:00] And in the architecture part, it's arguably simpler.
+[55:02] We're just doing this all at initialization,
+[55:04] but basically, we can now do a fine grained analysis
+[55:08] of a statement.
+[55:09] Is your network close to an identity at initialization?
+[55:12] And if this is true, then often networks
+[55:15] are very trainable, right?
+[55:16] And we're focusing on different quantities,
+[55:20] but roughly speaking, the analysis that we're doing
+[55:22] is similar.
+[55:23] And then finally, even without doing full on mu P,
+[55:27] like leading order exponent style analysis,
+[55:30] a lot of work in deep learning architecture
+[55:32] has just come from tracking variances.
+[55:34] Let's look at a vector.
+[55:36] Does the vector grow or shrink?
+[55:38] How much of this stream is taken up by this vector?
+[55:40] What happens if I repeat this operation multiple times?
+[55:43] So this kind of variance tracking
+[55:46] has been quite central in understanding things,
+[55:48] like batch norms and inits and stuff.
+[55:50] And so if you're developing architectures or reasoning
+[55:52] about architectures, it can be useful to do
+[55:55] this kind of variance tracking analysis
+[55:57] to understand what's going to happen to your network.
+[56:01] So I'll pause here in case anyone has questions,
+[56:03] and then I'll move on to the very last one.
+[56:05] Yeah?
+[56:06] Earlier, you said it's hard to say whether pre versus post-norm
+[56:09] is better, because one is getting
+[56:11] early weighted gradients, and the other one
+[56:13] is getting late weighted gradients.
+[56:14] But from the feature learning perspective,
+[56:16] it's clear that late weighted gradients are bad,
+[56:19] because you then have random features up to that point
+[56:22] in the network, and it's just interpolating, right?
+[56:24] That's right.
+[56:24] That's right.
+[56:25] Well, yeah, I think maybe I was too strong in saying like,
+[56:27] oh, it's not clear which one's better.
+[56:29] Of course, if your backward signal truncates at layer nine,
+[56:32] you're not going to get anything earlier.
+[56:34] Your network is just not going to train.
+[56:35] So it is better to be able to propagate your signals all
+[56:38] the way to the start.
+[56:38] In that sense, yes, it's true that you do want your signals
+[56:42] to go all the way through.
+[56:43] But it's also not desirable that we end up in a case,
+[56:46] where the last layers are not doing very much.
+[56:49] So ideally, we would have all of our layers contribute,
+[56:52] and we would have good signal propagation.
+[56:54] It's not clear that pre-norm is solving all of these problems.
+[56:58] Just some of them, just some of them.
+[56:59] Yes?
+[57:04] I was comparing the y-axis for the slide right before.
+[57:09] I think it's, like, 39, the gradient expectation
+[57:13] and the performance drop.
+[57:15] It seems like the charts here and in the following slide
+[57:19] is very similar for post-norm, but then it doesn't really quite
+[57:27] match up.
+[57:27] And I was wondering what the difference
+[57:29] would be between the expectation and performance.
+[57:32] Yeah, well, I guess, this plot is showing something
+[57:35] very different from this plot.
+[57:38] This plot is really just showing what
+[57:41] is the gradients at different layers, what
+[57:46] is the gradients in the FFNs.
+[57:48] It's basically showing the size of the signals that
+[57:51] are propagating back.
+[57:52] This slide is not really showing that in the sense
+[57:57] that this is showing what happens if I delete a layer.
+[58:00] And of course, like the gradient norms
+[58:02] sometimes correlate with the importance of a layer.
+[58:05] Like of course, there's an abstract correlation.
+[58:07] Right.
+[58:08] But there's not really a one-to-one map.
+[58:10] So this, of course, doesn't map on at all to the other one.
+[58:13] It's kind of a happenstance that the zeroth layer just
+[58:15] happens to be very important.
+[58:17] OK, got it.
+[58:20] Cool.
+[58:20] OK.
+[58:21] So your assignment will be measuring all these quantities
+[58:23] for pre-norm, post-norm, all these types of things.
+[58:26] And so it'll be helpful to build an intuition there
+[58:28] of what all those shapes and numbers look like,
+[58:30] which might slightly disagree with what these papers say
+[58:32] or might agree with these papers.
+[58:34] Yeah, yeah.
+[58:34] I mean, I think one of the things
+[58:36] is that as with our previous units,
+[58:41] the D8 system that we're working with
+[58:43] might have very different phenomenon than what
+[58:45] you've seen.
+[58:46] I think early on in the development of this course,
+[58:49] I think [? Suhas ?] tried to replicate exactly this plot,
+[58:52] and then we found some pretty different trends.
+[58:54] So you may find some different trends,
+[58:57] and that might have to do with parametrization.
+[58:59] It might have to do with various other details
+[59:00] in the architecture.
+[59:02] And so it's good to not go in blindly
+[59:06] trusting all of these results or all these conclusions.
+[59:09] And some parts are D8.
+[59:10] But even if you look at five different papers,
+[59:12] they're all going to have different plots for this.
+[59:14] Like, they all disagree with each other.
+[59:15] So in some sense, you're going to be
+[59:17] more truth seeking by looking within your settings.
+[59:18] That's right.
+[59:19] Yeah, that's right.
+[59:20] That's right.
+[59:20] Yeah, looking at our setting doesn't necessarily
+[59:22] tell you what's true generally, but it will at least tell you
+[59:25] the truth for this setting.
+[59:26] And then you can appropriately form your generalization
+[59:28] function, yes.
+[59:31] OK, so now we're going to move on to the very
+[59:33] last part of this lecture, and this
+[59:36] is going to be kind of a stress test or a set of exceptions,
+[59:39] as well, to our theory of signal propagation.
+[59:43] So to summarize what we've talked about,
+[59:48] what do we want to do?
+[59:49] Well, deep networks need to have good signal propagation,
+[59:52] both upwards and downwards, and what that involves
+[59:55] is it involves controlling the magnitudes of both
+[59:58] the activations and gradients as they go back
+[01:00:01] and forth through the network.
+[01:00:02] If we have stable signal propagation,
+[01:00:05] and we'll define what that is, then we
+[01:00:07] can train very, very deep networks.
+[01:00:09] This is kind of our claim.
+[01:00:11] And so far, the one way that we've
+[01:00:14] seen of reliably getting good signal propagation
+[01:00:17] is through skip connections, residual networks.
+[01:00:19] We have no other tools by which to achieve this.
+[01:00:22] And so this is a very strange theory,
+[01:00:23] because the theory supported on n of 1 pieces of evidence.
+[01:00:26] So it's not really clear that this
+[01:00:28] is anything other than a post-hoc justification
+[01:00:32] of residual connections.
+[01:00:34] And so now, let's look at some other non-trivial networks that
+[01:00:37] have trainability properties.
+[01:00:39] Like we are going to train very deep networks,
+[01:00:41] and they will not have residual connections.
+[01:00:45] So I will talk about two papers once again.
+[01:00:48] The first one, honestly, just makes a lot of sense.
+[01:00:52] This is a fairly straightforward paper
+[01:00:53] in some ways, where we basically apply our same intuition.
+[01:00:57] We're going to have a ConvNet, and we're
+[01:00:59] going to have a ConvNet that we're
+[01:01:00] going to try to follow the intuition of have it be identity
+[01:01:04] at initialization.
+[01:01:05] And once we achieve that, life will be fairly straightforward.
+[01:01:08] We will train a very deep convolutional network
+[01:01:09] without residual connections.
+[01:01:11] The second one is very exotic.
+[01:01:13] I threw it in here, because our toy system is a language model,
+[01:01:17] and it will be cool if we could train
+[01:01:20] what you would call a shortcut free or skipless transformer.
+[01:01:24] This turns out to be an extremely hard and exotic thing
+[01:01:27] to do.
+[01:01:28] I did not even know it was possible
+[01:01:30] before I started to do the research for this lecture,
+[01:01:33] and so I will talk briefly about how to achieve this.
+[01:01:35] It is interesting, and also quite exotic,
+[01:01:38] and borrows from exactly the same tools
+[01:01:40] that we've been talking about.
+[01:01:43] OK, so let's talk about how to train skipless deep networks.
+[01:01:49] And to do so, I'm going to make our theory a little bit richer.
+[01:01:53] So far, what we focused on was muP style quantities.
+[01:01:57] Like chi 1 is this one exponent that tells you signals explode,
+[01:02:01] or they collapse.
+[01:02:04] But in order to train these deep networks,
+[01:02:07] we're going to actually need a richer measure of what
+[01:02:10] these networks are doing.
+[01:02:12] And so we are going to look at, or we
+[01:02:14] are going to think about at least, what is
+[01:02:16] called the end-to-end Jacobian.
+[01:02:17] So a Jacobian, if you remember, is
+[01:02:20] the multivariate generalization of a gradient
+[01:02:23] for multivariate functions.
+[01:02:24] It tells us at a point, if I linearize
+[01:02:27] this function, what will I get?
+[01:02:29] So that's the Jacobian.
+[01:02:30] And so in some sense, I'm asking,
+[01:02:31] if I take my network, my whole deep neural network,
+[01:02:35] and I'm going to linearize it at initialization,
+[01:02:37] so I'm going to look at the Taylor expansion, what
+[01:02:39] is its linear behavior as I perturb
+[01:02:41] my inputs into this network, what will that look like?
+[01:02:45] That is the Jacobian, and this tells us
+[01:02:48] how the gradients propagate.
+[01:02:51] And depending on the spectrum of this Jacobian,
+[01:02:53] and this is taken from a paper by Andrew Sachs,
+[01:02:58] do I have the citation?
+[01:02:59] I have it.
+[01:03:00] No, I don't have the citation, but I'll pull it
+[01:03:02] up later if someone asks me.
+[01:03:04] That sort of studies this in the toy setting
+[01:03:06] of MNIST classifiers.
+[01:03:10] And basically, as you vary various things about this setup,
+[01:03:14] so in this case, you have a G that multiplies your MLP
+[01:03:18] outputs, you have a Q that changes your initialization.
+[01:03:21] You can get different spectrum.
+[01:03:23] These are the singular values of your Jacobian J.
+[01:03:27] And what's important here is that this spectrum
+[01:03:30] is telling us what is happening to the inputs.
+[01:03:34] So if you have a spectrum that is very heavy tail,
+[01:03:37] certain directions will blow up, and certain directions
+[01:03:39] will aggressively contract to 0.
+[01:03:42] On the other hand, if have a tightly concentrated Jacobian
+[01:03:45] or a spectrum, and they're all around 1,
+[01:03:48] you know that an input is going to be isometrically preserved,
+[01:03:52] and it's going to show up on the other side, maybe rotated.
+[01:03:55] And so the spread of the spectrum and the actual values
+[01:04:00] essentially determines the end-to-end signal propagation
+[01:04:03] properties of a network.
+[01:04:06] So this is great.
+[01:04:06] This is a lovely quantity.
+[01:04:08] We don't usually reason about the Jacobian,
+[01:04:10] because if you're doing theory, you're
+[01:04:12] not going to be able to derive the Jacobian.
+[01:04:14] The Jacobian is just too complex of a quantity to work with.
+[01:04:17] But numerically, we can sometimes
+[01:04:19] compute the spectrum of the Jacobian.
+[01:04:21] We can look at it, we can think about it.
+[01:04:22] So it is a useful conceptual quantity,
+[01:04:24] and that's why I'm going to present it here,
+[01:04:26] and then I'm going to talk about its implications
+[01:04:29] for training very deep networks.
+[01:04:31] So even early on, this is some early papers
+[01:04:37] from here, actually, from Andrew Sachs
+[01:04:38] and Surya Ganguli and Jay McClellan.
+[01:04:41] People realized that you can actually precisely control
+[01:04:44] the spectrum of this thing, if you had an orthogonal matrix.
+[01:04:47] If you had an orthogonal matrix, then the Jacobian remains 1.
+[01:04:51] This is kind of like if all your matrices are rotations,
+[01:04:53] of course, you're either going to collapse, nor blow up
+[01:04:56] your signals.
+[01:04:57] And so in a toy setting, people were
+[01:04:59] showing that these orthogonal matrices can actually,
+[01:05:02] if combined with the tanh, be used
+[01:05:04] to train potentially very deep networks
+[01:05:07] without skip connections.
+[01:05:10] The one roadblock that people had,
+[01:05:13] so there was a small subcommunity
+[01:05:14] of people interested in training very, very deep networks
+[01:05:17] without residual connections.
+[01:05:19] And the one issue that did exist was
+[01:05:22] that the ReLU had issues, where if you stack
+[01:05:25] a whole bunch of ReLU networks on top of each other,
+[01:05:28] as you went deeper and deeper, the spectrum
+[01:05:30] of the end-to-end Jacobian would blow up.
+[01:05:32] So what's plotted here is I have different layers.
+[01:05:35] Those are different colors, and this is essentially
+[01:05:38] the histogram of the end-to-end Jacobian.
+[01:05:41] And so what you don't want is you don't want a spectrum, where
+[01:05:44] you have very heavy tails that go out,
+[01:05:46] because that means that there are certain directions, where
+[01:05:49] if I put that as input to the network, they will blow up.
+[01:05:52] What I really want is something kind
+[01:05:54] of like this, where I have orthogonal matrices,
+[01:05:58] and this is ERF.
+[01:05:58] That's a very smooth activation function,
+[01:06:01] where all of the singular values are near 1,
+[01:06:04] and so no direction is going to blow up or immediately contract.
+[01:06:07] And people basically realized that, OK, well, the ReLU is bad.
+[01:06:12] Certain other activations are bad.
+[01:06:13] But if we're really careful about many of the different
+[01:06:17] components of a ConvNet, then we can actually train 1,000
+[01:06:22] or 10,000 layer non-residual network.
+[01:06:26] And in hindsight, this is actually not a very complicated
+[01:06:30] idea, and this is why this is the first paper that I picked.
+[01:06:33] What you do is you pick a tanh activation.
+[01:06:35] Hopefully, everyone remembers what
+[01:06:37] the tanh activation looks like.
+[01:06:38] It's like a sigmoid.
+[01:06:39] It's smooth.
+[01:06:40] It goes from negative one-to-one.
+[01:06:41] And importantly, if you are very close to 0,
+[01:06:45] like in a neighborhood of 0, the tanh is basically a linear.
+[01:06:48] It has a linear region.
+[01:06:49] So I can make my network really small,
+[01:06:51] so it basically operates linearly near the tanh.
+[01:06:54] I keep all of my pre-activations very small.
+[01:06:56] So I'm in this linear region.
+[01:06:58] And then the last piece is I'm going
+[01:07:00] to pick all my matrices to be orthogonal, so that essentially,
+[01:07:03] at initialization, I'm doing this rotation
+[01:07:05] in my hidden vector space, rather
+[01:07:07] than potentially squashing or growing any of these matrices.
+[01:07:11] So if you do that, you can basically end up with the plots
+[01:07:14] that I showed you before, where you
+[01:07:16] can train these deep networks without any sort
+[01:07:20] of skip connection.
+[01:07:22] And here's the punchline.
+[01:07:25] You can use these tricks.
+[01:07:26] You can train a 10,000 depth network.
+[01:07:28] It's a ConvNet in this case, and it does train.
+[01:07:32] Like as you go through the steps,
+[01:07:33] it trains very predictably.
+[01:07:34] It trains just as well as a shallower network.
+[01:07:37] It's not too bad.
+[01:07:38] It's not too slow.
+[01:07:39] But the caveat is that it's not like it's using the depth.
+[01:07:42] It's not like it's better, because it's a 10,000 layer
+[01:07:45] network.
+[01:07:47] It's only as good as a 1,000 layer network.
+[01:07:49] And realistically, if we look at what we did here,
+[01:07:52] we basically just trained a big, fat linear model
+[01:07:54] with a little bit of nonlinearities.
+[01:07:56] So we cheated a little bit in doing this.
+[01:08:00] And so there are further improvements that are possible.
+[01:08:04] I'm not going to talk about it much.
+[01:08:06] If you're interested in this, then you
+[01:08:07] can read some of these papers that are associated.
+[01:08:09] I have the lecture slides uploaded,
+[01:08:12] so you can look these various works up.
+[01:08:14] But this is really kind of beside the point.
+[01:08:17] It's same class of ideas.
+[01:08:19] The one thing I do want to talk about
+[01:08:21] is the transformer equivalent of this, because it is interesting.
+[01:08:24] And if you're thinking a lot about language models
+[01:08:26] and transformers, I think there's
+[01:08:27] some interesting intuitions here that you can pick up.
+[01:08:30] The first intuition is that if you do the naive thing,
+[01:08:33] and you remove all skip connections, and let's say,
+[01:08:35] you even remove the MLPs, so you just
+[01:08:37] stack a bunch of attentions on top of each other.
+[01:08:40] What do you think will happen if you do this?
+[01:08:43] You can show that if you do something like this,
+[01:08:46] attention is mixing information from different positions
+[01:08:49] together.
+[01:08:49] It takes all of your sequence, and it mixes all
+[01:08:51] of these, the weighted average.
+[01:08:54] And if you repeat this multiple times,
+[01:08:56] it's actually going to collapse the information.
+[01:08:58] It's going to mix the token information
+[01:08:59] so rapidly, that essentially, all of your representations
+[01:09:02] will collapse out.
+[01:09:03] And this is what this is showing.
+[01:09:05] It's showing, essentially, that the representations
+[01:09:07] of different tokens all just collapse onto each other very,
+[01:09:11] very rapidly in layers, if you remove both the MLP
+[01:09:14] and the skip connections.
+[01:09:16] And so the attention is actually this really contractive
+[01:09:20] operation that messes with the representation,
+[01:09:23] and it's only through the skip connection and the MLP
+[01:09:26] that you actually don't just destroy information immediately.
+[01:09:32] How am I doing on time?
+[01:09:33] Five minutes, OK.
+[01:09:34] So I'm going to skip through this fast.
+[01:09:35] Sorry, the details of this are much less important
+[01:09:37] than it might seem on this slide.
+[01:09:39] The point here is, OK, so what can
+[01:09:41] we do to prevent the attention from collapsing
+[01:09:43] all the information together?
+[01:09:45] Well, let's just think about this end-to-end Jacobian
+[01:09:48] view of the world.
+[01:09:49] Instead of reasoning about each individual attention
+[01:09:51] matrix, what I'm going to reason about
+[01:09:53] is I'm going to say at the very end,
+[01:09:55] from the start to the end of my network, what I want is I want
+[01:09:59] a particular mixing pattern.
+[01:10:01] So I'm going to pick this mixing pattern that I care about.
+[01:10:03] I'm going to say, that's what I want my network to do.
+[01:10:05] And then you factorize this and then put it
+[01:10:08] into each of the individual layers,
+[01:10:10] solving a particular linear algebraic problem.
+[01:10:13] I can go over this afterwards if people are interested.
+[01:10:17] Maybe not the most important thing,
+[01:10:18] but the reason why I brought this up is it's
+[01:10:21] related to all of the analysis that we've done.
+[01:10:23] We pick an outcome that we want.
+[01:10:25] It used to be it was identity.
+[01:10:27] In this case, it's a particular token mixing pattern.
+[01:10:29] And then going backwards from this,
+[01:10:31] we can work out what the individual layers need to do,
+[01:10:34] and now we can come up with this really cursed, skipless network
+[01:10:38] that actually, regardless of the fact
+[01:10:40] that it has no residual connections, can actually train.
+[01:10:43] And so this is really the punchline of this.
+[01:10:45] If you do all this analysis of signal propagation and so on,
+[01:10:48] you can actually come up with networks.
+[01:10:50] ESPA is an example of such a network that is obviously
+[01:10:54] much worse than an actual transformer in blue,
+[01:10:57] but the fact that this is trainable at all
+[01:10:59] is actually quite remarkable.
+[01:11:01] This is actually kind of crazy that we're
+[01:11:03] getting non-trivial losses using essentially just attention
+[01:11:09] and MLPs stacked on each other.
+[01:11:12] Also slower, but that's fine.
+[01:11:14] So putting that all together, basically, the signal
+[01:11:19] propagation theory that we've put together kind of works.
+[01:11:22] The implication is like, the same community
+[01:11:24] of people that were working on--
+[01:11:26] so the physicists that were working on that theory also
+[01:11:29] worked out a lot of this skipless
+[01:11:30] transformers and skipless network stuff.
+[01:11:33] The fact that that's possible suggests
+[01:11:34] that there is something to this, and so maybe I
+[01:11:36] encourage you to think about signal propagation
+[01:11:39] in terms of variances, in terms of orders of magnitude.
+[01:11:42] That's a useful way to think about the world.
+[01:11:44] The prescription is basically think about the Jacobian.
+[01:11:48] In all the analyzes, like the muP and so on,
+[01:11:52] something that's shared is start at initialization,
+[01:11:55] make sure the initialization is same.
+[01:11:57] How do we do that?
+[01:11:57] We look at the Jacobian or something alike.
+[01:12:01] And this is hard in the sense that we don't really
+[01:12:03] have good tools to calculate the Jacobian analytically ever.
+[01:12:07] But we can actually sometimes think
+[01:12:09] about ways of controlling the Jacobian,
+[01:12:11] like through orthogonal matrices and so on and so forth.
+[01:12:14] And so sometimes, it remains tractable.
+[01:12:17] So in the last couple of minutes,
+[01:12:21] I want to talk about one last thing, which
+[01:12:23] I think of as the exception.
+[01:12:24] So throughout this class, I've told you there's theories,
+[01:12:28] and then there's exceptions to the theory.
+[01:12:29] So I have to end with exceptions to the theories.
+[01:12:31] And not only that, I have to end with the state of the art stuff,
+[01:12:34] because I think that's very interesting.
+[01:12:36] So thus far, I think my lecture has been like,
+[01:12:41] the ResNet is perfect.
+[01:12:42] It's perfection.
+[01:12:42] Like, it's straight, right?
+[01:12:44] Straight identity connection is perfect,
+[01:12:45] but can we improve upon perfection?
+[01:12:48] It turns out that we can, and people
+[01:12:51] have been developing variants of residual connection
+[01:12:54] ideas, information propagation in depth that, in practice, seem
+[01:12:58] to work better.
+[01:12:58] So one version of this is hyper-connections,
+[01:13:01] and in hyper-connections, what you have is
+[01:13:03] you don't have just one residual connection,
+[01:13:05] you have multiple of them.
+[01:13:06] So in this case, we have H1 and H2,
+[01:13:09] and these connections at each layer, they mix with each other.
+[01:13:12] So we have these alphas that are mixing
+[01:13:14] between these H's, and each residual block on the left here,
+[01:13:18] they are linear combination of these residual streams.
+[01:13:21] So on the one hand, more expressive, that's great.
+[01:13:25] Why not have these weights that can be learned and so on?
+[01:13:27] But we also know from Kaiming's paper that gating is very risky.
+[01:13:31] If we mess up these weights, we will kill the signal properties
+[01:13:35] of the residual connection, and we will lose the ability
+[01:13:38] to train these networks.
+[01:13:39] That's really, really bad.
+[01:13:42] And so maybe unsurprisingly, you do
+[01:13:44] have to be very careful in training this guy.
+[01:13:47] You carefully pick the initialization
+[01:13:49] as all of the papers that we've been thinking about
+[01:13:51] will tell you.
+[01:13:52] You have to make sure that the residual mixing, these alpha 11
+[01:13:56] and alpha 12, this mixing between connections
+[01:13:58] has to be the identity.
+[01:13:59] So what does that do?
+[01:14:00] It means every residual connection is just
+[01:14:02] pushing information upwards.
+[01:14:04] It doesn't mix at all at initialization.
+[01:14:06] Then each one of these residual modules
+[01:14:09] is going to basically randomly pick one of the connections
+[01:14:12] and only read from that one.
+[01:14:15] I don't want to make it read uniformly,
+[01:14:17] because I want to break the symmetry
+[01:14:18] between different residual connections.
+[01:14:21] And then finally, the output mixing this beta 1
+[01:14:24] is also write to all the residuals.
+[01:14:26] And so what does this do?
+[01:14:27] The forward pass at initialization
+[01:14:29] is exactly the identity.
+[01:14:31] The backward pass is not, but that's fine.
+[01:14:33] That's fine.
+[01:14:34] And then finally, while training,
+[01:14:36] you don't want to get in a situation, where
+[01:14:38] your residual connections no longer propagate information.
+[01:14:41] So what do you do?
+[01:14:42] You just explicitly constrain your learned matrices
+[01:14:46] to be close to your initialization,
+[01:14:48] because we know our initialization is basically
+[01:14:50] the identity.
+[01:14:51] So hyper-connections, I think, is very interesting,
+[01:14:54] because it is this advanced or one step forward idea of saying,
+[01:14:58] let's have more stuff in the residual, let's do gating,
+[01:15:01] let's do all this stuff.
+[01:15:02] But we have to be careful with the init.
+[01:15:04] We have to be careful with our learning dynamics
+[01:15:07] in order to respect this idea that the residual has to be
+[01:15:09] somewhat clean to do learning.
+[01:15:13] How well does this work?
+[01:15:14] In the paper, they basically show the more hyper-connections
+[01:15:18] they have, the better they do.
+[01:15:20] Great, representationally more powerful, and they
+[01:15:22] can train with less flops when they actually do training.
+[01:15:26] And maybe more importantly, this thing
+[01:15:29] was actually improved and then used in DeepSeek.
+[01:15:36] So DeepSeek has this paper called Manifold
+[01:15:40] Hyper-Connections, and basically, they
+[01:15:43] observe exactly what we might expect.
+[01:15:44] So if you keep training, it turns out
+[01:15:46] that you can have these very uneven datings.
+[01:15:49] And so what they show is like, this
+[01:15:50] is the amount of gradient gain that happens at each layer,
+[01:15:54] and because the weights are very uneven, essentially,
+[01:15:58] the gradients are propagating to different layers.
+[01:16:00] It's not very even.
+[01:16:01] And so the deep sea folks noticed this, and they said,
+[01:16:05] all right, well, we don't want hyper connections
+[01:16:09] to basically use just arbitrary matrices.
+[01:16:12] What if we pick a very specific matrix that prevents blow ups?
+[01:16:16] And so they pick what's called a doubly stochastic matrix,
+[01:16:19] that when they mix between these hyper-connections,
+[01:16:22] that has this property that, at least, one of the eigenvalues
+[01:16:25] is equal to 1.
+[01:16:26] And importantly, that means that it can't collapse out to 0.
+[01:16:29] So you have, at least, one path that
+[01:16:31] is propagating signal always.
+[01:16:33] And so this is actually very useful.
+[01:16:36] And to give you the punchline here, once you do this,
+[01:16:39] now the signal propagation is almost exactly at unit.
+[01:16:43] This is by construction almost, and the gradients
+[01:16:46] that are being propagated in forward and backward
+[01:16:49] is much more well behaved, or at least so they claim.
+[01:16:52] But really, the proof is in the pudding here, and what they show
+[01:16:55] is that they can actually use this,
+[01:16:57] and they get significant gains in terms
+[01:17:00] of the losses relative to various swap counts.
+[01:17:03] And they actually go and deploy this in DeepSeek V4, right?
+[01:17:05] So this is a path of going from your vanilla
+[01:17:08] residual to the MHC, which is the more state of the art thing.
+[01:17:12] It incorporates a lot of our lessons,
+[01:17:13] but not exactly the deep residuals clean idea.
+[01:17:16] Yes, there was a question there.
+[01:17:18] Yeah, sorry.
+[01:17:19] Earlier, you had this mental model
+[01:17:20] of what was happening to the gradients in the ResNet,
+[01:17:23] where you imagine you were doing these coin flips.
+[01:17:24] These networks were out there doing actual gating.
+[01:17:27] They are actually doing coin flips?
+[01:17:29] They're not doing coin flips at all.
+[01:17:31] What they're doing is they're doing a weighted average
+[01:17:35] of these inputs.
+[01:17:36] So you have H1 and H2.
+[01:17:38] They get mixed together linearly through these alphas,
+[01:17:41] and then they get pushed forward.
+[01:17:43] So there's a bunch of matmuls happening as you go upwards,
+[01:17:46] and these matmuls are these H matrices.
+[01:17:48] If you pick your H matrices badly,
+[01:17:50] this is going to end very badly for you.
+[01:17:52] And the observation in MHC is, why don't we
+[01:17:54] just constrain these matrices to a particular family of matrices
+[01:17:57] that have at least some good signal propagation properties?
+[01:18:01] So that's kind of--
+[01:18:03] I'm now over time.
+[01:18:04] So I will basically wrap up, but I will flash this slide and say,
+[01:18:08] next time, I will start off by giving you attention residuals.
+[01:18:11] I think this is great, because next time, we're
+[01:18:13] going to talk about signal propagation in time,
+[01:18:16] and attention residuals is this fun thing, where we're now
+[01:18:20] going to do attention in the depth direction.
+[01:18:22] Whereas normally, you're only doing attention
+[01:18:23] in the time direction.
+[01:18:24] So you can look forward to that for next lecture.
+[01:18:27] But OK, put it all together.
+[01:18:29] What's deep learning about?
+[01:18:31] We got to train deep networks.
+[01:18:32] And how do we train deep networks?
+[01:18:33] We need signal propagation to train deep networks.
+[01:18:36] And then the idea of a residual network and all these kinds
+[01:18:39] of various analyzes are exactly the things
+[01:18:42] that let us do training over really deep networks.
+[01:18:46] But last thing I'll say is it's not fully predictive.
+[01:18:48] Things like MHC and hyper-connections,
+[01:18:50] they're not strictly following this keep everything
+[01:18:53] to the identity mantra, and yet, they are successful.
+[01:18:55] So is attention residuals.
+[01:18:57] So there's definitely areas where this is not
+[01:18:59] like an ironclad law.
+[01:19:00] It's just a very useful rule of thumb in training very, very
+[01:19:04] deep networks.
+[01:19:06] See you all on next Tuesday.

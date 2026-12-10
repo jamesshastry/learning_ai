@@ -4,6 +4,7 @@ title: "Architecture 1: Signal Propagation in Time"
 course: CS 312 Deep Learning Alchemy
 university: Stanford
 lecture_id: "12"
+video: https://youtube.com/watch?v=9lrkGaHZbJk
 slide_url: https://deep-learning-alchemy.github.io/assets/slides/lecture_08.pdf
 tags: [sequence-models, rnn, lstm, attention, attention-sinks, state-space-models, linear-attention, gated-deltanet, memory-capacity, signal-propagation]
 timestamp: 2026-10-27T00:00:00Z
@@ -12,129 +13,163 @@ timestamp: 2026-10-27T00:00:00Z
 # Architecture 1: Signal Propagation in Time
 
 **Course:** CS 312 Deep Learning Alchemy
+**Video:** [YouTube](https://youtube.com/watch?v=9lrkGaHZbJk)
 **Slides:** [PDF](https://deep-learning-alchemy.github.io/assets/slides/lecture_08.pdf)
 
-*Notes generated from slides only; no lecture recording was available.*
-
 ## TL;DR
-Lecture 11 asked how signals travel through depth. This lecture asks the same question along the sequence axis, and the answers turn out to be very different, because the inputs depend on position and the weights are shared across time. The slides generalize the end-to-end Jacobian to a causal block matrix $M_{ts}=\partial y_t/\partial x_s$ and name three concerns: retention (can a signal travel far), mixing (can the right item be stored and retrieved), and capacity (how much can be carried). Part 1 covers retention, from vanilla RNNs (exploding or vanishing products of Jacobians) to the LSTM's residual-like cell with a forget gate. Part 2 covers mixing in attention: direct paths, the no-op problem and attention sinks, and the recurrent forms of linear attention (Mamba-2, Gated DeltaNet). Part 3 covers capacity: fixed-size states versus a growing KV cache, how many key-value pairs a state can hold, and the pitfalls of probe-based measurements. The lecture ends with hybrids (Qwen's 3:1 Gated DeltaNet to attention mix).
+Tatsunori Hashimoto follows the depth lecture with the other axis of a language model: time. He first finishes one leftover topic, attention residuals (used in Kimi models). He then names two reasons why time is different from depth: every position carries an input you cannot drop, and the weights are shared across positions. He frames the whole lecture with a generalized Jacobian $M_{ts}=\partial y_t/\partial x_s$ and three questions: retention (can a signal travel far), mixing (can the model combine the right inputs), and capacity (how much can the state hold). Part 1 goes from vanilla RNNs (exploding and vanishing gradients, gradient clipping) to the LSTM, whose cell is a residual path in time, and to the forget gate and GRU. Attention then replaces long sequential paths with direct connections. Part 2 shows that softmax attention is good at sharp lookup and averaging but bad at doing nothing, which creates attention sinks and massive activations. It then derives linear attention, Mamba-2 and Gated DeltaNet. Part 3 asks how many key-value pairs a state can hold, warns that probe benchmarks like MQAR are fragile, and ends with hybrids such as Qwen's 3:1 Gated DeltaNet to attention mix.
 
 ## Key Takeaways
-- **Time is not just another depth axis.** An RNN looks like a very deep network with tied weights and fresh inputs at every step, but the fixes differ. Time mixing can use short, direct connections (attention) and does not need sequential depth, whereas in depth we really did need to make deep stacks trainable.
-- **The generalized Jacobian has three jobs: retention, mixing, capacity.** The lower-triangular block matrix $M$ with blocks $M_{ts}$ says how well information flows between any pair of positions (retention), how different inputs interact (mixing), and how many inputs can pass through at once (capacity). The architecture trade-off is how to balance them.
-- **The LSTM is the "residual connection" of time.** The cell update $c_t=f_t\odot c_{t-1}+i_t\odot g_t$ gives a near-identity path for error across 1,000+ steps. Unlike depth, a dead unit in time means dropped inputs, so a forget gate that can downscale the carry is preferred over simply dropping units.
-- **Depth-era init tricks did not transfer.** Orthogonal/unitary RNNs, edge-of-chaos init, and diagonal-timescale S4/LRU all solve toy tasks (T of 784 to 1,000+) but gave no language-modeling gains, until Mamba added input-dependent gating. Sequence models need stability across time, not just a good initialization.
-- **Attention makes softmax's sum-to-one constraint a liability.** Rows must sum to one, so a head that wants a no-op has to dump mass somewhere. Many heads dump it on a useless token (first token or [SEP]), producing attention sinks and massive activations. Sigmoid attention without normalization cuts the sink on token 1 from 18.2% to 0.4% at equal loss; gating (Qwen3) cuts sink activation from 46.7% to 4.8%.
-- **Linear attention is an RNN with a matrix state.** $S_t=S_{t-1}+k_tv_t^\top$, $y_t=q_t^\top S_t$ gives parallel (quadratic) training and serial (linear) inference. Adding a decay gate gives Mamba-2/RetNet, and adding a delta-rule erase gives DeltaNet and Gated DeltaNet.
-- **Capacity is bounded by state size, and linear readouts underuse it.** A vector state holds $d$ numbers, a matrix state $d\times N$, a KV cache $2dt$. With $d_k=64$, outer-product memory fits about 64 random pairs, best linear about 128, and softmax over a cache around $e^{14}\approx 1.2$M. Probe-based capacity benchmarks (MQAR) can mislead because of learning-rate sensitivity and over-optimization.
+- **Time is not just a very deep network.** In depth, a block that does nothing is fine. In time, a dropped step means a lost input ("Every single one of these inputs is very important to us"). Time models also share weights across positions, so the per-step Jacobians point the same way and blow up faster than in depth.
+- **Three questions organize sequence design.** Retention is the old depth question (can $x_1$ reach $y_7$). Mixing asks how many inputs combine in an output and whether that is done well. Capacity asks how many facts the state can carry. Inputs are usually much bigger than the state, so capacity really matters here.
+- **Gradient clipping was the RNN workaround, not a fix.** It bounds only the exploding side. Clipped gradients are often not a descent direction, so the loss plateaus far above where it should.
+- **The LSTM is a residual connection in time, and the forget gate makes it work.** The original LSTM (1997) had a near-identity cell path. But writes made the cell variance grow, so recent inputs were washed out. The forget gate (Gers et al. 2000) gives data-dependent control of that variance. Hashimoto says the modern LSTM really starts there.
+- **Attention wins because time does not need to be sequential.** Depth must be sequential; time does not. Attention connects every input directly to every output, so the longest path is O(1). The costs are quadratic compute in sequence length and a mixing problem.
+- **Softmax attention cannot easily do nothing.** Weights must sum to one. Upper layers often want no new information, so heads dump weight on a useless token. This makes attention sinks and huge activations on position 0. Unnormalized sigmoid attention or gated attention removes sinks with little or no loss cost.
+- **Linear attention is an RNN with a matrix state.** Dropping the softmax lets you compute $Q(K^\top V)$, which is linear in length. Train in parallel, run inference as a recurrence. Add a forget gate and you get Mamba-2. Add an input gate and a delta-rule erase and you get Gated DeltaNet, the most widely used modern design.
+- **Capacity is fuzzy and hard to measure.** An $n$-dimensional vector holds about $n$ numbers. Linear readouts use a matrix state poorly; softmax over a KV cache has by far the best signal-to-noise. Probe tasks like MQAR are overfit by papers, and Mamba trains only in a very narrow learning-rate window. In practice, everyone builds hybrids with a little attention.
 
 ## Detailed Notes
 
-### Recap and Framing: Attention Residuals, Then Time [slides 1–8]
-- Opening recap from lecture 11: **attention residuals** let a layer take a weighted average over the distant past of layer outputs. The query is a learned vector per layer, and keys and values are the residual outputs. The suggested initialization is uniform over previous layers, which is very much not identity. The softmax could concentrate on a few layers (skipping others, i.e. "dead layers"), but in practice it works well.
-- Last lecture's concerns: getting 1000+ layer networks to train, and the fundamentals (Jacobian, variance tracking). This lecture asks whether time is the same problem. It is "very much not", and one reason is that we have position-dependent inputs and weight sharing.
-- The RNN diagram: depth runs vertically across blocks 1..L, time runs horizontally across $h_1,\dots,h_t$, each step applying the same $W_h$ and a tanh to the new input $x_t$.
-- Historical parallel: RNNs and LSTMs were hard to train, much like very deep nets before ResNets (Pascanu et al. 2013; Jozefowicz et al. 2015; Collins et al. 2017; Melis et al. 2017).
+### Leftover from depth: attention residuals [00:05–04:32]
+- The standard residual transformer has identity skip connections. An **attention residual** replaces the skip with a learned weighted average (a convex combination) over the outputs of all earlier blocks. Each block can then read directly from any earlier block, instead of all blocks reading and writing one shared residual stream.
+- Upside: richer information flow. Downside: the depth lecture showed that gating residuals is dangerous. If no block reads from a module, its gradient is dead and it is never used again.
+- Systems cost enters for the first time in this course. Attending over every layer costs memory for backpropagation, so in practice you attend over groups of layers ("blocks").
+- This breaks the "identity is special" rule from last lecture. The initialization is uniform attention over all earlier blocks, which is very far from identity. Even so, with careful setup it works, and Kimi has deployed it in large models.
 
-### A Generalized End-to-End Jacobian: Retention, Mixing, Capacity [slides 9–12]
-- In depth, the end-to-end Jacobian maps last-layer gradients to the first layer, and its spectrum says how gradients shrink or explode across layers.
-- In time, each output $y_t$ depends on many causal inputs $x_s$, $s\le t$. Define $M_{ts}=\partial y_t/\partial x_s\in\mathbb{R}^{d\times d}$ and stack them into a lower-triangular block matrix $M$ ($M_{ts}=0$ for $s>t$).
-- Three reading questions: **retention** (does signal travel between any pair of inputs, as before), **mixing** (how different inputs interact, and whether the right piece can be stored and retrieved), **capacity** (how many inputs propagate and how many bits can be stored).
-- Plan: Part 1 retention (RNN to LSTM), Part 2 mixing (attention), Part 3 capacity (SSMs vs LSTMs).
+### Why time is different from depth [04:32–08:05]
+- Both problems need a signal to travel a long path. Early fixes in time mirror fixes in depth, but modern solutions are "just conceptually very different".
+- **Position dependence:** in depth, if block 3 is an identity, later blocks can do the work. In time, dropping step 3 loses that step's input.
+- **Weight sharing:** time models slide the same weights across positions, so they are stationary and handle variable-length input. Depth uses different weights per layer.
+- Training long RNNs was hard; the paper titled "On the difficulty of training recurrent neural networks" exists for a reason. Hashimoto recalls these struggles from grad school. The assignment asks students to train RNNs.
 
-### Part 1a: RNNs as Very Deep Networks [slides 13–16]
-- Vanilla RNN: $h_t=\tanh(W_xx_t+W_hh_{t-1})$. The Jacobian across time is a product of per-step Jacobians: $\frac{\partial h_t}{\partial h_s}=\prod_{r=s+1}^{t}\mathrm{diag}(\tanh'(a_r))W_h$.
-- Same failure mode as depth: with $\gamma$ bounding the nonlinearity's derivative, $\|\partial h_t/\partial h_k\|\le(\gamma\,\sigma_{\max}(W_h))^{t-k}$, so gradients diverge exponentially from unit singular value. Tied weights make this worse than the untied deep case.
-- There is again a very narrow "window of stability". The standard RNN trick, **gradient clipping**, controls only the exploding side. Gradients remain degenerate and can still vanish (Pascanu, Mikolov & Bengio 2013, arXiv 1211.5063).
+### The generalized Jacobian: retention, mixing, capacity [08:05–12:14]
+- The depth lecture used the end-to-end Jacobian: the best linear approximation of the network, which shows whether signals blow up. Time models have many inputs and many outputs, so the Jacobian becomes a lower-triangular block matrix with blocks $M_{ts}=\partial y_t/\partial x_s$.
+- Three readings: [[Retention, Mixing, and Capacity]]. Retention: can signal go from $x_1$ to $y_7$? Mixing: which inputs feed $y_t$, how sensitive is it to each, and do they interact well? Capacity: how many items can affect the output, i.e. how many facts can the model remember while reading?
+- Inputs are often far bigger than outputs (a long context to predict one token) and bigger than the state. This lecture is language-model-centric, and no single architecture does everything once systems costs count.
 
-### Part 1b: LSTM as a Residual Connection in Time [slides 17–20]
-- Hochreiter & Schmidhuber 1997: $c_t=c_{t-1}+i_t\odot g_t$, $h_t=o_t\odot\tanh(c_t)$. The **constant error carousel** $c$ is a residual connection through which the cotangent flows back across time. Input gate $i$ gates writes, and the output $h$ is gated per step. This learns with 1,000+ steps, like a ResNet.
-- Variance growth and branch ratios: lecture 11 showed it is hard to balance skip vs residual variance (post-norm scales the residual and biases later layers; pre-norm does the opposite). Layer norm was originally invented for input scales in an RNN.
-- Recurrent solution, the **forget gate** (Gers, Schmidhuber & Cummins 2000): $c_t=f_t\odot c_{t-1}+i_t\odot g_t$ downscales the "residual". Why prefer it over what we did in depth? In depth, dead units are wasted compute; in time, dead units are inputs we drop, so it matters more to use all steps.
-- Principles carry across architectures: LSTM has gated recurrence whose gates depend on previous outputs (nonlinear), while modern SSMs have linear temporal dependence and nonlinear input gating, e.g. Mamba $h_t=e^{-\Delta_tA}\odot h_{t-1}+\Delta_tBx_t$ (Graves 2013; Gu & Dao 2023).
+### Part 1: RNNs and exploding/vanishing gradients [12:14–17:12]
+- A [[Recurrent Neural Network]] is the tanh MLP from the depth lecture with an extra input $W_xx_t$ at each layer and a loss at each step: $h_t=\tanh(W_xx_t+W_hh_{t-1})$.
+- Stacking tanh layers is unstable unless weights are carefully initialized and scaled. In practice, trainability "went off a cliff" past some sequence length; you could tune your way to stability only up to a point.
+- [[Exploding and Vanishing Gradient Problem]]: the end-to-end Jacobian is a product of per-step Jacobians. If top eigenvalues line up and exceed 1 it explodes; below 1 it vanishes. Pascanu, Mikolov and Bengio show the same vanishing / exploding phase picture as in depth, with only a narrow stable slice.
+- RNNs used [[Gradient Clipping]] instead of a structural fix: run in the unstable regime and clip. This is "sketchy" because clipped gradients are degenerate by definition, and they can still vanish.
+- Student question: what does "degenerate" mean? Unclipped, gradients overflow numerically. Clipped, the step is often not a descent direction, so the loss plateaus (e.g. at 6 or 7 when it should reach 3).
+- It is worse than depth because every step has the same weights, so the same sensitive directions multiply again and again.
 
-### Part 1c: Can Depth Tricks Remove the Gates? [slide 21]
-- Table of attempts: IRNN / unitary RNN (orthogonal or unitary $W_h$) works on toy tasks to T of 1,000+ but gives no language-model gain. Critical (edge-of-chaos) init works at T=784 but not for LMs (PTB 89.9 vs 83.8). S4/LRU (diagonal timescales) handles Path-X but gives no LM gain until Mamba.
-- Conclusion: sequence modeling needs more than initialization, namely stability across time (Le 2015; Arjovsky 2016; Chen 2018; Gu 2021; Orvieto 2023).
+### Part 1: LSTM, forget gate, data-dependent gating [17:12–25:30]
+- Historically the residual idea came to time before depth. The original [[LSTM]] (Hochreiter and Schmidhuber) has a cell $c_t$ that runs across time with an identity path, plus a gated write: input gate $i_t$ times candidate $g_t$. Output $h_t$ depends on $c_t$ and feeds back into the gates, so the gates depend on the input and on time. On toy tasks it learns dependencies thousands of steps long.
+- Problem with this "proto-LSTM": the residual variance grows as you keep writing. As with pre-norm, early writes dominate and later contributions shrink. In depth that was acceptable; in time it is "pretty fatal", because the most recent positions matter most.
+- Side note: layer norm was first motivated by normalizing what is added back into an RNN.
+- The fix is the [[Forget Gate]]: $c_t=f_t\odot c_{t-1}+i_t\odot g_t$, which can shrink the cell. Dead units in time are dropped inputs, so the model must sometimes forget to make room.
+- Student question: why not use post-norm? Post-norm can over-weight the last layers instead. The real need is [[Data-Dependent Gating]]: the model must be able to say "this input is important, let it in now". Fixed norms cannot do that, and depth has no per-layer inputs, which is why sequence models have many more data-dependent gates.
+- The modern LSTM really starts with Gers, Schmidhuber and Cummins; without the forget gate you get nowhere near modern LSTM performance.
+- [[State-Space Models]] follow the same pattern: a state carried with a near-identity path, a forget-like decay and a write. The key difference: LSTM gates depend on $h_{t-1}$ (nonlinear in time), which blocks parallel computation. Newer models remove that dependence to gain parallelism.
 
-### What Actually Matters in LSTMs, and Why Attention Won [slides 22–31]
-- Around 2015 LSTMs had many successes: handwriting generation (Graves 2013) and text generation with cells tracking interpretable features (Karpathy et al. 2015).
-- **GRU** (Cho et al. 2014): merge forget and input gates and merge cell and output: $h_t=(1-z_t)\odot h_{t-1}+z_t\odot\tilde h_t$, $\tilde h_t=\tanh(Wx_t+U(r_t\odot h_{t-1}))$. One recurrent state suffices in principle if you forget only when new information needs the room.
-- Large sweeps: Greff et al. (8 variants × 3 tasks × 200 runs) found only the forget gate and output tanh essential (coupling input and forget, or dropping peepholes, did not matter; removing the forget gate or output activation hurt). Jozefowicz et al. (10,000 runs) found a forget bias of 1 makes an LSTM roughly equal to a GRU, and nothing improved on the LSTM.
-- Study lessons: Greff (5,400 runs) tune learning rate first, the rest barely interacts; Britz et al. 2017 (250k GPU-hours) report seed variance and deep decoders need residuals; Melis et al. 2017 a tuned LSTM beats newer cells.
-- Context use in LSTM LMs is shallow: ablations suggest about 200 tokens, with word order mattering only in the last ~50 (Khandelwal et al. 2018; Miller & Hardt 2019).
-- For time we are not inherently after sequential processing. We can connect inputs directly to outputs and use per-position, input-dependent gates to decide mixing. That is attention, where we want shallow rather than deep. Transformers scale better with model size and with context beyond 100–200 tokens (Kaplan et al. 2020).
-- Summary: retention is one-dimensional signal propagation over time; the LSTM is the residual solution; like residuals it does not guarantee learnable units; attention exploits the lack of any need for depth.
+### Can depth tricks remove the gates? LSTM demos [25:30–27:06]
+- Attempts to use depth-style init tricks (orthogonal weights, critical init) to train plain deep RNNs have "failed on language models". Some gating or nonlinearity, as in Mamba, is needed.
+- Classic LSTM demos: handwriting generation and Karpathy's text LSTM, where some units track interpretable features of the text.
 
-### Part 2a: Attention as Gated Direct Access [slides 32–37]
-- $y_t=\sum_{s\le t}A_{ts}v_s$, $A_{ts}=\frac{e^{q_t\cdot k_s/\sqrt d}}{\sum_{r\le t}e^{q_t\cdot k_r/\sqrt d}}$, with $A_{ts}\ge0$, $\sum_sA_{ts}=1$ (convex weights). Big advantage is path length (Vaswani et al. 2017 Table 1); the cost is deciding what the weights should be.
-- What mixing do we want? **Sharp retrieval** (needle-in-a-haystack), **averaging** (topic or diffuse information), and **no-op** (upper layers with no need for temporal info). The slide plots these as attention weight vs past position: a spike, a flat profile, and near zero everywhere.
+### GRU, large sweeps, and why LSTMs fell out of use [27:06–33:05]
+- The [[Gated Recurrent Unit]] merges the forget and input gates into one weighted average, which keeps the state near unit variance. The cost: you cannot simply zero out your history; "Every erasure has to be linked to a write." When the model is always at capacity this is a fine simplification.
+- Student question: could you fully write ($z_t=1$) and then forget? Yes, but you must always write something new to forget; you never get a clean empty state. In practice this is workable, which is why GRUs compete with LSTMs.
+- Around 2015, large architecture searches and sweeps found that coupling gates or adding peepholes did nothing, while removing the forget gate or output tanh broke training. The conclusion: no obvious free lunch beyond a tuned LSTM or GRU.
+- Two reasons nobody trains LSTMs now. (1) They use only several hundred positions of context, while modern models take tens of thousands. (2) They are serial in both forward and backward passes, so GPUs sit idle. Architecture design is [[Architecture-Systems Co-Design]]: "It has to be a good architecture that fits well on your hardware."
 
-### Part 2b: Attention Sinks and Redundant Heads [slides 38–48]
-- BERT (Clark et al. 2019): many heads put most weight on [SEP]. Over half of middle-layer attention goes to it, with no meaningful gradient activity.
-- Translation (Voita et al. 2019): removing 38 of 48 heads costs only 0.15 BLEU; the remaining 10 have interpretable roles such as tracking position. Michel, Levy & Neubig 2019 found similar.
-- Some heads do crucial work: **induction heads** (Olsson et al. 2022) copy-and-track past in-context tokens, but need scale (multiple layers, FLOPs) to learn.
-- **Attention sink** (Xiao et al. 2023): beyond the first two layers most heads attend heavily to the first token, whose value is about 0. In StreamingLLM sliding windows, evicting the first token's KV degrades perplexity to 5,158; fix with an explicit sink token or attention gating.
-- Massive activations on the first token erase residual contributions and form a "universal key"; adding explicit key/value bias removes them (Sun, Chen, Kolter & Liu 2024).
-- Ablation on the sum-to-one constraint (Gu et al. 2025, ICLR; arXiv 2410.10781): softmax sink 18.2%, loss 3.73; sigmoid normalized by the sum 30.2%, 3.74; sigmoid with no normalization 0.4%, 3.70. At 1B parameters: softmax 45.1% (3.07) vs unnormalized sigmoid 2.5% (3.10).
-- Fixes for letting attention do nothing: sink logits (gpt-oss; denominator sum > 1), a learnable sink token with a zero value slot, sigmoid attention, and attention gating (Qwen3; sink activation 46.7% to 4.8%).
+### Attention: direct connections instead of long paths [33:05–37:17]
+- Attention began in machine translation, as a learned version of word alignment: at each output step, the input is a weighted average over an RNN run on the source.
+- The key break from depth: depth must be sequential; time need not be. If you can look up the right word directly, you can be shallow and connect inputs straight to outputs, with input-dependent gating deciding the mix.
+- Kaplan et al. show transformers use extra context and model size much better than LSTMs. Attention "is short circuiting" retention, much like a residual connection makes training easier.
+- Student question: why is everyone trying to get rid of attention? It is quadratic in sequence length, and it has fixable issues like attention sinks.
 
-### Part 2c: From Attention to State-Based Mixing [slides 49–58]
-- Attention is $\rho(QK^\top)V$. With $\rho$ the identity, $QK^\top V=Q(K^\top V)$, cutting cost from $n^2d_k+n^2d_v$ to $2nd_vd_k$ (Shen 2018; Katharopoulos 2020; links to fast weight programmers).
-- Recurrent form: $S_t=S_{t-1}+k_tv_t^\top$, $y_t=q_t^\top S_t$. The duality means training with the parallel quadratic form and inference with the serial linear one. Weighting $S_{t-1}$ by a constant $\gamma$ gives RetNet.
-- **Mamba-2**: $S_t=\gamma_tS_{t-1}+k_tv_t^\top$, $y_t=q_t^\top S_t+v_t^\top D$, with $\gamma_t=f(x_t)$ input dependent. Gating makes linear attention more expressive and keeps duality.
-- **Gated DeltaNet**: $S_t=\gamma_t(I-\beta_tk_tk_t^\top)S_{t-1}+\beta_tk_tv_t^\top$ with $\gamma_t,\beta_t$ functions of $x_t$. $\beta=0$ is a no-input op, and $(I-\beta kk^\top)$ erases content in the direction of the current key (related to fast-weight and test-time-training ideas).
-- What each recurrence does per step: GRU/LSTM/Mamba average each channel; linear attention adds; Mamba-2/RetNet forget then add; DeltaNet forgets in the key subspace and writes.
-- Forget vs store trade-off (1.3B models, accuracy %): Mamba-2 falls off at 8K needle tasks (passkey 99.2/98.8/65.4/30.4 at 1K–8K), DeltaNet is forced to retain and fails on long noisy essays (number-in-essay 98.4/45.6/18.6/14.4), Gated DeltaNet lets the gates zero out memory (number in essay 100/99.8/92.2/29.6) and is widely adopted.
-- Mixing summary by operation: attention needs a sink for no-op, averages with uniform attention, and does sharp retrieval via large KV inner products; gated recurrence leaves state unchanged with $z=0,\alpha=1$ and can express EMA-style averaging; delta recurrence no-ops with $\beta=0,\alpha=1$ and can store $d$ linearly independent items (EMA only with a decay gate).
+### Part 2: what mixing do we want? [37:17–40:39]
+- Attention: $y_t=\sum_{s\le t}A_{ts}v_s$ with softmax weights over $q_t\cdot k_s$. Max path length is O(1), cost is quadratic.
+- The model must turn a variable-length past into a fixed-size input, so it must mix positions. Three kinds of mixing: **sharp retrieval** (a name at position 7), **averaging** (is this a movie review?), and **no-op** (take nothing from the past).
+- Softmax handles the first two well. It is bad at no-op because it always forms a weighted average. Upper layers often already have what they need in the residual stream and just want the MLP.
 
-### Part 3a: Capacity of State-Based Models [slides 59–66]
-- Attention: easy, direct propagation and unlimited precise recall, but quadratic systems cost and complex mixing (positions, sinks). LSTM/SSM: linear time and simple local mixing, but bounded long-range capacity and complicated training.
-- Jelassi et al. 2024: transformers learn to copy from far fewer examples and generalize to longer strings; a fixed state must compress the input while a KV cache keeps every token. Pretrained Mamba loses at copying even when perplexity matches.
-- State sizes: vector (RNN/LSTM) $d$ scalars, with quadratic compute cost to grow; matrix (linear attention, DeltaNet, Mamba-2) $d\times N$ with $N$ free to grow; KV cache $2dt$, growing linearly in time (quadratic total cost).
-- LSTM capacity (Collins et al. 2017): variants all memorize about 1 number per unit; differences are in trainability.
+### Part 2: attention sinks and massive activations [40:39–49:02]
+- BERT studies (Clark, Manning and others): middle layers put a lot of weight on the meaningless [SEP] token, with no special gradient flow. Machine-translation studies deleted most heads with little loss. Many of these heads were implementing no-ops.
+- Not all heads are idle. [[Induction Head]]s look back, find a position and copy what follows. This is easy for attention and "very, very difficult for LSTM-style models".
+- [[Attention Sink]]: from layer 0 up, heads shift from local diagonal patterns to putting most weight on position 0. In streaming inference with [[KV Cache]] eviction, throwing out the first token made perplexity blow up, because the model relied on it for no-ops.
+- [[Massive Activations]] (Sun, Chen, Kolter and Liu): huge activation spikes at position 0 dominate anything written to the residual stream and act as a "universal key" heads can always attend to. An explicit key-value bias or a special sink token makes them go away.
+- [[Sigmoid Attention]]: softmax and normalized sigmoid both show sinks; sigmoid with no normalization has essentially none. Removing normalization hurts "but not by that much", and the result holds at 1B parameters.
+- Fixes once you know the problem is no-op: a softmax whose denominator has an extra logit (so weights can sum to less than one), a special sink token, removing the normalizer, or [[Gated Attention]], an input-gate-like multiplier on the attention output. Gating is popular (Qwen3) and is in the assignment.
+- Student questions: Is the sink bad for performance? Hashimoto is not sure; removing it helps in one study but not another. Why enforce it explicitly? A TA notes a general principle: when the model naturally finds an invariant (as with norm equilibria and hyperball), enforce it directly. How does the model know token 1 is special? Often it is a BOS token, and position embeddings also tell it.
 
-### Part 3b: Linear Memory and How Many Pairs Fit [slides 67–70]
-- Store $S=\sum_iv_ik_i^\top$, read $Sk_j=v_j(k_j^\top k_j)+\sum_{i\ne j}v_i(k_i^\top k_j)$: signal plus interference.
-- Write/read rules: outer product (Hebbian, linear attention), delta rule $S\leftarrow S-\beta(Sk-v)k^\top$ (DeltaNet), best linear $S=VK^+$ (idealized delta), KV cache plus softmax $\sum_i\mathrm{softmax}(\beta k_i^\top q)v_i$, and an MLP $W_2\sigma(W_1q)$ with keys in $W_1$ and values in $W_2$ (Wang 2026 blog; Schlag et al. 2021; Geva et al. 2021).
-- Pairs that fit (random unit keys/values, $d_k=64$, where interference equals signal): outer product about $d_k=64$; best linear and ReLU MLP about $2d_k=128$; squared-ReLU MLP $\approx 2d_k^2/3\approx2{,}700$; cubed-ReLU $\approx2d_k^3/15\approx35{,}000$; softmax with $\beta=\sqrt{d_k}$ about $e^{14}\approx1.2$M. More nonlinear readouts separate far more keys.
+### Part 2: from attention to state-based mixing [53:00–01:00:44]
+- Materializing $QK^\top$ costs $n^2d_k$. Long-running agents push $n$ ever higher, so we want cost quadratic in $d_k$, not $n$.
+- [[Linear Attention]]: with no nonlinearity, move the parentheses, $Q(K^\top V)$, and cost becomes $2nd_vd_k$. Unrolled, it is an RNN: $S_t=S_{t-1}+k_tv_t^\top$, $y_t=q_t^\top S_t$. Train with the parallel matrix form, run inference with the cheap recurrent form. This "very simple and basic observation" opened up the modern family of state space models.
+- [[Mamba-2]]: add a forget gate $\gamma_t$ to linear attention, $S_t=\gamma_tS_{t-1}+k_tv_t^\top$, plus a direct term $v_t^\top D$. The parallel form survives, so you get hardware efficiency and extra expressiveness.
+- [[Gated DeltaNet]]: $S_t=\gamma_t(I-\beta_tk_tk_t^\top)S_{t-1}+\beta_tk_tv_t^\top$. $\beta_t$ is an input gate. $(I-\beta kk^\top)$ acts like a projection that removes what was stored along the new key before writing. This is the [[Delta Rule]]. It is like the GRU's "erase when you write", but per direction instead of shrinking the whole state.
+- Q&A: the $D$ term in Mamba passes the current input straight to the output (Mamba also uses a short convolution). $\gamma_t$ and $\beta_t$ should be two different small MLPs of $x_t$. Does compressing into one state hurt retrieval? Up to the rank of $S_t$, orthogonal keys store exactly; past that, keys interfere. Delta-style models erase old keys, so they interfere less than Mamba, which keeps adding.
 
-### Part 3c: Probing Capacity, Pitfalls, and Hybrids [slides 71–78]
-- MQAR (Arora et al. 2023 Zoology; 2024 Based): context of key-value pairs then queries. Attention sits top (large state, high accuracy), sliding window is unfavorable, and various SSMs push the Pareto frontier. Highly dependent on the toy task and often over-optimized for.
-- Pitfalls (Okpekpe & Orvieto 2025): attention trains nearly anywhere in learning rate while Mamba and Hyena have a narrow window, and a typical coarse LR grid can miss it. Recurrent models gain from width (more state), attention from depth.
-- Takeaways: an $N$-element state holds at most $N$ numbers, but linear readouts can significantly underuse it; probes are important but trained probes and toy tasks are pitfalls.
-- In practice: the newest Qwen models (Qwen Next) are 3:1 Gated DeltaNet to attention hybrids with good inference characteristics. There are few controlled ablations, though some evidence of low loss at small hybrid ratios.
-- Recap: signal propagation and trainability echo lecture 11, but time mixing can use short direct connections, and the main concerns are systems-architecture trade-offs. These are still works in progress.
+### Part 2: matrix states and the trade-offs [01:01:27–01:09:00]
+- LSTM and GRU carry a vector state the size of the hidden layer, so a bigger state means a bigger network. Matrix states decouple state size from per-step compute, which is why they memorize much better.
+- On synthetic retrieval: decay-only models like Mamba-2 fall off past 8K context. DeltaNet does better but, without input gating, long noisy inputs overwrite what it needs. All of them fail under heavy long-context stress.
+- Summary: attention is great at averaging and sharp retrieval, bad at no-op (now easy to fix), and its real drawback is systems cost. LSTMs no-op and average easily but cannot do sharp retrieval, because erasing one token means erasing the whole state. Gated DeltaNet-style models can hold several linearly independent items and forget selectively.
+- Student point: a no-op means "add nothing" in attention but "keep the same state" in a delta recurrence. Hashimoto agrees.
+
+### Part 3: capacity [01:09:00–01:17:53]
+- Attention can store a huge amount in its KV cache and look it up anytime. Modern SSMs train well enough, so the focus shifts to capacity: fit as much as possible into the state.
+- Transformers copy long strings far better than older SSMs, though matrix-state models are closing the gap.
+- Collins, Sohl-Dickstein and Sussillo (2017): LSTMs store about 3 to 5 bits of task-specific information, and an $n$-dimensional vector state stores about $n$ numbers. LSTM variants differ in trainability, not capacity.
+- [[Associative Memory Capacity]] for matrix states (framing from a former Stanford student's blog): read $S$ with a key and you get signal ($v_j$ times $k_j^\top k_j$) plus interference from all other stored pairs. Write rules compared: outer product (linear attention), delta rule, best linear (least squares), softmax over a cache, and an MLP memory (used in test-time training). In the simulation, best linear stores exactly up to the key dimension; delta and linear attention are worse; softmax attention has much better signal-to-noise, though it "is cheating" by using far more memory.
+- [[Multi-Query Associative Recall]] (Arora et al.): accuracy versus state size. Attention is at the top but has a huge state; Mamba sits on a good Pareto frontier; convolutions and sliding-window attention are worse. The task is brittle and "overoptimized" by papers.
+- Pitfall: Mamba solves the task only in a tiny learning-rate window. A sweep in factors of 10 could jump right over it. "The empirical stuff is very important... but it can be very difficult sometimes to actually measure it."
+- Summary: $n$-dimensional vectors hold $n$ numbers; linear readouts cannot read out everything a matrix stores; careful empirical probing is needed.
+
+### Hybrids and recap [01:17:53–01:20:06]
+- [[Hybrid Attention Models]]: Qwen uses three Gated DeltaNet layers per attention layer, paying a third of the quadratic cost and making long-context serving much cheaper. "Basically everybody" does this. A careful study finds ratios like 6:1 or 12:1 still work on many tasks: you need some attention, but not much. Hybrids can even beat pure attention.
+- Recap: the RNN story echoes depth, but attention is a different idea built on short, direct connections. The rest is driven by systems trade-offs: attention is good but too expensive, so how far can linear attention and matrix memory go? Unlike earlier lectures, "it's still a work in progress."
+
+## Notable Quotes
+- "In depth, I can ignore certain blocks... But in time, we cannot do that. We can't afford that luxury. Every single one of these inputs is very important to us." [06:32]
+- "Whenever you're training an RNN, there is a point... up to which you can hyperparameter tune your way to stability. And after that, we're just out of luck." [14:00]
+- "Funnily enough, technically, the residual connection for time happens earlier than the residual connection for depth." [17:21]
+- "What we want here is data-dependent norm control." [22:52]
+- "Every erasure has to be linked to a write." [28:12]
+- "It can't just be a good architecture. It has to be a good architecture that fits well on your hardware." [32:27]
+- "Now, in temporal structures, we don't actually need to be sequential. That's not an inherent constraint for us." [34:31]
+- "There's a third operation, which it is much less good at handling, which is to do nothing." [39:28]
+- "If you normalize, and the model wants to do a no op, it will find a way to do a no op by turning one of your tokens into a sink token." [47:03]
+- "Somehow, it seems to be the case that you need some attention. But you don't need that much attention." [01:18:59]
+- "This is much more of like it's still a work in progress." [01:20:04]
 
 ## Concepts Introduced
-- [[Retention, Mixing, and Capacity]] — three axes of the generalized end-to-end Jacobian for sequence layers
-- [[Recurrent Neural Network]] — tied-weight recurrence that behaves like a very deep network across time
-- [[Exploding and Vanishing Gradient Problem]] — products of per-step Jacobians diverge exponentially from unit singular value
-- [[Gradient Clipping]] — RNN trick that bounds exploding gradients but not vanishing ones
-- [[LSTM]] — gated recurrence with a constant-error carousel, a residual path in time
-- [[Forget Gate]] — gate that downscales the carried state so no inputs are lost
-- [[Gated Recurrent Unit]] — LSTM simplification merging forget/input gates and cell/output
-- [[Attention Sink]] — heads dumping weight on a useless token because softmax must sum to one
-- [[Sigmoid Attention]] — unnormalized attention allowing a true no-op, removing sinks
-- [[Linear Attention]] — reordering $Q(K^\top V)$ gives linear cost and an RNN with matrix state
-- [[Gated DeltaNet]] — decay plus delta-rule erase gating on a matrix state
-- [[State-Space Models]] — Mamba-style linear temporal recurrence with input-dependent gating
-- [[Associative Memory Capacity]] — how many key-value pairs a state and readout can store before interference equals signal
-- [[Induction Head]] — head that copies and tracks past in-context tokens
-- [[KV Cache]] — state that grows linearly with time, storing every key and value
-- [[Hybrid Attention Models]] — mixes of attention and linear recurrent layers (Qwen 3:1)
+- [[Retention, Mixing, and Capacity]] — three readings of the generalized Jacobian for sequence layers
+- [[Recurrent Neural Network]] — tied-weight recurrence that acts like a very deep network across time
+- [[Exploding and Vanishing Gradient Problem]] — products of same-weight Jacobians blow up or shrink
+- [[Gradient Clipping]] — RNN workaround that bounds only exploding gradients
+- [[LSTM]] — gated recurrence whose cell is a residual path in time
+- [[Forget Gate]] — gate that shrinks the cell so new inputs can get in
+- [[Data-Dependent Gating]] — gates computed from the input, needed because every step has an input
+- [[Gated Recurrent Unit]] — merges forget and input into one weighted average
+- [[Architecture-Systems Co-Design]] — an architecture must also fit the hardware
+- [[Induction Head]] — head that finds a past position and copies what follows
+- [[Attention Sink]] — weight dumped on a useless token because softmax must sum to one
+- [[Massive Activations]] — huge position-0 activations that act as a universal key
+- [[Sigmoid Attention]] — unnormalized attention that allows a true no-op
+- [[Gated Attention]] — a gate on the attention output, used in Qwen3
+- [[KV Cache]] — attention's state, growing with every token
+- [[Linear Attention]] — $Q(K^\top V)$, an RNN with a matrix state
+- [[State-Space Models]] — recurrent models with linear-in-time state updates and parallel training
+- [[Mamba-2]] — linear attention plus an input-dependent forget gate
+- [[Delta Rule]] — erase along the key, then write
+- [[Gated DeltaNet]] — forget gate, input gate and delta-rule erase on a matrix state
+- [[Associative Memory Capacity]] — how many key-value pairs fit before interference equals signal
+- [[Multi-Query Associative Recall]] — toy probe of state capacity
+- [[Hybrid Attention Models]] — a few attention layers mixed with many linear recurrent layers
 
 ## Connections to Other Lectures
-- **Lecture 11 (Signal Propagation in Depth):** same Jacobian and variance-tracking toolkit, residual versus skip balance, and attention residuals; the LSTM forget gate is the time analogue of the branch-ratio fix.
-- **Lecture 13 (Quiz Review: Architecture 1):** covers stability for both depth and time.
-- **Lecture 14 (Architecture 2: Expressivity):** extends the capacity question to what each mixer can represent.
-- **Lecture 3 (Basics):** the LR-sensitivity pitfalls in MQAR echo the importance of tuning the learning rate first.
-- **Lectures 8–9 (Loss Landscapes):** the narrow "window of stability" for RNN training parallels the narrow stable LR basins.
-- **CME295 (Transformers & LLMs):** background on self-attention and the KV cache.
+- **Lecture 11 (Signal Propagation in Depth):** same Jacobian and variance tools; pre-norm vs post-norm, dead units, and attention residuals. The forget gate is the time version of controlling branch variance.
+- **Lecture 13 (Quiz Review: Architecture 1):** reviews stability in depth and time.
+- **Lecture 14 (Architecture 2: Expressivity):** the next lecture leans further into systems and what each mixer can represent.
+- **Lecture 3 (Basics):** the Mamba learning-rate window echoes the course's first-lecture warning to sweep the learning rate carefully.
+- **Lectures 8–9 (Loss Landscapes):** the narrow stable window for RNNs parallels narrow stable learning-rate regions.
+- **Hyperball optimizer (Optimization lectures):** cited as another case of enforcing an invariant the model finds on its own.
 
 ## Open Questions
-- Can a sequence mixer match attention's capacity and sharp retrieval without its quadratic cost, or is some hybrid the equilibrium?
-- What is the right controlled ablation for hybrid ratios, given that the evidence so far is thin?
-- Do attention sinks serve a useful function (e.g., stabilizing representations) beyond acting as a no-op, given that sigmoid attention removes them at equal loss?
-- Which readout nonlinearity gives the best capacity per parameter, and how does it interact with trainability?
-- How much of recurrent models' reported weakness is architecture versus narrow learning-rate windows missed by coarse sweeps?
+- Can a recurrent mixer match attention's sharp retrieval and capacity without its quadratic cost, or are hybrids the end state?
+- What hybrid ratio is best, and how well do toy results like 12:1 transfer to real workloads?
+- Do attention sinks do any useful work beyond acting as a no-op? Hashimoto was unsure whether removing them helps performance.
+- Is there a good theory of capacity for matrix states with nonlinear readouts?
+- How much of the reported weakness of recurrent models comes from narrow learning-rate windows missed by coarse sweeps?

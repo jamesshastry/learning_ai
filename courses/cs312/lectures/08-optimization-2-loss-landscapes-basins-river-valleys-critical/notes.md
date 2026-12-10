@@ -4,6 +4,7 @@ title: "Optimization 2: Loss Landscapes (Basins, River Valleys, Critical Points)
 course: CS 312 Deep Learning Alchemy
 university: Stanford
 lecture_id: "08"
+video: https://youtube.com/watch?v=yYdwC786e1A
 slide_url: https://deep-learning-alchemy.github.io/assets/slides/lecture_05.pdf
 tags: [loss-landscape, mode-connectivity, weight-averaging, hessian, river-valley, polyak-averaging, learning-rate-schedule, saddle-points, critical-points, second-order-optimization]
 timestamp: 2026-10-13T00:00:00Z
@@ -12,116 +13,159 @@ timestamp: 2026-10-13T00:00:00Z
 # Optimization 2: Loss Landscapes (Basins, River Valleys, Critical Points)
 
 **Course:** CS 312 Deep Learning Alchemy
+**Video:** [YouTube](https://youtube.com/watch?v=yYdwC786e1A)
 **Slides:** [PDF](https://deep-learning-alchemy.github.io/assets/slides/lecture_05.pdf)
 
-*Notes generated from slides only; no lecture recording was available.*
-
 ## TL;DR
-The lecture gives three mental models for the relationship between loss and parameters, $L(\theta)$, ranging from empirical to theoretical. **Basins**: in some regimes (fine-tuning, forked pre-training runs) the landscape is effectively convex, so averaging weights lands lower than either endpoint. **River valley**: training oscillates across high-curvature directions while making slow progress along a low-curvature "river", which explains why learning-rate annealing and Polyak/EMA averaging help. **Critical points**: the folklore fear of local minima and saddles is mostly misplaced in high dimensions, since minima are rare, nearly global, and gradient descent almost always escapes strict saddles. A Hessian primer (eigenvalues, Newton's method, Gauss-Newton) connects the three. The slides also preview the homework and the next lecture, which covers sharpness and stability.
+Suhas Kotha opens unit 3, the last optimization unit, on the geometry of the loss landscape (the map from parameters to loss). He gives three mental models, from very empirical to very theoretical. **Basins:** if two models sit in the same basin, averaging their weights gives a better model. This fails for two independent pre-training runs but works well for fine-tunes (model soups, WiSE-FT, task arithmetic) and for runs forked from a shared start. **River valley:** training bounces across sharp valley walls while making slow, hidden progress along a flat river direction. This explains why learning-rate decay and Polyak/EMA averaging help. **Critical points:** in high dimensions, saddles far outnumber local minima, any local minima are close to the global loss, and gradient descent almost never gets stuck, so we can "chill out". A Hessian primer (eigenvalues, Newton's method, Gauss-Newton) links the three models and sets up Thursday's lecture on sharpness.
 
 ## Key Takeaways
-- **Averaging works when endpoints share a basin.** Two independently pre-trained models averaged naively give a nonsensical model (the midpoint loss is worse than both endpoints), so they are not in one basin. Fine-tunes of the same initialization are different: averaging with the initialization (WiSE-FT), across seeds or hyperparameters (model soups), and even adding or negating task vectors all work.
-- **Pre-training is mode-connected within a run, not across runs.** Final checkpoints connect linearly to their own initialization, and runs forked from a shared prefix can be averaged. Permutation-aligned merging (Git Re-Basin) helps but still loses to ensembling.
-- **The Hessian's eigenvalues carry the geometry.** The magnitude of an eigenvalue is sharpness, and the sign says whether that direction curves up or down. Newton's method preconditions by $H^{-1}$ (rate $O(1/T^2)$ vs. $O(1/T)$ for GD in convex theory), and the Gauss-Newton matrix is a PSD substitute that agrees with the Hessian at minima.
-- **Constant-LR SGD has an irreducible steady-state risk.** In the noisy quadratic model the risk floor scales as $\alpha c_i / (2B(2-\alpha h_i))$. Classical theory gives two fixes: decay the step size (Polyak 1963) or average iterates (Polyak 1990). The river valley picture is the geometric version of this: high LR bounces on the walls while hidden progress accumulates along the river.
-- **Practical consequences of the river valley.** Decaying the LR "enters the river" and reveals hidden progress. Re-warming the LR may make further progress (WSD analysis), and EMA or Polyak averaging estimates the river-bottom loss without a decay phase. The last point is useful for estimating post-annealing loss across many token horizons.
-- **Don't fear critical points.** Random-matrix/statistical-physics arguments (Bray and Dean) and empirical evidence (Dauphin et al.) say high-loss critical points are saddles, and true local minima sit near the global loss. Gradient descent converges to minimizers when saddles are strict. The slides' message is "chill out" about local minima and saddles.
-- **Mental models can disagree.** WiSE-FT suggests that the benefit of averaging endpoint with initialization differs from the benefit of EMA, so the basin and river-valley pictures are not one story.
+- **Weight averaging is a test for a shared basin.** If the average of two models beats both endpoints, they sit in a locally convex region. Two d8 runs with seeds 42 and 43 each reach a loss of about 2.93, but their midpoint is "basically nonsensical", near random guessing.
+- **Fine-tuning lives in a well-behaved, almost linear region.** Uniform soups of fine-tunes are close to the best single model, and greedy soups beat every single model. Even five same-setting seeds averaged together beat each member. Task vectors can be added or negated.
+- **Ensembling is not evidence of a basin.** Ensembling (averaging predictions) almost always helps, even across basins. In model soups, ensembles win slightly in distribution and soups win slightly out of distribution.
+- **Pre-training can be made to share a basin.** Permutation matching (Git Re-Basin, OT fusion) only partly closes the gap to ensembling. Sharing even a short early stretch of training, then forking, is enough to make runs averageable.
+- **The Hessian's eigenvalues carry the geometry.** Magnitude means sharp or flat, and sign means curving up or down. Newton's method converges much faster per step (1/T^2 vs. 1/T), but a full p-by-p Hessian is too costly, and negative eigenvalues break the local quadratic picture. The Gauss-Newton matrix keeps only the positive curvature.
+- **Constant learning rate leaves a steady-state risk.** Polyak's two classical fixes are to decay the step size or to average the iterates. In the river valley picture, high-LR training makes "hidden progress" that only shows when you anneal (WSD) or average (Polyak, EMA).
+- **Basins and river valleys are not the same story.** In WiSE-FT, EMA helps, but averaging the fine-tune (or the EMA) with the pre-trained initialization helps even more. Stacking two mental models is a good test of whether they explain the same thing.
+- **Don't fear critical points.** Bray and Dean tie the error at a critical point to its fraction of negative eigenvalues, so high-error critical points are saddles and local minima have near-global loss. Lee et al. show gradient descent almost surely avoids strict saddles.
 
 ## Detailed Notes
 
-### Why Study Landscapes; High-Dimensional Intuition [slides 1–9]
-- Loss landscape = the map from parameters to loss; training is $\theta_{t+1} = \theta_t - \alpha \nabla_\theta L(\theta)$. Open suspicions: how non-convex is it, do models get stuck, do runs land in the same minimum, and how sharp or flat is it?
-- Real landscapes are more complicated than textbook cartoons. Li et al. 2018 (*Visualizing the Loss Landscape of Neural Nets*) showed that architecture changes smoothness a lot. Skorokhodov and Burtsev 2025 (*Loss Patterns of Neural Networks*) went further and constructed landscapes that look like literal cartoons.
-- Hinton's quip ("visualize 3-D and say 'fourteen' very loudly") frames the toolbox: slices and projections, low-dimensional toy models, and summary statistics of high-dimensional properties.
-- Plan: Model 1 (basins) says that if two models share a basin, averaging gives a better point. Model 2 (river valley) says training oscillates across the valley while progressing along the river. Model 3 (critical points) asks whether training gets stuck at local minima or saddles.
-- Announcement relevant to the unit: the assignment builds landscape intuition, and a tutorial that week covered the assignment and quiz 2.
+### Why study the landscape [00:05–07:24]
+- Unit 3 is the last optimization unit, and its theme is loss landscapes. The assignment is already out.
+- The 1-D cartoon from lecture 1 (gradient descent takes a local linear step and hopes to reach a minimum) is called "kind of shoddy". It cannot tell us how non-convex the landscape is, whether models get stuck, whether runs end in the same minimum, or how sharp or flat minima are.
+- The landscape depends on the model. Adding residual connections turns a very bumpy landscape into a smooth one. A paper that optimizes the landscape itself shows you can draw any picture in it, so "there's no properties that are guaranteed about the loss landscape a priori."
+- Hinton's quote frames the toolbox. People study isolated parts, slices, and summary statistics of the landscape to build useful heuristics.
+- The three models, from empirical to theoretical: basins (shared minima, tested by averaging), river valley (oscillate across the valley, progress along the river, and oscillating is faster than going straight down), and critical points (local minima and saddles where the gradient is 0).
 
-### Basins and Mode Connectivity: What Fails and What Works [slides 10–23]
-- Traditional view: a chaotic landscape with many local minima, so independent runs should not end in the same one.
-- **Simplest experiment fails.** Train two default "d8" models separately and average their weights: the result is nonsensical. Since intermediate points on the segment are worse than the endpoints, the endpoints are not in the same basin.
-- **Fine-tune + its initialization (WiSE-FT, Wortsman and Ilharco et al. 2021).** Interpolating $\theta_\lambda = (1-\lambda)\theta_0 + \lambda\theta_{ft}$ improves in-distribution and out-of-distribution accuracy. The convex hull traced by $\lambda$ can beat tuning learning rate, epochs, or weight decay. Dang et al. 2025 apply the same idea to the accuracy/coverage trade-off of reasoning models.
-- **Model soups (Wortsman et al. 2022).** Separate fine-tunes (different seeds, learning rates, augmentation strengths) can be averaged with no added inference cost. Geometric picture: all members sit on the basin wall at similar loss, and the mean is closer to the bottom. More angular diversity between weights gives more gain, so soups aggregate across hyperparameters, and greedily keeping only the members that improve the soup appears important.
-- **Task arithmetic (Ilharco et al. 2022).** Fine-tuning weight deltas ("task vectors") compose by addition and subtraction. Negating a task vector removes the capability that fine-tuning introduced.
+### Basins: naive averaging fails, fine-tuning works [07:27–15:56]
+- Assignment 1 showed the landscape seems chaotic: changing one token, the model seed, or the data seed spreads runs across the full variance.
+- **Two-seed d8 experiment.** Average the weights of seed 42 and seed 43 with mixture weight alpha. Both endpoints reach loss about 2.93, but the midpoint is near random guessing. So the two runs are not in the same basin.
+- **Model soups (Wortsman et al.).** Pre-train CLIP, then fine-tune on ImageNet with many hyperparameters. Measure in-distribution (ImageNet) and out-of-distribution accuracy. Four ways to combine: best single model, ensemble (keep models separate and average predictions at inference, so 20 models cost 20 forward passes), uniform soup (average all weights), and greedy soup (sort by performance and keep only members that improve the soup).
+- The uniform soup is close to the best single model and is best out of distribution. The greedy soup beats every single model.
+- **Cleaner version: five seeds, same settings.** Both the ensemble and the soup are much better than each member, and the curve seems to keep rising with more members. Ensembles win slightly in distribution and soups slightly out of distribution. The assignment compares weight averaging with ensembling.
+- Q&A: averaging is "very setting-dependent". The number of members (k = 5) was chosen just to make a plot. Ensembling works across basins, so it does not show a shared basin. A student notes that a converged pre-trained model sits in a region full of nearby experts, which explains why fine-tunes can be averaged. Suhas agrees.
 
-### Why Pre-Training Differs [slides 24–29]
-- **Permutation symmetry.** Git Re-Basin (Ainsworth et al. 2022) and Model Fusion via OT (Singh and Jaggi 2019) argue that independent runs are in the same basin once hidden units are permuted. Feature matching helps, but it still underperforms alternatives such as ensembling.
-- **Initialization to endpoint.** Lucas et al. 2021 (monotonic linear interpolation) suggest a final checkpoint is mode-connected to its own initialization.
-- **Forked runs.** Fort et al. 2020 show runs that share the start of training and diverge later end up in the same basin, as in fine-tuning. The assignment relies heavily on this.
-- Summary: fine-tuning often shares a basin, so averaging gives new capabilities. Pre-training stays connected within a run but not across runs, though it can be made to share a basin by modifying the setup.
+### Basin geometry, angles, and task arithmetic [15:57–19:50]
+- Picture: two fine-tunes from the same start theta_0 end on the wall of a basin. Their average moves closer to the bottom.
+- Model soups measure the angle between fine-tuned weights. Larger angles (more different models) give a larger gain from averaging over the endpoints' mean. This is why they vary learning rate and data augmentation, not only the seed. With greedy selection on top, this gives the final trade-off plot.
+- **Task arithmetic.** Fine-tuning weight deltas can be negated, added (best of both tasks), or combined like analogies. Negating a task vector hurts the target task while barely hurting the control task. One use: train on unsafe data, then subtract that vector to make a model safer. Fine-tuning behaves like a "very bowl-shaped, very linear regime."
 
-### Hessian Primer and Second-Order Methods [slides 30–38]
-- Hessian $H_{ij} = \partial^2 L / \partial\theta_i\partial\theta_j$. Eigenvalue magnitude gives sharpness or flatness, and sign gives up or down curvature in the eigenbasis. Four cases are pictured: positive definite (bowl), negative definite (dome), indefinite (saddle), and semi-definite (flat direction). Spectra are typically estimated with Lanczos iterations.
-- **Newton's method:** $\theta_{t+1} = \theta_t - H^{-1}\nabla_\theta L$, i.e. GD preconditioned by the Hessian. Convex theory gives $O(1/T)$ error for GD vs. $O(1/T^2)$ for Newton.
-- **Noisy quadratic model with preconditioning exponent $p$** ($p=1$ is full Hessian preconditioning):
-$$\mathbb{E}[L(\theta(t))] \le \sum_i (1-\alpha h_i^{1-p})^{2t}\,\mathbb{E}[\ell(\theta_i(0))] + \sum_i \frac{\alpha c_i h_i^{-p}}{2B(2-\alpha h_i^{1-p})}.$$
-  Optimal preconditioning converges much faster, possibly at the cost of a higher steady-state risk.
-- **Gauss-Newton matrix.** The Hessian can have negative eigenvalues, which breaks the update. Decompose $\nabla^2_\theta L = \nabla_\theta f^\top \nabla_z^2 L\, \nabla_\theta f + \sum_a \frac{\partial L}{\partial z_a}\nabla^2_\theta [f(\theta)]_a$ with $z = f(x)$ the pre-softmax outputs. The first term (Gauss-Newton) keeps curvature with respect to outputs, is PSD, differs from the Hessian in general, and agrees with it at minima.
-- Empirical spectra (Meterez et al. 2026, *A Defense of the Quadratic Model*): across batch sizes the eigenvalues decay smoothly, most (not all) are positive, and the dominant part of the Hessian and Gauss-Newton spectra mostly agree. Abreu et al. 2025 show that full Gauss-Newton training accelerates convergence per step, at extra compute per step.
-- Hooks into the mental models: river valley uses high-curvature oscillation vs. low-curvature progress. Critical points use the sign pattern (saddle = mixed signs, local minimum = all one sign; the slide text writes "all negative" for minima, which appears to be a slip for all positive). Sharpness (max eigenvalue over training) is deferred to the next lecture.
+### Why pre-training differs [19:51–26:14]
+- **Permutation symmetry.** Permuting the hidden neurons of an MLP (rows of the incoming weights and columns of the outgoing weights) keeps the same function but changes the weights. So perhaps runs share a basin up to a permutation.
+- Git Re-Basin and Model Fusion via optimal transport test this on endpoints trained on different datasets. Naive averaging fails (the gray curve). Weight or activation matching lets averaging work "to some success". But ensembling still beats it, so permutation explains some of the gap, not all, "or maybe you need a better weight matching method". Suhas calls the evidence "somewhat mixed in my opinion".
+- **Forked runs (Fort et al.).** Train one joint run, then spawn two runs at a "spawn epoch". Spawning at the start is like independent pre-training, and spawning at the end is like fine-tuning. Very early in training, the forks already become averageable. Only the chaotic start of training sends runs to different basins.
+- The assignment asks how much shared training is needed before forked d8 runs can be averaged.
+- Summary: fine-tuning often shares a basin. Pre-training does not across runs, but it can be made to.
+- Q&A: the greedy soup beats the uniform soup in one plot because many members are poor. Different hyperparameters give different weight scales, so maybe some normalization (a Re-Basin-style reparameterization) would help. Suhas points to work on weight averaging in the tangent space.
 
-### River Valley: Theory [slides 39–42]
-- Noisy quadratic model per direction $i$: $\mathbb{E}[\ell(\theta_i(t))] = (1-\alpha h_i)^{2t}\mathbb{E}[\ell(\theta_i(0))] + \big(1-(1-\alpha h_i)^{2t}\big)\frac{\alpha c_i}{2B(2-\alpha h_i)}$, labeled "convergence rate" and "steady state risk". Constant LR therefore plateaus at a nonzero floor as $t\to\infty$.
-- Fix 1: decrease the step size (Polyak 1963). Fix 2: average weights (Polyak 1990). For one direction with $B=1$, $h=1$ the slides compare SGD, $\frac{\alpha\sigma^2}{2(2-\alpha)}\big(1-(1-2\alpha+\alpha^2)^T\big)+\tfrac12(1-\alpha)^{2T}w_0^2$, with Polyak averaging $\bar w_T = \frac1T\sum_t w_t$, whose bound is $\frac{f(w_0)-f^*}{\alpha^2T^2} + \frac{\sigma^2}{2T}$. The picture is iterates bouncing between the valley walls ($\theta_0 \to \theta_1 \to \dots$) while the average sits near the bottom.
-- The question the rest of the section answers: how well does this classical intuition hold up in deep learning?
+### Hessian primer [26:14–31:10]
+- The Hessian is the second derivative of the loss: a p-by-p matrix for p parameters. Think in its eigenbasis.
+- The absolute value of an eigenvalue tells sharp (large) vs. flat (small). The sign tells whether the direction opens upward (positive) or downward (negative).
+- Four cases: positive definite (all up, a local minimum when the gradient is 0), negative definite (all down, a peak, "really sad"), indefinite (mixed, a saddle), semi-definite (some zero eigenvalues, a flat direction).
+- **Newton's method** multiplies the gradient by the inverse Hessian, which "rescales the curvature in all the directions". In theory the error falls like 1/T^2 vs. 1/T for gradient descent. But squaring the parameter count is not appealing.
+- In the noisy quadratic model (Tatsu's lecture), the Hessian eigenvalues are the h_i. A preconditioning exponent p goes from p = 0 (none, so the LR is limited by the largest eigenvalue) to p = 1 (optimal, where every h_i^(1-p) becomes 1 and progress is uniform across directions).
 
-### River Valley: Evidence, LR Schedules and Averaging [slides 43–47]
-- **Oscillation measurement.** Xing et al. 2018 (*A Walk with SGD*) measure the correlation between successive updates. GD shows negative similarity (oscillation instead of consistent progress), and SGD's signal is weaker because of noise.
-- **Schedules.** Hagele et al. 2024 (scaling laws beyond fixed durations): different schedule shapes show that high LR can still make hidden progress, and decaying LR reveals it by dropping into the river. Wen et al. 2024 (*Understanding Warmup-Stable-Decay Learning Rates: A River Valley Loss Landscape Perspective*): if the picture is right, re-warming the LR should make further progress. The homework tests whether re-warmup beats a single schedule.
-- **Averaging.** If the model oscillates above the valley, averaging iterates (EMA or Polyak) estimates river performance. The homework measures how much this gives.
-- **Disagreement with basins.** WiSE-FT suggests that the gain from averaging initialization and endpoint is different from the gain from EMA, so the two mental models don't fully reconcile.
+### Gauss-Newton and empirical spectra [30:49–38:04]
+- Negative Hessian eigenvalues make the local quadratic predict unlimited loss decrease, which is not real. The **Gauss-Newton matrix** is one term of the Hessian (z is the pre-softmax output). All its eigenvalues are non-negative, so it only captures upward curvature.
+- "A Defense of the Quadratic Model" measures both spectra for real transformers at several batch sizes. With Adam, many Hessian eigenvalues are positive but a lot are "actually pretty negative" (log scale). The spectrum has a dominant part of large eigenvalues up to about the vocab size, then a faster-decaying bulk. Gauss-Newton eigenvalues are all positive.
+- "The Potential of Second-Order Optimization": full Gauss-Newton reaches a target loss in about 50 steps, vs. hundreds or thousands for Adam-style optimizers, but each step costs far more than AdamW. First-order methods may win per unit of compute. A layer-wise Gauss-Newton (one block per layer instead of the full p-by-p) is cheaper. The assignment checks whether the Hessian is block-diagonal.
+- Q&A: the x-axis of the spectrum plot is the eigenvalue rank after sorting, and there is one eigenvalue per parameter. Adam is like a diagonal preconditioner, not a full quadratic one. In this class data is unlimited, so steps equal data. Suhas warns: "I find it extremely suspicious that SOAP is 10 times faster than AdamW," but the general trend that Gauss-Newton needs far fewer steps likely holds.
+- Links to the models: in the river valley, sharp directions have large eigenvalues and flat directions small ones. Critical points are classed by eigenvalue signs. Sharpness, the largest eigenvalue, is Thursday's topic.
 
-### Case Study: Multiple Token Horizons [slides 48–52]
-- Goal: estimate post-annealing performance at many training lengths without a separate schedule per run.
-- **Option 1, MiniCPM (Hu et al. 2024):** one long stable phase with several decay branches at different horizons. Complication: optimal peak LR depends on horizon (assignment 2), so a shared peak incurs regret.
-- **Option 2, horizon-free schedules (WSqD):** decrease the peak LR like $1/\sqrt{\text{step}}$ to track the optimal peak LR. These are assessed in the assignment.
-- **Option 3, Polyak averaging:** estimate bottom-of-river performance directly from the iterate average.
-- Summary: schedules and averaging are predicted by convex theory, the river valley is its geometric picture, and these models guide real runs.
+### River valley: theory [38:38–40:30]
+- In the noisy quadratic model, sending steps to infinity leaves the steady-state risk. A huge batch size removes it, but with a constant LR training stalls.
+- Polyak's two fixes: (1) decrease the step size, since the steady-state term scales with the LR (this is what LR schedules do, at some cost to convergence speed). (2) **Polyak averaging**: keep an equal-weight running average of all iterates. As T goes to infinity both the convergence and steady-state terms vanish. Intuition: high-LR iterates bounce around, but their average concentrates at the minimum.
 
-### Critical Points: Folklore Arguments [slides 53–59]
-- Critical point: $\nabla L = 0$. Local minimum = all Hessian eigenvalues positive. Saddle = mixed signs. Practitioners rarely use methods to avoid either. Three folklore claims: far more saddles than local minima, minima (if any) have loss close to the global minimum, and GD almost always avoids saddles. Low-dimensional intuition is a poor proxy here.
-- **Bray and Dean 2006** (Gaussian random fields): error $\epsilon$ above the global minimum and index $\alpha$ (fraction of negative eigenvalues) have a monotonic one-to-one relationship at critical points. So high-error critical points are exponentially likely to be saddles, and index-0 local minima are guaranteed to have error near the global minimum.
-- Random-matrix reading: a Gaussian random matrix has a Wigner semicircle spectrum centered at 0 (each eigenvalue is positive or negative with probability 1/2). At a critical point the Hessian has the same distribution shifted by an amount set by $\epsilon$. At the global minimum the shift is far enough right for all eigenvalues to be positive, and at high error most eigenvalues are negative. In 1-D an exact saddle has probability zero, and as dimension grows local minima become exponentially unlikely.
-- **Dauphin et al. 2014** confirm empirically a strong correlation between $\epsilon$ and $\alpha$ in deep network training.
+### River valley: evidence, schedules, and averaging [40:30–48:12]
+- **"A Walk with SGD" (Xing et al. 2018).** For full-batch gradient descent, the cosine similarity between successive gradient updates goes close to -1 after a while: updates point in nearly opposite directions. The distance from initialization still grows steadily. With SGD the signal is weaker because random noise vectors have cosine near 0.
+- **WSD vs. cosine/linear decay (assignment 1).** Under WSD the loss stays high, then drops when annealing begins. In the river valley view, high-LR training makes progress the current iterate does not show. Cooling the LR lets the model enter the bottom of the valley and reveals the hidden progress, so WSD makes the same total progress as linear decay.
+- Q&A: the noisy quadratic model also predicts this. A river valley is just a quadratic with one very flat and one very sharp direction, so the two models are compatible. Polyak's results were derived on quadratics.
+- **Rewarming.** A cyclic schedule drops the LR, rewarms it, trains, and drops again. The river valley predicts that rewarming returns to the oscillating regime and keeps making hidden progress, and a later anneal catches up. The assignment tests whether rewarming costs performance.
+- **EMA / Polyak averaging** should estimate the river-bottom loss. EMA weights recent iterates more. The assignment tests whether it matches annealing.
+- **Disagreement (WiSE-FT, "Robust Fine-tuning").** Averaging a fine-tune with its pre-trained initialization traces a curve that improves accuracy a lot (a basin effect). EMA during fine-tuning also helps, as the river valley predicts, but it does not reach the full gain of averaging with the initialization, especially out of distribution. So the two models differ.
+- Method tip: to test whether two mental models are the same, stack their methods. If stacking gives no extra gain, they are the same model. If the gains add up, they capture different things.
 
-### Critical Points: Theory of Minima and Saddles [slides 60–65]
-- **No local minima in some problems:** nonconvex matrix completion/factorization (Ge et al. 2016), and one-hidden-layer linear nets (Baldi and Hornik 1989, only saddles). Counterexamples exist where spurious local minima do exist (Yun et al. 2018).
-- **Escaping saddles:** common theme is to add noise (Jin et al. 2017). But Lee et al. 2016 and 2017 show GD converges to minimizers, and first-order methods almost always avoid saddles, when all saddles are strict (nonzero negative curvature direction). This does not give a rate.
-- **Saddle-to-saddle dynamics** in deep linear networks with small initialization: training passes near a sequence of saddles before reaching a global minimizer.
-- **Synthesis:** saddles outnumber minima, minima are near-global, and GD reaches them unblocked, so "chill out" when running GD.
-- Next lecture: how sharpness (max Hessian eigenvalue) evolves in training and how training stays stable.
+### Case study: many token horizons [48:12–51:40]
+- Goal: measure performance at many token horizons with one run, not one run per schedule. Problem: a high-LR iterate hides its progress.
+- **MiniCPM:** one shared constant-LR (WSD) run with short cooldowns to 0 at several points. The dotted frontier traces the cooldowns. But as assignment 2 showed, the best LR changes with horizon, so a constant LR leaves performance on the table.
+- **Horizon-free schedules:** slowly lower the peak LR during the stable phase (since the best LR falls with a larger token budget), with sharp anneals at the end. This may be slightly better because it tunes the peak LR per horizon. Cyclic schedules are another option. Both appear in the assignment.
+- **Polyak averaging:** estimate the river-bottom loss directly.
+- Summary: Polyak's convex intuition predicts why schedules and averaging help, and these mental models guide real choices of LR, schedule, and averaging.
+- Q&A on "hidden progress": WSD checkpoints at high LR improve only a little, but each cooled-down version is better and better. Why the river keeps getting deeper is saved for Thursday. Higher-dimensional intuition can come from the noisy quadratic model, since it is just independent quadratics added up.
+
+### Critical points: folklore and random-matrix intuition [54:11–01:04:18]
+- People used to fear critical points. Suhas recalls Andrew Ng drawing a saddle as "a little horsey" in his Coursera course. Today almost no part of the stack explicitly avoids local minima or saddles.
+- Three folklore claims: many more saddles than local minima; local minima, if they exist, are close to the global minimum; gradient descent almost always avoids saddles. "Our low-dimensional intuitions being horrible": in 1-D we draw minima and almost never saddles.
+- **Bray and Dean** study random Gaussian objectives, in the same style as the random-matrix reasoning in muP. They track the error epsilon (loss above the global minimum) and the index alpha (fraction of negative eigenvalues). The two follow a tight monotonic relationship. So high-error critical points are saddles (at extreme error, almost all eigenvalues are negative, a peak). Index-0 points (local minima) must have low error.
+- **Wigner semicircle law:** a random Gaussian matrix has a semicircle eigenvalue distribution, so each eigenvalue is positive or negative with probability 1/2. At a critical point, the Hessian spectrum has the same shape but is shifted by an amount set by the error: right (mostly positive) at low error, left (mostly negative) at high error.
+- In 1-D, an exact saddle has probability 0, so all critical points are minima, matching our drawings. As dimension grows, the ratio of saddles to minima grows exponentially.
+- Q&A: the randomness is in the sampled objective. In practice we just measure epsilon and alpha. **Dauphin et al.** find the predicted correlation does hold roughly in trained networks.
+
+### Critical points: theory of minima and saddles [01:04:18–01:10:28]
+- Some non-convex problems have no spurious local minima: matrix completion ("Matrix Completion has No Spurious Local Minima"), and an older result for a one-layer linear MLP that has only saddles and a global minimum. Other papers construct natural models where local minima do exist.
+- Escaping saddles: a common method is to randomly perturb the parameters. Saddles can also slow training.
+- Theory papers (Lee et al.) show gradient descent gets stuck on a saddle with vanishing probability and almost always reaches a local minimum. (Suhas corrects himself: he said "global" but meant "local".)
+- **Saddle-to-saddle dynamics** in deep linear networks: training moves from one saddle to the next, gaining positive eigenvalues, until it reaches a minimum.
+- Synthesis: minima are rare and near-global, and gradient descent reaches one, so we need not worry about critical points.
+- Q&A: if so, where does training get stuck? Mostly it is limited by parameter count. Suhas mentions a belief that bigger models with a reasonable optimizer can fit any natural function. Does SGD noise help escape saddles? The batch-size spectrum plot is "not very conclusive."
+
+### Summary and wrap-up Q&A [01:10:28–01:14:38]
+- Basins: some regimes share a basin, so averaging works. Ensembling almost always works. River valley: progress comes through oscillation, handled by annealing the LR or averaging weights in a trajectory. Critical points: train as normal. "This theory is created as just a reaction to the fact that in practice, people didn't really need to care about it."
+- Next lecture: sharpness (the largest Hessian eigenvalue) and how it rises and falls during training.
+- Q&A: real language models mix the pictures. Small-eigenvalue (bulk) directions may behave more like the river and large ones more like the valley, but there is no clean one-to-one map. Suhas restates the WiSE-FT point: averaging the EMA model with the pre-trained model is better still, so basins explain something the river valley does not.
+
+## Notable Quotes
+- "There's no properties that are guaranteed about the loss landscape a priori." [03:02]
+- "To deal with hyperplanes in a 14-dimensional space, visualize a 3D space and say 14 to yourself very loudly." (quoting Geoffrey Hinton) [03:31]
+- "One surprising intuition is that it's actually faster to make progress by oscillating along this valley direction, rather than going just straight down the river direction." [06:11]
+- "At this middle point over here, the model is basically nonsensical." [08:36]
+- "Being able to ensemble two models doesn't suggest they're in the same basin." [14:51]
+- "You can really think of it as this really nice, well-behaved, very bowl-shaped, very linear regime." [19:45]
+- "I find it extremely suspicious that SOAP is 10 times faster than AdamW." [37:39]
+- "If they offer complementary performance gains, then there must be something separate about these models that offers different benefits to training." [48:02]
+- "This part of the lecture is going to be an example of our low-dimensional intuitions being horrible." [56:25]
+- "This theory is created as just a reaction to the fact that in practice, people didn't really need to care about it." [01:11:25]
 
 ## Concepts Introduced
-- [[Loss Landscape]] — the map from parameters to loss, studied via slices, toy models, and spectral summaries
-- [[Mode Connectivity]] — low-loss paths between solutions, and when linear interpolation does not raise the loss
-- [[Weight Averaging]] — averaging parameters of models in a shared basin to get a better one
-- [[Model Soups]] — averaging fine-tunes across seeds and hyperparameters, with greedy member selection
-- [[Task Arithmetic]] — adding or negating fine-tuning deltas to add or remove capabilities
-- [[Permutation Symmetry]] — hidden-unit relabeling that Git Re-Basin uses to align independent runs
-- [[Hessian Spectrum]] — eigenvalue magnitudes (sharpness) and signs (curvature direction)
-- [[Gauss-Newton Matrix]] — the PSD output-curvature term of the Hessian
-- [[Second-Order Optimization]] — Hessian-preconditioned updates and their faster convergence
-- [[Noisy Quadratic Model]] — per-eigendirection loss with convergence rate plus steady-state risk
-- [[River Valley Loss Landscape]] — oscillation across sharp walls while progressing along a flat river
-- [[Polyak Averaging]] — iterate averaging that cancels SGD noise at the river bottom
-- [[Warmup-Stable-Decay Schedule]] — a stable-LR phase followed by decay, with MiniCPM-style branching and horizon-free variants
-- [[Saddle Point]] — critical point with mixed-sign Hessian eigenvalues
-- [[Local Minimum]] — all-positive-curvature critical point, argued to be near-global in high dimensions
-- [[Strict Saddle Property]] — every saddle has a negative-curvature direction, so GD escapes
-- [[Saddle-to-Saddle Dynamics]] — deep linear nets visit a sequence of saddles before the global minimum
+- [[Loss Landscape]] — the map from parameters to loss, studied with slices, toy models, and summary statistics
+- [[Mode Connectivity]] — when the straight path between two solutions does not rise in loss
+- [[Weight Averaging]] — averaging the weights of models in one basin to get a better model
+- [[Model Soups]] — averaging fine-tunes across seeds and hyperparameters
+- [[Greedy Soup]] — a soup that keeps only members that improve it
+- [[WiSE-FT]] — averaging a fine-tune with its pre-trained initialization
+- [[Task Arithmetic]] — adding or negating fine-tuning deltas to add or remove skills
+- [[Permutation Symmetry]] — relabeling hidden neurons, which Git Re-Basin uses to align runs
+- [[Forked Training Runs]] — runs that share early training, then split, and stay averageable
+- [[Hessian Spectrum]] — eigenvalue sizes (sharpness) and signs (curve direction)
+- [[Second-Order Optimization]] — Hessian-preconditioned updates such as Newton's method
+- [[Gauss-Newton Matrix]] — the positive semi-definite output-curvature term of the Hessian
+- [[Noisy Quadratic Model]] — convergence term plus steady-state risk per eigendirection
+- [[River Valley Loss Landscape]] — oscillation across sharp walls, slow progress along a flat river
+- [[Hidden Progress]] — progress at high LR that only shows after annealing or averaging
+- [[Polyak Averaging]] — iterate averaging that removes the steady-state risk
+- [[Warmup-Stable-Decay Schedule]] — a constant-LR phase then a decay, with MiniCPM-style branches
+- [[Horizon-Free Learning Rate Schedule]] — slowly lowering the peak LR so one run covers many horizons
+- [[Critical Point Index]] — the fraction of negative Hessian eigenvalues at a critical point
+- [[Wigner Semicircle Law]] — the semicircle eigenvalue law of random Gaussian matrices
+- [[Saddle Point]] — a critical point with mixed-sign curvature
+- [[Local Minimum]] — an all-positive-curvature critical point, near-global in high dimensions
+- [[Strict Saddle Property]] — every saddle has a downward direction, so gradient descent escapes
+- [[Saddle-to-Saddle Dynamics]] — deep linear nets pass a series of saddles before a minimum
 
 ## Connections to Other Lectures
-- **Lecture 05 (Optimization 1: Noisy Quadratic Model, Momentum & Weight Decay):** the NQM steady-state risk and convergence rate are reused throughout, including the preconditioning exponent $p$.
-- **Lecture 06 (Optimization 1: muP & Muon):** the random-matrix style of reasoning echoes the muP discussion, and Muon is itself a form of preconditioning.
-- **Lecture 03 / 04 (Basics; Quiz Review):** learning-rate warmup and decay and the seed-variance questions reappear as river-valley and averaging effects.
-- **Lecture 09 (Optimization 2: Edge of Stability):** continues with sharpness, i.e. the max Hessian eigenvalue over training.
-- **Lecture 10 (Quiz Review: Optimization 2):** quiz problems on these landscape models.
-- **Lecture 16 (Generalization 1: Regularization & Fine-Tuning):** weight averaging and fine-tuning geometry connect to fine-tuning behavior.
+- **Lecture 05 (Optimization 1: Noisy Quadratic Model, Momentum & Weight Decay):** the convergence and steady-state terms and the preconditioning exponent p are reused here. Suhas credits "Tatsu's noisy quadratic model lecture."
+- **Lecture 06 (Optimization 1: muP & Muon):** the random-matrix style of Bray and Dean is compared to the random-initialization reasoning behind muP.
+- **Lecture 03 / 04 (Basics; Quiz Review):** assignment 1's seed variance and WSD vs. cosine curves come back as evidence for chaos and hidden progress. Assignment 2's horizon-dependent best LR motivates horizon-free schedules.
+- **Lecture 09 (Optimization 2: Edge of Stability):** Thursday's lecture on sharpness, and on why the river keeps getting deeper.
+- **Lecture 10 (Quiz Review: Optimization 2):** quiz problems on forking, averaging, and these landscape models.
+- **Lecture 16 (Generalization 1: Regularization & Fine-Tuning):** ensembling and fine-tuning geometry return there.
 
 ## Open Questions
-- Why do independently pre-trained models fail to share a basin, while fine-tunes of one initialization succeed? Is shared initialization the only ingredient, or is it a matter of scale or learning rate?
-- How do the basin picture and the river-valley picture reconcile, given that WiSE-FT shows the gain from endpoint-initialization averaging differs from the gain from EMA?
-- How much of the oscillation in practice is high-curvature bouncing vs. gradient noise?
-- Does Polyak/EMA averaging fully match the post-decay loss, enough to replace multi-horizon schedules?
-- Can permutation alignment close the gap to ensembling in pre-training?
-- Gauss-Newton speeds up per-step convergence, but is it worth the compute per step in wall-clock terms?
+- Why do independent pre-training runs not share a basin while forks from an early shared start do? How early must the fork be in the d8 setting?
+- Can a better permutation-matching method close the gap between weight averaging and ensembling?
+- Why do ensembles win in distribution while soups win out of distribution?
+- What does basin averaging capture that EMA does not, given WiSE-FT's result?
+- Is rewarming the LR really lossless, and does EMA fully match an annealed model?
+- Are the large Gauss-Newton step savings real at equal compute, given the doubts about the SOAP result?
+- Does SGD noise change the index of the critical points training passes near? The batch-size plot was inconclusive.

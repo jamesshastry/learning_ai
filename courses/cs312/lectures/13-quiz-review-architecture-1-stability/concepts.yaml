@@ -2,166 +2,270 @@ concepts:
   - name: Post-Norm
     aliases: [post-layer normalization, post-LN]
     definition: >-
-      A block of the form $x' = N(x + F(x))$ that normalizes after the residual addition. It keeps activation RMS flat at 1 by construction, but every normalization rescales gradients flowing to earlier layers, so earlier layers get smaller gradients. It hurts Transformer training compared with pre-norm.
+      A block of the form $x' = N(x + F(x))$ that normalizes after the residual
+      add. It pins activation norm at exactly 1 at every layer by definition.
+      Each norm shrinks a grown output, and in the backward pass these shrink
+      factors multiply, so the earliest layers get the smallest gradients. It
+      hurts Transformers a lot and barely affects a tanh RNN.
     tags: [architecture, normalization, stability]
-    timestamps: []
+    timestamps: ["00:45", "03:11", "06:01"]
     relations:
       - target: Pre-Norm
         type: contrasts_with
-        note: Pre-norm keeps an unscaled identity pathway to early layers
+        note: Pre-norm keeps an unscaled identity path to early layers
       - target: Layer Normalization
-        type: uses
+        type: related_to
         note: The normalizer N applied after the residual add
+
   - name: Pre-Norm
     aliases: []
     definition: >-
-      Normalization applied inside the residual branch so the identity path stays unscaled. Activations grow over depth but gradients to early layers are not repeatedly rescaled. Pre-norm helps Transformers more than RNNs.
+      Normalization applied inside the residual branch, so the identity path
+      stays unscaled. Activations grow with depth and early layers keep large
+      gradients. Pre-norm helps the Transformer (about 0.1 loss) much more than
+      the tanh RNN, which already has built-in norm control.
     tags: [architecture, normalization, stability]
-    timestamps: []
+    timestamps: ["00:10", "05:46"]
     relations:
       - target: Post-Norm
         type: contrasts_with
-        note: Different norm placement yields flat vs growing activations
+        note: Different norm placement gives flat vs growing activations
       - target: Residual Connection
-        type: uses
+        type: related_to
         note: Relies on the identity path
+
   - name: Residual Connection
     aliases: [skip connection]
     definition: >-
-      An identity path added around a module, $x' = x + F(x)$. Residuals let signals and gradients accumulate across layers; without them activations grow in an uncontrolled way and gradients vanish severely in early layers.
+      An identity path added around a module, $x' = x + F(x)$. Residuals let the
+      stream accumulate across layers and keep gradients alive. Without them,
+      norms are uncontrolled and gradients are tiny at every depth, and the
+      model does not train. One residual per block (instead of one per
+      attention and MLP) still trains, at about 0.1 loss cost.
     tags: [architecture, stability, gradient-flow]
-    timestamps: []
+    timestamps: ["02:05", "02:26", "18:54", "19:20"]
     relations:
       - target: Unraveled View of Residual Networks
         type: related_to
-        note: Explains why later layers contribute less and grow larger
+        note: Explains stream growth and early-layer gradients
       - target: Residual Stream Norm Growth
         type: enables
         note: Accumulation across layers raises the stream norm
+
   - name: Unraveled View of Residual Networks
     aliases: [unraveled view]
     definition: >-
-      A residual network can be expanded into an ensemble of paths of different lengths through the blocks. Deeper blocks contribute exponentially less to the output, so they need larger magnitude to matter, and earlier layers naturally receive larger gradients.
+      Expanding a residual network into the many paths through its blocks.
+      Whatever an early layer writes to the stream affects every later layer,
+      so early layers have more influence on the output and get larger
+      gradients. Later layers compete for influence by writing larger values,
+      which makes the stream norm grow with depth.
     tags: [architecture, gradient-flow]
-    timestamps: []
+    timestamps: ["01:12", "01:39", "02:51"]
     relations:
       - target: Residual Connection
         type: related_to
         note: Interpretation of residual stacks
       - target: Residual Stream Norm Growth
         type: related_to
-        note: Intuition for why later layers grow larger
+        note: Explains why later layers grow the stream
+
   - name: Residual Stream Norm Growth
     aliases: [activation norm growth over depth]
     definition: >-
-      The tendency of residual-stream norms to increase with layer depth. It appears comparably in RNNs and Transformers, so it is not attention-specific; later layers simply seem to want to contribute more. A plain RNN without MLPs, residuals, or pre-norm shows no growth after layer 2.
+      The rise of the residual-stream norm with depth. It is about the same in
+      a Transformer and a tanh RNN, so it comes from the residual structure,
+      not the layer type. A plain stack with no residuals or MLPs grows a bit
+      at first but stops after a few layers.
     tags: [stability, depth, activations]
-    timestamps: []
+    timestamps: ["03:56", "04:21", "05:04"]
     relations:
       - target: Residual Norm Pinning
         type: related_to
-        note: Pinning norms after training a while is nearly harmless
-      - target: Pre-Norm
+        note: Pinning norms halfway through training is nearly harmless
+      - target: Unraveled View of Residual Networks
         type: related_to
-        note: Pre-norm models show growing activations
+        note: The main cause of the growth
+
   - name: Exploding and Vanishing Gradient Problem
     aliases: [vanishing gradients, exploding gradients]
     definition: >-
-      Gradients shrink or grow exponentially across depth or time. In this quiz, no-residual networks show extreme vanishing, time residuals produce exploding gradients for early steps, and plain RNNs vanish with distance from the last token.
+      Gradients shrinking or growing exponentially across depth or time. In
+      this quiz: no-residual networks have tiny gradients at every depth, plain
+      RNN gradients vanish with distance from the last token, and time
+      residuals make gradients to early positions blow up.
     tags: [stability, gradient-flow]
-    timestamps: []
+    timestamps: ["02:26", "12:29", "26:11"]
     relations:
       - target: Time Residual Recurrence
         type: related_to
-        note: Time residuals explode earlier-step gradients
+        note: Time residuals blow up early-step gradients
       - target: Gradient Decay Over Context Distance
         type: related_to
-        note: Temporal version of the same problem
+        note: Time version of the same problem
+
   - name: Recurrent Neural Network
-    aliases: [RNN, vanilla RNN]
+    aliases: [RNN, vanilla RNN, tanh RNN]
     definition: >-
-      A recurrent model whose tanh nonlinearity clamps outputs to $[-1,1]$, giving natural norm control. It carries order in its recurrence so needs no positional encoding, but makes poor use of context and has gradients that decay exponentially over time.
+      A recurrent model whose tanh output is always in $[-1,1]$, which gives it
+      natural norm control, so pre-norm and post-norm change it little. It
+      processes tokens in order, so positional encoding does not help. It does
+      not manage its memory well: early tokens have almost no influence, and
+      last-token gradients decay exponentially with distance.
     tags: [architecture, recurrence, stability]
-    timestamps: []
+    timestamps: ["06:29", "06:41", "12:29", "12:36"]
     relations:
       - target: Gated Recurrent Unit
         type: contrasts_with
-        note: GRU preserves context and gradients better
+        note: GRU keeps context and gradients much better
       - target: RoPE
         type: contrasts_with
         note: Positional encoding helps Transformers, not RNNs
+
   - name: Gated Recurrent Unit
     aliases: [GRU]
     definition: >-
-      A recurrent update with a learned write gate. It leverages context slightly better than a plain RNN and has much less gradient decay over distance, though still far below a Transformer.
+      A recurrent update with read and write gates. It is built to use earlier
+      tokens better than a plain RNN, so removing context hurts it more, and
+      its gradients decay much less with distance, though still faster than a
+      Transformer's. It had the best final loss among the four recurrent
+      updates in Problem 6.
     tags: [architecture, recurrence, gating]
-    timestamps: []
+    timestamps: ["10:44", "12:58", "24:05"]
     relations:
       - target: Data-Dependent Gating
-        type: uses
-        note: The gate depends on the input
+        type: related_to
+        note: Its write gate depends on the input
       - target: Recurrent Neural Network
         type: contrasts_with
-        note: Gated versus plain recurrence
+        note: Gated vs plain recurrence
+
   - name: Data-Dependent Gating
     aliases: [input-dependent gate]
     definition: >-
-      Computing the write gate from the input rather than fixing it. Fixed gates of 0.25, 0.5, and 0.75 perform similarly and all significantly worse than a learned gate. Learned gates vary by layer and input and are often near 0 or 1 (about 40% outside 0.1-0.9), so on/off switching matters.
+      Computing the write gate from the input instead of fixing it. A fixed
+      write gate of 0 is terrible (no new input is read), and other fixed
+      values (tuned jointly with LR) are close to each other but all much
+      worse than the learned gate. Learned gates differ across layers and vary
+      a lot, and at least half are near 0 or 1, so the model needs to sometimes
+      write and sometimes not write at all.
     tags: [gating, recurrence, expressivity]
-    timestamps: []
+    timestamps: ["27:32", "28:03", "29:02"]
     relations:
       - target: Gated Recurrent Unit
-        type: component_of
+        type: part_of
         note: The write gate in a GRU
+
   - name: Time Residual Recurrence
     aliases: [residual in time]
     definition: >-
-      Adding a residual connection to the recurrent hidden-state update, which accumulates hidden-state norm over time and makes earlier time-step gradients large, risking explosion. Normalizing the update restores gradient stability but still hurts performance, possibly by removing input-dependent norm changes.
+      Adding a residual connection to the hidden-state update across time.
+      The state RMS, normally steady, piles up over time, and gradients to
+      early positions blow up while the recent tokens that matter get little.
+      It barely trains (final loss 5.48). Adding a norm fixes the gradients but
+      is still worse than the plain RNN, because the residual adds little and
+      the norm limits the model further.
     tags: [recurrence, stability, gradient-flow]
-    timestamps: []
+    timestamps: ["24:19", "24:46", "25:44", "26:50"]
     relations:
       - target: Residual Connection
-        type: example_of
+        type: related_to
         note: Residual idea applied along time instead of depth
       - target: Exploding and Vanishing Gradient Problem
         type: related_to
         note: Source of unstable gradients
+      - target: Gated Residual Connection
+        type: contrasts_with
+        note: A residual across time needs a gate to work
+
+  - name: Gated Residual Connection
+    aliases: [gated residual]
+    definition: >-
+      A residual whose update is scaled by a learned gate. In recurrent nets
+      the gate is what makes a residual across time work, which is how GRUs and
+      LSTMs came about. Transformer researchers now try gated residuals across
+      depth for the same reason.
+    tags: [architecture, gating, residual-stream]
+    timestamps: ["25:10", "25:27"]
+    relations:
+      - target: Residual Connection
+        type: related_to
+        note: Adds a gate to the identity path
+      - target: Gated Recurrent Unit
+        type: related_to
+        note: The recurrent origin of the idea
+
   - name: Gradient Decay Over Context Distance
     aliases: [gradient locality in time]
     definition: >-
-      For the last-token loss, the gradient with respect to earlier hidden states decays exponentially with distance for RNNs, much less for GRUs, and least for Transformers. For the full-sequence loss the profile is flat, because every token contributes through nearby loss terms.
+      The size of the loss gradient with respect to each earlier hidden state.
+      For the last-token loss it decays exponentially with distance for the
+      RNN, much less for the GRU, and least for the Transformer. For the
+      full-sequence loss the profile is flat, because the total loss mixes all
+      per-token losses and so depends on each hidden state about equally.
     tags: [gradient-flow, context, recurrence]
-    timestamps: []
+    timestamps: ["11:06", "11:50", "13:58", "14:05"]
     relations:
       - target: Attention Sink
         type: related_to
-        note: Shows up as a first-token uptick in the Transformer plot
+        note: Shows up as a first-token spike in the Transformer plot
+
   - name: Attention Sink
     aliases: [attention sinks]
     definition: >-
-      The first token receives disproportionate attention and gradient. In the Transformer gradient plot there is an uptick at index 0 of roughly 10x, alongside extra sensitivity to the most recent tokens.
+      A token, usually the first, that gets a large share of attention. In the
+      Transformer's last-token gradient plot, position 1 has a gradient about
+      10x larger than other positions because of an attention sink. Students
+      suggested an attention sink across depth for attention residuals.
     tags: [attention, transformer]
-    timestamps: []
+    timestamps: ["13:41", "22:12"]
     relations:
       - target: Gradient Decay Over Context Distance
         type: related_to
-        note: Visible when inspecting the gradient profile
+        note: Visible in the gradient profile
+      - target: Attention Residuals
+        type: related_to
+        note: Proposed as a depth-wise sink
+
   - name: Residual Norm Pinning
     aliases: [pinning residual stream norms]
     definition: >-
-      Fixing residual-stream norms partway through training. Done after some training it costs a loss gap of only 0.0043, since the shape is stable and expressivity is retained, but pinning to initialization values stops training entirely (loss equal to no residuals).
+      After half of training, record each layer's activation norm $s_j$ and
+      rescale every later activation to that norm. It has no real impact (within
+      the plus or minus 0.02 band; 0.0043 on the slides), after a small spike at
+      the switch, because the weights can still do useful work at a fixed scale
+      and the natural norms stay in the same range. Pinning to the norms at
+      initialization stops training.
     tags: [stability, training, residual-stream]
-    timestamps: []
+    timestamps: ["15:15", "15:48", "17:23", "18:17"]
     relations:
       - target: Residual Stream Norm Growth
         type: related_to
-        note: Pinning freezes the growing norms
+        note: Pinning freezes the stream norms
+
+  - name: Attention Residuals
+    aliases: []
+    definition: >-
+      An architecture where each layer forms a learned mix (attention) over all
+      earlier layers' residual values to make its update. The weights start
+      uniform. After training, the last layer pays slightly more attention to
+      later layers, perhaps because later layers already contain earlier ones.
+    tags: [architecture, residual-stream, attention]
+    timestamps: ["19:58", "20:36", "21:12", "21:53"]
+    relations:
+      - target: Residual Connection
+        type: related_to
+        note: Replaces the fixed sum with a learned mix over layers
+
   - name: RoPE
     aliases: [rotary positional embedding]
     definition: >-
-      A rotary positional encoding. It helps Transformers more than RNNs, since RNNs already have temporal structure from their recurrence while Transformers need explicit position information.
+      Rotary positional encoding. It helps the Transformer, which sees all
+      inputs at once and has few other ways to encode position, and slightly
+      hurts the RNN, which already processes tokens in order. Its gain is small
+      next to residuals, attention and MLPs, but still real.
     tags: [attention, positional-encoding]
-    timestamps: []
+    timestamps: ["06:14", "08:12", "08:58"]
     relations:
       - target: Recurrent Neural Network
         type: contrasts_with

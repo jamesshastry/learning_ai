@@ -1,0 +1,1905 @@
+[00:05] So now, we're going to follow up the previous lecture.
+[00:08] So if you remember, the previous lecture
+[00:10] was signal propagation across depth.
+[00:13] We were thinking about how to train very deep networks.
+[00:16] And hopefully, you feel like you all have a good grasp of that.
+[00:19] And now, we're going to today, go in the other axis.
+[00:22] We've been doing language modeling, right?
+[00:23] So there's the time, or sorry, the depth axis,
+[00:26] and then there's the climax.
+[00:27] OK, I did leave one thing uncovered in the depth lecture
+[00:33] before.
+[00:33] It actually meshes quite nicely with today's lecture
+[00:37] because it's really about attention just as a refresher,
+[00:40] right?
+[00:40] The standard architecture that we've been dealing with
+[00:44] is this thing on the right here.
+[00:45] This is the standard ResNet or residual transformer.
+[00:50] You got attention and MLP.
+[00:52] Ignore the fact that it's an MOE.
+[00:53] That's a mixture of expert's version of it.
+[00:55] But same thing, right?
+[00:57] Instead of having the straight connection,
+[00:59] these skip connections that allow you to propagate signals
+[01:02] both up and down directly, we could do something else, right?
+[01:06] We do something that initially, according to the [? Kaiming ?]
+[01:09] paper, maybe we don't want to do,
+[01:11] which is instead of having this identity skip connection,
+[01:16] we could instead, at each step, take a convex combination
+[01:20] of the previous steps.
+[01:22] Something called an attention residual.
+[01:24] So now, whenever I'm at a position,
+[01:27] I could look back and take a weighted average
+[01:30] of all of these selection points that I have.
+[01:34] And that would be added, or that would be the input to my module.
+[01:37] And so now, this is a more complicated architecture.
+[01:42] And what this allows you to do is
+[01:44] that instead of being forced to essentially read and write
+[01:48] to the same shared residual stream, now
+[01:50] you can directly look at the output of any block
+[01:54] and then read out straight from that block.
+[01:57] And so this allows you significantly
+[01:59] richer information flow across different components
+[02:03] of your network.
+[02:03] So that is a positive.
+[02:05] But on the other hand, you have the negative
+[02:07] that we learned in the previous lecture
+[02:09] that gating your residuals of any kind
+[02:12] is actually quite dangerous.
+[02:14] You can basically zero out, for example, a particular module,
+[02:17] like no one reads from it, and then the gradient is dead.
+[02:19] It's never going to be used again, right?
+[02:21] So you can get dead units in this way.
+[02:23] So it is actually a little bit tricky
+[02:25] to get this thing to work.
+[02:26] Another systems thing-- and as we
+[02:28] get into today and also next lecture,
+[02:32] we will increasingly have to talk a little about systems.
+[02:35] I've been avoiding it as much as I can, mainly because I think
+[02:38] it's very nice to start out the class by thinking
+[02:40] in this pure world where you're not constrained
+[02:43] or thinking about hardware or even just
+[02:45] the cost of your operations, just pure
+[02:48] abstract, deep learning land.
+[02:50] Now, we should really start thinking about,
+[02:52] what is the cost of the operations
+[02:54] that we're actually performing?
+[02:55] And for that reason, for example,
+[02:57] we might only want to attend to different blocks instead
+[03:00] of every possible component.
+[03:04] So you have different blocks, and you can basically
+[03:06] take a weighted average of the previous blocks.
+[03:08] And each block is a collection of layers.
+[03:10] And that significantly reduces--
+[03:11] in this case, the reason why you'd want to do it
+[03:13] is the amount of memory that you have
+[03:15] to keep for doing back propagation.
+[03:20] So what the difference?
+[03:21] I mean, I do think this is a--
+[03:23] I ended last lecture by saying that there are exceptions
+[03:26] to this idea that the identity residual is the very
+[03:29] special, privileged object.
+[03:32] MHC was one of those ideas with the hyperconnections.
+[03:36] In attention residuals, it's actually very much broken
+[03:40] this idea of an identity initialization
+[03:42] because that initialization, your uniform,
+[03:44] basically you're going to pay attention
+[03:46] to every previous module that you have,
+[03:49] which is very, very different from the identity.
+[03:52] Identity is the very straight connection.
+[03:54] Instead, we're just going to average all of the paths.
+[03:56] So that's a very different thing.
+[03:57] Despite that, in practice, if you carefully
+[04:01] initialize this and execute it right,
+[04:03] it seems to work quite well in practice.
+[04:06] And Kimi are the ones that have the nice report on this.
+[04:09] But this has been gone and deployed out
+[04:11] in the big Kimi models.
+[04:13] And so this is one of the things that is getting popular in these
+[04:17] large, state-of-the-art language models.
+[04:19] And you can see how the original theory
+[04:22] or the original clean argument of an identity residual
+[04:25] is getting optimized out in less nice and clean things
+[04:30] that we can do.
+[04:32] OK, so that was the end of previous lecture, the part
+[04:35] that I couldn't cover.
+[04:38] And then now, going to switch over to the material of today,
+[04:41] which is trying to do mixing across time.
+[04:45] And so depth in some sense was this both simple and difficult
+[04:49] question of I have a very deep network.
+[04:51] How am I going to train this whole big stack of layers,
+[04:54] right?
+[04:54] And I think we now have a fairly good idea of how to do it.
+[04:58] Residual-like connections, identity initialization,
+[05:00] looking at the Jacobian, fairly good mental pictures.
+[05:04] Now, today, we are going to look at the other axis, which
+[05:07] is depth.
+[05:08] I'm going to put that in quotes in time.
+[05:10] We want to have this very long network that
+[05:12] is going to take in a lot of different inputs
+[05:14] and be able to make predictions on the basis of what
+[05:17] it's seen in the past, right?
+[05:18] And at first glance, these two problems may seem very similar.
+[05:23] Both of these are difficult because we
+[05:25] have to propagate a signal for a very long amount of time.
+[05:27] We have this long path.
+[05:29] We have this very long path in both of these.
+[05:31] And we have to propagate them somehow.
+[05:33] It will turn out that the solutions and the kinds
+[05:36] of things you do to propagate signal across time
+[05:39] are actually, in the end, quite different.
+[05:41] The initial developments in propagating
+[05:45] signals across time and recurrent networks
+[05:46] and so on, they do mirror the developments
+[05:49] in improving signal propagation in depth.
+[05:52] But as we get to more and more modern solution,
+[05:54] you will find that the problems of propagating signal in time
+[05:58] are just conceptually very different.
+[06:01] And I'll just highlight these now
+[06:03] so you can have them in your head
+[06:04] as we go through the rest of the lecture.
+[06:07] One of them is position dependence.
+[06:09] And what I mean by that is each one of these blocks has
+[06:11] an input, right?
+[06:13] In depth, it was OK if block 3 did absolutely nothing.
+[06:16] If block 3 was an identity, I don't really care.
+[06:18] I can just do the work in block 4 or 5.
+[06:22] If I'm processing over time, if I drop step 3,
+[06:25] even if this is identity connection,
+[06:27] I've lost whatever this input is.
+[06:29] So there's a very big difference between depth and time
+[06:32] in that in depth, I can ignore certain blocks.
+[06:34] And we did see there were dead layers, right?
+[06:36] But in time, we cannot do that.
+[06:39] We can't afford that luxury.
+[06:40] Every single one of these inputs is very important to us.
+[06:43] The other thing that is important
+[06:45] is that in all of these temporal networks,
+[06:48] we have weight sharing, right?
+[06:50] One of the important things about these temporal models
+[06:54] is that we want to be able to just slide them across time,
+[06:56] and they're stationary.
+[06:57] It doesn't really matter where in the time series they are.
+[07:00] In order to accomplish that, we basically
+[07:02] want the weights to be shared across different positions.
+[07:05] That allows for variable inputs.
+[07:06] It allows for lots of different very favorable things.
+[07:09] And that is, of course, very different from depth.
+[07:11] We have a different weight for each layer.
+[07:13] We do not have a different weight for each point in time.
+[07:15] Both of these are complexities.
+[07:18] And just like in the early days of deep networks,
+[07:22] we had similar problems, which is to say,
+[07:25] training RNNs that were long in time were just very difficult.
+[07:29] In fact, papers have been written
+[07:31] with the title of the difficulty of training
+[07:33] of recurrent neural networks.
+[07:35] And I certainly remember struggles in grad school,
+[07:38] mirroring this of trying to train RNNs and be like,
+[07:41] why is this thing so hard?
+[07:42] Why is it so painful?
+[07:45] And over the years, people have basically
+[07:46] started to figure out how to get this thing to work.
+[07:50] And there have been a lot of papers written just
+[07:52] on stabilizing and getting RNNs to behave.
+[07:55] And you will experience this in your assignment,
+[07:58] because we're asking you to do a lot of RNN training,
+[08:00] something that's not very popular these days.
+[08:05] OK, and so we're going to look at a very similar object
+[08:09] to last time just at the start of this lecture.
+[08:13] We're going to diverge as we go on into different kinds
+[08:15] of ideas.
+[08:17] But remember in the previous lecture,
+[08:19] there was this idea of what you might
+[08:21] call this end-to-end Jacobian, right?
+[08:23] The end-to-end Jacobian is you take your big network,
+[08:26] you treat it as an input output map,
+[08:28] and you ask, if I tailor, expand this thing,
+[08:30] what's the best linear approximation, right?
+[08:32] And it tells you things, like, how close is it to a linear?
+[08:35] How close is it to identity?
+[08:36] Does it blow up if I propagate signal through?
+[08:39] And so now, this basically tells us
+[08:43] something really useful about how models behave over depth.
+[08:46] Now, we're going to take a slightly more general view.
+[08:48] And then this will give us a perspective on why
+[08:51] things train or don't train.
+[08:53] And it's going to organize some of the main conceptual things
+[08:56] that I'm going to try to get across.
+[08:58] So one of the differences with these temporal models
+[09:01] is now we have actually many inputs and many outputs,
+[09:04] at least, in language modeling.
+[09:05] We certainly do if you're doing time series modeling or sequence
+[09:08] to sequence.
+[09:09] In all these cases, you have many inputs, many outputs,
+[09:11] right?
+[09:11] And so if we're looking at Jacobians
+[09:14] or even thinking abstractly about signal propagation,
+[09:17] it's actually much more rich now.
+[09:19] It's more than just one input, one output.
+[09:22] We have to think, OK, OK.
+[09:23] Is it possible for me to propagate signal from x1 to y7?
+[09:27] That's similar to the question we
+[09:29] had last time of this long range, point-to-point signal
+[09:32] propagation.
+[09:33] But there's also other really interesting questions.
+[09:36] Like, if I look at some output, like, let's say y of t,
+[09:39] what are all the inputs that contribute to that prediction?
+[09:42] How sensitive is it to each one of those?
+[09:44] Because now, we have multiple inputs.
+[09:46] We can start to ask questions of what
+[09:47] is the interaction between these different inputs?
+[09:49] And are they interacting in good ways, right?
+[09:51] And we might call that mixing the different inputs.
+[09:55] We might also ask, instead of asking, like, oh,
+[09:58] does x1 have the ability to influence x7
+[10:01] in a nice, stable way, we might ask, oh,
+[10:04] how many of these elements have the ability
+[10:06] to influence my output?
+[10:07] And that's very closely related to the idea
+[10:09] of, if I have this model that's like running over time,
+[10:13] how many things can it remember?
+[10:15] How many facts, so to speak, can it
+[10:16] remember as it's reading a passage?
+[10:19] Or how many relevant things can it store in its state
+[10:22] and use for its prediction?
+[10:23] And this is, abstractly, we talked a little bit about it
+[10:27] in the residual stuff.
+[10:28] But it really never came up because it
+[10:31] wasn't as if the input was much richer than the output,
+[10:34] whereas here, very often, our inputs are very long.
+[10:37] And our outputs might be something like the next token.
+[10:39] In that case, our input is much, much bigger than our output.
+[10:42] It's almost certainly bigger than our state.
+[10:43] And we have to somehow deal with that, right?
+[10:45] So we're going to spend a bit of time talking
+[10:47] about the capacity of different architectures
+[10:49] and the ability for them to take a lot of the inputs
+[10:52] and then send them to the outputs.
+[10:54] And so these three ideas of how far can I propagate signals?
+[10:57] That's very much like the depth question last time.
+[11:01] How can we mix things?
+[11:02] And how many things can we store is going to be central?
+[11:06] OK, this is going to be the organizing
+[11:07] structure of this lecture.
+[11:09] The first part, I'm going to start out
+[11:11] with something that's familiar.
+[11:12] Yeah, just point-to-point signal propagation.
+[11:16] How can we propagate signals across long distances?
+[11:19] And then we're going to talk about the two
+[11:21] new ideas of how do we mix different pieces of information.
+[11:24] Our architecture is doing that well.
+[11:27] And then finally, how many bits, so to speak,
+[11:30] can each one of these architectures store
+[11:31] and propagate as it goes forward?
+[11:33] And as we go through this, we will
+[11:36] see that there's trade offs between these different goals.
+[11:40] This is a very language modeling-centric lecture.
+[11:43] I apologize for this.
+[11:44] But, we've seen in language modeling
+[11:47] that there's no one architecture that does it all,
+[11:50] especially if you include these systems concerns.
+[11:53] And so we're also going to think about what
+[11:55] are the pros and cons?
+[11:56] If we put them all together, do we get a better architecture
+[11:59] than any one component alone?
+[12:02] OK, I'll pause here on the overview.
+[12:05] And if anyone has questions, I can answer them
+[12:07] before I get into the meat of the content here.
+[12:14] OK.
+[12:15] So we'll start with just signal propagation.
+[12:17] And we're going to do this very historically.
+[12:21] And because I think the history very much
+[12:23] matches the historical development
+[12:25] of residual networks.
+[12:27] But then they'll diverge in very important ways.
+[12:31] So what is the starting point?
+[12:32] I think the starting point for these temporal models
+[12:34] is going to be a recurrent neural network, the RNN, right?
+[12:38] And RNN is a very simple object.
+[12:39] You can almost think of it as our basic tanh h-based MLP,
+[12:44] the stacked neural networks that we saw in the depth lecture,
+[12:47] but with an added input.
+[12:48] So instead of just having my h of t's, which
+[12:51] would have been the depth lecture,
+[12:53] my hidden states were being propagated,
+[12:55] I also have an additional input at each step, Wx, xt, right?
+[12:59] So it's almost as if I have a deep neural network this way.
+[13:02] And then I also have inputs coming in at each layer.
+[13:04] It's almost very much like this.
+[13:07] And then one thing that is different
+[13:09] is that I have errors coming in at each layer as well.
+[13:11] You can think of this as at each time step, I get a word,
+[13:14] and I want to predict the next word or something.
+[13:16] That is a very simple kind of example
+[13:19] of a recurrent neural network.
+[13:21] And so as soon as you look at this,
+[13:23] we already know from last lecture,
+[13:25] this is a very unstable architecture.
+[13:27] This is a horrible thing to train
+[13:28] because you've stacked a whole bunch of tanh h's, right?
+[13:31] This thing is not going to propagate signal,
+[13:32] unless you really carefully initialize your w's, and you
+[13:35] carefully calibrate their scales.
+[13:38] And so this was the case as well.
+[13:40] If you try to train models using this,
+[13:43] as soon as you got past a certain sequence length,
+[13:46] basically, your ability of training-- ability
+[13:48] to train these kinds of architectures
+[13:50] just went off a cliff.
+[13:51] And this was a paper trying to fix these.
+[13:53] So, of course, there's a green line that says they fixed it.
+[13:55] But I think what you should focus on
+[13:56] is the blue and red line.
+[13:58] I think really, the common feeling
+[14:00] was like, whenever you're training an RNN,
+[14:02] there is a point at which you can
+[14:06] up to which you can hyperparameter
+[14:07] tune your way to stability.
+[14:08] And after that, we're just out of luck.
+[14:10] These things were very challenging to train
+[14:12] in many ways.
+[14:15] And so what is the problem?
+[14:17] Well, I think everyone has heard,
+[14:19] if they've heard of RNNs, of exploding and vanishing
+[14:22] gradients, this is a classic, classic problem.
+[14:25] But now that we've looked at depth,
+[14:27] I think we have a richer view of what this thing is, right?
+[14:29] Every time we multiply these layers, each of these layers
+[14:32] has a Jacobian in it.
+[14:34] And then the end-to-end behavior of the Jacobian
+[14:36] is the product of those Jacobians.
+[14:38] And so if the maximum eigenvalues, let's say,
+[14:42] are aligned in the same direction--
+[14:44] and then are greater than 1, this thing is going to explode.
+[14:47] And if it's less than 1, it's going to vanish.
+[14:49] And so just like in last lecture,
+[14:51] there's really only a very narrow slice
+[14:53] in which this thing is stable.
+[14:55] And this is a figure from this Pascanu?
+[15:01] And then Mikolov and Bengio paper,
+[15:03] where they show plots that look very similar to what
+[15:05] we saw in the depth case where you have either a vanishing
+[15:08] region or an exploding region and this phase transition where
+[15:12] technically, if you were here, you would be unit gain,
+[15:15] and you would be able to propagate signal.
+[15:18] The trick in the case of RNNs for a long time
+[15:21] was quite different than the trick for depth.
+[15:27] So in the depth case, we quickly transition
+[15:30] to the ResNet, or at least, in the lecture I did.
+[15:33] But in RNNs and LSTMs, which I'll introduce later,
+[15:36] the solution is just to clip the gradients.
+[15:38] You operate your model into the more unstable regime.
+[15:41] You clip your gradients.
+[15:42] You hope that the fact that you've clipped them
+[15:44] does not deeply affect the results of your optimization.
+[15:47] But this is, of course, sketchy because at the point where
+[15:49] you're clipping your gradients, they are degenerate almost
+[15:51] by definition.
+[15:52] And you can still vanish if you parameterize things wrong.
+[15:55] So this is still in a pretty bad spot.
+[15:57] One last thing that I'll add here
+[15:59] is this problem looks the same as the depth case,
+[16:02] but it's actually worse.
+[16:03] And the reason why it's worse is because the layers are the same.
+[16:06] In the case of depth, you might have
+[16:08] hoped that these different layers were orthogonal.
+[16:10] And so they wouldn't multiply in exactly the same way.
+[16:13] In the case of the RNN, they have the same weights.
+[16:15] So they have the same directions in which they're sensitive.
+[16:18] They'll blow up on you very aggressively.
+[16:21] Now, this leads us to a very natural question.
+[16:24] Oh, yes.
+[16:25] In this case, does degenerate mean collapse?
+[16:28] Degenerate can mean, I guess, anything that
+[16:30] will prevent you from training.
+[16:32] And so degenerate in the case of exploding gradients
+[16:35] could mean something, like if you don't clip it,
+[16:38] they will numerically explode.
+[16:40] If you do clip it, they will-- the loss will often plateau,
+[16:42] and they will not descend, because the clipped gradients
+[16:45] are now no longer giving you a descent direction,
+[16:47] because the step sizes are messed up.
+[16:49] Or maybe there's a numerically unstable exploding component
+[16:51] that's not even a descent direction.
+[16:54] And so for all those reasons, if you're clipping your gradients
+[16:57] with these really big losses, you'll
+[16:58] often see curves where they plateau out way
+[17:01] before where they should.
+[17:02] For our losses, we go down to three.
+[17:04] They might plateau out, like 6:00 or 7 o'clock at night.
+[17:06] And so you got clearly degenerate behaviors.
+[17:11] Good question.
+[17:12] OK, so now, I think a very natural question
+[17:17] is then to say, ah, let's bring in the residual connection.
+[17:21] And funnily enough, technically, the residual connection for time
+[17:25] happens earlier than the residual connection for depth.
+[17:28] So my presentation is a little bit backwards,
+[17:30] although, I do think this order is more intuitive.
+[17:33] So Hochreiter and Schmidhuber, so this
+[17:36] is really the original LSTM paper.
+[17:39] They have actually this very clean, gated signal path.
+[17:42] And this should look very much like a ResNet in time
+[17:45] because c of t is this direct connection that
+[17:48] runs all the way across time, know it's identity all
+[17:51] the way through.
+[17:51] And then you've got an input, which is gated by a g--
+[17:56] or sorry-- the gate.
+[17:57] The input, i of t, is the input gate.
+[18:00] And so what I'm doing is I've got a gated input
+[18:03] into my residuals.
+[18:04] And the input gates are controlling how much
+[18:07] the state is going to change.
+[18:09] And there's a h of t.
+[18:11] And the h of t is a function of c.
+[18:13] And this h is another thing that helps control the gates.
+[18:17] So the gates themselves are input and time-dependent.
+[18:20] And that is actually an important distinction for later.
+[18:23] Much like a ResNet on toy tasks, this thing
+[18:27] can learn tasks that involve very, very long
+[18:31] dependencies, like thousands of steps, because of exactly
+[18:34] this residual connection.
+[18:37] So this seems great, right?
+[18:39] Anyone see any problems with this?
+[18:48] No problems may be solved.
+[18:51] OK, so the problem here, I mean, in some ways,
+[18:55] this is similar with the problems
+[18:57] that we saw in the depth part.
+[18:59] The fact that we have this identity connection
+[19:01] does not immediately guarantee that things will be good
+[19:04] because we're going to be adding information
+[19:06] in from our branches.
+[19:07] And we saw that for the residual connection,
+[19:10] there was this big challenge of how much stuff
+[19:12] are we going to add.
+[19:13] And in the case of this--
+[19:15] I'll call this the Proto LSTM.
+[19:16] And the Proto LSTM, I have an input gate that
+[19:19] controls how much to write.
+[19:20] But if this input gate gets it wrong,
+[19:22] the information doesn't go in there.
+[19:24] If the input gate gets it wrong, I can also
+[19:27] explode the signal, right?
+[19:30] And so what happens is that the size of the residual branch
+[19:34] will often just grow and grow and grow.
+[19:36] You're writing into this residual stream, right?
+[19:38] And as we saw before, if you just keep writing,
+[19:41] the size of this residual stream will grow.
+[19:44] And then your later layers will just not contribute very much.
+[19:47] This is what we saw with pre-norm.
+[19:49] In pre-norm, we saw that the earlier layers contribute.
+[19:52] The later layers vanish in value.
+[19:54] That was OK for ResNet because we don't
+[19:57] care about all the layers.
+[19:58] But for a temporal model, this is actually pretty fatal
+[20:01] because the later layers are close to you.
+[20:03] And you want those, let's say, positions
+[20:07] to be able to contribute to your losses.
+[20:10] So this kind of norm growth is actually
+[20:14] quite bad for the performance of these models.
+[20:19] And like the funny side note, we use layer norms
+[20:22] as this very basic, primitive everywhere.
+[20:25] But is a historical note, one of the original motivations
+[20:28] for the layer norm was that they wanted
+[20:31] to have a way of normalizing things
+[20:32] that we're adding back to the RNN.
+[20:34] So it was used originally in this kind of setting.
+[20:37] But returning to my point, the problem
+[20:40] now, that we empirically see, is that this residual variance
+[20:44] is now growing out of control.
+[20:46] And that is very bad.
+[20:48] What can we then do, well, we can do the most brute force
+[20:51] thing, which is to add another gate.
+[20:53] And this gate can now decrease the variance
+[20:57] of my residual stream.
+[20:58] This is what's called the forget gate.
+[21:00] The purpose of the forget gate is now,
+[21:02] we know about this variance problem.
+[21:04] We want some way of being able to say,
+[21:06] I'm going to decrease the variances.
+[21:08] So now, my input signals can actually
+[21:11] write into this residual stream, so to speak.
+[21:12] It's a good way to control what's happening.
+[21:16] So this is very important because--
+[21:19] or why is this the solution in this case?
+[21:21] As I said before, that dead units in depth and time
+[21:25] just have very different semantics.
+[21:27] In our case, we have to use these important layers
+[21:31] where the important inputs are.
+[21:32] And to do that, we do have to sometimes forget
+[21:35] things in the residual stream.
+[21:36] This is something we didn't have to do before.
+[21:38] Yes.
+[21:39] In this model, are there any norms there?
+[21:42] Are there any norms yet?
+[21:44] So we got in the layer norm, RNN, yes, there is.
+[21:48] But in the standard LSTM, doesn't have to be norms.
+[21:52] Yes.
+[21:52] Oh, so to clarify why you don't want the norms to grow and grow,
+[21:57] it's because from a signal perspective,
+[22:02] the later layers, like contribution,
+[22:04] will be relatively smaller than that.
+[22:07] So if your variance is growing, then what will happen
+[22:11] is if your signals aren't growing,
+[22:14] then you basically just don't get any signal in.
+[22:16] After a certain point, your signal gets washed out.
+[22:18] If your signal is growing, then depending
+[22:20] on how you tune your learning rate,
+[22:21] you just won't get gradients that propagate backwards.
+[22:24] You'll vanish out.
+[22:26] Yeah.
+[22:26] You did something, like post-norm, like,
+[22:28] similar in the residual stream?
+[22:30] Yeah, so could you do post-norm.
+[22:31] Yes, you could do post-norm.
+[22:33] But we also saw problems with post-norm as well.
+[22:35] If we do post-norm, then depending on the gain,
+[22:39] you might actually get the reverse
+[22:41] where the last layers are most important.
+[22:43] And so maybe the way that I would put this is,
+[22:47] we have lots of ways of doing variance control,
+[22:49] like pre or post-norm.
+[22:51] But we actually what we want here
+[22:52] is data-dependent norm control.
+[22:54] And the reason why we want data-dependent norm control
+[22:56] is because we have inputs.
+[22:58] And if we have inputs, we need to be
+[22:59] able to say this is a super important input.
+[23:02] I need to have this go in right now.
+[23:05] And if you have a post-norm, you have no easy way
+[23:07] of controlling that.
+[23:08] It's not data-dependent.
+[23:09] And I think this is why we have a lot more
+[23:11] of these data-dependent gates in sequence models
+[23:13] because we need to be much more adaptive to the inputs
+[23:16] that we have, in this case, versus in depth,
+[23:17] we just have no inputs.
+[23:18] We just have it at the bottom.
+[23:21] Great.
+[23:22] Cool.
+[23:23] Oh, and one more thing.
+[23:24] This is usually what's referred to as the LSTM.
+[23:27] But really, this only comes together
+[23:30] with Gers, Schmidhuber, and Cummins
+[23:32] when they come up with the forget gate.
+[23:33] And I think this is like the final form of the modern LSTM.
+[23:37] Without the forget gate, you're not
+[23:40] getting anywhere near the performance of a modern LSTM.
+[23:44] And I will talk about state space models later.
+[23:48] And state space models are the cool, new, hot, language
+[23:52] modeling, architecture thing.
+[23:53] And so I think I have to talk about them.
+[23:55] But really, conceptually, they're not that different.
+[23:58] They are formed--
+[24:00] I would argue very basic similar principles of you
+[24:04] have some recurrent state that is propagated.
+[24:07] In the case of LSTM, the c is really the core object.
+[24:10] And in a state space model, you also
+[24:12] have some hidden state that is passed through with nearly
+[24:17] identity connection but with an analogous forget gate
+[24:21] and an analogous right that is happening, right?
+[24:24] So the form of these two components
+[24:26] are going to be different.
+[24:27] But at some very abstract level if you understand the LSTM,
+[24:30] you understand a lot of what is going to be happening
+[24:32] with the state space model.
+[24:34] I'll talk about why they're different
+[24:35] and why it might be important to do SSMs later.
+[24:37] But for now, this can be your mental model of the world.
+[24:42] I guess just to maybe mention what the difference is
+[24:44] before I move on, remember, I mentioned that in the LSTM,
+[24:49] I have these outputs h of t.
+[24:50] And these h of t, in turn, affect the inputs and the output
+[24:54] gates.
+[24:55] This turns out to be, I guess, either good or bad,
+[24:58] depending on how you see it.
+[24:59] I would go with the bad argument first, which
+[25:01] is that if you do this, then it's very difficult
+[25:04] to paralyze the LSTM.
+[25:06] And it's very hard or inefficient
+[25:08] to actually do these computations.
+[25:10] And for that reason, a lot of the innovations
+[25:12] that people have made is basically not
+[25:14] having the gates be time-dependent or nonlinearly
+[25:18] dependent on time.
+[25:20] And that's been a very important innovation because that
+[25:22] allows for parallelism.
+[25:23] I'll talk about that later.
+[25:25] OK, so now, I'm going to move on to more interesting and advanced
+[25:30] things in just a few more slides.
+[25:32] But as one connecting slide to last lecture,
+[25:35] you might then wonder, can you basically
+[25:36] do the same tricks as last lecture
+[25:39] to totally get rid of gating or any of these other complexities
+[25:42] in LSTMs?
+[25:43] And maybe unsurprisingly, people have tried this.
+[25:47] But I would argue, they have been much less successful
+[25:50] for temporal models than for deep networks.
+[25:53] Basically, every attempt to basically just do this deep RNN
+[26:00] has failed on language models.
+[26:01] And you need some gating, which I'm referring to
+[26:05] with this Mamba thing.
+[26:06] You need some gating or some nice non-linearity
+[26:10] in order to actually be able to propagate signals.
+[26:13] There is some things here that are very different, even
+[26:16] in this very simplified signal propagation case.
+[26:20] OK, and then I think we have LSTMs.
+[26:23] And I think LSTMs are when a lot of this NLP language
+[26:27] modeling, sequence modeling stuff
+[26:29] starts to take off because this is really the first,
+[26:32] I would say effective architecture
+[26:34] for temporal modeling.
+[26:36] And in case you haven't really seen
+[26:38] the classic demos for the LSTM, I
+[26:41] think I feel obliged to put them up.
+[26:43] Things, like generating handwriting,
+[26:44] continuous space, that was very cool, or generating text.
+[26:48] This is from Andrej Karpathy's paper/blog where he shows--
+[26:54] actually, some of the units in the LSTM
+[26:57] are actually tracking very interpretable features
+[27:00] inside this piece of text when it's doing language modeling.
+[27:05] So this is all very cool.
+[27:06] And you might ask, where can we go from the LSTM?
+[27:10] So there's one more, I would say,
+[27:12] on recurrent model that's very important to talk about,
+[27:16] especially because it's in your assignment, which
+[27:18] is to simplify the one component that we
+[27:22] can simplify from the LSTM and end up with the GRU.
+[27:26] So this is the last thing that we can do,
+[27:28] which is remember that we have the forget gate and the input
+[27:31] gate.
+[27:31] But you might think that you can actually get rid of this.
+[27:34] So if we were trying to think things
+[27:37] through from first principles, what we want to do
+[27:39] is, we want to maybe keep the variance
+[27:42] of my hidden stream about unit.
+[27:44] I want to keep them at about a constant size.
+[27:47] And so whenever I'm putting in inputs,
+[27:49] I should probably be shrinking my residual stream.
+[27:53] So if I'm doing a weighted average
+[27:55] instead of having a separate forget or input gate,
+[27:58] maybe that's a thing that makes sense.
+[28:00] I will say that this does make you lose one important thing,
+[28:03] which is if you ever need to-- if you get to a point,
+[28:06] and you're like, I know that my past history is now totally
+[28:09] irrelevant, zero out my history, you cannot do that in this
+[28:11] model.
+[28:12] Every erasure has to be linked to a right.
+[28:15] But in the case where writes and erases are basically
+[28:18] happening together, and you're always at capacity,
+[28:22] this is a pretty good simplification.
+[28:23] This is the GRU.
+[28:24] This is probably the simplest, cleanest version
+[28:28] of an LSTM-like architecture works quite well
+[28:31] for the most part.
+[28:33] And so don't take my word for it for works well.
+[28:36] Around 2015, there was a lot of interest in LSTMs.
+[28:41] And there was a lot of--
+[28:42] I mean, this was also when compute power was really
+[28:44] rapidly growing.
+[28:46] And so there were many papers, essentially,
+[28:48] doing large-scale architecture search and hyperparameter
+[28:52] sweeps on these architectures.
+[28:55] And basically, these folks did things like, oh,
+[28:58] what happens if we vary by combinatorial search,
+[29:02] different kinds of architecture choices,
+[29:04] like, the GRU choice of coupling the input
+[29:07] and forget gate or peephole connections, which
+[29:09] I won't talk about here.
+[29:11] Those choices have no impact at all.
+[29:12] You didn't need them.
+[29:13] But if you remove the forget gate,
+[29:15] or you remove the output tanh, that immediately
+[29:18] blew up your losses on a whole bunch of problems.
+[29:20] So there's actually now--
+[29:23] well, I guess there was and now is--
+[29:25] a big library of these kinds of architecture searches.
+[29:29] Significant amounts of compute and other resources
+[29:33] were spent basically trying to figure out,
+[29:35] is there anything better, much better than a GRU or LSTM?
+[29:39] And the conclusion back then was basically no.
+[29:42] A lot of the paper is like, rediscovered the GRU
+[29:45] or found that if you tune the LSTM right,
+[29:47] it was basically as good as you were going to get.
+[29:50] This is not to say that this is like the end game
+[29:52] of recurrent architectures.
+[29:53] But it is to say that there's no obvious free lunch, at least,
+[29:58] across these studies of improving past this very
+[30:01] basic architecture.
+[30:02] So hopefully, you have a sense of what's critical.
+[30:05] The GRU is really the minimal, working, recurrent architecture
+[30:10] that we have today.
+[30:14] Of course, there's a reason why we don't train GRUs anymore.
+[30:19] Actually, there's two reasons why we don't train GRUs anymore
+[30:22] or LSTMs.
+[30:23] One of them is that even though they
+[30:25] can be trained on very long sequences,
+[30:27] and yes, they are much better than RNNs,
+[30:29] they are not that good at basically retaining information
+[30:34] for long sequence.
+[30:36] There's been lots of studies of how much context
+[30:38] or how many positions can a LSTM depend on.
+[30:42] And it's several hundred positions
+[30:44] is generally the consensus here.
+[30:47] And so in modern language modeling,
+[30:49] you're putting in like, tens of thousands, hundreds of thousands
+[30:52] of tokens.
+[30:52] And maybe you could improve this.
+[30:54] But it is quite clear that there are
+[30:57] some limitations to these kinds of recurrent architectures.
+[31:00] And so people moved on to a different direction.
+[31:05] OK, any questions for LSTMs and RNNs?
+[31:10] Good, OK.
+[31:12] So then.
+[31:12] Oh, yeah.
+[31:13] Does it [? gel ?] anything?
+[31:16] When you said like, it's impossible to zero out
+[31:19] your hidden state thing, it seems possible
+[31:21] if you just make dt equal to 1 where
+[31:24] it's like, you fully write?
+[31:25] Yes.
+[31:27] Then this would make the right larger,
+[31:31] but it seems like, then, you could subsequently
+[31:33] forget about it.
+[31:34] And then it would practically be the same?
+[31:36] You could subsequently forget about things either in depth
+[31:39] or in time.
+[31:40] But then I guess forgetting in time,
+[31:41] you have to write new things.
+[31:43] It is true that then to forget this current thing that you
+[31:45] wrote in, you have to write in a different thing.
+[31:47] You never really have a chance to fully start clean state.
+[31:50] But maybe as you are trying to argue,
+[31:52] that is not a huge deal, like, it can be worked around,
+[31:56] which is why the GRU is often very competitive with the LSTM.
+[32:02] Good.
+[32:03] OK, so-- oh, and the other thing that I didn't mention is,
+[32:06] the other reason why no one, or basically nobody trains LSTM is
+[32:10] it cannot be parallelized.
+[32:12] One of the things I'll start emphasizing in this lecture,
+[32:14] and we will emphasize more next lecture
+[32:16] is that architecture design and also, I guess, optimizer design.
+[32:20] But especially architecture design is a systems
+[32:23] and deep learning co-design exercise.
+[32:27] It can't just be a good architecture.
+[32:29] It has to be a good architecture that fits well on your hardware.
+[32:31] And LSTMs-- let me just go back--
+[32:34] or even GRUs are very serial architecture.
+[32:37] You process an input, you do something, you process an input,
+[32:40] you do something, right?
+[32:41] It depends on the previous input.
+[32:43] And because of this, when you go forward,
+[32:45] you have to do these computations one at a time.
+[32:47] When you go backwards, you have to propagate backwards one
+[32:49] at a time.
+[32:50] It significantly reduces your opportunities
+[32:52] for parallelism, which means that your compute is
+[32:55] going to waste because GPUs require parallelism.
+[32:57] I won't go into too much hardware details of GPUs,
+[33:00] but you can just roughly remember
+[33:02] that as a reason why they've fallen out of favor.
+[33:05] OK, so now, we get to the big change
+[33:09] in how we think about sequence modeling, which is roughly
+[33:13] around 2015.
+[33:15] I think this is probably the canonical citation of basically
+[33:20] attention, right?
+[33:21] And originally attention came from machine translation.
+[33:24] It was this idea that in translation, how do you actually
+[33:27] translate?
+[33:28] Well, back in the days, sometimes you just
+[33:30] had tables of words that are translated,
+[33:32] and you would align these translated words.
+[33:35] Those are basic ways of thinking about translation,
+[33:38] these ideas of alignment.
+[33:39] And so they thought, OK, why don't we do alignments
+[33:42] in the neural net, right?
+[33:44] And so what we're doing now, is whenever we're translating,
+[33:48] my outputs are wise up there.
+[33:49] And this is a recurrent network going across time.
+[33:52] At each time step, not only does it have a recurrent state,
+[33:55] its inputs are now going to be a weighted average of an RNN
+[34:01] that is running on my inputs.
+[34:03] And so now, I can directly get information from any position
+[34:07] that I want.
+[34:08] And so this is the core idea behind attention.
+[34:13] And I think, once again, I'm going
+[34:14] to emphasize that this is one of the places where we start really
+[34:18] diverging in design between depth and time
+[34:21] because we don't really actually want
+[34:23] sequential processing in depth.
+[34:25] The whole point of depth was to sequentially process
+[34:27] a piece of data.
+[34:28] And so you had to be sequential.
+[34:29] That was the whole point.
+[34:31] Now, in temporal structures, we don't actually
+[34:34] need to be sequential.
+[34:35] That's not an inherent constraint for us.
+[34:37] If I could go and look up the right word
+[34:39] and retrieve it and put it into my neural network,
+[34:42] that's totally fine.
+[34:43] And so we can be very shallow.
+[34:45] And we can directly connect our inputs to our outputs.
+[34:47] And that would be OK.
+[34:48] And so this leads to this design.
+[34:52] Instead of having this horrible, very long temporal depth,
+[34:56] what we're going to do is we're going to look at every position.
+[34:59] We're going to do input-dependent gating,
+[35:01] and then we're going to mix all of these inputs together, right?
+[35:04] And so maybe paradoxically or maybe interestingly,
+[35:07] what we really want here is something that's very shallow,
+[35:10] very direct connections that go to every possible for the input
+[35:13] position.
+[35:14] And then we'll figure out which ones
+[35:15] that we actually want to be taking and putting
+[35:17] into the network.
+[35:20] And then you do all this.
+[35:22] And you end up with architecture that's
+[35:24] significantly more expressive, able to use
+[35:27] significantly more context.
+[35:29] This is from early paper by Jared Kaplan
+[35:32] and others at OpenAI.
+[35:34] And you see that, for example, as you make the model bigger
+[35:36] or as you use more context, transformers just
+[35:39] end up being able to use that context much, much better.
+[35:41] And I think this is the start of thinking about attentions
+[35:45] versus recurrence.
+[35:47] And attention obviously can go as far back as you want.
+[35:51] It directly solves this problem.
+[35:53] It's like a skip connection, right?
+[35:54] It directly solves this problem of getting information
+[35:56] where you need.
+[35:57] OK, so now, retention was basically the same idea
+[36:02] as what we had last lecture.
+[36:04] It's this idea of, can we propagate signal across time?
+[36:07] And the LSTM, I think, is the textbook solution
+[36:10] to solving this if you really want to actually do the signal
+[36:13] propagation across time.
+[36:15] But I think attention is short circuiting this idea.
+[36:18] We don't want or need to actually propagate signal
+[36:22] across time.
+[36:22] Why don't we just make these shortcuts
+[36:24] and directly read from the inputs?
+[36:26] And that will lead to other complexities.
+[36:27] Tension isn't perfect, which is why everyone's
+[36:29] trying to get rid of it.
+[36:31] But it does have significant advantages.
+[36:33] It's a lot easier to train much like a residual connection was.
+[36:37] OK, so I'll stop there.
+[36:39] And then if anyone has questions, I'll answer it.
+[36:42] If not, I'll move on to mixing.
+[36:45] Yes.
+[36:45] What do you mean we're trying to get rid of the tension?
+[36:47] Yeah, so I'll get to this as we get
+[36:50] to the later parts of this, probably the SSM's bit
+[36:53] at the end.
+[36:54] But tension is really great for short sequences
+[36:58] because you can just look at everything.
+[37:00] But it has this problem that it is quadratic in cost
+[37:02] in the sequence.
+[37:03] You look at everything.
+[37:04] Very expensive.
+[37:05] Ideally, you want to get rid of it.
+[37:06] There are also other issues that are fixable,
+[37:08] and people have fixed, like attention sinks.
+[37:10] I'll talk about them later.
+[37:11] So the standard implementation of attention
+[37:14] leaves a bit to be desired.
+[37:17] Cool.
+[37:17] OK, so now, we will talk about mixing.
+[37:22] So attention now, links every position.
+[37:26] Every time we're making a prediction,
+[37:28] I simultaneously look at all of my inputs at once.
+[37:30] So that's great.
+[37:32] But I think, unlike residual connections,
+[37:35] we have an additional design decision to make.
+[37:37] In some sense, we are gated, right?
+[37:39] So we have to weight each of these inputs
+[37:42] differently and decide what the weighted average is.
+[37:45] And so what attention does this is the attention operation.
+[37:49] To decide what goes into a particular position,
+[37:52] I'm going to take softmax, inner product between keys-- sorry--
+[37:56] the queries and keys and then take an average of my value.
+[37:59] I think many of you have probably seen this.
+[38:01] I don't need to reemphasize this.
+[38:04] And as I just said in the answer before,
+[38:07] this means that the maximum path length from any position
+[38:09] to any position is O1.
+[38:11] But now, I have quadratic dependence on my sequence.
+[38:15] And I'll talk about the quadratic dependence stuff
+[38:17] once I get the state space models.
+[38:19] That's the big alternative that people have.
+[38:21] But actually, there is one additional problem
+[38:23] with attention that I want to talk about before we move on.
+[38:28] And so this is the problem of mixing, right?
+[38:31] So even though now, we can pay attention to anything,
+[38:33] we don't want to just dump all of the inputs.
+[38:35] Or we can't really dump all the inputs into the model
+[38:37] because the inputs are variable length sequence.
+[38:40] We need a fixed length representation
+[38:42] of that variable length sequence to come into our network.
+[38:45] So we need to somehow mix the positions.
+[38:47] So there are as a caricature, different kinds of mixing
+[38:52] that we need to do in any task.
+[38:54] We might need to sometimes do very sharp retrievals.
+[38:56] You're looking up someone's name.
+[38:58] The name is in position 7.
+[39:00] I need to have that information.
+[39:01] I need to put it right into my network at my current position,
+[39:04] right?
+[39:04] This is a very common thing that you have to do.
+[39:07] You might also have to do some averaging.
+[39:09] Am I in like a--
+[39:10] I don't know-- movie review or not?
+[39:12] You look at all the words.
+[39:13] And the words can often tell you,
+[39:15] are you in a movie review, right?
+[39:16] So there's a diffuse attention that you might need to do.
+[39:19] And softmax attention, which is the equation I showed you
+[39:22] before, is well-suited for handling both of these problems.
+[39:25] They have ways of handling both of these problems very cleanly.
+[39:28] Now, there's a third operation, which
+[39:31] it is much less good at handling, which
+[39:33] is to do nothing, which is surprising
+[39:36] because this seems like the easiest thing of all to do.
+[39:39] But remember, in the previous slide,
+[39:41] I described softmax attention as a weighted average
+[39:45] of different positions.
+[39:47] And that presumes that at every processing position,
+[39:50] I want to go and get some piece of information.
+[39:53] But this might not be true.
+[39:54] It might be the case that there's
+[39:56] no useful information that I want to get from the past.
+[39:58] And I just want to ignore it.
+[40:00] I want to do some processing.
+[40:01] And initially, this might seem counterintuitive.
+[40:03] And I think that's why the phenomenon of attention sinks
+[40:07] has been dormant for a while.
+[40:10] But I think this is very intuitive once you
+[40:12] think about multiple layers.
+[40:14] If you're at the bottom layer of your network, of course,
+[40:16] you need to pay attention to stuff.
+[40:17] Otherwise, you don't know where you are.
+[40:19] But if you're on layer four or five, a lot of that information
+[40:21] has now already been integrated into your residual stream.
+[40:24] Previous attention layers have looked at all the tokens
+[40:27] and have done processing.
+[40:28] You might not need any extra information.
+[40:30] You just need to process it through your MLPs.
+[40:33] If you're in that point, then you want to do this, right?
+[40:36] It is actually better for you to just do a no op.
+[40:39] So in practice, this is a thing that happens.
+[40:42] And the models find weird, hacky ways of basically doing a no op.
+[40:47] And this was knowing earlier back
+[40:50] in the days of BERT and Chris Manning
+[40:53] and others here were studying all this stuff.
+[40:56] And one of the things that they found
+[40:58] was these BERT models did this very strange thing where
+[41:01] they put a lot of attention weight
+[41:03] on these sentence separator tokens.
+[41:05] So back in the day, when you were putting these sentences
+[41:08] into BERT, you would take different inputs.
+[41:11] And you would have a SEP token.
+[41:12] This was a special token, like a EOS token
+[41:14] that you might have in a language model.
+[41:17] And this has no semantic meaning.
+[41:18] It's not like it's reading something special out
+[41:20] of this token.
+[41:22] And in the middle layers, a ton of attention weights
+[41:25] are going to this special SEP token.
+[41:28] And it's not like the gradients are propagating
+[41:30] in special ways around it.
+[41:31] So it just seemed like a totally useless operation
+[41:35] that it was actually performing.
+[41:38] And other papers at the time also
+[41:40] noted that you could basically go in.
+[41:43] And you could start deleting a whole bunch of attention heads
+[41:46] in a machine translation task.
+[41:48] And most of them were doing nothing.
+[41:49] And people were like, what does this mean?
+[41:51] Why are our attention has just not doing anything
+[41:53] on a bunch of these layers?
+[41:56] And really, what ended up being the case
+[41:59] is that these attention heads in these SEP
+[42:03] token attention things that were happening, a lot of these
+[42:06] turned out to be implementing no ops, as we'll see next.
+[42:12] Of course, one of the things I'll mention
+[42:14] is that it's not like most of attention
+[42:16] is doing very silly stuff.
+[42:18] And attention does have some very, very important properties
+[42:21] that even SSMs and others sometimes fail to have,
+[42:25] which is things, like the ability
+[42:27] to track and copy sequences.
+[42:28] And people call this induction heads.
+[42:31] This is a particularly important class
+[42:33] of technique-- or sorry-- class of abilities where a model can
+[42:38] look back, find a position, and then just copy out
+[42:41] a sequence following that.
+[42:43] And that's a very easy operation for attention,
+[42:45] very, very difficult for LSTM-style models.
+[42:49] But OK, going forward in time, now, in 2023 in the 2020s,
+[42:55] we gotten another Renaissance of looking at this attention sink
+[43:00] or this failed attention phenomenon.
+[43:03] So this is a paper that has been studying attention sinks.
+[43:06] You see that if you look at layer zero, the zeroth position,
+[43:11] well, this looks like a normal-looking attention
+[43:13] pattern.
+[43:14] This is a normal attention heat map.
+[43:15] It's paying attention to the diagonal and things
+[43:18] nearby, like thumbs up.
+[43:19] It's good for you to pay attention to things near you.
+[43:22] Now, as we go up in the layers, we find something a little bit
+[43:25] strange.
+[43:26] We find that the attention is now dominated on position 0.
+[43:30] Somehow, the attention has decided
+[43:32] that it's going to put most of its mass
+[43:34] onto just paying attention to the very start of the sequence.
+[43:39] And this is basically reminiscent of the SEP
+[43:42] token behavior.
+[43:43] Paying attention to this token that's essentially useless.
+[43:46] And this propagates all the way up
+[43:48] higher and higher into the layers.
+[43:52] Another piece of corroborating evidence that I think
+[43:55] is interesting.
+[43:57] And one of the ways in which people really figure it out
+[44:01] how important these attention sinks are
+[44:03] is that often, as you're doing LLM inference,
+[44:07] you'll get longer and longer and longer.
+[44:09] And you'll do what's called KV cache eviction.
+[44:11] The oldest stuff that doesn't fit
+[44:13] will get thrown out as you keep going.
+[44:15] But people realize that as you did this, somehow,
+[44:19] the performance of the model would suddenly get very bad.
+[44:24] And the reason is because the perplexity,
+[44:26] which is the quality of your model, would blow up.
+[44:29] And the reason was because the model really
+[44:31] was relying on this very first position
+[44:34] to do this no op kind of behavior.
+[44:36] Somehow, it was really critical for the model
+[44:38] to dump all of its attention onto the initial attention,
+[44:42] or somehow, you would blow up.
+[44:46] Another piece of corroborating evidence.
+[44:48] And so this attention sink phenomenon
+[44:50] has these very, big, cascading effects downwards.
+[44:55] This also leads to what people called massive activations
+[44:59] at position 0.
+[45:00] So this is a paper by Sun, Chen, Kolter, and Liu.
+[45:03] And if you look at the activations
+[45:05] at position 0 of these different models, what you find
+[45:10] is that there's these big, big spikes in activations
+[45:15] at position 0, right?
+[45:16] And why is that happening?
+[45:17] Why do we have these gigantic spikes?
+[45:20] Well, what this is doing is these massive activations
+[45:24] dominate essentially anything that you can
+[45:26] write into the residual stream.
+[45:27] These numbers are so big that it doesn't
+[45:29] matter what the network does.
+[45:30] You get this constant value that flows all the way
+[45:32] up the residual stream.
+[45:34] And so it makes it so that you now have a universal key.
+[45:37] You can always essentially force yourself
+[45:39] to attend to this zero's position
+[45:43] by attaching yourself to this constant that's been propagated
+[45:46] up the residual.
+[45:47] And if you do something, like add an explicit key value bias,
+[45:50] or you add a special sync token, essentially,
+[45:53] these kinds of things go away.
+[45:54] The model instead decides to dump all of its attention weight
+[45:57] onto this very first position.
+[46:00] And so really, your mental model of what maybe should be
+[46:04] happening here-- maybe I'll move to the next slide--
+[46:07] is normally, we think of attention
+[46:10] as this softmax operation.
+[46:12] So the softmax is on the right here.
+[46:15] That's the normalized average of these key and query inner
+[46:19] products.
+[46:21] But there's no reason why that has
+[46:22] to be the right way to basically connect
+[46:26] your inputs to your outputs.
+[46:28] There are many ways of doing weighted sums, right?
+[46:31] And so you could do things, like just
+[46:32] normalize a bunch of sigmoids.
+[46:34] Or you could just have a sigmoid gate.
+[46:36] So now, you can do all sorts of different things.
+[46:40] And it turns out that this sink phenomenon essentially
+[46:44] goes away if you stop using a normalized attention mechanism.
+[46:50] So if you have softmax, or if you
+[46:52] do sigmoid that's normalized, you'll have attention sinks.
+[46:55] If you just have a sigmoid with no normalization,
+[46:58] you have essentially no sink phenomenon.
+[47:00] And so this is very good evidence at this point
+[47:03] that essentially if you normalize, and the model wants
+[47:06] to do a no op, it will find a way
+[47:08] to do a no op by turning one of your tokens into a sink token,
+[47:12] or one of your positions into a sink token,
+[47:14] and then just dumping attention weights there whenever
+[47:16] it doesn't want to do anything.
+[47:18] And you can see that we're removing normalization does
+[47:21] hurt, but not by that much.
+[47:23] So this is not a thing that basically you
+[47:26] need to worry about in terms of performance impacts.
+[47:30] Yes.
+[47:31] What is 1 billion parameters mean?
+[47:33] 1 billion parameters means this is a scaled-up version
+[47:35] of this previous one.
+[47:36] This is a scaled-up version of the experiment showing that this
+[47:39] is not bad as you scale up.
+[47:46] So this attention thing is very interesting.
+[47:48] It's this very crisp, phenomenon and failure of attention
+[47:53] where you can go and really surgically fix it.
+[47:56] Once you know that the problem with attention
+[47:58] is like the ability to basically do nothing,
+[48:00] you can propose many different ways of fixing this phenomenon.
+[48:04] So you can basically make it so that your softmax doesn't
+[48:09] sum to 1.
+[48:09] It sums to a value greater than 1 on your denominator.
+[48:12] And that means you can zero out the softmax
+[48:14] if you want by messing with this extra logit term.
+[48:18] And using GPUs, you can have a special sync
+[48:21] token that's attached.
+[48:22] This is a brute-force solution.
+[48:24] But you can just dump all your sync signals into there.
+[48:27] And that works too.
+[48:28] Or you can remove the normalizer.
+[48:31] That's another way.
+[48:32] And then finally, a way that's gotten very popular
+[48:35] is to actually gain your attention.
+[48:37] We've seen that in recurrent architectures,
+[48:39] we love to have gates everywhere, right?
+[48:41] We have gates for forgetting.
+[48:43] We have gates for inputs.
+[48:44] In this case, we're going to have a gate for attention.
+[48:47] It's like an input gate.
+[48:48] And that's going to allow us to basically
+[48:49] have an attention that's a no op, right?
+[48:51] And that, unsurprisingly, drops the size of these sinks.
+[48:55] It's used in 0.3.
+[48:57] You will experiment with it in your assignment as well.
+[49:02] Great.
+[49:03] OK, any questions on attention sync stuff before I move on?
+[49:08] Yes.
+[49:09] Wait.
+[49:09] At the very beginning, I remember
+[49:12] seeing the words, convex weights,
+[49:14] for attention or something.
+[49:16] Convex weights.
+[49:18] Oh, the average?
+[49:21] Yeah, what does this mean?
+[49:23] Oh, it's the average of v of s's, right?
+[49:26] But it's the average of this.
+[49:29] Yeah, one other canonical presentation
+[49:33] of canonical way of presenting attention
+[49:36] is to basically start by saying, you
+[49:38] could have a bag of words model where
+[49:40] you take all of your paths.
+[49:42] And then you just average all of the vectors together.
+[49:44] And instead of doing an equally weighted average,
+[49:46] you could do something smarter and do a gated weighted average.
+[49:49] And that would be a different way of thinking about attention,
+[49:52] right?
+[49:52] And in that case, the averaging operation
+[49:54] is very clear for the averaging [INAUDIBLE].
+[49:56] Yeah.
+[49:57] Do you want to get rid of this and averaging
+[49:59] [? pattern ?] in this?
+[50:02] That's a good question.
+[50:03] Do you know why there's been so much effort
+[50:05] to get rid of this thing?
+[50:06] I think one intuition for designing
+[50:08] these things is that once you notice that the model is
+[50:10] naturally doing something, you might as well explicitly enforce
+[50:13] it and let it do it itself or start explicitly enforce it
+[50:16] rather than let it pause, do it itself.
+[50:18] So one thing is attention, same thing.
+[50:20] Another motivation for this type of reasoning is, like hyperball.
+[50:22] You notice that the norm equilibria is naturally
+[50:24] during training, so you might as well just enforce this invariant
+[50:27] explicitly.
+[50:28] So I think it's a general principle of when you notice
+[50:30] these invariants, you can just enforce them yourself
+[50:32] and make it cleaner.
+[50:33] Yeah, I think hyperball has more direct material gain of like,
+[50:38] it's more stable to train in this and value.
+[50:40] Well, you guys will see in the assignment
+[50:41] whether gated attention helps performance or not.
+[50:44] [LAUGHS]
+[50:44] And so, hopefully, it help in that case as well.
+[50:47] Yeah, that's right.
+[50:48] So I think it does help refer.
+[50:49] Yes.
+[50:51] Cool.
+[50:51] OK, oh, more question.
+[50:53] Yeah.
+[50:53] So does the attention sink, like that first token, is usually
+[50:57] correspond to worse performance?
+[50:59] Is that why we need to get rid of it?
+[51:01] I would think so, but I'm not sure, actually.
+[51:04] I think if you look at, for example, this study,
+[51:08] it's not actually, I mean, I guess in this case,
+[51:11] you get some gains by removing the sink.
+[51:14] But in this case, you don't.
+[51:15] So I don't actually think this is like, performance critical.
+[51:18] Or at least that's what not necessarily what I've seen.
+[51:20] Is that the [INAUDIBLE] performance but [INAUDIBLE]?
+[51:25] It's--
+[51:26] Explain again why no op is so important.
+[51:29] No op is useful.
+[51:30] I mean, I guess maybe the best argument for no op
+[51:32] is this slide.
+[51:35] So maybe the mental pictures that I
+[51:37] have of what you're doing here is like in the lower layers.
+[51:40] You need to pay attention to everything.
+[51:42] So you don't really have sinks of the lowest layers
+[51:44] because obviously if you're at some position,
+[51:46] you need to pay attention to something to make predictions.
+[51:49] But once you get to the higher layers,
+[51:51] maybe let's say this is a very simple prediction task.
+[51:52] I've already looked at my neighbors.
+[51:54] I know what my prediction is going to be.
+[51:56] Actually, it would be distracting
+[51:58] to repeatedly pay attention to other stuff at this point.
+[52:00] All I really need is my MLPs.
+[52:03] And so at this point, I want to sink my attention
+[52:05] and then just focus on the MLPs.
+[52:07] I want my attention to basically be
+[52:09] a no op because there's no additional information that I
+[52:12] wanted.
+[52:12] And so if here at layer 1-- or sorry-- layer 0,
+[52:14] I don't think there is really a case for having a sink.
+[52:17] But once you get higher, you've already
+[52:19] incorporated the information.
+[52:20] So it's possible that you might want sink-like behavior.
+[52:23] Yeah.
+[52:24] So then for the first token is a no op.
+[52:25] How does the second token know not to blow its activations up?
+[52:30] Because there's a graph that shows
+[52:31] the first token activations are really high.
+[52:34] How does the second token know that--
+[52:35] I'm the second token--
+[52:37] I shouldn't have as high activations.
+[52:39] Oh, the first token is usually a BOS token.
+[52:41] So it always knows to do this for the BOS token specifically
+[52:43] is one way to end position embeddings to.
+[52:46] Yeah, in this case, I don't think
+[52:47] it's a position in-- or sorry, it's not a BOS case.
+[52:49] But position embeddings will tell the model, for sure,
+[52:52] where the work is as well.
+[52:54] OK, right.
+[52:55] All right.
+[52:57] So that's one challenge with attention,
+[53:01] which is this mixing issue.
+[53:03] And so maybe this is a good point
+[53:05] at which to think a little bit about alternatives to attention.
+[53:09] And so attention, we can think of,
+[53:11] we've already looked at the softmax
+[53:13] as essentially taking a QK inner product.
+[53:16] This is essentially measuring the key which is usually
+[53:19] my current position, my queries-- or sorry-- query,
+[53:21] which is my current position, keys, which is the past.
+[53:23] And then I'm going to do some softmax or non-linearity.
+[53:27] And then I'm going to average my values.
+[53:29] This is a very compact way of writing this.
+[53:32] Now, in addition to just thinking about mixing,
+[53:34] let's think about the system's implications of this
+[53:37] for a moment.
+[53:38] This is quadratic.
+[53:39] As soon as I materialize this QK transpose,
+[53:41] that's going to take n squared d time dk, which
+[53:44] is the key dimension time.
+[53:47] And I really don't want this n squared dependence.
+[53:49] I think this is a very modern need.
+[53:52] As you get long, running agents, and so on, this n
+[53:55] is going to get bigger and bigger and bigger.
+[53:58] So what do we want to do?
+[53:59] Actually, could we have it so that we're
+[54:00] quadratic in dk or quadratic in some other factor variable?
+[54:04] If we could do that, that would be significantly cheaper.
+[54:07] Now, if I don't have a non-linearity,
+[54:10] then I can do something fun.
+[54:11] I can move the parentheses around, right?
+[54:15] And instead of multiplying QK first,
+[54:18] I can multiply key transpose V first.
+[54:21] This seems very silly.
+[54:23] I've just rewritten parentheses.
+[54:24] And at the end, also, I've assumed things are linear.
+[54:26] But this turns out to actually have
+[54:28] very important implications.
+[54:29] I've now gone from n squared to 2n dv, dk, right?
+[54:34] And dv, dk, is often much, much smaller than n.
+[54:37] These are in the thousands versus the millions
+[54:39] or something.
+[54:40] So this is a huge win if I can multiply my Kn V first.
+[54:44] Of course, this is only allowed if this is linear, right?
+[54:48] Otherwise, I don't get to move my parentheses.
+[54:50] Now, sorry.
+[54:54] Nope.
+[54:56] Now, this basically is what you would call the recurrent form
+[55:00] of linear attention.
+[55:02] On the left side, QK transpose V,
+[55:04] you can think of as linear version of attention, right?
+[55:06] I just dropped the nonlinear softmax.
+[55:08] This is linear attention.
+[55:10] Now, on the right side, it turns out this actually
+[55:13] can be written like a RNN.
+[55:16] I can unroll this, and I can write this
+[55:18] as the sum of a bunch of KV transposes.
+[55:21] Notice that KV transpose, if I sum them up,
+[55:24] I'm going to get that big K transpose V, right?
+[55:26] So this S is equal to what's inside the parentheses
+[55:28] after I finish.
+[55:30] And then I'm going to take my S and then
+[55:31] multiply by q, which is the left-hand multiplication up
+[55:34] there.
+[55:35] So I can write this whole big matrix multiplication
+[55:38] in this sequential way, which is really nice because it means
+[55:41] that I have the ability to do things in parallel using the QK
+[55:46] transpose V matrix multiply.
+[55:48] But I can actually do inference very efficiently
+[55:51] by running this recurrent form.
+[55:54] And this kind of observation, this very, very simple and basic
+[55:57] observation, opened up the field to this new family of what
+[56:03] people call state space models.
+[56:04] Of course, LLMs-- actually not LLMs--
+[56:06] LSTMs are also operating in a state space.
+[56:08] But I think SSMs, often people refer to the newer ones.
+[56:14] And these are very basically leverage this identity
+[56:17] to essentially achieve both hardware efficiency
+[56:20] and expressivity both at once.
+[56:23] And so I'll go over two different representative
+[56:26] families before I move on and talk about some
+[56:29] of the details of SSM.
+[56:33] So Mambo or Mambo-2, which some of you may have heard of,
+[56:36] basically go from the linear attentions.
+[56:38] That's the first equation that I have up there.
+[56:40] So this is literally the recurrent form
+[56:43] of that linear attention that I had in the previous slide.
+[56:46] And I'm going to do two things that are very, very simple.
+[56:49] I'm going to add a gamma t.
+[56:51] So this is a gate.
+[56:52] This is a forget gate that I'm adding onto my state.
+[56:55] And then I'm going to add an extra input,
+[56:57] vt transpose D, not super important.
+[57:00] But really, the important thing is much like in LSTM,
+[57:03] I've added a forget gate on top of my linear attention.
+[57:07] And you can do the math here.
+[57:09] But if you think about it a little bit,
+[57:13] even if you add this gamma t gate,
+[57:15] it turns out that you still have this kind of duality,
+[57:18] the ability to do operations in parallel rather
+[57:21] than in sequence.
+[57:22] And so essentially, you can have a big matrix
+[57:25] multiply by QK transpose V instead of having
+[57:28] to operate sequentially.
+[57:29] So you have hardware efficiency, and you
+[57:31] gained additional free expressiveness
+[57:33] through this forget gate that you have here.
+[57:37] There's another family.
+[57:39] And this is the family that I think is now very popular,
+[57:42] the one that's used broadly in many, many places.
+[57:45] And this is the gated delta net and its variants.
+[57:48] And so the gated delta net, you can
+[57:50] derive in a very similar way.
+[57:51] I mean, you could start from the linear recurrence,
+[57:53] or you could compare it to the Mamba.
+[57:55] But what you have is now, instead of the simple recurrence
+[57:58] where it's St equals St minus 1 plus kB, vg,
+[58:03] which is the basic linear recurrence,
+[58:05] I've added a gate on my input, this data of t.
+[58:09] So far so good.
+[58:11] And then in addition to my forget gate gamma t,
+[58:14] I have this very interesting-looking object,
+[58:16] I minus Beta kk transpose.
+[58:20] What does that do?
+[58:21] So let's think a little bit about what that operation does.
+[58:25] That operation is taking, essentially,
+[58:27] anything in the k direction.
+[58:30] This kk direction multiplied by St minus 1
+[58:34] is basically subtracted from identity.
+[58:35] This looks like a projection matrix
+[58:37] if you're familiar with that, right?
+[58:38] It's like, I minus orthogonal vector, orthogonal vector
+[58:42] transpose.
+[58:43] That's a projection matrix.
+[58:45] And so I'm projecting out anything that's
+[58:47] in my new right direction.
+[58:49] So anything that's in the k direction
+[58:51] is going to get projected out.
+[58:53] And this is really great because the way to think about this
+[58:55] is S of t, this guy is a matrix.
+[59:00] And S of t can hold different values and keys.
+[59:03] Kv transpose is being stored in here.
+[59:06] I'll go over this again, so don't worry
+[59:08] if you're missing part of it.
+[59:09] S of t is storing these kv transpose
+[59:12] as different rows and columns or different-- let's call them rank
+[59:16] 1 matrices-- inside St minus 1.
+[59:19] And whenever we put those k's and v's in,
+[59:22] we are projecting out the previous values
+[59:24] that were stored in those k directions.
+[59:27] So the role of the data delta net
+[59:30] is, essentially, I'm going to write kv's in,
+[59:33] and they're pull them out at the same time.
+[59:36] So making a slightly jump in terms of analogies here,
+[59:41] this is like the same intuition I would say as the GRU.
+[59:47] We're going to write into our state.
+[59:51] And whenever we do that, we want to actually subtract out
+[59:54] from our-- sorry-- we're going to write a new input.
+[59:56] And when we do that, we want to subtract out
+[59:58] from our previous state.
+[59:59] The only thing that's different here
+[01:00:00] is that in the data delta net, we're
+[01:00:02] not just writing in values.
+[01:00:03] We don't shrink the whole norm of the state.
+[01:00:06] We're actually writing in different linear directions.
+[01:00:08] And we do this slightly more sophisticated projection
+[01:00:11] to shrink or forget what was previously there in our state,
+[01:00:15] St minus 1.
+[01:00:18] And so this is a little bit advanced.
+[01:00:19] But I think you can probably see how
+[01:00:22] all the different ideas that we had,
+[01:00:23] had come together into what is probably the most modern state
+[01:00:27] space model.
+[01:00:28] We have our input gates.
+[01:00:30] We have GRU style, forget some stuff.
+[01:00:33] We have a forget gate, and then we
+[01:00:34] have this duality, which is the linear attention kind of idea.
+[01:00:39] And that makes it what-- that's makes it hardware efficient.
+[01:00:42] OK, great.
+[01:00:44] Any questions because that one might be a bit of a handful.
+[01:00:47] Yeah.
+[01:00:49] I don't think I have a good intuition on the dt,
+[01:00:52] d that Mamba-2 has and that gated delta net does not help.
+[01:00:57] Yeah, yeah.
+[01:00:58] So, I mean, that is essentially saying,
+[01:01:04] like in vt is my current value at time t.
+[01:01:07] So you can think of it as your input to your Mamba block.
+[01:01:10] And the Mamba blocks has a few different tricks
+[01:01:14] that help in practice, but I think isn't really
+[01:01:16] a clean, nice explanation.
+[01:01:18] One of the things that it does is it does a short convolution.
+[01:01:20] So it looks at recent history.
+[01:01:22] And then what the dq's doing is it's taking my current input
+[01:01:25] and having a way to pass it on to the output.
+[01:01:27] And so I think this is basically taking
+[01:01:30] some recent and current information
+[01:01:31] and having some way of propagating it more directly.
+[01:01:34] Yeah.
+[01:01:35] And outside of gated delta net, are gamma t and Beta t
+[01:01:40] both of certain gate?
+[01:01:42] Right.
+[01:01:42] Why are gamma t--
+[01:01:43] Why are they the same?
+[01:01:45] So gamma is a unconditional forget.
+[01:01:48] This just shrinks the state fully.
+[01:01:50] And you're talking about this I minus beta t the second thing?
+[01:01:54] Beta t's also defined to be xf, St?
+[01:01:58] Oh, right.
+[01:01:59] So this area same, or are they different?
+[01:02:02] I forget if they're supposed to be different projections of x
+[01:02:05] of t, or if they're supposed to be the same projections.
+[01:02:07] I think they should be different projections of x of t.
+[01:02:10] Sorry, they should be two different lightweight MLPs.
+[01:02:13] Yes.
+[01:02:14] So the new state here is another previous state.
+[01:02:19] Some combination of the previous state.
+[01:02:22] This will definitely hurt the retrieval performance
+[01:02:24] because, again, every state is big oppression to one state.
+[01:02:28] Yeah, we'll talk about capacity in a bit.
+[01:02:30] But I'll give you the spoiler here.
+[01:02:31] Remember, S of t is a matrix, right?
+[01:02:34] And we're going to store, rank one things into the matrix.
+[01:02:37] And so up until we hit the rank of this matrix,
+[01:02:40] we can store things for free.
+[01:02:41] And we could retrieve things for free if they're orthogonal.
+[01:02:43] If the k's live in orthogonal directions,
+[01:02:45] I get up to the dimension of S of t,
+[01:02:48] number of things stored exactly.
+[01:02:49] Past that point, I'm going to start getting interference.
+[01:02:52] And if the values aren't similar,
+[01:02:54] then I don't lose too much.
+[01:02:55] The interference is low.
+[01:02:56] But if I store two keys into places
+[01:02:59] where the values are different, woo,
+[01:03:00] right now, you've got problems.
+[01:03:03] The gn or and delta net, the non-gated version,
+[01:03:07] have the property that you're erasing previous keys
+[01:03:09] as you put stuff in.
+[01:03:12] And that's a very important property,
+[01:03:14] so you don't get as much interference,
+[01:03:15] whereas Mamba and other objects are just
+[01:03:18] writing, writing, writing.
+[01:03:19] And so you get more additive interference.
+[01:03:21] So you're making different trade-offs
+[01:03:24] with that limited capacity.
+[01:03:26] Yes.
+[01:03:27] OK, cool.
+[01:03:30] So this is just like a pictorial summary.
+[01:03:32] I do think one thing that I want to emphasize maybe
+[01:03:34] with this pictorial version is that in some
+[01:03:37] of the models that I talked about before,
+[01:03:39] like the GRU or LSTM, the state is vector-shaped, right?
+[01:03:42] Like in all of the things that I was talking about,
+[01:03:44] we're propagating a vector through time much
+[01:03:46] like a residual connection.
+[01:03:47] And it's the same size as your hidden state.
+[01:03:51] In a lot of the more modern variants of SSMs,
+[01:03:55] we're propagating matrix states.
+[01:03:57] These things are shaped as matrices.
+[01:03:59] And very importantly, the size of this matrix and the amount
+[01:04:02] of compute power necessary to process that matrix
+[01:04:05] is decoupled from--
+[01:04:08] so the size of the matrix is decoupled
+[01:04:10] from the amount of compute power you
+[01:04:12] need to process the main network.
+[01:04:13] To make that more explicit, like in LSTM, if you want bigger
+[01:04:18] state, by default, you have to also have a bigger network,
+[01:04:21] right?
+[01:04:21] So the ratio of how much compute you
+[01:04:24] do in your object and your state are linked very tightly
+[01:04:27] together.
+[01:04:28] In some of these matrix structured states,
+[01:04:30] you have a very different trade off.
+[01:04:31] The state is larger relative to the amount of compute
+[01:04:34] you're doing per unit.
+[01:04:35] And that's one of the reasons why these are much more
+[01:04:37] expressive in terms of things, like memorizing sequences,
+[01:04:40] and so on as we'll see here.
+[01:04:43] And so modern SSMs are evaluated in a variety of synthetic tasks
+[01:04:48] where you likely are tested on your ability
+[01:04:51] to look up information and retrieve it and do
+[01:04:54] this and that.
+[01:04:56] What people have found is basically
+[01:04:59] these kind of decay-only networks,
+[01:05:01] like Mamba2, eventually, they fall off
+[01:05:04] because they are forced to make these hard decisions of like,
+[01:05:07] do I decay the whole state, or do I
+[01:05:11] store a new piece of information?
+[01:05:12] And so that they can't get to necessarily retrieving
+[01:05:14] in contexts that are greater than 8K.
+[01:05:17] DeltaNet and others can do much better at this.
+[01:05:21] But unless you have gating on your input side,
+[01:05:25] if you have long, noisy inputs, you
+[01:05:27] have problems because you start overwriting
+[01:05:29] important information that you need to save.
+[01:05:33] And all of these fail if you really
+[01:05:34] stress test them on long context,
+[01:05:36] forcing them to memorize tons and tons of bits.
+[01:05:40] And so just to maybe summarize a little bit
+[01:05:42] or at least zoom out and do a high-level view,
+[01:05:45] attention, at least in its default form,
+[01:05:48] is great at averaging stuff.
+[01:05:49] It's great at sharp retrieval, not so good at no-op,
+[01:05:51] but obvious to us now how we would fix it.
+[01:05:54] The real drawback of attention, I would say,
+[01:05:56] is the system's properties.
+[01:05:57] It's very unappealing.
+[01:05:58] You do not want to use attention for very, very
+[01:06:01] long, complex workloads.
+[01:06:03] LSTM, which is what we started with,
+[01:06:06] easily can do basically no-ops, right?
+[01:06:10] You can just propagate your state forever,
+[01:06:12] set your input gates to 0.
+[01:06:14] You can average stuff very easily, as well.
+[01:06:16] You can do forget gates to average across whatever time
+[01:06:19] window that you want.
+[01:06:21] But it can't really easily do sharp retrieval of various kinds
+[01:06:25] because if you want to erase a particular new token,
+[01:06:28] then you have to erase your whole state, which
+[01:06:30] erases all tokens as well.
+[01:06:31] So retrieving and erasing and repeating back and forth
+[01:06:35] is very difficult. And the reason
+[01:06:37] why I think GBMs and friends have gotten very popular
+[01:06:41] is that they're able to make some
+[01:06:43] of these trade-offs of things, like you
+[01:06:45] can put in multiple items, as long as they're
+[01:06:48] linearly independent into the linear memories.
+[01:06:51] And the forget is much more nuanced,
+[01:06:53] so you're not forced to erase the whole state whenever
+[01:06:56] you want to forget something from the past.
+[01:07:00] Cool.
+[01:07:01] OK.
+[01:07:02] So to summarize, I mean, I think this
+[01:07:04] was a more complicated section.
+[01:07:06] We had a lot more nuances that we had to talk about.
+[01:07:09] And I think, oh, yeah.
+[01:07:11] On the previous slide, it seems like what
+[01:07:14] no-op means is slightly different between attention
+[01:07:17] and delta recurrence where it's like, attention, like, what
+[01:07:21] a no-op means is essentially don't do anything,
+[01:07:24] whereas for delta recurrence, no-op means maintaining
+[01:07:28] the same state currently?
+[01:07:30] Yes, that's right.
+[01:07:31] That's right.
+[01:07:32] Yeah, I mean, I guess in recurrences,
+[01:07:35] you can set your outputs to zero and that you send
+[01:07:37] to your rest of your network.
+[01:07:38] I guess the whole point is you still have to propagate state.
+[01:07:41] So it is possible to do these very easily.
+[01:07:43] I think the point is you have to do both at the same time.
+[01:07:46] You have to set your inputs to zero
+[01:07:47] and then just read out from yourself.
+[01:07:49] OK.
+[01:07:49] [INAUDIBLE] OK.
+[01:07:52] OK.
+[01:07:53] And so we do have trade offs.
+[01:07:56] Attention has the worst system's properties.
+[01:07:59] It does also have things, like attention sinks by default.
+[01:08:02] SSMs are very simple to write down to mixing properties.
+[01:08:05] But it's very difficult to reason
+[01:08:07] about both signal propagation and also about how much stuff
+[01:08:11] you can store into the state space models.
+[01:08:13] And so I think as we get to the final section of this lecture,
+[01:08:17] I think really the motivation now
+[01:08:19] is attention has very nice properties.
+[01:08:21] In particular, attention, one of attention
+[01:08:23] is very nice properties is that it
+[01:08:25] is able to store almost arbitrary amounts of stuff.
+[01:08:28] It can store tons of stuff, store in its KV cache,
+[01:08:32] but more precisely, you can go and do lookups anytime you want.
+[01:08:36] And so really what we would like to do
+[01:08:38] is subject to the constraints of our hardware
+[01:08:40] and whatever costs that we have, we
+[01:08:42] want to maximize the capacity of what
+[01:08:44] can be carried in the state.
+[01:08:46] Trainability is nice too, but modern SMs train quite well.
+[01:08:50] And so really now, our focus is going to be on capacity.
+[01:08:53] How can we put as much stuff into the state as humanly
+[01:08:57] possible?
+[01:08:57] And that's going to lead us to the very last section, which
+[01:09:00] is capacity.
+[01:09:02] How are we able to store more and more stuff
+[01:09:04] into these networks?
+[01:09:05] How do we mentally think about it?
+[01:09:07] I would say it's not super clear initially or even now,
+[01:09:12] that, there is good theory for this.
+[01:09:14] But I'll try to give my best explanation for how
+[01:09:16] to think about capacity.
+[01:09:19] I already talked about this, so I'll
+[01:09:21] go through this very quickly.
+[01:09:22] But we've got pros and cons for SSMs and attention.
+[01:09:25] We want to really get the best of both worlds.
+[01:09:28] Push SSMs to the limits get maximum capacity.
+[01:09:32] This is an idea that's been around for a while.
+[01:09:34] People have been very curious about this abstract question
+[01:09:36] of how much can you store in the state of SSM?
+[01:09:42] And so, for example, for transformers,
+[01:09:45] we can basically do things, like copying.
+[01:09:48] It can carry tons of information across very long distances,
+[01:09:54] whereas state space models can't.
+[01:09:55] And there's been lots of these kind of synthetic experiments
+[01:09:59] and also, theory showing that on long range copying
+[01:10:02] tasks, attention is significantly better.
+[01:10:06] But I think the newer generation of matrix-state space models
+[01:10:10] are doing much, much better.
+[01:10:12] And so now, let's go back and ask how far can we push this?
+[01:10:16] What is possible?
+[01:10:17] So the starting point, I'm going to go back in history again just
+[01:10:21] so that you guys have a fun point to anchor to.
+[01:10:27] So Collins, Sohl-Dickstein, and Sussillo back in 2017,
+[01:10:30] had this very interesting study where they were asking like,
+[01:10:33] what is the capacity of both the LSTM as a whole
+[01:10:38] and the states that the LSTM carries?
+[01:10:41] And this is an interesting study.
+[01:10:44] The most interesting part is, unfortunately,
+[01:10:46] not quite as relevant to us.
+[01:10:47] They had tasks that were randomized,
+[01:10:50] and they asked how many bits of that task information
+[01:10:54] could be memorized within the model?
+[01:10:56] And they found about 3 to 5 bits of task-specific information
+[01:11:00] could be stored in LSTM.
+[01:11:02] They also found roughly, maybe unsurprising number,
+[01:11:05] which is that if you have a vector state with n dimensions,
+[01:11:09] you could store roughly n numbers in that state,
+[01:11:12] no more and no less if you tuned it correctly.
+[01:11:15] They found that various variants of the LSTM
+[01:11:18] were either easier or harder to train.
+[01:11:20] But in terms of the actual storage
+[01:11:21] capacity of these models, not much had really changed.
+[01:11:25] And so if we're thinking about just very
+[01:11:26] simple vector-structured states, this
+[01:11:29] is maybe roughly a correct mental model.
+[01:11:33] But I think matrix-structured states are a bit more nuanced.
+[01:11:38] And so I want to maybe give a slightly different way
+[01:11:41] of thinking about this.
+[01:11:43] And this is connecting to what I hinted
+[01:11:44] at before, which is thinking about essentially
+[01:11:47] these rank one reads and writes into a matrix-structured state.
+[01:11:51] And I've taken the framing and some
+[01:11:54] of this from a former graduate from this department.
+[01:11:57] He had a very nice blog that you can look at.
+[01:11:59] There's a lot of interactive visuals that are very fun.
+[01:12:02] But just to go through the conceptual foundations,
+[01:12:06] basically, let's say our state is matrix structured.
+[01:12:08] It's that top equation on the right.
+[01:12:11] We can think about reading from this matrix
+[01:12:13] in the following way.
+[01:12:14] I'm going to multiply it with a key and then see what happens.
+[01:12:17] Well, if I multiply with a key, I'll
+[01:12:19] get a component that is exactly my key-to-key inner product.
+[01:12:22] This is the exact match.
+[01:12:23] This is the thing that I wanted with the value associated with.
+[01:12:26] That's the first term.
+[01:12:27] Now, the second term, this is the off targets, right?
+[01:12:30] These are the things that I don't want that I accidentally
+[01:12:32] pulled out.
+[01:12:33] And I can measure the norm of this second component.
+[01:12:36] And I can do simulations, and I can ask like, oh,
+[01:12:38] for different kinds of states, what is the amount of signal,
+[01:12:43] the first term?
+[01:12:44] And what is the amount of noise, which is the second term
+[01:12:46] that I've stored?
+[01:12:47] And you can do an analogous analysis
+[01:12:48] for many different kinds of ways to store information.
+[01:12:51] So you can do it for rank one writes.
+[01:12:55] This is linear attention.
+[01:12:57] You could do it for the delta rule, which
+[01:12:59] is the foundation of DeltaNet.
+[01:13:01] You can figure out what the optimal version
+[01:13:03] of the delta rule is.
+[01:13:04] And that's solving least squares.
+[01:13:06] And you can write that down.
+[01:13:07] You can also write down what attention would do.
+[01:13:09] And maybe as an oddball, we know that MLPs store information,
+[01:13:13] so you can do that too.
+[01:13:14] This is used in a framework called test time training, which
+[01:13:17] is a little bit too complicated for me to talk about
+[01:13:19] in the lecture.
+[01:13:20] But it's also an alternative way of thinking about storage.
+[01:13:23] Now, if we do a simple simulation
+[01:13:25] of storing 64 random pairs, or we have 64 items,
+[01:13:31] and then we have random items that are being stored,
+[01:13:34] and then we measure the interference
+[01:13:36] as a function of this, we find that, well, we'll
+[01:13:41] start with the best linear.
+[01:13:42] I can store up to the exact dimensions
+[01:13:46] that I have into my key.
+[01:13:49] So up to 128, I have exact storage.
+[01:13:53] If I put in stuff with the delta was up with linear attention,
+[01:13:56] I have a slightly worse curve in green.
+[01:13:59] And then maybe much, much lower matching our intuition
+[01:14:03] is softmax attention.
+[01:14:04] This is a much better signal-to-noise ratio
+[01:14:06] than anything else we have.
+[01:14:08] Of course, once again, softmax is using a quadratic number
+[01:14:12] of bits to do so.
+[01:14:13] This is cheating in many ways, right?
+[01:14:15] We're only looking at our signal to noise,
+[01:14:17] not how many bits we need to store
+[01:14:18] all of these things in memory.
+[01:14:21] But you can see the separation here.
+[01:14:23] And you can also see how these memories
+[01:14:25] are reading and writing.
+[01:14:27] And this is a good conceptual way
+[01:14:28] of thinking about the amount of memory storage
+[01:14:31] that each of these states have.
+[01:14:35] But I think the part of the foundation of this course,
+[01:14:38] you have to empirically measure things.
+[01:14:40] So I'll complement this with a study was here,
+[01:14:44] had this sequence of studies on what kinds
+[01:14:48] of recurrent architectures are actually good?
+[01:14:50] And how much can they store?
+[01:14:52] And I think this is probably the modern version of that study
+[01:14:55] that I talked about for LSTMs where
+[01:14:58] she took basically this very simple toy task called
+[01:15:01] MQAR and then ran a whole bunch of different kinds of attention
+[01:15:08] and state space models and so on.
+[01:15:10] And measured as a function of my state
+[01:15:12] size, how good was my accuracy on this toy task?
+[01:15:16] And how did the models do?
+[01:15:17] Maybe unsurprisingly, attention just nails it.
+[01:15:20] It's at the very top.
+[01:15:21] It's able to retrieve all of these keys and values very
+[01:15:23] cleanly.
+[01:15:24] But it is pretty expensive in terms of the state size
+[01:15:27] because all these Kv's are quadratically big.
+[01:15:29] On the other hand, if you look at something,
+[01:15:31] like Mamba, which we've talked about before,
+[01:15:34] that's the yellow points here.
+[01:15:35] It's got a reasonably nice trade off on the pareto frontier.
+[01:15:39] And if we look at something, like convolutions
+[01:15:41] or sliding window attention, where you just
+[01:15:43] don't pay attention to the whole thing,
+[01:15:45] you get much worse trade offs.
+[01:15:46] That's the light blue and this red set of circles here.
+[01:15:50] And so in principle, this kind of analysis, this MQAR toy task
+[01:15:54] and this recurrent state analysis
+[01:15:56] has been used study capacity.
+[01:15:59] But unfortunately, it's very dependent on the toy task.
+[01:16:01] It can sometimes be brittle.
+[01:16:03] And I would maybe say that these kinds of tasks
+[01:16:05] have been overoptimized, like people writing papers,
+[01:16:08] like hyperoptimized to do well on these kinds of things,
+[01:16:10] and then they crush it.
+[01:16:11] But that's not necessarily representative of actually
+[01:16:13] running these things in the real world.
+[01:16:15] The final thing I'll say about capacity
+[01:16:17] is because these kinds of probe-based tasks on toy tasks
+[01:16:22] and whatever, you actually have to run these experiments.
+[01:16:26] We fall into the same pitfall that I
+[01:16:28] was emphasizing in Lecture 1.
+[01:16:31] You find that, for example, this is honestly a crazy plot to me
+[01:16:35] that Mamba can actually do this task,
+[01:16:37] but only right here on the learning rate.
+[01:16:39] So if you did not sweep your learning rate very carefully,
+[01:16:42] if you were sweeping in factors of 10,
+[01:16:44] you could have literally just jumped over this one minor peak
+[01:16:48] where Mamba does well.
+[01:16:49] Similarly here, it's got a very narrow window
+[01:16:51] where this thing can actually train.
+[01:16:54] Does that mean Mamba is good or bad?
+[01:16:55] I mean, the fact that you have to tune your learning rate
+[01:16:57] is not a positive.
+[01:16:58] But I think this really does.
+[01:16:59] If you're looking for some abstract philosophical notion
+[01:17:02] of capacity, it should probably be whatever the max is.
+[01:17:05] And it's very difficult to characterize.
+[01:17:07] So I will say that the empirical stuff is very important.
+[01:17:10] And I think that's the ground truth.
+[01:17:12] But it can be very difficult sometimes
+[01:17:13] to actually measure it.
+[01:17:15] OK, great.
+[01:17:17] So what is capacity?
+[01:17:20] It is actually hard to say.
+[01:17:22] I think this is the most fuzzy and not well-formalized
+[01:17:26] part of state space models.
+[01:17:27] But there's several things that people have done.
+[01:17:29] The basic stuff is, basically n dimensional vectors
+[01:17:33] hold n numbers.
+[01:17:34] There's a bunch of theory for what the capacities are.
+[01:17:37] But linear readouts are basically
+[01:17:39] going to do a lot worse.
+[01:17:41] They can't read out every possible number
+[01:17:43] out of your matrix because they read out linearly
+[01:17:46] from the matrix stores.
+[01:17:47] And so because of this, you need to do some empirical probing
+[01:17:50] measurements.
+[01:17:50] And you need to do them somewhat carefully.
+[01:17:53] OK, so finally, I want to end on tier slides of what people
+[01:17:58] do in practice because I think it's good for you
+[01:18:00] to know what people do in practice.
+[01:18:02] And that is they basically build hybrids of these architectures.
+[01:18:06] And maybe strangely enough, the hybrids
+[01:18:10] can often or sometimes be even better than attention alone,
+[01:18:14] which is surprising.
+[01:18:16] So, for example, when uses a hybrid of gated DeltaNet
+[01:18:19] and attention, and they have three layers of gated DeltaNet
+[01:18:22] for every layer of attention.
+[01:18:24] And so one third the cost of this big, quadratic
+[01:18:27] cost that you would pay.
+[01:18:29] And so this significantly makes it cheaper
+[01:18:32] to serve long, context models.
+[01:18:34] And so many, many people, basically everybody,
+[01:18:37] do this kind of thing.
+[01:18:40] And there's been studies on this kind of hybrid architectures.
+[01:18:43] If you're curious, you can go and take
+[01:18:44] a look at the fairly carefully done study.
+[01:18:49] And what you find is that you can actually
+[01:18:51] get some pretty high hybrid ratios, like 6 to 1 or 12 to 1,
+[01:18:55] and still get some reasonable performance on many tasks.
+[01:18:57] And so somehow, it seems to be the case
+[01:18:59] that you need some attention.
+[01:19:01] But you don't need that much attention.
+[01:19:02] And so these state based models are getting quite good.
+[01:19:05] OK, so to put it all together, very similar to last time,
+[01:19:11] at the very least, at the initial part of this lecture,
+[01:19:14] we have these really complex challenges in training RNNs.
+[01:19:18] Well, conceptually we deviate from that very quickly.
+[01:19:21] Attention is a very different idea
+[01:19:23] than any of these depth propagation ideas,
+[01:19:25] because really, the whole point here
+[01:19:27] is that we can use short, direct connections.
+[01:19:29] And then the remainder of our lecture today
+[01:19:32] was really driven in part by systems architecture trade-offs,
+[01:19:36] the idea that attention is good, but it's too expensive.
+[01:19:39] And so what is the best that we can do using something,
+[01:19:42] like a state based model?
+[01:19:43] And that basically leads us to all these ideas
+[01:19:45] about linear attention and matrix-structured memory
+[01:19:48] and things like this.
+[01:19:50] And as I was talking about this with Suhas
+[01:19:52] right before this lecture, I think state
+[01:19:55] based models are still really like in the frontier of things.
+[01:19:58] And so, unlike the other parts of the other lectures that I've
+[01:20:01] given, it's much less of like, oh, we know what's happening.
+[01:20:04] This is much more of like it's still a work in progress.
+[01:20:06] So great, and I'll see you all on Thursday.

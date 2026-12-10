@@ -2,29 +2,39 @@ concepts:
   - name: Residual Connection
     aliases: [skip connection, shortcut connection]
     definition: >-
-      An identity path added around a block, so $x_{l+1}=x_l+F(x_l)$. In ResNet v2 the output is $x_L=x_l+\sum F(x_i)$, so forward signal and backward gradient both add straight through. Scaling, convolving, gating or dropping the shortcut breaks this and often makes deep nets untrainable.
+      An identity path added around a block, so $x_{l+1}=x_l+F(x_l)$. Forward signal and
+      backward error both pass straight through, like a highway from input to output. In
+      ResNet v2 the shortcut is a pure addition. Putting anything else on it (a ReLU after
+      the merge, a constant scale, a gate, a 1x1 conv, dropout) hurts training, and dropout
+      is the worst because it zeros the backward signal.
     tags: [architecture, depth, stability]
-    timestamps: []
+    timestamps: ["02:47", "06:44", "09:28", "11:57", "15:12"]
     relations:
       - target: Residual Stream
-        type: composes
-        note: The stream is the accumulated sum along the identity path
+        type: enables
+        note: The stream is the running sum along the identity path
       - target: Signal Propagation Theory
         type: related_to
-        note: Theory explains why a clean identity keeps signal stable
+        note: The theory explains why a clean identity keeps signal stable
       - target: Residual Branch Scaling
         type: related_to
-        note: Branch scalars keep the block near identity at init
+        note: Branch scalars keep each block near identity at init
+      - target: Exploding and Vanishing Gradient Problem
+        type: contrasts_with
+        note: The shortcut is the main fix for vanishing signal in deep nets
 
   - name: Residual Stream
     aliases: []
     definition: >-
-      The running sum of block outputs that every layer reads from and writes to. Its variance grows with depth ($2^l$ unnormalized, $1+l$ with batch norm on the branch). Blocks learn small corrections on top of it.
+      The running sum of block outputs that every layer reads from and adds to. Its size
+      grows with depth: about $2^l$ with no norm, about $1+l$ with batch norm on the branch,
+      and close to $e$ with a $1/\sqrt{L}$ branch scale. Blocks learn small corrections on
+      top of it, with a few large contributors and a long tail of small ones.
     tags: [architecture, transformers]
-    timestamps: []
+    timestamps: ["18:09", "41:24", "49:05"]
     relations:
       - target: Residual Connection
-        type: component_of
+        type: part_of
         note: Built by the identity path
       - target: Hyper-Connections
         type: contrasts_with
@@ -33,13 +43,17 @@ concepts:
   - name: Ensemble of Short Paths View
     aliases: [Residual Networks Behave Like Ensembles of Shallow Networks]
     definition: >-
-      A ResNet can be unraveled into $2^n$ paths whose lengths follow a binomial distribution. Gradient magnitude decays quickly with path length, so most of the gradient flows through short paths of about 5-15 blocks. Deleting a single block therefore barely hurts, unlike a plain VGG network.
+      Veit et al. unroll a ResNet into many paths, one for each choice of going through or
+      skipping each block. Most of the signal and gradient comes through short paths, so a
+      100-layer ResNet is "shallow in a way". Dropping one ResNet block barely changes test
+      error, while dropping any VGG layer breaks the model. The picture needs an extra
+      assumption (no path dominates) to explain why dropping is safe.
     tags: [resnet, interpretability, depth]
-    timestamps: []
+    timestamps: ["18:39", "19:24", "20:04", "21:05", "24:59"]
     relations:
-      - target: Residual Connection
+      - target: Unraveled View of Residual Networks
         type: related_to
-        note: Explains behavior of networks with identity shortcuts
+        note: Same unrolled-paths picture used in the quiz review
       - target: Curse of Depth
         type: related_to
         note: Both show that many layers contribute little
@@ -47,13 +61,17 @@ concepts:
   - name: Curse of Depth
     aliases: []
     definition: >-
-      Sun et al. 2025 observe that in LLaMA-2, DeepSeek-7B and Qwen3, removing any single layer beyond about layer 18 barely moves MMLU. Pre-LN makes late layers redundant while Post-LN makes early layers redundant. Stable training does not mean all layers are used.
+      In LLaMA, Qwen and DeepSeek models, about half of the later layers can be dropped with
+      little loss on MMLU, and adjacent late layers have very similar outputs. Post-LN makes
+      the last layers dominant and Pre-LN makes the first layers dominant. Stable training
+      does not mean all layers are used, so easy optimization is not a free expressivity
+      lunch.
     tags: [llm, depth, normalization]
-    timestamps: []
+    timestamps: ["21:52", "22:37", "23:14", "51:54"]
     relations:
       - target: Pre-LN vs Post-LN
         type: related_to
-        note: Norm placement determines which layers are redundant
+        note: Norm placement decides which layers become redundant
       - target: Ensemble of Short Paths View
         type: related_to
         note: Similar finding for ResNets
@@ -61,26 +79,35 @@ concepts:
   - name: Signal Propagation Theory
     aliases: [signal propagation]
     definition: >-
-      Mean-field style analysis of a random network at init. It tracks magnitudes (activation variance $q^l$, gradient variance $\tilde q^l$) and geometry (input correlation $c^l$, Jacobian spectrum) across depth. The aim is that magnitudes and angles do not become degenerate.
+      A mean-field, physics-style analysis of a random network at init (Schoenholz et al.,
+      Greg Yang). It tracks magnitudes (activation and gradient variances $q^l$ and $\tilde
+      q^l$) and geometry (the correlation $c^l$ of two inputs, and the Jacobian backward)
+      through depth. The goal is a network that stays non-degenerate as depth goes to
+      infinity. It treats the init scales $\sigma_w$ and $\sigma_b$ as part of the
+      architecture.
     tags: [theory, initialization, depth]
-    timestamps: []
+    timestamps: ["27:02", "29:28", "31:12", "34:09", "54:45"]
     relations:
       - target: Edge of Chaos
         type: enables
-        note: Predicts the critical initialization line
+        note: Predicts the critical initialization curve
       - target: Trainable Depth
         type: enables
         note: Gives a depth scale from the multiplier chi_1
       - target: Maximal Update Parametrization
         type: related_to
-        note: Same variance-tracking style as muP
+        note: Same variance-tracking tools, applied at init instead of to optimizer dynamics
 
   - name: Edge of Chaos
     aliases: [ordered-chaotic phase boundary]
     definition: >-
-      In the $(\sigma_w^2,\sigma_b^2)$ plane, $\chi_1<1$ is the ordered phase (all inputs converge to look alike) and $\chi_1>1$ is the chaotic phase (nothing looks alike). The boundary $\chi_1=1$ is where information, including input correlations, propagates across depth.
+      The multiplier $\chi_1(\sigma_w,\sigma_b)$ is how fast two inputs become more or less
+      correlated per layer. If $\chi_1<1$ (ordered phase, larger $\sigma_b$) inputs collapse
+      onto each other and the net cannot tell them apart. If $\chi_1>1$ (chaotic phase,
+      $\sigma_w$ much larger than $\sigma_b$) inputs are scrambled and decorrelate. At the
+      boundary $\chi_1=1$ their relation is kept through depth.
     tags: [theory, initialization, phase-diagram]
-    timestamps: []
+    timestamps: ["32:55", "33:27", "34:00", "35:18"]
     relations:
       - target: Signal Propagation Theory
         type: part_of
@@ -92,65 +119,99 @@ concepts:
   - name: Trainable Depth
     aliases: [correlation length]
     definition: >-
-      The depth scale $\xi_c=-1/\log\chi_1$, like a half-life for layers. Trained accuracy on MNIST and CIFAR-10 for SGD and RMSprop falls off at roughly $6\xi_c$, matching the dashed theory curves.
+      The depth scale $\xi_c=-1/\log\chi_1$, a half-life for how fast two inputs collapse
+      onto each other. Signal vanishes after a few multiples of it. Dashed lines at 2, 4 and
+      6 times $\xi_c$ match the regions of high MNIST accuracy with SGD as $\sigma_w$ and depth
+      vary, and a similar prediction holds with dropout at every layer.
     tags: [theory, depth, prediction]
-    timestamps: []
+    timestamps: ["36:12", "36:41", "37:18", "38:27"]
     relations:
       - target: Edge of Chaos
-        type: uses
-        note: Diverges as chi_1 approaches 1
-      - target: Signal Propagation Theory
-        type: example_of
-        note: A concrete testable prediction
-
-  - name: Dynamical Isometry
-    aliases: []
-    definition: >-
-      Keeping the singular values of the end-to-end Jacobian near 1 so gradients neither vanish nor explode through depth. Orthogonal weights achieve it in linear settings, and tanh (with a linear region) preserves it better than ReLU. Together with critical variances it allows 10,000-layer plain networks.
-    tags: [theory, initialization, jacobian]
-    timestamps: []
-    relations:
-      - target: Jacobian
-        type: uses
-        note: Condition is on the Jacobian spectrum
-      - target: Weight Initialization
         type: related_to
-        note: Achieved by orthogonal initialization
-      - target: Skipless Transformer
-        type: enables
-        note: Same Jacobian-tracking idea applied to attention
+        note: Grows without bound as chi_1 approaches 1
+      - target: Signal Propagation Theory
+        type: part_of
+        note: A concrete testable prediction of the theory
 
   - name: Jacobian
     aliases: [end-to-end Jacobian]
     definition: >-
-      The matrix of derivatives of the last layer with respect to an earlier layer. Its spectrum shows how the network shrinks or explodes gradients across layers. The lecture tracks it alongside input correlation to describe geometry.
+      The linear map you get by linearizing the whole network at init (a first-order Taylor
+      expansion from inputs to outputs). It tells how gradients propagate. If it is low rank
+      it collapses some gradient directions. If it is near the identity, signals pass through
+      unchanged. It is too complex to derive in theory but its spectrum can be computed
+      numerically.
     tags: [theory, gradients]
-    timestamps: []
+    timestamps: ["32:05", "01:02:14", "01:04:08", "01:11:44"]
     relations:
       - target: Dynamical Isometry
         type: prerequisite_for
-        note: Isometry is defined on its spectrum
+        note: Isometry is a condition on its spectrum
+
+  - name: Dynamical Isometry
+    aliases: []
+    definition: >-
+      Keeping the singular values of the end-to-end Jacobian tightly near 1, so inputs are
+      preserved (maybe rotated) and no direction blows up or shrinks to 0. A heavy-tailed
+      spectrum is the failure case. Stacked ReLU layers spread the spectrum with depth, while
+      tanh or erf with orthogonal weights keep it near 1. This is what lets 10,000-layer plain
+      networks train.
+    tags: [theory, initialization, jacobian]
+    timestamps: ["01:03:27", "01:03:45", "01:05:22", "01:06:01"]
+    relations:
+      - target: Jacobian
+        type: related_to
+        note: Defined on the Jacobian spectrum
+      - target: Orthogonal Initialization
+        type: related_to
+        note: Orthogonal weights keep the linear Jacobian at 1
+      - target: Skipless Transformer
+        type: enables
+        note: Same end-to-end control applied to attention
+
+  - name: Orthogonal Initialization
+    aliases: [orthogonal init]
+    definition: >-
+      Setting each weight matrix to a random orthogonal matrix, so each layer is a rotation at
+      init and neither shrinks nor grows signals. Work by Saxe, Ganguli and McClelland showed
+      it keeps the linear Jacobian at 1. With tanh and very small preactivations (so tanh is
+      nearly linear) it trains a 10,000-layer ConvNet without skips, though that net is only
+      as good as a 1,000-layer one.
+    tags: [initialization, depth]
+    timestamps: ["04:37", "01:04:44", "01:07:00", "01:07:25"]
+    relations:
+      - target: Weight Initialization
+        type: part_of
+        note: A specific choice of init distribution
+      - target: Dynamical Isometry
+        type: enables
+        note: Main tool for keeping singular values near 1
 
   - name: Batch Normalization
     aliases: [BatchNorm, batch norm]
     definition: >-
-      Normalization over the batch. On the residual branch it keeps contributions $O(1)$ while the stream variance grows as $1+l$, so each block's relative contribution decays and the network is biased toward identity. This is why it permits much deeper ResNets.
+      Normalization over the batch. On the residual branch it makes each block add a unit-size
+      amount, so the stream grows like $1+l$ instead of $2^l$. This sets the ratio of branch to
+      stream, so each block's relative share shrinks with depth and the net leans toward the
+      identity. For this argument it is interchangeable with LayerNorm.
     tags: [normalization, resnet]
-    timestamps: []
+    timestamps: ["41:04", "42:07", "43:17", "43:54"]
     relations:
       - target: Residual Branch Scaling
         type: related_to
-        note: Norm-free alternatives achieve the same shrinking
+        note: Norm-free methods get the same shrinking effect
       - target: Layer Normalization
         type: related_to
-        note: Same variance-shrinking logic in LMs
+        note: Same variance logic in language models
 
   - name: Layer Normalization
     aliases: [LayerNorm]
     definition: >-
-      Per-token normalization used in transformers. Its placement (before the block, after the merge, or both) determines stream scale growth and where gradients concentrate at init.
+      Per-token normalization used in transformers. Where it sits (on the branch, on the
+      residual path after the merge, or both) decides how fast the stream grows and which
+      layers get most of the gradient at init.
     tags: [normalization, transformers]
-    timestamps: []
+    timestamps: ["48:07", "49:08", "52:37"]
     relations:
       - target: Pre-LN vs Post-LN
         type: related_to
@@ -159,65 +220,145 @@ concepts:
   - name: Pre-LN vs Post-LN
     aliases: []
     definition: >-
-      Pre-LN keeps a clean residual path and the stream variance grows like $l$. Post-LN normalizes the stream, scaling the identity path by about $1/\sqrt{1+\mathrm{Var}F}$ per block, which attenuates early signals and concentrates gradients at the end, hence the need for warmup. Peri-LN (norms before and after, as in OLMo and Gemma) controls output growth and the backward pass.
+      Post-LN (the original Transformer) puts a LayerNorm on the residual path, so early
+      signals are divided again and again and the last layers dominate gradients at init,
+      which is why it needed warmup. Pre-LN moves the norm into the branch, keeps a clean
+      path, and is used by almost everyone, but its stream RMS still grows ("grow, divide,
+      grow, divide") and it favors the first layers. Many recent models put norms both before
+      and after each block.
     tags: [normalization, transformers, stability]
-    timestamps: []
+    timestamps: ["48:19", "48:56", "49:59", "50:34", "52:09", "52:37"]
     relations:
+      - target: Pre-Norm
+        type: related_to
+        note: Pre-LN is the pre-norm transformer layout
       - target: Layer Normalization
-        type: uses
-        note: Differ only in placement
+        type: related_to
+        note: The two layouts differ only in norm placement
       - target: Curse of Depth
         type: related_to
         note: Placement decides which layers are redundant
 
   - name: Residual Branch Scaling
-    aliases: [SkipInit, Fixup, ReZero]
+    aliases: []
     definition: >-
-      Making each residual branch small or learnable-scaled at initialization (a learnable $\alpha=0$, $\alpha=1/\sqrt L$, or Fixup zero-init). SkipInit with $\alpha=0$ trains at depth 1000 with about 94% accuracy even without batch norm, while $\alpha=1$ fails beyond 16 layers.
+      Making each residual branch small, or scaled by a learnable scalar, at init. Options
+      include $\alpha=1/\sqrt{L}$ (depth-muP style), SkipInit (learnable $\alpha=0$), Fixup
+      (zero-init branches plus scalars) and ReZero. With no norm and $\alpha=1$ the net blows
+      up after 16 layers, and dividing by $\sqrt2$ is stable forward but not backward, so a
+      clean shortcut alone is not enough.
     tags: [initialization, resnet]
-    timestamps: []
+    timestamps: ["42:28", "44:31", "45:41", "45:57", "53:39"]
     relations:
       - target: Batch Normalization
         type: contrasts_with
         note: Gets the same effect without normalization
       - target: Residual Connection
-        type: uses
+        type: related_to
         note: Keeps the block near identity at init
+      - target: Maximal Update Parametrization
+        type: related_to
+        note: The 1/sqrt(L) scale comes from depth-muP
+
+  - name: SkipInit
+    aliases: []
+    definition: >-
+      Replace batch norm with a learnable scalar $\alpha$ on each residual branch,
+      initialized to 0, so the network starts as exactly the identity. The model could learn
+      a large $\alpha$ and blow up, but it does not. It slowly brings the branches into use
+      and trains at 1,000 layers about as well as batch norm. The speaker uses it to state a
+      general rule: initialize hard architectures at identity.
+    tags: [initialization, resnet, normalization-free]
+    timestamps: ["46:17", "47:17", "47:48", "53:28"]
+    relations:
+      - target: Residual Branch Scaling
+        type: part_of
+        note: One way to scale the branch at init
+      - target: Batch Normalization
+        type: contrasts_with
+        note: Removes the need for batch norm
+
+  - name: Attention Rank Collapse
+    aliases: [token representation collapse]
+    definition: >-
+      If you stack attention layers with no skips and no MLPs, each layer takes a weighted
+      average over positions, and repeating this mixes tokens so fast that all token
+      representations collapse onto each other within a few layers. Attention is a strongly
+      contractive operation. Only the skip connection and the MLP stop this loss of
+      information.
+    tags: [attention, transformers, depth]
+    timestamps: ["01:08:30", "01:09:03", "01:09:16"]
+    relations:
+      - target: Skipless Transformer
+        type: prerequisite_for
+        note: The problem a skipless transformer must solve
+      - target: Edge of Chaos
+        type: related_to
+        note: Like the ordered phase where inputs converge
 
   - name: Skipless Transformer
-    aliases: [skipless E-SPA]
+    aliases: [skipless E-SPA, E-SPA]
     definition: >-
-      A transformer without skip connections. Attention is contractive and collapses token correlations to 1, but initializing $A_l=L_lL_{l-1}^{-1}$ from Cholesky factors of a target kernel makes the product telescope. A 36-block model goes from loss about 7.5 to 2.79 on WikiText-103, about 5x slower than Pre-LN.
+      A transformer with no skip connections. E-SPA picks a target end-to-end token-mixing
+      pattern and factors it into per-layer attention matrices (via Cholesky factors,
+      $A_l=L_lL_{l-1}^{-1}$, so the product telescopes). The target used to be identity; here
+      it is a chosen mixing pattern. It trains to non-trivial loss but is much worse and
+      slower than a normal transformer.
     tags: [transformers, initialization, attention]
-    timestamps: []
+    timestamps: ["01:01:13", "01:09:45", "01:10:23", "01:10:50"]
     relations:
       - target: Dynamical Isometry
-        type: uses
+        type: related_to
         note: Controls the end-to-end map at init
-      - target: Self-Attention
-        type: uses
-        note: Attention matrices set via Cholesky factors
+      - target: Attention Rank Collapse
+        type: contrasts_with
+        note: Designed to avoid token collapse
 
   - name: Hyper-Connections
-    aliases: [mHC, Manifold-Constrained Hyper-Connections]
+    aliases: []
     definition: >-
-      Multiple residual streams with learned or data-dependent mixing weights, initialized so $A=I$ and $B=1$ (equivalent to Pre-LN). They train faster but gain products can drift, so mHC constrains the mixing matrix to be doubly stochastic (the Birkhoff polytope) for stable propagation. mHC is used in DeepSeek-V4.
+      Several residual streams that mix at each layer through learned weights, with each
+      block reading a linear combination of the streams. At init the stream mixing is the
+      identity, each block reads from one random stream (to break symmetry), and the output
+      writes to all streams, so the forward pass is exactly the identity. The learned matrices
+      are kept near init during training. More streams give better results with fewer FLOPs.
     tags: [architecture, residual, stability]
-    timestamps: []
+    timestamps: ["01:12:58", "01:13:52", "01:14:21", "01:14:42", "01:15:14"]
     relations:
       - target: Residual Stream
         type: contrasts_with
         note: Replaces the single stream with several
+      - target: Manifold-Constrained Hyper-Connections
+        type: prerequisite_for
+        note: mHC adds a constraint on the mixing matrices
+
+  - name: Manifold-Constrained Hyper-Connections
+    aliases: [mHC, Manifold Hyper-Connections]
+    definition: >-
+      DeepSeek's fix for hyper-connections. With long training, unconstrained mixing weights
+      become uneven and the gradient gain per layer drifts. mHC limits the mixing to doubly
+      stochastic matrices (rows and columns sum to 1), which have an eigenvalue of 1, so at
+      least one path always carries signal. Signal gain stays near 1, loss improves at many
+      compute levels, and it is used in DeepSeek V4.
+    tags: [architecture, residual, stability]
+    timestamps: ["01:15:36", "01:16:16", "01:16:39", "01:17:03", "01:17:52"]
+    relations:
+      - target: Hyper-Connections
+        type: part_of
+        note: A constrained version of hyper-connections
       - target: Signal Propagation Theory
-        type: uses
-        note: Doubly stochastic constraint chosen to keep signal gain stable
+        type: related_to
+        note: Works well while not being pure identity
 
   - name: Attention Residuals
     aliases: [AttnRes]
     definition: >-
-      Each layer takes a softmax-weighted average of earlier layers' outputs, with a learned per-layer query and residual outputs as keys and values. Init is uniform over earlier layers, not identity, and softmax can skip layers, yet it works well in practice.
+      Attention in the depth direction: each layer takes a softmax-weighted average of
+      earlier layers' outputs, with a learned per-layer query. Init is uniform over earlier
+      layers, not identity, and it can skip layers, yet it works well. Only flashed at the end
+      of this lecture and covered at the start of the next one.
     tags: [architecture, residual, attention]
-    timestamps: []
+    timestamps: ["01:18:08", "01:18:55"]
     relations:
       - target: Residual Connection
         type: contrasts_with

@@ -1,0 +1,1731 @@
+[00:05] So we are finishing up our last lecture on optimization.
+[00:08] So for optimization 2, this is our second lecture
+[00:11] on loss landscapes and covering mostly sharpness.
+[00:14] And most of this lecture will be dedicated to this phenomenon
+[00:16] called the edge of stability.
+[00:18] Before we get into it, just a couple of announcements.
+[00:20] One is that tutorials are going to start--
+[00:23] starting-- the first set of tutorials
+[00:24] is going to be this evening.
+[00:25] You should have received an email.
+[00:27] You might have been rescheduled if you needed to be rescheduled,
+[00:29] but you just show up to your tutorial.
+[00:32] Just be prepared to talk about assignment 2 and quiz 2.
+[00:35] So just have an understanding of what you did for that
+[00:37] and what you did on the quiz.
+[00:38] And also just come prepared with maybe
+[00:40] like a question or two about what you did on that assignment
+[00:42] just to make sure you're familiar with that content.
+[00:46] OK, great.
+[00:47] So as an overview of what we're covering today,
+[00:49] we're going to study mostly sharpness.
+[00:51] And there's going to be three rough things
+[00:53] that we're covering.
+[00:54] First, we're going to be covering the edge of stability,
+[00:56] which is this theoretical empirical framework that
+[00:59] covers how sharpness evolves over the course of the training
+[01:01] run.
+[01:02] And we're going to be starting with basically analyzing
+[01:05] a very simple algorithm.
+[01:06] So we'll be analyzing full batch plane gradient
+[01:09] descent, basically the simplest algorithm you can come up with.
+[01:11] And then afterward, we'll be analyzing
+[01:13] the interaction between the basic framework
+[01:16] and how it interacts with modern optimizer
+[01:17] components like momentum, adaptivity, and batch size.
+[01:22] And just for context, we're going
+[01:24] to be really closely following this tutorial.
+[01:26] So this edge of stability line of work
+[01:28] has been led by two main researchers, Jeremy Cohen
+[01:30] and Alex Damian.
+[01:30] And they're both incredible researchers,
+[01:32] and even more than that, they're incredible communicators.
+[01:35] So this lecture will be heavily following this tutorial
+[01:37] if you want to read it yourself.
+[01:39] If the lecture is good, it's because of this, and if it's
+[01:41] bad, it's because of me, so just make sure you're aware of that.
+[01:48] The next thing we're going to be covering this
+[01:50] is going to be slightly away from the standard setting
+[01:52] that you're used to, but we're going
+[01:53] to be thinking about how sharpness influences
+[01:55] model performance when you're limited by data
+[01:57] rather than when you're limited by the number of steps
+[01:59] that you're taking on the data.
+[02:00] So this is going to touch on some concepts that
+[02:01] are in the generalization unit.
+[02:03] It's not something that you're strictly
+[02:04] going to be studying specifically
+[02:05] inside of this assignment, but it's good to be aware of.
+[02:08] And finally, we're going to cover this like fun way,
+[02:11] like now that we know that sharpness is an important thing
+[02:13] and we can analyze what's going on with sharpness, how can we
+[02:15] actually optimize for it or control it
+[02:17] during the training procedure and covering optimizers edges?
+[02:22] Cool.
+[02:23] So, now we can start going over the traditional intuition.
+[02:27] So if you think about optimization,
+[02:29] similar to our noisy quadratic model,
+[02:31] let's say that we had a function that we're trying to optimize,
+[02:33] 1/2 Sx squared.
+[02:35] In this case, if you were thinking about the sharpness,
+[02:38] the sharpness would be S-- or, as we've
+[02:41] been referring to so far, the sharpness
+[02:42] is the maximum eigenvalue of the Hessian.
+[02:45] So in this case, intuitively you don't
+[02:47] want to set the learning rate too high.
+[02:49] If you set the learning rate small enough,
+[02:50] according to standard convex optimization,
+[02:52] you're going to converge to the minimum
+[02:54] by taking steps that get you closer and closer.
+[02:56] But if you set your step size too large, what might happen
+[02:59] is that you're just going to oscillate out and basically go
+[03:02] away from the minimum.
+[03:03] And this is a standard intuition for how gradient descent works
+[03:06] on quadratics.
+[03:06] And if you have this intuition, you
+[03:08] might have-- like, what you'll notice
+[03:10] is that for-- if you're optimizing a quadratic
+[03:14] and you set the learning rate too high
+[03:16] for any of the directions-- so you have
+[03:17] the eigenvalues of the Hessian for all of the directions,
+[03:20] and if any of those directions has the learning rate too high
+[03:23] such that the sharpness is above 2 over eta,
+[03:26] then your training run is going to diverge
+[03:28] and you're going to oscillate in one of these directions.
+[03:31] Usually the only reason we care about the maximum eigenvalue
+[03:33] is because that's the limiting factor.
+[03:35] Your learning rate has to be such
+[03:37] that you're not unstable along the maximum eigenvector.
+[03:43] So if you have this intuition about how deep learning works,
+[03:45] you might believe that what happens in actual training
+[03:49] is that the sharpness stays under a specific threshold.
+[03:52] So we talked about this threshold 2 over eta,
+[03:54] and if eta was such that the sharpness was higher
+[03:56] than the threshold, then training would be unstable.
+[03:59] So you might believe that all of deep neural network training
+[04:01] operates in this regime where you stay stable
+[04:04] and you never actually exit this region where the sharpness is
+[04:07] greater than 2 over eta.
+[04:10] So if you were to take this to a real deep learning run,
+[04:13] if you saw this deep learning run where the training loss is
+[04:15] slowly going down, what you'll observe empirically
+[04:18] is that the sharpness is going up, and at some point,
+[04:20] the sharpness might exceed this 2 over eta threshold.
+[04:23] So for your learning rate, it might go above,
+[04:25] and then after you see this region,
+[04:27] you might be really concerned and you
+[04:28] might be worried that the whole run is
+[04:29] going to blow up at this point because now you're
+[04:31] past the stable region.
+[04:34] So, if you really zoom in, what happens
+[04:37] when you get into this region is the sharpness keeps climbing,
+[04:41] and you can also notice that the model is also oscillating.
+[04:43] So here, we're measuring the displacement
+[04:45] along the top Hessian eigenvector.
+[04:47] Basically how far the model is moving in that direction.
+[04:50] So if you're thinking about the river valley,
+[04:52] like the valley is the sharpest direction,
+[04:54] and this oscillation is suggesting
+[04:56] that you're oscillating along this direction during training.
+[04:59] And this happens specifically when the sharpness exceeds
+[05:01] that 2 over eta threshold.
+[05:03] So you might see this, and you might be really concerned
+[05:05] being like the training run is going to blow up
+[05:07] and it's going to completely diverge at this point.
+[05:11] Interestingly, empirically, what happens
+[05:14] is that the sharpness magically goes down.
+[05:16] After it exceeds this threshold, for some reason,
+[05:19] the sharpness goes back down, at which point,
+[05:21] it will return back up again, but it does go back down first,
+[05:26] and the oscillations actually decrease at this point as well.
+[05:30] So if you put this all together to look at a full training run,
+[05:34] what you'll notice is that the sharpness increases,
+[05:36] and then it decreases, and then it increases, and then
+[05:38] it decreases, and it basically stabilizes around this 2
+[05:41] over eta threshold.
+[05:42] The standard quadratic intuition would
+[05:44] suggest that you would have blown up here, but actually what
+[05:46] happens is that you stabilize.
+[05:49] Any questions about these experiments?
+[05:56] Yes?
+[05:56] Are we doing a full-batch gradient descent
+[05:59] on a quadratic model currently?
+[06:01] This is actually a deep neural network
+[06:03] that you're training on real data at this point.
+[06:05] So if you did this for a quadratic,
+[06:07] as the earlier plot showed, the sharpness
+[06:09] would just keep climbing and you would completely diverge.
+[06:14] I believe this one might be a CIFAR.
+[06:16] So it's training on images and it's vision.
+[06:19] But these types of phenomena that we're going to cover today,
+[06:21] I can show a plot later, but they hold across data modalities
+[06:24] and architectures and such.
+[06:29] Yeah?
+[06:30] [INAUDIBLE] actually [INAUDIBLE]
+[06:35] We'll get to that in the end of how
+[06:37] to actually reason about sharpness when you're actually
+[06:39] training models.
+[06:40] It's really a field of black magic, it's really scary stuff.
+[06:48] Yeah.
+[06:50] Cool.
+[06:51] So just to be clear about the core phenomenology,
+[06:53] the sharpness actually stabilizes
+[06:55] at this unstable threshold rather than the training
+[06:58] run actually blowing up.
+[07:00] And if you do this run with a different learning rate, what
+[07:03] ends up happening is that the sharpness also stabilizes,
+[07:06] but it stabilizes at a different threshold.
+[07:08] If you recall, the threshold at which the training one would
+[07:12] blow up would be 2 over eta.
+[07:14] And that's why if you decrease the learning rate to train
+[07:16] slower, the threshold increases because 2 over eta
+[07:19] is now twice as high, and you stabilize at this higher point
+[07:21] rather than this lower point.
+[07:28] So maybe the picture that we had earlier
+[07:30] where the model from initialization
+[07:32] to its final training point stays
+[07:34] in the region where the sharpness is
+[07:36] under this 2 over eta threshold is flawed,
+[07:37] and what's actually happening is you're
+[07:39] bouncing around the stable region
+[07:40] to get to where you actually want to end up.
+[07:43] And maybe this is a different cartoon
+[07:44] for what's going on during deep network training.
+[07:50] So just to be clear, as people have mentioned,
+[07:53] we're doing full batch gradient descent here,
+[07:55] which means that we're taking the entire training data
+[07:57] set and doing a gradient update at once
+[07:59] rather than the small-batch training, like batch size
+[08:01] 64 training, that's usual for the course.
+[08:03] We are going to get to that at some point,
+[08:05] but just to be clear, these phenomena related to this
+[08:08] have also been observed for stochastic gradient descent,
+[08:10] like mini-batch as well, and also
+[08:13] for all sorts of other optimization tricks.
+[08:15] Like, the three main things missing for full batch gradient
+[08:17] descent is using--
+[08:20] what is it?
+[08:21] Using a batch size, using momentum, and then also using
+[08:23] adaptive optimizers, and we're going to cover the interaction
+[08:26] with these three.
+[08:27] But just to start, we're going to cover full batch gradient
+[08:28] descent and see what happens in this case
+[08:30] just as an isolated example.
+[08:34] So, the core phenomena that happens
+[08:37] is this self-stabilization property.
+[08:39] So we're going to start with an informal rendering of what
+[08:41] this property looks like.
+[08:43] So first, what we can do is we can think about the loss
+[08:46] as you have some displacement along the maximum eigenvalue
+[08:50] of the Hessian.
+[08:51] So what that means is you take your weight
+[08:52] and you add some perturbation.
+[08:54] So along the direction of the maximum eigenvalue,
+[08:57] so this is u.
+[08:57] And you have some factor x which controls
+[09:00] how far away-- how far displaced you are along this direction.
+[09:04] So what you can do is you can estimate
+[09:06] what the loss is over here by taking a Taylor expansion.
+[09:09] So if you take a Taylor expansion
+[09:11] and take the first term and the second term,
+[09:13] the first term corresponds to just the gradient
+[09:15] at the point itself not being displaced along the eigenvalue.
+[09:20] The second term over here corresponds to the Hessian,
+[09:23] and it's like the Hessian upweighted by basically
+[09:26] how far you are displaced.
+[09:28] And this is like the quadratic local approximation.
+[09:30] So as we talked about in last lecture,
+[09:31] the Hessian is this local approximation
+[09:33] of the loss landscape that behaves quadratically.
+[09:36] This would suggest this is like a quadratic approximation
+[09:39] to what the loss is as you're displaced
+[09:41] along the maximum eigenvalue.
+[09:46] This behaves like a quadratic in that
+[09:48] if you move in the opposite direction of u,
+[09:51] then u will oscillate.
+[09:52] So this term will actually pull you back in,
+[09:53] and it will cause the quadratic looking oscillations
+[09:56] that we were seeing earlier.
+[09:59] The main change that the edge of stability analysis--
+[10:02] that the self-stabilization analysis makes
+[10:04] is that instead of only taking the second term of the Taylor
+[10:07] expansion, they then look at the third term of the Taylor
+[10:10] expansion.
+[10:12] When you look at this third term, once you expand it,
+[10:15] you'll notice that the second term over here
+[10:17] corresponds to u transpose a Hessian u.
+[10:21] And this is actually equivalent to the maximum eigenvalue
+[10:25] of the Hessian.
+[10:26] So what you're doing when you're taking this third update
+[10:29] is that this third update is equivalent to the gradient
+[10:33] of the sharpness, and this third update is actually
+[10:36] decreasing your sharpness.
+[10:38] So in addition to doing the standard gradient
+[10:40] descent and the second term, you are also
+[10:43] having this third term, which reduces your sharpness
+[10:46] over the course of training.
+[10:48] Now there's no reason that this third term would fully explain
+[10:51] all of gradient descent.
+[10:53] For example, we might be missing a fourth term and a fifth term
+[10:55] and a sixth term.
+[10:56] But what we can do is we can empirically
+[10:57] check whether these sorts of terms
+[10:59] actually make a difference.
+[11:02] But-- sorry.
+[11:02] First, here's just an experiment where
+[11:04] you can show that the edge of stability phenomenon
+[11:07] happens for all the eigenvalues, not just the max one,
+[11:09] but we're going to start by analyzing the max one.
+[11:14] So to start, we're going to basically show an analysis tool
+[11:18] that people can use if you stick to the second-order
+[11:21] approximation.
+[11:23] A common analysis tool that people
+[11:24] will use to analyze gradient descent
+[11:26] is to build a differential equation that
+[11:28] corresponds to how the weights are actually moving.
+[11:31] So, instead of taking--
+[11:33] instead of taking discrete gradient updates,
+[11:35] these discrete gradient updates--
+[11:37] you can take a continuous approximation of them,
+[11:40] and basically saying instantaneously at time t,
+[11:43] the model is moving according to this differential equation.
+[11:46] So minus eta times the gradient, which kind of makes sense.
+[11:50] At that given point in time, you're
+[11:51] moving in that gradient direction with some learning
+[11:54] rate.
+[11:55] If you write down this differential equation,
+[11:57] then you can track how loss evolves
+[11:59] over the course of training.
+[12:00] So this blue line corresponds to empirical gradient descent,
+[12:03] versus this red line corresponds to if we were tracking
+[12:06] what the differential equation predicts the loss
+[12:08] would look like.
+[12:09] What you'll notice is that at the start of training,
+[12:11] the gradient flow makes an excellent prediction for how
+[12:13] training proceeds, and it's tracking everything very well.
+[12:16] But, as we talked about, gradient flow
+[12:18] only keeps up to the second order, which
+[12:20] behaves like the quadratic.
+[12:21] So after you cross the edge of stability,
+[12:23] the gradient flow will completely
+[12:25] blow up and say that your sharpness just keeps
+[12:27] increasing and increasing.
+[12:28] Versus empirically what we're finding
+[12:30] is we're finding this stabilization
+[12:31] effect where the sharpness goes back down and oscillates.
+[12:35] So this shows that the gradient flow has some predictive value
+[12:38] in practice, but it does not have great predictive value
+[12:41] because it stops at the region of interest, which is
+[12:44] where the sharpness stabilizes.
+[12:50] So, instead of tracking what gradient flow does--
+[12:54] so gradient flow is tracking the red line over here.
+[12:59] What we'll notice is that at some point,
+[13:01] we enter this oscillatory regime where we're oscillating,
+[13:04] and in this regime, instead of tracking that the gradient
+[13:09] flow does a poor job of predicting where you go,
+[13:11] and we need a different type of tool
+[13:13] to track where exactly the model is going.
+[13:15] And this tool that we're going to be using
+[13:18] is called central flow.
+[13:21] The central flow, instead of tracking
+[13:22] where the model is going, the central flow
+[13:25] will account for the third term in the Taylor expansion
+[13:27] and track where the model is going over
+[13:30] its oscillations rather than just ignoring
+[13:32] those oscillatory terms.
+[13:37] So just to explain how the central flow works,
+[13:40] we can go through the math of using this third term
+[13:43] in the Taylor expansion.
+[13:46] So let's say that we only had one eigenvalue
+[13:48] at the edge of stability.
+[13:49] What happens is that we have our weights at time t,
+[13:53] and we have some perturbation that's happening
+[13:56] along the top eigenvector.
+[14:02] We can do the Taylor expansion that we
+[14:04] talked about earlier where we can expand the gradient at time
+[14:06] t into three separate terms.
+[14:08] So the gradient of just the standard gradient at that time
+[14:12] step plus some oscillation term plus this sharpness reduction
+[14:17] term.
+[14:18] So these are the three terms of the Taylor expansion,
+[14:20] and what you'll notice is that when
+[14:21] you're doing gradient descent, you see a lot of oscillation
+[14:26] in the sharpness.
+[14:28] But instead, what you can do is you
+[14:30] can try gradient descent if you had instead averaged over time.
+[14:34] So instead of tracking this oscillation term,
+[14:37] you can take the expectation over time,
+[14:40] and these oscillations will cancel out
+[14:42] when you take this expectation over time.
+[14:45] When you take this expectation over time, what you're left with
+[14:47] is that gradient descent--
+[14:49] the differential equation, at least,
+[14:51] after taking the expectation, only has this gradient term,
+[14:55] and it has this sharpness regularization term.
+[14:59] Once you have this term, what you can do
+[15:03] is that you can see that over the course of training,
+[15:07] there is a gradient that you're taking,
+[15:09] and there is also some sharpness penalty that's going on,
+[15:12] but you don't know how much sharpness penalty is changing.
+[15:15] There is some schedule that's happening to the sharpness
+[15:18] penalty such that over at certain points of time,
+[15:21] the sharpness is decreasing more or decreasing less,
+[15:24] and it's governed by how far you are away from the actual--
+[15:27] how far you are oscillating along the maximum eigenvalue.
+[15:32] So you want to measure how far you're oscillating
+[15:35] around this maximum eigenvalue.
+[15:38] And this corresponds to some differential equation that
+[15:41] modifies the gradient flow.
+[15:43] So if you recall the gradient flow,
+[15:44] what you had is that you had the weights evolving over time
+[15:47] updating by learning rate times the gradient,
+[15:50] but what we're noticing is that if you take the third-order term
+[15:53] of the expansion, then you have this additional term,
+[15:55] which is operating as a sharpness penalty
+[15:57] over the course of training as well.
+[16:00] So you have this additional term,
+[16:01] which minimizes your sharpness as well.
+[16:03] And it's according to some noise schedule,
+[16:06] the sigma squared t, which we don't know,
+[16:08] but we can actually solve for mathematically what it would be.
+[16:11] But if we were able to solve for what sigma squared t will be,
+[16:14] then we can actually track the progress of gradient descent
+[16:17] and see where the iterates are going, accounting for the fact
+[16:20] that gradient descent is magically
+[16:21] reducing the sharpness somehow.
+[16:29] So you can do a bit of math to see what that noise
+[16:32] schedule should actually be.
+[16:34] So to go through what that math looks like,
+[16:36] the core assumption that the math makes
+[16:39] is that we know that after a certain amount of time,
+[16:43] we enter this regime where the sharpness stabilizes.
+[16:46] So if we're tracking the trajectory averaged over time,
+[16:49] we know that the sharpness also stabilizes
+[16:51] at that point in time.
+[16:53] So you want to enforce the invariant
+[16:54] that the sharpness isn't changing once you've entered
+[16:57] the edge of stability regime.
+[16:59] If you enforce this invariant that the sharpness isn't
+[17:01] changing at this point, that basically
+[17:03] means that the derivative of the sharpness with respect to time
+[17:06] is 0 and is flat and is not changing.
+[17:09] So we roughly want to solve for what differential equation would
+[17:11] satisfy these properties where it matches
+[17:13] the third-order Taylor expansion,
+[17:15] and it also has the fact that the sharpness is not
+[17:17] changing at this point in time.
+[17:19] And this is a core theoretical assumption
+[17:21] that's motivated by the empirics of tracking
+[17:23] how the sharpness changes over time.
+[17:26] So once you want to solve for the sharpness not changing
+[17:29] over time, you can expand out what the derivative
+[17:34] of the sharpness is.
+[17:35] So first, the derivative of the sharpness with respect to time
+[17:37] can be decomposed via the chain rule
+[17:39] into the derivative of the sharpness with respect
+[17:40] to the weights and the derivative of the weights
+[17:42] with respect to time.
+[17:44] Then we know how the weights evolve over training.
+[17:47] We know that the weights evolve with some fixed learning
+[17:50] rate that modulates both the gradient
+[17:53] and how fast we're increasing the sharpness.
+[17:56] And once you expand this out, then
+[17:59] to set this term equal to 0 to make sure
+[18:02] that the sharpness is not changing over time,
+[18:04] you must have that the noise schedule
+[18:06] equals this quantity over here.
+[18:08] So based on our empirical observation that we made,
+[18:11] that the sharpness has stabilized
+[18:13] and where it's not changing over time,
+[18:14] we can come up with a differential equation
+[18:16] that's consistent with our empirical reduction of deep
+[18:20] learning to this Taylor expansion,
+[18:22] and that's also consistent with our empirical observation
+[18:24] of what's actually going on with the sharpness.
+[18:30] So here is the main plot that's quite surprising,
+[18:33] which is that this simplification
+[18:34] that we makes excellent predictions for what happens
+[18:37] in deep learning practice.
+[18:38] So to recall, if you have gradient descent where the loss
+[18:41] is slowly decreasing, the gradient flow,
+[18:43] which only tracks the first-order term,
+[18:46] like the gradient, will make a good prediction until you hit
+[18:49] the edge of stability, but once you hit the edge of stability,
+[18:52] it cannot capture the correct dynamics.
+[18:54] Interestingly, by tracking the average of the weights over time
+[18:57] and seeing how the weights-- how the expectation of the weights
+[19:00] evolve and the expectation of the sharpness evolve over time,
+[19:03] then you can see that you make the theoretical prediction
+[19:05] that the sharpness stabilizes at the threshold
+[19:07] that we see empirically, and we kind
+[19:10] have a prediction for how everything evolves on average.
+[19:14] So all of our differential equation
+[19:16] tracks the expected moving average of all these statistics
+[19:19] that we care about.
+[19:22] Yeah.
+[19:24] Now's a good time for questions.
+[19:28] We can you go over any of the derivations again, [INAUDIBLE].
+[19:33] Yes?
+[19:34] So the idea of central flow is just
+[19:36] to remove that second term in the Taylor expansion,
+[19:40] and that removes the oscillation?
+[19:41] Exactly.
+[19:42] So it's to add the third term, and then it's
+[19:44] also to average out that second term.
+[19:46] So to not reason about the oscillations
+[19:48] because the oscillations themselves
+[19:49] are like this extremely chaotic process
+[19:51] that's really hard to model.
+[19:53] And if you take this expectation to remove this second term,
+[19:56] then you can actually track like basically morally
+[19:59] what's happening over the training process.
+[20:00] You can track the important parts
+[20:02] you care about without having to pay attention
+[20:03] to the noise of the sharpness actually
+[20:05] oscillating or something.
+[20:08] Yes?
+[20:10] Like, which of these boxes should I
+[20:13] think of as interesting?
+[20:14] Because I guess for the second box,
+[20:16] you literally set ds dt to 0.
+[20:18] Mm-hmm.
+[20:19] It's not surprising that should stabilize there.
+[20:22] That's true.
+[20:23] So I think the surprising predictions are, first,
+[20:26] the loss predictions.
+[20:28] So being able to predict the EMA of the loss
+[20:29] even though the loss is spiking all the time.
+[20:32] And another interesting prediction that you're making
+[20:34] is that what you're doing is you're measuring the network
+[20:36] output on just one specific example because you know how
+[20:39] the average of the weights is evolving over time,
+[20:42] you can evaluate what that weight-- what
+[20:44] prediction that weight would make on a specific example.
+[20:46] And even though your prediction might oscillate over
+[20:48] the course of training, you're also
+[20:50] predicting how that evolves [INAUDIBLE].
+[20:52] So maybe it's this assumption on the sharpness
+[20:54] still gives you a faithful interpretation of how
+[20:56] the weights are evolving, and how the weights evolve affect
+[20:58] both the loss and your predictions and all
+[21:00] these other quantities.
+[21:05] Any other questions?
+[21:11] Yes?
+[21:12] Can this be used to study double descent?
+[21:14] Double descent.
+[21:17] So which double descent are you thinking about?
+[21:18] Like if you're saying, OK, the loss increases over time,
+[21:21] then you predict, OK, when the loss is, again,
+[21:24] going to go down, it's like double descent phenomenon can
+[21:27] be tracked with [INAUDIBLE].
+[21:29] Yeah.
+[21:30] So I guess in double descent, like the x-axis is like number
+[21:34] of samples, but maybe it's not like number of samples
+[21:36] over a single training trajectory,
+[21:38] but it's like number of samples like
+[21:39] if I gave the number of samples to a specific learning
+[21:41] algorithm, how much loss would it get?
+[21:43] So I feel like double descent has less
+[21:45] to say about optimization dynamics,
+[21:47] but I guess that if you saw that for one training run,
+[21:49] the loss went up and then went back down, if that was true
+[21:52] within a training run, too, ideally the central flow would
+[21:55] make that prediction as well.
+[21:57] But I do think that there's a very-- like, double descent
+[21:59] is usually more about generalization.
+[22:01] So if you a limited number of samples,
+[22:02] how much value can you squeeze out of them?
+[22:04] All of the experiments that we're doing here,
+[22:05] and basically all the experiments you've
+[22:07] done in the class are in this one regime
+[22:08] where you're never repeating any of the data,
+[22:10] and this operates in a different regime.
+[22:13] Yeah.
+[22:13] Yes?
+[22:15] Are these [INAUDIBLE] in the train loss
+[22:17] completely explained by the fact that those
+[22:20] are the points where the sharpness is
+[22:21] bigger than 2 over eta?
+[22:24] So where the spikes are happening,
+[22:26] I don't know if there's-- the differential equation
+[22:29] can't actually make that prediction because it's only
+[22:31] tracking the average things.
+[22:32] But if you're empirically tracking where the loss
+[22:34] spikes are happening, maybe in the earlier plot
+[22:36] you saw that the loss spikes happen right
+[22:38] when the network output predictions are also oscillating
+[22:41] or the displacement along the eigenvector is also oscillating.
+[22:45] So at least empirically, you can see that these both agree.
+[22:52] OK.
+[22:53] Cool.
+[22:55] So this is pretty cool because instead of doing this
+[22:58] for one eigenvector-- so our math that we did
+[22:59] was only for one eigenvector, but you can actually
+[23:02] solve this for all the eigenvectors jointly as well.
+[23:04] And you get this model that predicts
+[23:06] all of the eigenvalues over training as well.
+[23:08] So it predicts even the ones that
+[23:10] are not at the edge of stability how well it does,
+[23:12] and also the ones that enter the edge of stability.
+[23:14] And as you can see, compared to gradient flow, which
+[23:17] would make pretty horrible prediction that you
+[23:18] take a certain number of steps.
+[23:24] And also, this was also what we were
+[23:25] talking about earlier, which is that you
+[23:27] can track the oscillations even in predictions
+[23:29] in specific examples.
+[23:30] Even though these predictions have pretty large oscillations,
+[23:33] the time averaged trajectory maintains a reasonable estimate
+[23:38] of what's going on.
+[23:44] So the central flow has a pretty interesting interaction
+[23:47] with the river valley mental model
+[23:49] that we were talking about from last lecture.
+[23:51] So if you recall, we had an intuition
+[23:54] that what gradient descent is doing
+[23:55] is that along the sharp direction of the loss landscape,
+[23:58] gradient descent is bouncing from wall to wall.
+[24:00] And this is kind of like--
+[24:02] this oscillation is kind of chaotic and hard to track.
+[24:05] One cool thing that the central flow does
+[24:07] is that it tracks the expectation
+[24:09] of the weights over time.
+[24:10] So when you track this moving average of the weights,
+[24:12] what you're doing is that you're actually
+[24:14] tracking progress along the river direction,
+[24:19] and the central flow is actually tracking
+[24:21] what's going on when you're at the bottom of the river
+[24:24] rather than what's happening in this oscillatory period.
+[24:26] So for example, in training where your gradient descent is
+[24:30] oscillating quite a bit, your loss
+[24:33] might actually be higher than what the central flow predicted.
+[24:37] And this is because the central flow is getting rid
+[24:40] of the noise that happens from doing all of these oscillations.
+[24:42] But one cool thing that you can do
+[24:44] is that central flow also predicts how much noise is there
+[24:47] because it knows the sharpness at any given point.
+[24:49] So you can add that back into the loss.
+[24:51] And you'll notice that when you add this back into the loss,
+[24:53] you actually predict the loss value of the true trajectory
+[24:56] rather than your expected weight trajectory.
+[25:04] This can also be seen in the gradient norm
+[25:06] as well because the gradient norm is
+[25:08] going to be higher in this bouncing region, versus you're
+[25:10] moving smaller amounts in the reverse direction.
+[25:12] So that's why the central flow, the basic one
+[25:15] would predict that you're not actually moving that much,
+[25:18] but if you add it in the noise component,
+[25:19] then you would predict basically how the gradient
+[25:21] norm is actually evolving over the course of training.
+[25:31] So yeah.
+[25:32] And I think this river valley picture
+[25:34] is like a little nuanced.
+[25:35] So I just want to separate out like two separate sources
+[25:38] of movement that's happening.
+[25:39] So one is that you're actually oscillating from wall to wall,
+[25:42] and this is the type of movement that we talked about
+[25:44] in the first lecture.
+[25:45] But the other thing that's happening
+[25:47] is that the sharpness itself is changing
+[25:49] over the course of training.
+[25:50] And this is also like stabilizing
+[25:51] towards some threshold by going above the threshold
+[25:53] and below the threshold, and this kind of changes
+[25:55] the height you are along the wall.
+[25:57] So if you'll notice in this picture,
+[25:58] there's actually a subtle bend across the height
+[26:00] as you're moving across time.
+[26:02] So there's both these oscillations
+[26:03] along the sharp direction, but there's also
+[26:05] oscillations on how far you are from the bottom of the floor
+[26:08] because the sharpness itself is changing
+[26:09] over the course of training.
+[26:10] So there's two different sources of movement going on here, which
+[26:15] can get kind of confused about.
+[26:25] So just to summarize what we've talked
+[26:27] about for the edge of stability and central flow so far.
+[26:31] We have the quadratic model which
+[26:33] would predict that optimization diverges once sharpness exceeds
+[26:36] some threshold.
+[26:37] So if the learning rate was too high,
+[26:39] you would like the sharpness was too high,
+[26:41] then your training run should blow up and diverge.
+[26:44] But interestingly, modern neural networks,
+[26:46] at least empirically, we noticed that they reduce the sharpness
+[26:48] whenever you exit to some certain threshold,
+[26:50] and there's this behavior where you actually
+[26:52] oscillate or stabilize along this threshold.
+[26:57] And by tracking the parameters averaged over time,
+[27:00] you can actually build this differential equation
+[27:02] that tracks the true progress of the neural network
+[27:05] without having to reason about all these oscillations.
+[27:07] So you can see how the high level quantities of training.
+[27:13] Yeah.
+[27:14] Any other questions here or-- yeah?
+[27:16] Illustrate how this shows the benefits of annealing?
+[27:21] Of annealing?
+[27:22] Yeah.
+[27:23] So if you increase-- or decrease your learning rate, you--
+[27:29] let's see.
+[27:33] The sharpness should go up.
+[27:34] Does that get you to the bottom, though?
+[27:37] It also reduces the [INAUDIBLE]
+[27:43] Oh, I see, I see.
+[27:44] Yes.
+[27:45] You want to say it?
+[27:46] Oh, yeah, yeah.
+[27:46] So if you anneal, then there's two effects that will happen.
+[27:50] One is that because the sharpness is roughly 1 over eta,
+[27:54] then you should get sharper places.
+[27:56] But on the other hand, the oscillation
+[27:58] itself should decrease because your-- the oscillation
+[28:01] term at the very beginning is proportional to learning rate.
+[28:03] So eventually, you will move closer to the bigger part,
+[28:07] but while the landscape itself will get sharper.
+[28:10] So two things will [INAUDIBLE].
+[28:16] Yes?
+[28:16] For the second part of that again,
+[28:18] why does the landscape get sharper?
+[28:19] Oh, because if you look at the original--
+[28:24] like-- with the original EoS, you
+[28:27] know that EoS happens when roughly the sharpness is
+[28:30] like 2 over learning rate.
+[28:32] So when your learning rate decrease, assuming you
+[28:34] are decreasing it relatively slowly,
+[28:35] then if you are always near EoS, then you
+[28:37] will have sharper and sharper landscape because learning rate
+[28:40] is decreasing.
+[28:41] So 2 over learning ratio increase.
+[28:43] Is there like an intuition for why that happens besides--
+[28:47] I get the formula, but why would it get--
+[28:51] Why would it-- you mean intuitively?
+[28:54] I guess-- I guess you can imagine this similar to--
+[29:00] because I'm moving slow, smaller every step, but I always like
+[29:03] was trying to be at the edge of stability in the sense
+[29:05] that there's always a force that wants
+[29:08] to increase my sharpness to the largest possible.
+[29:10] So by moving smaller, then this will
+[29:12] make my landscape going sharper and sharper
+[29:15] because the forces of progressive sharpening
+[29:17] will just continually drive me towards sharper region.
+[29:21] No, that makes sense.
+[29:22] Thank you.
+[29:22] Yeah.
+[29:23] As far as I know, we don't know why
+[29:24] progressive sharpening happens.
+[29:26] It's just like a thing.
+[29:27] It's like-- it's like an invisible force.
+[29:29] It's like we think that there is an invisible force,
+[29:32] progressive sharpening.
+[29:33] And through various mechanisms, like models,
+[29:35] tend to prefer sharper places.
+[29:37] And then once they hit EoS, the stabilization mechanism
+[29:40] keeps you there.
+[29:40] So if you change your learning rate, it's a dynamic thing.
+[29:43] Like your stable region increases,
+[29:44] and then you'll keep progressive sharpening kicks in again,
+[29:47] and you'll keep getting pushed out to the sharper and sharper
+[29:49] regions.
+[29:57] And another thing you can do is you can also
+[29:59] track how edge of stability works
+[30:01] for how central flows predict loss
+[30:04] for other types of architectures and other types of data as well,
+[30:07] and it does like a reasonable prediction of how
+[30:09] a different training runs go.
+[30:13] So let's see.
+[30:17] So there's a couple of main modifications that were missing.
+[30:21] So all of this edge of stability and central flow
+[30:23] analysis we've done so far has been on this full batch gradient
+[30:26] descent setting.
+[30:27] And for reasoning about an optimizer like ADAM,
+[30:29] there's three main components that we're
+[30:31] missing to get to ADAM.
+[30:32] One is reasoning about how momentum changes everything;
+[30:34] one is reasoning about how doing mini-batch gradient descent,
+[30:37] rather than doing full batch gradient descent changes
+[30:39] everything; and finally, there's this reasoning
+[30:42] about the adaptive part of optimizer
+[30:45] where we're normalizing all of the gradients
+[30:46] by the average squared gradient as well
+[30:49] over the course of training.
+[30:51] So we'll spend more time on the adaptive optimizers,
+[30:54] but there's a few things to say about momentum and mini-batch.
+[30:56] So, again, not all of these are fully solved yet,
+[30:59] and there's another step where you glue all of these pieces
+[31:01] together, and not all of this is completely done,
+[31:03] but I think it's in progress right now.
+[31:07] So first, we can talk about an interaction with momentum.
+[31:10] So if you recall what momentum is,
+[31:13] is just accumulating the gradient over iterations.
+[31:15] So we're taking the gradient and then we're
+[31:17] adding, with some decay value beta,
+[31:19] we are accumulating the gradient every gradient update
+[31:21] and then applying that gradient on the weights.
+[31:24] So one way to reason about momentum
+[31:27] is those are-- one way to reason about how
+[31:29] momentum interacts with all of this adjustability
+[31:31] is to reason about what's the actual effective learning
+[31:34] rate that's happening when we train with momentum.
+[31:38] So to start, if you remember from the first lecture,
+[31:42] when we trained with full batch gradient descent,
+[31:45] we had this visual where we can track the cosine similarity
+[31:48] between successive gradients and the updates,
+[31:50] and we found that the successive gradients have basically
+[31:53] negative 1 cosine similarity with each other
+[31:55] and they were basically pointing in completely
+[31:57] opposite directions.
+[31:58] And this kind of-- that tracks with our mental model
+[32:00] of gradient descent bouncing around.
+[32:03] So now we know that the gradients are
+[32:05] quite different from each other, at least in this full batch
+[32:07] setting, and what you can do is that you can basically just do
+[32:12] some back-of-napkin math-- so if you're thinking about what
+[32:14] gradient you're going to be applying with momentum,
+[32:16] it's roughly this geometric series of the most
+[32:20] recent gradient plus beta times the gradient
+[32:21] before that plus beta squared times the gradient before that
+[32:24] and such like that.
+[32:25] But if you have this assumption that all the gradients, first
+[32:27] of all, are roughly the same size
+[32:29] and are also pointing in different directions,
+[32:31] then you can accumulate this geometric series
+[32:33] by applying negative beta every time.
+[32:35] And when you accumulate all of this,
+[32:36] you get that the gradient is actually being rescaled
+[32:39] by this 1 plus beta form--
+[32:41] 1 plus beta.
+[32:42] So we saw a similar derivation for the noisy quadratic model,
+[32:45] and the motivation over there is that when we have momentum
+[32:47] in this oscillatory regime, you can actually pump up
+[32:50] your learning rate if you wanted to-- at least
+[32:52] in the noisy quadratic model, you could pump up your learning
+[32:55] rate by a bit, and that's the main benefit of momentum
+[32:57] in that regime.
+[32:58] But in general, the main point is that the training is actually
+[33:01] happening at this 1 plus beta damping factor,
+[33:04] and that means that the sharpness would increase
+[33:06] by a factor of 1 plus beta.
+[33:08] So for whatever learning rate I'm plugging in data,
+[33:10] now you should think of the learning rate
+[33:12] as effectively like eta over 1 plus beta.
+[33:14] And when you do 2 over the learning rate, which
+[33:17] is where the sharpness stabilizes,
+[33:19] then you would find that sharpness actually
+[33:21] roughly increases by a factor of 1 plus beta.
+[33:23] So this is an intuition for how momentum would increase
+[33:26] that threshold at which sharpness happens
+[33:28] for the same learning rate.
+[33:34] Now this analysis is when we do the full batch gradient descent
+[33:38] case.
+[33:39] We're not going to work through the full mini-batch case
+[33:40] because it's also not fully solved,
+[33:42] but the mini-batch case at least has
+[33:43] a pretty interesting interaction with the momentum term,
+[33:47] at least.
+[33:48] So if we recall from last lecture as well,
+[33:51] we also measured the successive gradient similarity
+[33:54] between gradient updates when we were
+[33:55] in the SGD regime rather than the full batch gradient descent
+[33:58] regime.
+[33:59] We still have the intuition that there's some oscillation going
+[34:02] on, but in SGD, what happens is that each gradient update
+[34:05] itself is much more noisy, and we
+[34:08] can say that we're in a noise-dominated regime.
+[34:11] When you're in this regime, the successive gradient updates
+[34:13] have closer to 0 cosine similarity with each other
+[34:16] rather than have close to negative 1
+[34:17] cosine similarity with each other.
+[34:19] So even if this oscillation is happening,
+[34:21] the noise is making it such that the cosine similarity
+[34:23] is close to 0.
+[34:25] When you're in this regime, we have
+[34:26] to do a different napkin math for how
+[34:28] the gradients accumulate.
+[34:29] So instead of the gradients pointing
+[34:31] in just the direct opposite directions,
+[34:33] now they're basically like random variables that
+[34:35] are uncorrelated with each other and you
+[34:37] have to accumulate their variance over the momentum term.
+[34:40] So if you want to think about the update
+[34:41] that you're actually applying, you
+[34:42] want to reason about the variance of the gradient
+[34:44] plus beta times the previous gradient plus beta squared
+[34:47] times the previous gradient and such.
+[34:48] And now we have this assumption that rather
+[34:50] than being anti-correlated, they're just independent,
+[34:53] so we'd have to separate the variances into separate terms.
+[34:56] The variance of the gradient plus
+[34:57] variance of the gradient times beta and so on.
+[35:02] And if you solve for the geometric series
+[35:03] this time, what you'll notice is that the gradient is actually
+[35:06] up-- like scaled up by dividing by 1 minus beta.
+[35:10] So in this regime, in the small batch regime,
+[35:12] the momentum has a different interaction,
+[35:14] and from the noise dominated aspect,
+[35:15] it's actually amplifying the gradient.
+[35:17] And because of this, if you want to reason
+[35:19] about where the training stabilizes,
+[35:22] it stabilizes at 2 over eta, but the effective learning rate now
+[35:25] is decreased by a factor of 1 minus--
+[35:27] divided by 1 minus beta.
+[35:29] So you're multiplying that threshold by 1 minus beta
+[35:31] as well.
+[35:32] So momentum in the mini-batch case
+[35:34] would actually lower your threshold,
+[35:35] whereas momentum in the full batch case
+[35:36] would increase your threshold.
+[35:45] Anyway, these are types of things that you'll also
+[35:47] explore in your assignment.
+[35:53] And, yeah, for example, this paper shows this empirically.
+[35:56] What they do is that they train different models.
+[35:58] So they train at the full batch case,
+[36:00] and they also train at the small batch case,
+[36:02] so batch size equals 8.
+[36:03] And they vary the beta.
+[36:04] And you can see that these theoretical predictions
+[36:06] about where the sharpness should stabilize actually
+[36:08] do get reflected in practice where increasing beta increases
+[36:11] the threshold for full batch, but increasing beta
+[36:14] decreases the threshold for small batch regime.
+[36:23] There are some references here.
+[36:25] If you want to look at some current analyzes of what
+[36:28] the noise-dominated regime would look like for stability,
+[36:32] but there isn't a full solved mini-batch version out there,
+[36:35] so we'll see when that happens.
+[36:39] Cool.
+[36:41] So now the final component that we haven't talked about yet
+[36:44] is the adaptivity, which has a lot of nuance
+[36:46] for how it interacts with the edge of stability.
+[36:48] So the way that we're going to study adaptivity
+[36:50] is similar to the approach that we
+[36:51] took so far, which is analyze the simplest possible case
+[36:54] and then slowly expand.
+[36:55] We're going to start with the simplest
+[36:56] possible adaptive optimizer that we can come up with.
+[36:59] So it's called scalar RMSProp.
+[37:02] What this algorithm does is that it
+[37:04] accumulates the squared gradient norm using some EMA.
+[37:07] So you first pick some parameter beta 2
+[37:09] that will keep an EMA of what the squared gradients are
+[37:11] so far over time.
+[37:13] And then what you're going to do is
+[37:15] that you're going to do a gradient update where
+[37:17] you normalize everything by the square root
+[37:19] of the average squared gradient norm.
+[37:21] One important detail over here is
+[37:23] that we're going to start by analyzing scalar RMSProp,
+[37:26] and scalar RMSProp means you have
+[37:27] a single scalar for all of the parameters,
+[37:29] rather than ADAM, which usually maintains one separate scalar
+[37:32] per each parameter.
+[37:39] In this algorithm, instead of thinking about the learning
+[37:41] rate being eta, we should be thinking about the learning rate
+[37:44] as being eta over the square root
+[37:47] of the average squared gradient norm like the mu.
+[37:49] So we have eta over square root.
+[37:52] And therefore, instead of the threshold
+[37:54] being S over eta like it was before, the threshold,
+[37:57] we kind of expect it to be S square root
+[37:59] eta over mu in this case.
+[38:04] The mu over-- mu.
+[38:09] So this motivates a different type
+[38:11] of quantity, which is the effective sharpness.
+[38:13] And instead of actually tracking the original sharpness, which
+[38:16] depends on these terms, the learning
+[38:18] rate and the gradient norm, we'll
+[38:20] be tracking the effective sharpness instead.
+[38:22] And this is a quantity we expect to stabilize
+[38:24] even if the eta is--
+[38:26] the squared gradient norm is changing
+[38:28] over the course of training.
+[38:30] So if we measure this empirically for RMSProp,
+[38:33] we'll find exactly what we predict.
+[38:35] The sharpness itself is changing differently.
+[38:39] So if you track this--
+[38:41] what is the Greek character for this?
+[38:42] Nu?
+[38:43] Nu, right?
+[38:44] OK.
+[38:44] So if you have nu, nu is growing over time,
+[38:48] and that actually messes up with what your effective step
+[38:51] size is.
+[38:51] So the sharpness itself is changing
+[38:54] over the course of training, but if you consider
+[38:56] this normalized version where you take eta S over nu,
+[38:59] then this itself stabilizes at this value of 2 that we predict.
+[39:03] So if you looked at S over eta, that
+[39:05] would stabilize at 2 over eta.
+[39:10] But in this case, the sharpness itself unnormalized
+[39:13] is still growing.
+[39:18] So in RMSProp, there's actually two forces
+[39:21] that are doing the self-stabilization rather than
+[39:23] just one force, and this is maybe the most important nuance
+[39:26] of what adaptive methods do.
+[39:29] Normally in gradient descent, we found that the oscillations,
+[39:32] or how far you're deviating along
+[39:34] the max eigenvector, increase the amount of sharpness
+[39:38] regularization that we're doing and decrease the sharpness even
+[39:40] further, and that was the main force that we were analyzing up
+[39:43] till now.
+[39:43] But now there's actually a second force, which
+[39:45] is another way to change your sharpness,
+[39:48] is to actually change what this gradient
+[39:49] norm looks like over the course of training.
+[39:52] So, if you have a lot of oscillations, what happens
+[39:56] is that the gradient norm suddenly increases.
+[39:58] So you're now oscillating a lot, the gradients are a lot bigger.
+[40:01] And when you're in this oscillatory regime,
+[40:04] nu itself is going to grow.
+[40:06] So your EMA itself is going to grow.
+[40:08] And when your EMA grows, your effective sharpness also
+[40:12] changes because your effective step size eta over nu
+[40:18] also decreases, and this would affect your effective sharpness
+[40:22] as well.
+[40:23] And this affects the effective sharpness
+[40:24] by changing square root of nu rather than
+[40:27] by changing the actual value of the true sharpness itself.
+[40:35] So just for some intuition about what's going on,
+[40:38] another thing that we can do is we can increase the momentum
+[40:40] that we use-- we increase the beta 2 parameter that we use,
+[40:43] that we use to accumulate the gradient average squared
+[40:46] gradient norm.
+[40:48] If you increase this parameter, what happens
+[40:50] is that nu grows more slowly.
+[40:52] So it's equivalent to have having
+[40:54] less of the second effect-- having less of this effect
+[40:56] where nu is the thing that's changing the sharpness.
+[40:59] And when you increase this, then what happens
+[41:01] is that the effective sharpness takes more time
+[41:03] to stabilize because the second force that
+[41:06] pulls the effective sharpness down doesn't exist.
+[41:09] So now the effective sharpness is decreasing more slowly,
+[41:13] and the gradient norm is also like--
+[41:16] what is it?
+[41:17] Sorry.
+[41:18] Yeah, then nu itself is also growing more slowly.
+[41:23] So when you're in this regime, what happens
+[41:26] is that there are two forces that pull down the sharpness.
+[41:28] There are the force of the actual gradient,
+[41:30] and there is the other force, which
+[41:32] is this thing that doesn't actually change the sharpness,
+[41:34] but what it does is it just changes nu.
+[41:36] So in the regime where you have a lower beta 2,
+[41:39] it means that you have both of these forces,
+[41:42] and the sharpness actually continues to increase.
+[41:45] But in this regime where you have higher beta 2,
+[41:47] it's just the first force, and the sharpness
+[41:49] decreases even further.
+[41:54] So the effect like momentum has a pretty complicated interaction
+[41:58] with what happens with the true sharpness
+[41:59] even though the effective sharpness will still
+[42:01] stabilize around 2.
+[42:10] So if you play this out in the long run,
+[42:13] what happens is that since-- if you have a higher beta 2 and you
+[42:16] have less of this sharpness regularization coming from
+[42:18] growing eta--
+[42:20] or growing mu, then what ends up happening
+[42:22] is that the sharpness decreases over--
+[42:25] the terminal sharpness is much lower
+[42:27] when you have higher beta 2.
+[42:38] So similar to how we did the gradient flow earlier
+[42:41] for SGD, what we can do is we can measure the gradient flow,
+[42:46] but also if we were doing this adaptive optimizer.
+[42:49] So this is ignoring the third term of the Taylor expansion
+[42:51] and just thinking about how the gradient evolves
+[42:53] over the course of training.
+[42:54] And similarly here, we would see that the effective sharpness
+[42:57] just shoots up over the course of training
+[42:58] and there's no stabilization effect happening.
+[43:03] But we can-- similarly to how we derived a central flow for SGD,
+[43:07] we can also derive a central flow for when we have this
+[43:10] parameter--
+[43:11] like this nu being tracked over time.
+[43:14] So first, we have this time average gradient.
+[43:17] So we cancelled out the oscillation term and we just
+[43:21] have the gradient and the sharpness regularization that
+[43:23] we're familiar with.
+[43:26] And the other thing that we have to track in this version
+[43:28] is that we also have to track how the gradient norm grows
+[43:31] over the course of training.
+[43:32] So the gradient norm also grows depending on the oscillations
+[43:35] as well.
+[43:37] And then if you combine both of these facts,
+[43:40] then we have a prediction that the weights are growing
+[43:43] over the course-- the weights evolving over
+[43:45] the course of training following eta
+[43:48] times the gradient of the loss.
+[43:51] Again, this is changed by the effect of step size.
+[43:55] And you also have the second sharpness regularization term.
+[43:58] The main difference is that you have
+[43:59] this effective step size over here rather than just the eta.
+[44:03] And this eta itself follows its own differential equation that
+[44:06] grows over the course of training
+[44:07] based on how the gradient norm is growing
+[44:09] over the course of training.
+[44:16] So we can solve this again, and basically there
+[44:19] is another unique choice of sigma
+[44:21] squared that you can solve for, basically
+[44:23] the oscillation schedule.
+[44:24] There's only one such that satisfies
+[44:26] both the theoretical construction of what we expected
+[44:29] from the Taylor expansion, and also
+[44:30] the empirical observation that the effective sharpness
+[44:32] stabilizes.
+[44:33] And if you solve for this, that you get your own very own noise
+[44:36] schedule, and you get a central flow
+[44:37] that works for RMSProp-- scalar RMSProp.
+[44:40] And you'll notice that this also does a pretty good job
+[44:42] of predicting.
+[44:43] So it first maintains the invariant
+[44:44] that the effective sharpness stays the same.
+[44:46] It also tracks how the evolution of the regular sharpness
+[44:50] grows over the course of training.
+[44:52] It also tracks other things like loss
+[44:54] and how nu grows over the course of training.
+[45:05] So, just to give some commentary on scalar Rmsprop is doing,
+[45:10] so we know that the effective sharpness is staying stable
+[45:13] and the sharpness itself is growing.
+[45:15] And while all of this is happening,
+[45:16] the effective step size is also decreasing.
+[45:19] So the way to think about this is
+[45:21] that scalar RMSProp is actually balancing the effective step
+[45:24] size to maintain the stability at any given point in time.
+[45:27] So there is this maximum step size
+[45:29] that you can take at any given point in time which corresponds
+[45:32] to making sure your step size is like a 2 over S.
+[45:36] And what scalar RMSProp does is it stabilizes the nu such
+[45:41] that this invariance is held and you're
+[45:43] trying to do the correct learning rate step at any given
+[45:47] point in time.
+[45:48] So it's taking this update set like adapting
+[45:50] to the sharpness of the landscape
+[45:52] that you're training on.
+[45:53] So when people talk about adaptive optimizers,
+[45:55] this is one intuition for what adaptive optimizers actually
+[45:57] are.
+[45:58] They're effectively maintaining their nu state such
+[46:03] that the step adapts to the exact sharpness of the landscape
+[46:06] that you're training on.
+[46:13] So to finish up what scalar RMSProp is doing,
+[46:18] there's actually-- this is not the only thing that's
+[46:20] happening when you're doing scalar RMSProp.
+[46:22] So if we have this view that the weights are evolving according
+[46:26] to this correctly set step size, which is 2 over sharpness,
+[46:29] we still have this sharpness regularization term
+[46:32] that happens.
+[46:33] And in addition to also adapting the step size
+[46:36] to make sure that you're taking the correctly sized step
+[46:38] at any given point in time, you still
+[46:40] have this sharpness regularization term
+[46:42] that's also decreasing your sharpness
+[46:43] over the course of training.
+[46:45] So both adaptive step size is happening,
+[46:47] but you also have the sharpness--
+[46:50] the traditional sharpness regularization
+[46:51] that we talked about earlier.
+[46:57] So one cool thing that you can do now
+[47:00] that you have this central flow set up
+[47:02] is that you can see what would happen
+[47:04] if I had an optimizer that only adapted to the step size,
+[47:07] but didn't actually have this implicit sharpness
+[47:09] regularization.
+[47:10] The way you can do it is by taking--
+[47:11] you can take your central flow and you
+[47:13] can remove the term that does that implicit sharpness
+[47:15] reduction and see what happens over to the course of training.
+[47:19] So in this diagram, what you'll see
+[47:21] is that central flow and scalar RMSProp agree,
+[47:23] and this is a result that we're familiar with.
+[47:25] But if you remove this term, the central flow
+[47:28] without sharpness regularization suggests
+[47:29] that if you don't have this sharpness regularization,
+[47:31] your loss decreases much more slowly.
+[47:35] The main mechanism in which this happens
+[47:37] is that if you remove this sharpness regularization,
+[47:39] this is going to be increasing a lot more over the course
+[47:42] of training.
+[47:43] And as the sharpness increases over the course of training,
+[47:46] your effective step size, which itself depends on the sharpness,
+[47:49] is going to be changing as well.
+[47:51] So instead of the effective step--
+[47:53] the effective step size is going to decay as we talked about
+[47:55] because nu is going to be growing
+[47:56] over the course of training anyway,
+[47:58] but if you don't have the sharpness regularization,
+[48:01] then your effective step size is going to decrease even faster
+[48:03] and your training is going to be slower.
+[48:05] So there's a sense in which there's
+[48:07] two things you want to do.
+[48:08] You want to both adapt to the loss landscape,
+[48:10] but you also want to keep your sharpness low
+[48:12] because your sharpness low allows you-- keeping
+[48:14] your sharpness low and being in flatter areas
+[48:16] allows you to train faster and train with larger step sizes.
+[48:18] And RMSProp kind of has to balance both of these desiderata
+[48:21] when you're like-- when it operates as an optimizer.
+[48:35] So, yeah.
+[48:36] Basically this is the same explanation.
+[48:38] If you have a larger learning rate,
+[48:39] then you can have higher sharpness regularization
+[48:43] to increase your effective step size.
+[48:46] And this is like a kind of subtle point
+[48:48] about what the learning rate in ADAM is actually doing.
+[48:52] If you have a higher learning rate in ADAM or RMSProp,
+[48:55] what's actually going on is that you're increasing your sharpness
+[48:58] regularization, and by increasing the sharpness
+[49:00] regularization, you're increasing your effective step
+[49:02] size.
+[49:03] And that's the method in which increasing your learning rate
+[49:05] actually accelerates training, but it's not necessarily
+[49:07] just because you're taking bigger updates.
+[49:08] That's not guaranteed by increasing your learning rates
+[49:11] in ADAM because your learning rates in ADAM are scaled by nu.
+[49:20] Any questions at this point?
+[49:27] Cool.
+[49:27] So finally, we can upgrade to the final algorithm
+[49:31] that we're going to be considering, which
+[49:33] is instead of thinking about scalar RMSProp,
+[49:35] we can have full RMSProp.
+[49:36] And what full RMSProp means is that you basically do the same--
+[49:40] like regular-- like same effective step size,
+[49:43] but you do it per parameter rather than
+[49:45] doing it as global for all of the parameters at once.
+[49:49] Qualitatively, this actually behaves
+[49:51] quite similar to the scalar RMSProp,
+[49:53] but there's just some key differences.
+[49:55] But one way to think about what RMSProp is doing
+[49:59] is that it's equivalent to doing diagonal preconditioning.
+[50:02] So it's taking your gradient update
+[50:03] and it's rescaling all of the entries by this square root a nu
+[50:08] over the learning rate.
+[50:10] And this diagonal preconditioning-- it's
+[50:13] unclear whether this diagonal-- like a priori,
+[50:15] unclear whether this is like the right diagonal preconditioning
+[50:18] or whether it's a wrong one.
+[50:20] And maybe, as we talked about last lecture,
+[50:23] a good diagonal-- like a good preconditioner
+[50:25] is using the Hessian.
+[50:26] And it's important to see whether this corresponds
+[50:29] to using the Hessian or whether it's doing something completely
+[50:31] different.
+[50:32] And this is something that we can actually
+[50:33] build intuition for when we're using in the central flow world.
+[50:39] So first, this is just showing how RMSProp training works.
+[50:43] It's actually has a lot less loss spikes
+[50:45] than we were seeing earlier, but even
+[50:47] though it has less of these oscillations and loss,
+[50:49] it still has these oscillations in the individual coordinates.
+[50:52] So that suggests that there's still
+[50:54] some oscillatory behavior going on when you're doing RMSProp.
+[50:58] And we can think about what we're actually
+[51:01] doing, which is that we're, instead
+[51:03] of reasoning about the Hessian, which is like the loss landscape
+[51:06] without any preconditioning, we can
+[51:07] reason about what happens to the loss landscape
+[51:09] after doing the preconditioning, which
+[51:11] is rescaling all of the coordinates
+[51:12] by learning rate over square root nu.
+[51:15] And we want to see whether the eigenvalues
+[51:19] of the effective Hessian obey edge of stability,
+[51:21] and we find that they do, in fact, obey the edge
+[51:23] stability in this case.
+[51:30] So now what you can do is you can
+[51:32] go through a bunch of math, which I've skipped over here,
+[51:34] but you can solve for a central flow that
+[51:36] also holds for RMSProp.
+[51:37] The central flow gets ugly and uglier
+[51:39] as you add more of these tools, but there is some central flow
+[51:42] that exists for this.
+[51:43] And you can solve it and you'll notice
+[51:46] that it makes the correct empirical predictions about how
+[51:48] the eigenvalues and such evolve over the course of training.
+[51:54] So there are some brief intuition
+[51:56] about what RMSProp preconditioner is actually
+[51:59] doing.
+[51:59] So what matrix are you using to rescale all of the updates?
+[52:02] So if you think about the preconditioner,
+[52:06] so the preconditioner is equivalent to a square root
+[52:09] of nu over the learning rate.
+[52:12] If you solve for what this stationary version
+[52:15] of this preconditioner actually is-- so
+[52:17] what this preconditioner stabilizes
+[52:18] to over the course of training?
+[52:21] What it stabilizes to is solving this constraint constraint
+[52:24] program.
+[52:25] So I haven't gone through the math
+[52:26] to show you how this happens, but you
+[52:27] can show that if you solve for the central flow,
+[52:29] this is what the preconditioner actually looks like.
+[52:32] And the preconditioner has a couple of properties.
+[52:35] So it first has this constraint about stability.
+[52:38] So it makes sure that all of the Hessian eigenvalues
+[52:42] are underneath the effective-- like the 2 times
+[52:45] the effective step size, or 2 over the effective step size.
+[52:49] So it makes sure that you're training stably
+[52:50] in all of the directions.
+[52:52] And it also has these other two terms which minimizes as well.
+[52:56] So the constraint makes sure that your training stably.
+[53:00] And this first term that you're doing over here, the trace of P,
+[53:04] the trace of P is equal to the sum of the inverse--
+[53:08] the sum of the reciprocals of all the learning rates.
+[53:11] And since you're minimizing this, what you're effectively
+[53:13] doing is you're trying to increase your effective step
+[53:15] size in all of the dimensions at once.
+[53:17] So if you ignored the second term in this optimization
+[53:20] program, what you're doing is that you're making sure
+[53:23] that your training is stable while also maximizing
+[53:25] your learning rate as much as possible.
+[53:27] So this is what RMSProp is intuitively
+[53:29] doing if you had ignored this second term,.
+[53:32] And now since we have the differential equations,
+[53:34] we can actually check whether this leads to a loss improvement
+[53:37] or not.
+[53:37] And what you'll notice is that if you
+[53:39] were to do this gradient descent where you are optimizing
+[53:41] for the trace of P every single time,
+[53:43] you would get much faster training than if you had just
+[53:45] done plain gradient descent where you were not
+[53:47] optimizing for these effective learning rates properly.
+[53:54] And interestingly, if you drop this second term,
+[53:56] and you also drop the constraint about P being diagonal,
+[54:00] then you actually-- the solution to this problem
+[54:02] is, in fact, the Hessian itself.
+[54:04] So this is, in some sense, as close
+[54:05] as you can get to doing the Hessian
+[54:07] if you're going to constrain yourself
+[54:08] to be doing diagonal training.
+[54:15] On the other hand, there is this second term,
+[54:19] and it's actually directly the optimization speed--
+[54:21] like you're measuring the magnitude of the gradient,
+[54:24] and you're adding that literally to the minimization problem.
+[54:27] So in some sense, doing this minimization is actually slowing
+[54:30] down your-- quote, "slowing down your training."
+[54:31] You would ideally like to do only this trace of P thing,
+[54:34] but you have to add this other thing.
+[54:35] This is more of a comment of what RMSProp is actually
+[54:37] doing when you're training.
+[54:39] RMSProp is solving for the minimization
+[54:40] of this joint program, and that's
+[54:42] why it leads to this slower training
+[54:44] than if you are hypothetically able to only optimize
+[54:46] this first term.
+[54:47] So this is one way in which we can analyze
+[54:49] the current algorithms, and maybe this
+[54:51] might give inspiration for some people
+[54:52] about how to change your learning algorithm such
+[54:55] that you get the correct speed-up without having
+[54:57] to pay the price of implicitly minimizing the learning speed as
+[55:00] well.
+[55:05] So, just to summarize, we are basically
+[55:08] normalizing the gradient every single update,
+[55:10] and we are modulating the effective step size,
+[55:12] and the effective sharpness is what
+[55:14] stabilizes when you modulate the effective step size.
+[55:17] And the algorithm has two properties.
+[55:19] One is that it adapts to the curvature of the loss landscape,
+[55:21] but it also reduces the sharpness,
+[55:23] which is quite annoying.
+[55:25] But, like-- sorry.
+[55:28] The reducing the sharpness part is quite good.
+[55:29] It's annoying to reason about, but at least
+[55:31] reducing the sharpness is what allows
+[55:32] you to train faster because it allows
+[55:34] you to boost your effective step size and train for longer.
+[55:37] And you can actually reason about how similar RMSProp is
+[55:40] to second-order methods by looking
+[55:42] at what the central flow is actually optimizing
+[55:44] over the course of training.
+[55:47] Any questions here?
+[55:55] OK, cool.
+[55:56] So that's all we have to say for edge of stability.
+[55:59] Just some quick parts.
+[56:01] Like so far, we've shown a lot of great predictions
+[56:03] that edge of stability have made.
+[56:04] There's still a couple of parts that aren't fully solved
+[56:06] for edge of stability, and these are
+[56:08] some rough corners that you might also see on your homework.
+[56:11] One is that edge of stability, we've all
+[56:13] done this analysis for different mean squared error,
+[56:15] but it doesn't hold as cleanly for cross-entropy loss.
+[56:18] It also doesn't-- we don't have it fully solved for the batch
+[56:21] size setting, which you'll be training in your homework.
+[56:23] Also, for the full modern optimizers,
+[56:25] like stringing everything together,
+[56:27] and also sometimes the central flow
+[56:30] breaks for higher learning rates.
+[56:33] So just to give you some context for what's
+[56:35] going on in your assignment, is that you're
+[56:37] going to be training models using the standard course
+[56:39] recipe, and you're going to be seeing how the sharpness evolves
+[56:42] over the course of training and seeing
+[56:43] whether edge stability happens or not, and also
+[56:45] where it happens.
+[56:46] And building some intuition for how different hyperparameters
+[56:48] in the course interact with what the edge stability actually
+[56:50] looks like.
+[56:52] Finally, one very open question for all of this stuff
+[56:54] is why progressive sharpening happens in the first place.
+[56:57] As Tatsu said, nobody really knows
+[56:58] why, it's just some magic fact that happens,
+[57:00] and this is something that we don't
+[57:01] have a good mental model or theoretical explanation
+[57:03] for, so that would be really nice.
+[57:04] And we'll give you a lot of extra credit
+[57:06] if you're able to figure out why in your homework.
+[57:09] [LAUGHTER]
+[57:10] I hope that's not controversial from the core stuff, yeah.
+[57:13] [LAUGHTER]
+[57:18] Cool.
+[57:21] Cool.
+[57:21] So we spent a lot of time talking about sharpness and all
+[57:24] these mental models for why--
+[57:26] how sharpness changes over the course of training.
+[57:28] Maybe it's worth motivating why we care about sharpness
+[57:31] in the first place, or what are the reasons
+[57:32] that people use it in actual deep learning training runs.
+[57:35] So sharpness, as we talked about so far,
+[57:38] there is one reason why we care about it.
+[57:40] Because sharpness affects the effective learning rate
+[57:42] and how fast you do the training during the course of training.
+[57:45] So that's from the optimization speed perspective,
+[57:47] you care a lot about sharpness, and we've covered that also for.
+[57:50] Another reason that we care about sharpness
+[57:52] is more from a generalization perspective.
+[57:55] So right now in this class, all of our training runs
+[57:59] have been done with unlimited data
+[58:01] and you're doing a fixed number of steps.
+[58:03] Another regime that you might care about,
+[58:04] which we'll study more in the generalization homework,
+[58:06] is if you have a fixed amount of data,
+[58:07] what's the most you can learn from this fixed
+[58:09] number of samples?
+[58:11] And in this setting, the train loss and the validation loss
+[58:14] are not the exact same.
+[58:16] So in your setting, train and validation
+[58:18] loss are pretty close to each other
+[58:19] because every time you see a new batch of training data,
+[58:21] it's effectively like a new batch of data
+[58:23] that you can validate on, but that's not
+[58:25] the case in this regime where you actually have
+[58:27] a limited number of samples.
+[58:28] You might be training on your train samples many times,
+[58:31] and it's easy to continue bringing down your training
+[58:32] loss by repeating the data, but your validation loss
+[58:35] will start going up because you're
+[58:36] overfitting to the specific set of training data that you have.
+[58:39] Here, people have this--
+[58:42] it's this pretty old intuition that people have,
+[58:45] that ending up in regions that are flatter
+[58:48] will have models that learn more robust functions or generalizing
+[58:51] functions that have better loss than models
+[58:54] that end up in sharper regions.
+[58:56] One cartoon that's commonly brought up
+[58:58] is you can think of the loss landscape of the training
+[59:00] function and the loss landscape of the test function.
+[59:02] And as we talked about, these loss landscapes
+[59:04] are slightly different in this world
+[59:06] where you're limited by data.
+[59:07] And because these loss landscapes are different,
+[59:09] maybe you want to be in a world where the minima is flatter--
+[59:11] so the different-- you pay less of a price in the difference
+[59:14] between these loss landscapes.
+[59:15] Versus if you're in the sharp minima,
+[59:17] maybe you've overfit to the loss landscape,
+[59:18] and if you had a small perturbation of it,
+[59:20] you would get pretty poor loss.
+[59:23] So this is like an extremely dark magic intuition
+[59:26] that people have about deep learning that ending up
+[59:28] in these flatter areas.
+[59:30] We'll have better generalization for all sorts of downstream use
+[59:33] cases.
+[59:35] So one study that you can start from over here is this paper
+[59:39] called "Fantastic Generalization Measures."
+[59:41] And what they do is they train a gajillion models,
+[59:44] and they track a bunch of these statistics
+[59:46] that theorists predict-- should predict how well the model has
+[59:48] generalized or how well the model has learned something new.
+[59:51] There's a ton of these different types of statistics,
+[59:53] but what you can do is you can measure
+[59:55] the correlation between the value of the statistic
+[59:58] and the value of the model performance itself
+[01:00:00] and see which statistics are most predictive.
+[01:00:03] Things like the norm of the weights or such like that
+[01:00:05] might be like intuitions on things
+[01:00:07] that are predictive because maybe smaller models generalize
+[01:00:10] better or something like this, but you actually
+[01:00:12] find that, at least in this paper,
+[01:00:14] they report that the most promising one is not perfect
+[01:00:18] and it doesn't do great, but the most promising one, at least,
+[01:00:20] is sharpness.
+[01:00:22] In fact, the author, I believe he gets really mad
+[01:00:24] if you say that sharpness is the one that works because he thinks
+[01:00:27] that none of these work, but at least sharpness
+[01:00:29] is one of the more promising contenders
+[01:00:31] in the sense of generalization measures
+[01:00:33] that people have found over the course of working
+[01:00:35] on this for a long time.
+[01:00:37] Unfortunately, the picture is very, very complicated,
+[01:00:40] and even though sharpness looks predictive in this paper,
+[01:00:43] in other papers, when they try tracking sharpness,
+[01:00:45] they find the complete opposite conclusion.
+[01:00:47] Sometimes they can find even a negative correlation
+[01:00:48] that the sharper minima even generalize even better.
+[01:00:51] So if you can look at this plot over here,
+[01:00:52] you have the sharpness on the x-axis and error on the y-axis.
+[01:00:56] And you can find examples where you correlate really
+[01:00:59] well where lower sharpness means lower error.
+[01:01:02] And there's also the complete opposite
+[01:01:04] where sometimes higher sharpness means lower error instead.
+[01:01:08] And it's just one of these things where
+[01:01:10] it's like sometimes it's right and sometimes it's wrong,
+[01:01:13] and the opposite.
+[01:01:16] In fact, if you really want to go extreme on this,
+[01:01:18] you can actually come up with very clean counterexamples
+[01:01:21] where the global minima are extremely, extremely sharp.
+[01:01:24] So this picture that the flatter minima generalize better
+[01:01:27] is kind of flawed.
+[01:01:31] So yeah, this is examples where--
+[01:01:33] one specific example that really gets an issue
+[01:01:36] is that the sharpness depends on how you parameterize the model.
+[01:01:38] So the way you set the weights affects
+[01:01:40] exactly what the sharpness values are
+[01:01:42] even if these weights compute the exact same function
+[01:01:44] because the Hessian depends on the weights.
+[01:01:46] And you can basically take the same function, just change
+[01:01:48] how you parameterize it, and then you
+[01:01:50] would get different sharpness for your minima.
+[01:01:52] So this is one sense in which sharpness
+[01:01:53] is a really thorny metric, that it's unclear
+[01:01:55] how much it actually means.
+[01:02:00] On the other hand, a lot of people
+[01:02:01] really believe that sharpness was a good thing,
+[01:02:03] and at least from at least maybe the generalization picture
+[01:02:06] is a lot murkier, but maybe people
+[01:02:08] believe that flatter minima are a good idea.
+[01:02:11] But we also know that sharpness in the compute perspective
+[01:02:13] is also good because it accelerates your training,
+[01:02:16] or having flatter minima is good,
+[01:02:18] or flatter training is good.
+[01:02:20] And even if we wanted to optimize for the sharpness,
+[01:02:23] up till now, we've only had a few knobs to do this.
+[01:02:26] We can do things increase our learning rate,
+[01:02:28] which we know would actually decrease our sharpness,
+[01:02:30] because it would increase the oscillations, and also
+[01:02:33] the 2 over eta threshold.
+[01:02:36] The other thing is we can lower our batch size
+[01:02:38] and enter this even more noisy regime,
+[01:02:40] and that's another way in which we can enter flatter regions,
+[01:02:44] but we don't have a way of directly optimizing for it.
+[01:02:46] There's a class of algorithms which actually directly optimize
+[01:02:50] for the sharpness rather than just observe it
+[01:02:52] or see what's going on or change the hyperparameters.
+[01:02:55] So the core-- the main algorithm that people think about
+[01:02:57] is sharpness-aware minimization.
+[01:03:00] So the core intuition for sharpness minimization,
+[01:03:03] which kind of tracks with what a flatter minima looks like,
+[01:03:06] is that instead of looking for weights that achieve good loss,
+[01:03:08] you want to look for weights such
+[01:03:10] that the entire neighborhood achieves good loss.
+[01:03:12] So if the entire neighborhood achieved good loss,
+[01:03:15] you must be in a flatter region, versus
+[01:03:17] if your neighborhood gets bad loss and you get good loss,
+[01:03:19] you probably just found a sharp minima and not a flat minima.
+[01:03:23] So one way you can operationalize this
+[01:03:24] is that you can take a gradient not on your current weights,
+[01:03:28] but on the worst-case loss of the weights
+[01:03:30] in like a small ball around you.
+[01:03:32] So this mathematically is also connected
+[01:03:35] to the maximum eigenvalue, but this
+[01:03:37] is the way the optimizer operationalizes
+[01:03:40] it, which is that it looks for the loss in your neighborhood,
+[01:03:43] tries to find a point which gets bad loss in your neighborhood,
+[01:03:46] and you optimize against this point
+[01:03:48] rather than optimizing for the current iterate
+[01:03:50] that you actually are in.
+[01:03:51] And this should hopefully get you to flatter
+[01:03:53] regions of the loss landscape.
+[01:03:56] So if you look at the original paper,
+[01:03:58] there seem to be like some pretty good wins.
+[01:04:00] So if you compare SAM, which is sharpness minimization,
+[01:04:02] versus SGD, you get a lower loss on a lot
+[01:04:06] of different benchmarks.
+[01:04:07] And also, there's this interesting regime where
+[01:04:09] you can think about specifically you add a lot of label noise
+[01:04:11] into your data.
+[01:04:12] So you take a lot of the data points and you corrupt them.
+[01:04:15] Like 20% of them.
+[01:04:16] You just completely change the labels.
+[01:04:17] And this regime is like it should be harder to generalize.
+[01:04:20] And SAM does--
+[01:04:22] SAM does a lot better than plain SGD in these types of regimes,
+[01:04:25] especially as you increase the amount of labor.
+[01:04:27] So this is one intuition that people have for a region where
+[01:04:30] SAM is quite good.
+[01:04:35] But SAM, even though we've motivated
+[01:04:39] in terms of minimizing the actual sharpness,
+[01:04:41] it's like a really thorny algorithm
+[01:04:42] because what it actually optimizes is slightly different,
+[01:04:45] and if you think about it very carefully,
+[01:04:46] you actually end up getting completely different pictures
+[01:04:48] for what it's actually optimizing.
+[01:04:50] So has this paper called "SAM for Efficiently Improving
+[01:04:55] Generalization," and in this paper,
+[01:04:56] what they found is that if you decrease the batch size--
+[01:05:00] so you have this lower values of n,
+[01:05:02] this is a regime where SAM performs the best rather than
+[01:05:05] the full batch case, the batch size 1 case actually gets
+[01:05:08] the best generalization.
+[01:05:10] And interestingly, what you can prove is that in the batch size
+[01:05:13] 1 case, what you're actually minimizing
+[01:05:15] is not the sharpness, which is like the maximum eigenvalue
+[01:05:18] and the worst-case perturbation, what you're actually measuring
+[01:05:21] is a average case perturbation.
+[01:05:23] So you're sampling basically a random point
+[01:05:26] in the ball around you and optimizing for that
+[01:05:28] rather than optimizing for the maximum eigenvalue.
+[01:05:32] And the fact that this works the best in the low batch size
+[01:05:35] regime suggests that the reason that SAM works
+[01:05:37] might not be about actually minimizing the sharpness,
+[01:05:40] but might be about some awesome sorts of other things.
+[01:05:42] But this is kind of a characteristic picture of how
+[01:05:44] some people might have these intuitions from these toy models
+[01:05:47] that they build, try designing some algorithm that
+[01:05:49] tries to approximate it, that algorithm kind of works
+[01:05:51] well when people don't know why, and they
+[01:05:53] found that it works for a completely different reason
+[01:05:55] than originally posited, and then they analyze that instead.
+[01:05:58] So this is a pretty common workflow
+[01:06:00] for a lot of deep learning research.
+[01:06:05] Even though this sharpness picture
+[01:06:07] I feel like has been painted kind
+[01:06:09] of murkily in that sometimes it doesn't generalize
+[01:06:11] and sometimes it generalizes, this
+[01:06:12] is one of those mental models where even though it's wrong
+[01:06:15] a lot of the time, it can be right sometimes,
+[01:06:17] and the times when it's right can actually
+[01:06:19] give you a good algorithm that you
+[01:06:20] can use in practice, which is kind of what you care about,
+[01:06:22] like being able to understand how it works
+[01:06:25] so you can pose something new.
+[01:06:27] Even if the original reason you posed it for
+[01:06:29] ends up being wrong.
+[01:06:31] So one intuition that people have is that well,
+[01:06:35] so this paper called "Sharpness Aware Pretraining"
+[01:06:37] has this intuition that if you ended up in flatter regions
+[01:06:40] of the loss landscape, then maybe fine-tuning would be a lot
+[01:06:43] more convenient and it would be a lot more destructive towards
+[01:06:47] the pre-trained initializations performance.
+[01:06:50] So for example, if you're in a flatter region
+[01:06:52] and you are taking gradient updates with fine-tuning,
+[01:06:54] it would be less destructive than you would
+[01:06:55] if you're in a sharper region, and the second gradient updates,
+[01:06:58] you completely destroy where you were,
+[01:06:59] or you'd end up in completely different regimes of the loss
+[01:07:01] landscape.
+[01:07:02] So what this paper does is they pre-trained language models
+[01:07:05] either using a standard optimizer--
+[01:07:07] I believe AdamW in this case, or you can use
+[01:07:09] sharpness-aware minimization.
+[01:07:11] If you look at the pre-trained performance there,
+[01:07:14] SAM is slightly worse, but it's similar to this optimizer.
+[01:07:17] The interesting thing is after fine-tuning, what you find
+[01:07:20] is that you face a lot of forgetting in your downstream--
+[01:07:24] like your original pre-training task
+[01:07:26] that you actually cared about, but for these models
+[01:07:28] that were optimized via sharpness regularization,
+[01:07:30] you actually experience less forgetting.
+[01:07:32] So this is one sense in which ending up in the flatter region
+[01:07:34] might have actually helped you.
+[01:07:35] Another way you can test for this hypothesis is
+[01:07:37] use one of the more indirect ways of modulating sharpness
+[01:07:40] that we talked about earlier, which is that instead
+[01:07:42] of actually directly optimizing for the sharpness,
+[01:07:44] we can just increase the learning rate because we know
+[01:07:47] that higher learning rates, well,
+[01:07:48] the threshold for adjustability is like 2 over eta.
+[01:07:51] So if you increase the learning rate,
+[01:07:53] you're decreasing the sharpness.
+[01:07:54] And as you decrease the sharpness,
+[01:07:56] you might actually hurt your final performance,
+[01:07:58] but In terms of the trade-off that you
+[01:08:00] get between your pre-training loss and your fine-tuning loss,
+[01:08:02] it's actually Pareto-dominant to be in these regimes
+[01:08:05] where the sharpness of your-- like, you trade off
+[01:08:07] the performance of your pre-trained model in exchange
+[01:08:10] for sharpness of your pre-trained model.
+[01:08:13] I also bring this up because so far in this class,
+[01:08:15] we've been using validation loss as a proxy for all
+[01:08:17] of our downstream model performance,
+[01:08:19] but this is another example of where pre-training--
+[01:08:22] this is one of the few--
+[01:08:23] I would say few examples where pre-training loss actually
+[01:08:26] doesn't give you a good prediction for how good
+[01:08:28] your model is.
+[01:08:28] Because if you know you're going to fine-tune
+[01:08:29] the model afterward, instead of only caring about your loss,
+[01:08:32] it's also important to care about your sharpness over here
+[01:08:34] because that affects how stable and how good the fine tuning
+[01:08:37] dynamics also look like.
+[01:08:42] Any other questions?
+[01:08:51] OK, cool.
+[01:08:54] So I think sharpness is this thing that's
+[01:08:56] a really, really hard.
+[01:08:58] And I think it's probably one of the softest mental models
+[01:09:01] that we're covering in this class
+[01:09:02] where it's extremely hard to reason about
+[01:09:04] and sometimes it's useful and it's extremely frustrating.
+[01:09:07] So I have a couple of friends who've
+[01:09:08] worked on sharpness over the course of their PhD,
+[01:09:10] so I asked to collect testimonials
+[01:09:12] from them of how it felt like to work on sharpness.
+[01:09:15] So some of these people are a little happy.
+[01:09:18] So the second person thinks that sharpness
+[01:09:20] is extremely interesting and one of the best things ever.
+[01:09:23] And there are the people that write papers
+[01:09:25] about sharpness or pre-training and using their mental model
+[01:09:27] for all these other algorithms.
+[01:09:29] A lot of other people are really,
+[01:09:31] like, disturbed by sharpness and feel
+[01:09:32] like they wasted a large time of their life trying to understand
+[01:09:35] this really mysterious object and never
+[01:09:36] made any progress on it.
+[01:09:38] And it's one of--
+[01:09:39] I think this is a really great example of these things
+[01:09:42] in deep learning.
+[01:09:43] I think this is really like the closest
+[01:09:44] you can get to the alchemy of these things,
+[01:09:46] where it is like a useful mental model and ways
+[01:09:49] that you can't really predict but a lot of the times, if you
+[01:09:52] really strictly obey it the same way that you'd obey a theorem
+[01:09:54] or result in a math class, you're
+[01:09:56] just going to be completely in a wrong place and be all-- like,
+[01:09:59] you're going to have a horrible time.
+[01:10:01] So yeah, just be aware if you think about working on sharpness
+[01:10:05] in the future but I think it is very exciting
+[01:10:07] and it is very interesting but you just
+[01:10:10] have to be prepared for what's going to happen.
+[01:10:13] Cool.
+[01:10:13] So just to summarize what we've talked about sharpness.
+[01:10:16] So sharpness has these properties
+[01:10:17] where first it accelerates convergence,
+[01:10:19] and these are the types of things
+[01:10:20] you can see in the edge of stability
+[01:10:21] where if you limit the sharpness,
+[01:10:23] you can increase the training speed.
+[01:10:24] And there are also some limited conclusions
+[01:10:27] where it can actually improve your generalization
+[01:10:29] or improve your training.
+[01:10:30] And we can also try to directly optimize for sharpness,
+[01:10:34] but directly optimizing for it is a little hard.
+[01:10:36] We guess we have an understanding of how
+[01:10:37] the hyperparameters interact with it,
+[01:10:39] but we don't have a great way of directly modulating
+[01:10:41] the sharpness itself, which would be pretty big in terms
+[01:10:43] of compute-- like the training speed and generalization
+[01:10:45] if you could directly control the sharpness to be
+[01:10:48] the value that we care about.
+[01:10:49] And also, it can be like a helpful mental model
+[01:10:52] in designing algorithms that you care about--
+[01:10:54] for example, in the case such as fine-tuning.
+[01:10:57] Any other questions?
+[01:11:03] That's all I have for today.
+[01:11:04] [APPLAUSE]

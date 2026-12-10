@@ -4,117 +4,137 @@ title: "Quiz Review: Architecture 1 (Stability)"
 course: CS 312 Deep Learning Alchemy
 university: Stanford
 lecture_id: "13"
+video: https://youtube.com/watch?v=k5J1pvMsSdQ
 slide_url: https://deep-learning-alchemy.github.io/assets/quizzes/stability_answer_slides.pdf
-tags: [quiz-review, architecture, stability, residual-connections, normalization, rnn, transformer, gradient-flow]
+tags: [quiz-review, architecture, stability, residual-connections, normalization, rnn, gru, transformer, gradient-flow]
 timestamp: 2026-10-29T00:00:00Z
 ---
 
 # Quiz Review: Architecture 1 (Stability)
 
 **Course:** CS 312 Deep Learning Alchemy
+**Video:** [YouTube](https://youtube.com/watch?v=k5J1pvMsSdQ)
 **Slides:** [PDF](https://deep-learning-alchemy.github.io/assets/quizzes/stability_answer_slides.pdf)
 
-*Notes generated from slides only; no lecture recording was available.*
-
 ## TL;DR
-Quiz 4 tests whether you can predict, before running anything, how norm placement, residual connections, and recurrent update rules change activation and gradient magnitudes across depth and across time. The six problems share one logic: residuals let the signal accumulate (so activations grow with depth, gradients are larger early), post-norm rescales everything (flat activations, shrunken early gradients), and recurrent nets without residuals or gating lose long-range signal exponentially.
+Suhas Kotha goes through the answers to Quiz 4 (Architecture 1: stability) in about 30 minutes. The quiz asks you to predict how norm placement, residual connections and the recurrent update change activation and gradient sizes across depth and across time. A few ideas explain most answers. Post-norm pins activations at norm 1 but shrinks gradients to early layers. In the unraveled view, early layers affect the output many times, so they get bigger gradients and later layers grow the stream to keep up. The tanh RNN already has built-in norm control. A residual across time makes the hidden-state norm pile up and the gradients blow up; gates, not residuals, fix recurrence.
 
 ## Key Takeaways
-- **Norm placement sets the shape of the norm curves.** Post-norm pins activation RMS at 1 by definition, plain residual (no norm) grows moderately over depth, and removing residuals gives much faster, uncontrolled growth.
-- **Gradients mirror activations in reverse.** Without a normalizer, earlier layers get larger gradients (the unraveled view); post-norm shrinks gradients for earlier layers because each norm rescales everything below it; no residuals gives severe vanishing gradients.
-- **Stream growth with depth is not an attention artifact.** RNNs and Transformers show comparable residual-stream norm growth, suggesting later layers simply want to contribute more.
-- **Architectural interventions help Transformers more than RNNs.** Pre-norm and RoPE help Transformers more, post-norm hurts them; the tanh-bounded RNN already has natural norm control and temporal structure.
-- **Time behaves like depth.** For the last-token loss, RNN gradients decay exponentially with distance, GRU decays far less, and the Transformer least; for the full-sequence loss the gradient profile is flat for every model.
-- **Residual norms can be pinned mid-training.** Fixing residual-stream norms after some training costs only about 0.0043 loss, but pinning them to their initialization values stops training entirely.
-- **Gate flexibility matters, not the average.** A fixed write gate (0.25, 0.5, 0.75) all underperform a learned, input-dependent GRU gate, because learned gates are often near 0 or 1.
+- **Post-norm keeps activations flat but shrinks early gradients.** Each post-norm shrinks the output back down. In the backward pass these shrink factors multiply, so early layers get the smallest gradients. Without residuals, gradients are tiny everywhere.
+- **Stream growth over depth comes from residuals, not from the layer type.** A Transformer and a tanh RNN show similar norm growth. A plain stack with no residuals or MLPs stops growing after a few layers.
+- **Norms and RoPE matter much more for Transformers.** Pre-norm helps the Transformer (about 0.1) and barely moves the RNN. Post-norm hurts the Transformer and does not affect the RNN. RoPE helps the Transformer and slightly hurts the RNN.
+- **The Transformer uses its context the most, so it is hurt most when context is removed.** For the last-token loss, RNN gradients fall off exponentially with distance, GRU less so. For the full-sequence loss the gradient profile is flat.
+- **Residual norms can be pinned halfway through training with no real cost.** Pinning them to their values at initialization stops training.
+- **One residual per block is enough to train, at about 0.1 loss cost.** In the attention-residual model, the last layer pays most attention to the latest layers.
+- **"Add residuals everywhere" fails in time.** A time residual is "a horrendous idea". A norm saves part of it but is still worse than the plain RNN. The GRU wins because its gate depends on the input, and learned gates are often near 0 or 1.
 
 ## Detailed Notes
 
-### Problem 1: Norms of activations and gradients [slides 1-12]
-**Setup.** Three block variants were compared over 8 blocks, and each had to be matched to a plot of (a) activation RMS and (b) activation-gradient RMS per block:
-- "No pre-norm": $x' = x + F(x)$ (residual, no normalization)
-- Post-norm: $x' = N(x + F(x))$
-- No residual: $x' = F(N(x))$
+### Problem 1: Activation and gradient norms over depth [00:05–03:52]
+- Three variants: remove pre-norm (residual, no norm), swap pre-norm for [[Post-Norm]], or remove the residual and keep pre-norm.
+- **Activations.** No pre-norm grows slowly with depth. Post-norm stays flat. No residual has much larger, unbounded growth.
+- Post-norm renormalizes every layer, so the norm is pinned at exactly 1 "by definition".
+- Why the residual stream grows: the [[Unraveled View of Residual Networks]] (from the first lecture). Whatever the first layer writes to the stream affects all later layers, so early layers have more influence on the output. Later layers compete for influence by writing larger values into the stream.
+- Without residuals, nothing regulates the norm, so it grows in an odd, uncontrolled way.
+- **Gradients.** No residual has "crazy small" gradients at every depth. No pre-norm has the largest gradients at the earliest layers. Post-norm has the smallest gradients at the earliest layers.
+- Why: under the unraveled view, early layers feed the output many more times, so they get more gradient. Post-norm reverses this. Each post-norm shrinks a grown output, and in the backward pass the shrink factors pile up. The last layer gets none; the first layer gets all of them.
 
-**(a) Activations.** Plain residual starts around $10^{-1}$ and grows slowly; post-norm is flat at RMS 1; no-residual starts low but climbs by orders of magnitude (to roughly $10^{3}$ at block 8).
+### Problem 2a: Stream growth in a Transformer vs an RNN [03:56–05:25]
+- Compare the residual-stream norm ratio (layer 4 vs layer 1) for the default 8-layer Transformer and the 4-layer RNN.
+- **Answer: both grow about the same.** The main cause is the residual (unraveled) structure, not the layer type. So the tanh RNN grows like the Transformer.
+- Extra experiment: remove the residuals, MLPs and all else. There is still some growth at first, but none after a few layers. So [[Residual Stream Norm Growth]] is tied to the usual training tricks (residuals, MLPs), not to being an RNN.
 
-**Why.** Post-norm fixes RMS 1 by construction. Without residuals nothing bounds the growth. For the residual variant, the intuition is the unraveled view of a residual network: a stack of residual blocks is equivalent to an ensemble of paths of different lengths, so deeper blocks contribute exponentially less of the final signal and must grow larger to matter. This view is from the Deep Residual Learning line of work (lecture 11 covers it).
+### Problem 2b: Which intervention helps which model more [05:25–09:10]
+- **Answer: Transformer, RNN, Transformer.**
+  - Pre-norm helps the Transformer more (about 0.1 gain vs about 0.03 for the RNN).
+  - Post-norm (pre-norm off) hurts the Transformer a lot and barely changes the RNN, so the RNN has the better loss gap.
+  - [[RoPE]] helps the Transformer and slightly hurts the RNN.
+- Reasoning for norms: the RNN's tanh output is always in $[-1, 1]$, so it has natural norm control. Plots of layer-output quantiles show the norms change the shape of the outputs a little, but not much. The Transformer is naturally unbounded and needs norms far more. The assignment ablations already showed pre-norm helps and post-norm hurts the Transformer.
+- Reasoning for RoPE: a Transformer sees all inputs at once and has few other ways to encode position. An RNN processes tokens in order, so it gets little from positional embeddings.
+- Student point: an earlier lecture showed RoPE matters little next to residuals, attention and MLPs. Answer: it still helps over nothing; the earlier loss gaps were just much larger.
 
-**(b) Gradients.**
-- Residual without norm: larger gradients for earlier layers, as the unraveled view predicts.
-- Post-norm: smaller gradients for earlier layers (rising toward the output), because every norm rescales all gradients flowing to earlier layers. Pre-norm, by contrast, keeps an unscaled identity pathway to early layers.
-- No residual: gradients fall to extremely small values ($10^{-20}$ range at early blocks), a clear vanishing-gradient case.
+### Problem 3a: Removing context tokens [09:10–11:06]
+- Measure last-token loss while keeping 1,023 tokens of context, then fewer, down to one.
+- **Answer: B = Transformer, A = GRU, C = RNN.**
+- The Transformer attends to all earlier tokens; an RNN must cram them into a fixed memory. The Transformer uses context most, so removing it hurts most.
+- GRU vs tanh RNN: the [[Gated Recurrent Unit]] is built to use earlier tokens better, so removing them costs it more. A model that ignores context would be a flat line.
 
-**Principle.** Residual identity paths set whether gradients stay balanced; a norm on the main path rescales them at every layer.
+### Problem 3b: Gradient of the loss with respect to each hidden state [11:06–14:35]
+- The gradient size at position $i$ shows how much the loss depends on that hidden state.
+- **Answer:** last-token loss gives a gradient that falls off exponentially away from the end; full-sequence loss gives a roughly flat profile. See [[Gradient Decay Over Context Distance]].
+- The plain RNN decays very strongly: it "does not know how to properly manage its memory", so early tokens have almost no influence. GRU is much better but still decays faster than the Transformer.
+- Asides on the Transformer curve: an uptick at the end (extra focus on the most recent tokens), and a gradient about 10x larger at position 1 because of an [[Attention Sink]].
+- Full-sequence loss: imagine each token depends only on the previous one. The total loss is a mix of all per-token losses, so it depends on each hidden state about equally.
+- A student asked about a shaded band on the orange curve; probably error bars.
 
-### Problem 2: Depth in RNNs vs Transformers [slides 13-22]
-**(a) Does the residual stream grow more for RNN, Transformer, or neither?** Answer: comparable growth in both. Implication: activation growth over depth is not specific to attention; later layers may just want to contribute more.
+### Problem 4: Pinning residual-stream norms [15:04–18:49]
+- Train half the run, record each layer's activation norm $s_j$, then rescale every activation to norm $s_j$ for the rest of training.
+- **Answer: no impact** (within the $\pm 0.02$ band; slides give a 0.0043 gap). See [[Residual Norm Pinning]].
+- The loss curves match almost the whole way. A small spike at the switch is expected whenever the architecture changes. Regret creeps up a little at the end but stays small.
+- Why it works: the scale is fixed, but the weights can still do useful operations. Over training the RMS-over-depth curve rises then falls a bit, staying in the same range, so pinning loses little.
+- Pinning to the norms of the model at initialization "just basically does not train". The trick only works after training reaches reasonable norms.
 
-**Ablation.** A plain RNN (no MLPs, no residuals, no pre-norm) shows no norm growth after layer 2. This may explain why plain 4-layer RNNs did not train well in the assignment.
+### Problem 5a: One residual per block [18:52–19:58, 23:06–23:34]
+- Normally each block has two residuals (attention, MLP). Here each block has one, with attention and MLP stacked inside.
+- **Answer: about 0.1 loss regret (choice D).** No residuals at all does not train; one is enough for most of the benefit, but the damage is still real.
+- Asked for the reasoning, the TA said it is hard to derive; it mostly comes from intuition built by ablating residual schemes in the assignment.
 
-**(b) Which intervention helps which architecture more?** Answers: (i) pre-norm helps the Transformer more, (ii) post-norm hurts the Transformer more (so the RNN comes out better), (iii) RoPE helps the Transformer more.
-- Reasoning for (i)-(ii): the RNN has natural norm control from tanh (outputs in $[-1,1]$), so normalization has little effect on its stability or loss, though either norm reduces tanh saturation. The assignment already showed pre-norm helps and post-norm hurts Transformers.
-- Reasoning for (iii): RNNs already carry temporal order in their recurrence, so they do not need positional encodings; Transformers do.
+### Problem 5b: Attention residuals across depth [19:58–23:56]
+- [[Attention Residuals]]: each layer forms a learned mix of all earlier residual values.
+- **Answer: choice D, slightly more attention to later layers.** The full heatmap shows the same pattern for most layers.
+- Possible reason (not well established): later layers already attend to earlier ones, so attending to a later layer also covers earlier ones. How spread out the weights are is an empirical fact; they start uniform at initialization.
+- Student ideas: an attention sink across depth, or QK norm on the depth attention. The TA notes Transformer tools were built for depth and RNN tools for time, and now ideas move between them. The rows do give the very first layer the most weight among early layers. Non-uniform initialization is untested; uniform was chosen as a stable start.
 
-### Problem 3: Time in RNNs vs Transformers [slides 23-30]
-**(a) Which model matches each loss profile after context removal?** Answer: B is Transformer, A is GRU, C is RNN. Reasoning: the Transformer actually uses its context, so deleting tokens hurts it most; a plain RNN barely exploits context; GRU is slightly better than RNN.
+### Problem 6a: Changing the recurrent update [23:56–27:32]
+- Four updates: tanh RNN, full GRU (read and write gates), [[Time Residual Recurrence]], and time residual plus a norm.
+- **Answer (best to worst): GRU < RNN < normed time residual < time residual.** Slides give final losses 3.18, 3.52, 3.56 and 5.48.
+- A "transformer person" might add residuals everywhere. Across time this is a bad idea: the model does not train well.
+- A residual across time works only with a gate. That is how GRUs and LSTMs came about, and why Transformer work now tries gated residuals across depth (see [[Gated Residual Connection]]).
+- Analysis: the state RMS is normally steady across time. With a time residual it piles up over time. As in Problem 1 (no pre-norm), gradients to early positions become huge, but the recent tokens are the ones that matter. Gradients blow up.
+- The norm fixes the bad gradients, but the residual adds little, and the norm limits the model further. Lesson: add norms when they improve training stability, and remove them where you can.
 
-**(b) Gradient of the loss with respect to the $i$-th hidden state.**
-- Last-token loss: gradient decays exponentially with distance from the last token (plot C).
-- Full-sequence loss: gradient is flat across positions (plot D).
+### Problem 6b: Fixed vs input-dependent write gate [27:32–29:34]
+- Replace the GRU's input-dependent write gate with a fixed value, tuned jointly with LR.
+- **Answer: a fixed gate is far worse.** Write gate 0 is terrible (the model never looks at new input). Other fixed values are close to each other, but all are much worse than the full GRU.
+- Gate statistics in the assignment: values differ a lot across layers and vary a lot within a layer. At least half of write-gate values are near 0 or 1. The model needs to sometimes write and sometimes not write at all, which no single fixed value gives. See [[Data-Dependent Gating]].
 
-**Reasoning.** For the last token, an RNN has weak long-range dependence, so early tokens barely affect it. GRU is much better but still much less even than the Transformer. For the full-sequence loss every token contributes through its own nearby loss terms, so the aggregate depends roughly equally on all positions (obvious when each loss depends only on the previous token, and true more generally).
+### Next unit [29:34–29:51]
+The course moves from stable training to capacity: how expressive a model is, how to improve capacity, and how to remove bottlenecks. The next assignment comes out that night; no class on Tuesday so students can vote.
 
-**Aside.** The Transformer plot also shows extra sensitivity to the most recent tokens, and an uptick at index 0 (roughly 10x larger gradient for the first token) that reveals attention sinks.
-
-### Problem 4: Pinning residual stream norms [slides 31-34]
-**Question.** After training for a while, can the residual-stream norms be pinned (fixed) without hurting the model?
-
-**Answer.** Yes: the loss gap is 0.0043, effectively no impact (choice B).
-
-**Reasoning.** Part-way through training the norms are still changing, but the shape is stable, so the model keeps its expressivity. An earlier plot showed larger regret the longer one waits.
-
-**Aside.** Pinning to initialization-time norms prevents training altogether (same loss as no residuals), so the timing of the pin matters.
-
-### Problem 5: Residual design [slides 35-39]
-**(a) Residual per block (two layers) instead of per module.** Costs about 0.1 loss regret (choice D). The surprise is that it trains at all; two-layer subnetworks without internal residuals are not catastrophic.
-
-**(b) Attention residuals: what does the final layer attend to across previous layers?** Answer D: slightly more attention to later layers. In the assignment's heatmap, later layers consistently favor the latest layers over the earliest. Intuition: later layers already contain the content of earlier ones.
-
-### Problem 6: Changing the recurrent update [slides 40-47]
-**(a) Rank the recurrent updates by final validation loss (lowest first).** GRU < RNN < normed time residual < time residual. On a shared LR grid the best final losses were GRU 3.18 (best LR 0.004), modern tanh RNN 3.52 (LR 0.002), normalized time residual 3.56 (LR 0.002), and the plain time residual 5.48 (LR 0.001), which also diverges further as LR grows. Adding an un-normalized residual in time ($h_t = h_{t-1} + c_t$) lets the hidden state grow without bound. Normalizing it fixes most of the damage but doesn't beat the baseline, and the gated GRU wins.
-- Adding a residual in time makes the hidden-state norm accumulate over time.
-- As with depth, this gives larger gradients to earlier time steps: vanishing for the default RNN, exploding for time residuals, so unstable gradients overall.
-- Normalization repairs gradient stability, yet still hurts performance (hard to predict in advance). One intuition: normalization removes input-dependent norm changes the model may use.
-
-**(b) Fixed vs learned write gate in a GRU.** Fixed gates of 0.25, 0.5, and 0.75 performed about the same, but all significantly underperformed the data-dependent gate. Tracking gate statistics shows layers have different mean values and inputs get different gates. The write gate is often near 0 or 1 (about 40% of values fall outside 0.1-0.9), so the ability to switch on or off matters, not just the average.
-
-### Transition to the Capacity unit [slide 48]
-Having covered stable training and signal propagation, the course turns to capacity: how expressive a model is, how much capacity fixed compute or parameters buys, and how to overcome bottlenecks.
+## Notable Quotes
+- "Post-norm, by definition, is going to keep the activation norm flat." [00:45]
+- "Every time you shrink it, what's going to happen is that when you're going through the backward pass, these shrink factors are going to accumulate." [03:27]
+- "The naive RNN does not know how to properly manage its memory." [12:36]
+- "Adding residual across time is a horrendous idea, and your model just doesn't train very well." [24:46]
+- "If you don't have the gate, then you're just screwed." [25:15]
+- "You should add norms when they improve your training stability and try to get rid of them where you can otherwise." [27:25]
 
 ## Concepts Introduced
-- [[Post-Norm]] — normalizing after the residual add, $N(x+F(x))$; flat activation RMS but shrinking early-layer gradients
-- [[Pre-Norm]] — normalization inside the branch so an unscaled identity path to early layers remains
-- [[Residual Connection]] — identity skip path whose presence drives activation growth and gradient balance
-- [[Unraveled View of Residual Networks]] — a residual stack as an ensemble of paths of varied length
-- [[Residual Stream Norm Growth]] — activation norm increasing with depth, comparable in RNNs and Transformers
-- [[Exploding and Vanishing Gradient Problem]] — gradients shrinking or growing exponentially across depth or time
-- [[Recurrent Neural Network]] — tanh-bounded recurrence with natural norm control and weak long-range gradient
-- [[Gated Recurrent Unit]] — gated recurrence that preserves context far better than a plain RNN
-- [[Data-Dependent Gating]] — input-dependent write gates that beat any fixed gate value
-- [[Time Residual Recurrence]] — adding a residual to the hidden-state update, accumulating norm over time
-- [[Gradient Decay Over Context Distance]] — last-token gradient profile versus the flat full-sequence profile
-- [[Attention Sink]] — disproportionate gradient and attention on the first token
-- [[Residual Norm Pinning]] — freezing residual-stream norms partway through training at negligible cost
-- [[RoPE]] — rotary positional encoding that helps Transformers more than RNNs
+- [[Post-Norm]] — normalize after the residual add; flat activations, small early-layer gradients
+- [[Pre-Norm]] — normalize inside the branch; the identity path stays unscaled
+- [[Residual Connection]] — identity skip path that drives stream growth and keeps gradients alive
+- [[Unraveled View of Residual Networks]] — early layers feed the output many times; later layers grow to compete
+- [[Residual Stream Norm Growth]] — stream norm rising with depth, similar in RNNs and Transformers
+- [[Exploding and Vanishing Gradient Problem]] — gradients shrinking or growing exponentially over depth or time
+- [[Recurrent Neural Network]] — tanh recurrence with built-in norm control and weak long-range memory
+- [[Gated Recurrent Unit]] — gated recurrence that uses context far better than a plain RNN
+- [[Data-Dependent Gating]] — input-dependent gates that beat any fixed gate value
+- [[Time Residual Recurrence]] — a residual across time; hidden-state norm piles up and gradients blow up
+- [[Gated Residual Connection]] — a residual scaled by a learned gate; the RNN fix now tried across depth
+- [[Gradient Decay Over Context Distance]] — last-token gradients fall off with distance; full-sequence is flat
+- [[Attention Sink]] — about 10x larger gradient on the first token in the Transformer
+- [[Residual Norm Pinning]] — fixing stream norms halfway through training at no real cost
+- [[Attention Residuals]] — each layer attends over all earlier layers' residual values
+- [[RoPE]] — rotary positions; helps Transformers, slightly hurts RNNs
 
 ## Connections to Other Lectures
-- Lecture 11 (Signal Propagation in Depth): source of the unraveled view, pre-norm vs post-norm gradient behavior, and residual-stream growth tested in Problems 1, 2, 4, and 5.
-- Lecture 12 (Signal Propagation in Time): RNN, GRU, and Transformer gradient flow over time, tested in Problems 3 and 6.
-- Lecture 14 (Architecture 2: Expressivity) and 15 (Quiz Review: Architecture 2): the capacity unit that follows.
-- Lecture 4 and 7 (earlier quiz reviews): same format of predicting outcomes from first principles.
+- **Lecture 11 (Signal Propagation in Depth):** unraveled view, pre-norm vs post-norm gradients, stream growth, attention residuals (Problems 1, 2, 4, 5).
+- **Lecture 12 (Signal Propagation in Time):** RNN, GRU and Transformer gradient flow over time, gating (Problems 3 and 6).
+- **First lecture of the course:** no-residual models do not train; RoPE matters less than residuals, attention and MLPs.
+- **Lecture 14 onward (Architecture 2):** the capacity unit that comes next.
 
 ## Open Questions
-- Why does normalizing a recurrent update hurt performance even when it fixes gradient stability?
-- Does the pinned-norm result hold at larger scales or longer training horizons?
-- How much of the Transformer's attention-sink behavior is a stability mechanism versus a byproduct of softmax?
+- Why does normalizing a time residual hurt loss even when it fixes the gradients?
+- Why does the last layer of an attention-residual model prefer later layers, and what happens with non-uniform initialization?
+- Would an attention sink or QK norm across depth help attention residuals?
+- Does pinning norms still cost nothing at larger scale or earlier in training (between initialization and halfway)?
