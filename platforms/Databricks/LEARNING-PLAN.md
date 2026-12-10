@@ -9,7 +9,7 @@
 
 **Companion files in this folder**
 - `00-OVERVIEW.md` — **read first.** The concept ladder, vocabulary decoder, and a 3-pass route
-- `DOCUMENT-SUMMARIES.md` — a standalone summary of each of the 11 PDFs
+- `DOCUMENT-SUMMARIES.md` — a standalone summary of each of the 15 PDFs
 - `extracted-text/` — plain-text extraction of every PDF, with `===== PDF PAGE n =====` markers.
   Faster to grep than opening the PDFs: `grep -n -i "materialized view" extracted-text/*.txt`
 
@@ -46,6 +46,7 @@ increasing depth, which is what makes the depth blocks stick.
 | 5. Lakebase | 60 m | — | **1 h** | ❌ | ✅ |
 | 6. Ops, cost, depth | 130 m | — | **2 h 10** | ⚠️ Slice C only (45 m) | ✅ |
 | 7. Consolidation | 45 m | — | **45 m** | ❌ | ✅ |
+| 8. Classical ML & MLOps *(add-on, not in the totals)* | 170 m | 40 m | **3 h 30** | ❌ | ❌ |
 
 **If you fall behind, cut in this order:** (1) Block 6 Slice D, (2) the Block 4 skim of
 *New Architecture of Agentic AI*, (3) Block 4 Ch.5, (4) Block 5, (5) Block 3 Ch.2 skim.
@@ -64,7 +65,7 @@ here *and* it sits last — so it's the first casualty of a slipping schedule. T
 
 All page numbers below are **printed page numbers** — the number shown on the page itself,
 matching each document's table of contents. I verified the offset to PDF page numbers for all
-eleven files:
+fifteen files:
 
 | Document | Printed → PDF |
 |---|---|
@@ -72,7 +73,7 @@ eleven files:
 | `Lakebase-For-Dummies` | **+6** (printed p.13 = PDF p.19) |
 | `Ebook-The-New-Architecture-of-Agentic-AI` | **+1** |
 | `mittr-databricks-data-and-ai-2025-report` | **+1** |
-| All other seven | **0** — printed = PDF |
+| All other eleven | **0** — printed = PDF |
 
 ---
 
@@ -167,6 +168,8 @@ dated document in the folder. Same product as SDP.
 | **Targeted slices** | Big Book of DE (3 slices); Lakebase (Ch.1–2, 4) | Reference books — don't read cover to cover |
 | **Skim** | New Architecture of Agentic AI; Agent Fleets | Executive framing, low technical content |
 | **Cite, don't read** | State of AI Agents; Making AI Deliver; MITTR | Survey data. Useful stats, near-zero mechanics |
+| **Block 8 (after the weekend)** | Big Book of MLOps (core); ML Use Cases and Data Science Use Cases (targeted chapters) | Classical ML and MLOps, the weekend's deliberate gap |
+| **Skip** | Compact Guide to AI Agents | An early, shorter draft of the GenAI Big Book's agent chapters |
 
 ---
 
@@ -530,13 +533,101 @@ Close every PDF and every browser tab. **Don't look at Appendix B until you're d
 - **Structured Streaming internals** — watermarks, state stores, exactly-once semantics
 - **Delta Lake internals** — the transaction log, `OPTIMIZE` / `VACUUM` / Z-Order / Liquid
   Clustering. You'll use Delta all weekend without learning how it works. **Biggest single gap.**
-- **MLflow and classical ML** — touched in Blocks 3–4; nothing here teaches training
-- **Asset Bundles / CI/CD** — Big Book pp. 94–98, skipped for time
+- **MLflow and classical ML** — not in the weekend. **Now covered by Block 8** (optional add-on)
+- **Asset Bundles / CI/CD** — Big Book pp. 94–98, skipped for time (Block 8 covers ML CI/CD concepts: MLOps pp. 31–33)
 - **Any neutral comparison** to Snowflake/BigQuery/Fabric — no source here can give you that
 
 **Best next steps:** (1) Delta Lake internals. (2) The Databricks Data Engineer Associate exam
 guide — a well-structured syllabus even if you never sit the exam. (3) PySpark basics, once you
-hit the first thing declarative SQL can't express.
+hit the first thing declarative SQL can't express. (4) **Block 8**, classical ML and MLOps.
+
+---
+
+# AFTER THE WEEKEND — optional add-on
+
+## Block 8 — Classical ML and MLOps · 3 h 30 (2 h 50 read + 40 min lab) *(added Dec 2026)*
+
+**Why it's separate.** The weekend plan treats ML as a gap on purpose. This block fills that gap,
+using three PDFs added later. Do it after Block 7 and Block 3: it builds on both the medallion
+pipeline and Unity Catalog. **It is not part of any weekend path and is not counted in the
+14.5 h total.**
+
+**Sources:** `2023-10-EB-Big-Book-of-MLOps-2nd-Edition` (MLOps) ·
+`2025-09-eb-big-book-of-machine-learning-3rd-ed` (ML) · `big-book-of-data-science-2ndedition`
+(DS). All three are older than their covers. **Before you start, read the "Vintage note" for
+each in `DOCUMENT-SUMMARIES.md` (§12–14).** You'll meet registry *stages*, DBFS paths, Feature
+Store, Hyperopt and Mosaic, all of them superseded.
+
+### Read — Slice A: the ML loop (60 min)
+
+| Source | Pages | What you get |
+|---|---|---|
+| ML | **30–32** | **MLflow run anatomy**: params, metrics, artifacts, model. **pyfunc** (p.32): wrap any Python as a deployable model |
+| ML | **37–44** | **The full supervised loop.** Spark ML Pipeline → CrossValidator → **PR not accuracy for a 4%-positive label** → undersampling. Starts from expert SQL rules, which is your world |
+| DS | **33–43** | **Fairness.** SHAP, Fairlearn `MetricFrame`, and why *dropping demographic columns doesn't remove bias* (proxies). `ThresholdOptimizer` for equalized odds |
+
+### Read — Slice B: MLOps (90 min) ← **the core of this block**
+
+| Source | Pages | What you get |
+|---|---|---|
+| MLOps | 7–9 | Dev/staging/prod semantics. **Deploy code, not models**, and when the exception applies |
+| MLOps | 10–12 | Models and features in Unity Catalog; a permission example |
+| MLOps | **17–26** | **UC layout: environment-mirrored catalogs, medallion schemas plus a schema per use case.** Compare with Governance p.12 |
+| MLOps | **31–33** | **The 8-step production flow.** The single most important diagram in the block |
+| MLOps | 42–50 | Prod training job, validation tags, **aliases as deployment**, serving, rollout patterns (p.29), monitoring, alert-triggered retraining |
+
+> **Short on time?** MLOps pp. 8–9, 20, 23–26, 31–33, 48–50 (35 min).
+
+### Read — Slice C: scale patterns (20 min)
+
+| Source | Pages | What you get |
+|---|---|---|
+| ML | **59, 62** | **Many models with `applyInPandas`**, plus the AQE gotcha |
+| DS | 90–92 | Spark's join strategies, and why a non-equi join becomes a broadcast nested loop. Useful for SQL far beyond geospatial work |
+
+**Optional, if relevant:** DS Ch.12 in full (pp. 96–105, spatial joins with grid indexing,
+69× faster); DS Ch.6 (pp. 54–57, CDC in DLT SQL, which reinforces Block 2); MLOps pp. 51–58
+and 67–73 (the LLMOps concepts; Block 4 has the current tooling).
+
+**Skip:** ML Ch.3, Ch.4 Part 1, Ch.6, Ch.8 code; DS Ch.1, 5, 8, 10, 11, 14; MLOps pp. 59–66 and
+74–77; the Compact Guide to AI Agents entirely (it repeats Block 4).
+
+### Key concepts
+- **Every ML pipeline is a data pipeline.** Features, training sets, inference logs and metrics
+  are all Delta tables in Unity Catalog, so Block 3's grants and lineage apply unchanged.
+- **Deploy code, not models.** The model that serves prod was trained in prod by CI-tested code.
+- **An alias is a deployment.** `models:/prod.fraud_detection.fraud_clf@Champion`: move the
+  pointer and every consumer picks up the new version without a code change.
+- **Pick the metric for the class balance.** At 4% positives, accuracy and even AUC flatter a
+  model that misses fraud.
+- **Removing a sensitive column doesn't remove its signal.** Fairness is a constraint you
+  enforce, not a column you drop.
+- **One pandas function, thousands of models.** `groupBy(key).applyInPandas(fn, schema)`.
+
+### Lab (40 min)
+1. In your sandbox catalog, train any scikit-learn model on a table you built in Block 2, inside
+   `mlflow.start_run()` with `mlflow.autolog()`. Open the run and find params, metrics and the
+   model artifact.
+2. Register it to UC: `mlflow.set_registry_uri("databricks-uc")`, then
+   `mlflow.register_model(..., "<catalog>.<schema>.<name>")`. Find it in Catalog Explorer and
+   **look at its lineage back to the training table.**
+3. Set an alias: `MlflowClient().set_registered_model_alias(name, "champion", 1)`. Load it with
+   `mlflow.pyfunc.load_model("models:/<name>@champion")`.
+4. Score a table from SQL: `mlflow.pyfunc.spark_udf(...)` registered as a function, then
+   `SELECT predict(...) FROM ...`. *(Or skip ahead: `ai_query` on a served endpoint, from Block 4.)*
+5. Tear down: delete the model and drop anything you created.
+
+### Exit check (answers in Appendix A)
+1. A batch job reads `models:/prod.fraud_detection.fraud_clf@Champion`. A new version wins the
+   Champion/Challenger comparison. What changes in the batch job's code?
+2. Under "deploy code," where is the production model trained, on what data, and which catalog
+   is it registered to?
+3. Your fraud model shows 98% accuracy on data with 2% fraud. Why is that meaningless, and what
+   do you look at instead?
+4. You need a separate forecast for each of 50,000 SKUs. Which Spark construct do you use, and
+   what config gotcha does the EDP chapter warn about?
+5. A model trained without race or sex columns still shows a 19% gap in true-positive rate
+   between groups. How is that possible, and which mitigation actually closed the gap in DS Ch.4?
 
 ---
 
@@ -609,6 +700,26 @@ logs automatically, across SQL, Python, R, and Scala, with no instrumentation.
    because it's a **metadata operation using copy-on-write**: the branch starts as a pointer to
    the parent's data and only stores diffs. Branching a multi-terabyte database takes the same
    few seconds as a tiny one. (Lakebase pp. 26, 42)
+
+---
+
+### Block 8
+1. **Nothing.** The deployment pipeline moves the `Champion` alias to the new version, and the
+   next batch run loads it automatically. Deployment is decoupled from inference. (MLOps p.48)
+2. In the **prod** workspace, by the CI-tested training job, on **prod-catalog data**. It's
+   registered to the `prod` catalog, first with the `Challenger` alias, and moved to `Champion`
+   only after it wins the comparison. (MLOps pp. 33, 44–45)
+3. A model that predicts "not fraud" for everything scores 98%. Use **precision-recall** (PR
+   curve or area under it), and check how many positives you miss. Undersample or reweight the
+   training set. (ML pp. 41–43)
+4. `df.repartition(n_keys, "sku").groupBy("sku").applyInPandas(train_fn, schema)`, which runs one
+   pandas function per SKU in parallel. **Disable AQE for that job**
+   (`spark.sql.adaptive.enabled=false`). Otherwise AQE may coalesce the partitions and undo the
+   parallelism. (ML p.62)
+5. **Proxy features.** Other columns, such as `priors_count`, correlate with the dropped
+   attributes and carry the same signal. Subtracting SHAP contributions didn't help either.
+   **Fairlearn's `ThresholdOptimizer` with `equalized_odds`**, which sets per-group decision
+   thresholds, cut the gap to about 3–4%, at some cost in accuracy. (DS pp. 39–43)
 
 ---
 

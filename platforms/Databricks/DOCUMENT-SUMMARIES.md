@@ -5,14 +5,14 @@
 > whether a given PDF is worth opening, and to get the gist of the ones you skip.
 > `README.md` has the full reading order.
 
-Eleven PDFs, ~67 MB, all published or sponsored by Databricks. Below: one summary each, with
+Fifteen PDFs, ~106 MB, all published or sponsored by Databricks. Below: one summary each, with
 structure, page numbers, core argument, the specifics worth extracting, and a candid note on
 bias and value.
 
 **Page numbers are printed page numbers** — the number printed on the page, matching each
 document's table of contents. Verified offsets to PDF page number: **+6** for the two *For
 Dummies* books, **+1** for `Ebook-The-New-Architecture-of-Agentic-AI` and
-`mittr-databricks-...`, **0** for the other seven. Where I give a page *count* below, it's the
+`mittr-databricks-...`, **0** for the other eleven. Where I give a page *count* below, it's the
 printed count (the PDF usually has 1–2 more pages of front matter or EULA).
 
 **`extracted-text/`** in this folder holds a plain-text version of every PDF with
@@ -34,6 +34,14 @@ printed count (the PDF usually has 1–2 more pages of front matter or EULA).
 | 9 | Making AI Deliver (Economist Enterprise) | 60 | Independent research | ★★★☆☆ Best survey data; zero mechanics |
 | 10 | State of AI Agents 2026 | 30 | Platform telemetry | ★★☆☆☆ Interesting numbers, vendor-sourced |
 | 11 | MITTR: High-Performance Data & AI Org (2nd) | 24 | Independent research | ★★☆☆☆ Sobering stats, no mechanics |
+| 12 | Big Book of MLOps, 2nd Ed. | 78 | Reference architecture | ★★★★☆ The ML lifecycle the folder lacked; ©2023 names |
+| 13 | Big Book of ML Use Cases, 3rd Ed. | 78 | Technical anthology | ★★★☆☆ Two strong chapters (fraud loop, many-models) |
+| 14 | Big Book of Data Science Use Cases, 2nd Ed. | 120 | Technical anthology | ★★★☆☆ Two excellent chapters (fairness, spatial joins) |
+| 15 | A Compact Guide to AI Agents | 15 | Vendor primer | ★☆☆☆☆ Redundant with the GenAI Big Book |
+
+Documents 12–15 were added in December 2026. 12–14 cover classical ML and MLOps, which the first
+eleven barely touched. Read 13 and 14 as anthologies: most chapters are 2019–22 blog posts, so
+check API calls against the vintage notes.
 
 ---
 
@@ -791,9 +799,334 @@ data point in the folder, and a useful counterweight to everything else here. Sk
 
 ---
 
+## 12. `2023-10-EB-Big-Book-of-MLOps-2nd-Edition`
+**The Big Book of MLOps, 2nd Edition** · 78 pp. · Databricks eBook (Bradley, Kurlansik, Thomson, Turbitt) · 2023
+
+**What it is.** Databricks' reference architecture for taking a classical ML model from dev to
+staging to prod, using a fraud classifier as the running example. It was updated for three
+features that were new in 2023: Models in Unity Catalog, Model Serving, and Lakehouse Monitoring.
+It ends with a 27-page LLMOps chapter written before agents existed. **This is the folder's only
+end-to-end treatment of the ML lifecycle**, and it closes the "MLflow and classical ML" gap that
+`LEARNING-PLAN.md` used to list.
+
+**Structure**
+| Pages | Section |
+|---|---|
+| 5 | Ch.1 Intro: MLOps = DataOps + DevOps + ModelOps |
+| 6–9 | Ch.2 Recap: data-centric principle, dev/staging/prod semantics, deploy-code vs deploy-models |
+| 10–16 | Ch.3 What's new: UC for models and features, Model Serving, Lakehouse Monitoring |
+| 17–30 | Ch.4 Design decisions: UC catalog/schema layout (17–26); serving tests and rollout patterns (27–30) |
+| 31–50 | Ch.5 Reference architecture: multi-env flow (31–33), Development (34–38), Staging (39–41), Production (42–50) |
+| 51–77 | Ch.6 LLMOps: prompting, RAG, vector DBs, fine-tuning, evaluation, packaging, inference cost, reference architectures |
+| 78 | Ch.7 Conclusion: four tenets |
+
+**Core argument.** Every ML pipeline (features, training, inference, monitoring) is a data
+pipeline, so build ML on the same governed platform as your data (p.6). The recommended pattern
+is **deploy code, not models** (p.9). Only code moves between environments; the training job
+re-runs in prod on prod data, and the result is promoted by moving an **alias**. LLMOps is "not
+that different" (p.51): the shipped artifact becomes a chain or prompt, and vector search, GPU
+serving, cost tuning and human feedback are added on top.
+
+**Specifics worth extracting**
+- **Deploy code vs deploy models** (p.8–9): deploy-models (train in dev, promote the artifact)
+  only makes sense for one-off or very expensive training, and only when dev can read prod data.
+  Use deploy-code by default.
+- **Environment = workspace = catalog** (p.7, 31): there are three workspaces, each mapped 1:1 to
+  a `dev`, `staging` or `prod` catalog. Each workspace has its own MLflow tracking server, while
+  the UC model registry is shared across the account.
+- **Recommended UC layout** (p.23–26): every catalog has the same schemas. These are
+  `bronze`/`silver`/`gold` (shared feature tables such as `gold.user_features` live in gold),
+  plus one schema per use case, e.g. `fraud_detection`. The use-case schema holds the model
+  `fraud_clf`, the inference table, the metric table, UDFs, and volumes. Prod is written only by
+  service principals and can be granted read-only to dev. Permission example on p.11.
+- **Model URIs and aliases** (p.20): `models:/prod.fraud_detection.fraud_clf/3` loads a specific
+  version, and `models:/...@Champion` loads whatever version the alias points to. An alias is a
+  mutable pointer; Champion/Challenger is just a naming convention. **Moving the alias is the
+  deployment**: a batch job that loads `@Champion` needs no code change (p.48).
+- **The 8-step production flow** (p.33), the key diagram:
+  1. Open a PR.
+  2. Run unit tests and staging integration tests.
+  3. Merge.
+  4. Cut a release branch, which deploys to prod.
+  5. Train on prod data.
+  6. Register the result as `Challenger`.
+  7. Compare against Champion and move the alias.
+  8. Serve or batch-score `@Champion`, log to inference tables, and monitor.
+- **Training job wiring** (p.37, 44–45): a single multitask job runs train, validate and deploy.
+  The model URI passes between tasks via `dbutils.jobs.taskValues`, and validation status is
+  recorded as a model tag. If a human must approve, split the job into two. On the first deploy,
+  compare against a business heuristic, since no Champion exists yet (p.47).
+- **Feature tables** (p.10, 19–20): any UC Delta table with a primary key can be a feature table.
+  UC Python UDFs compute on-demand features at inference time, e.g. a distance, or a credit score
+  you aren't allowed to store.
+- **Model Serving** (p.14, 28–30, 47–48): under 10 ms p50 overhead, more than 25k QPS, and scale
+  to zero. Updates have zero downtime. One endpoint can split traffic across models. The
+  pre-deployment tests are readiness checks, then load tests (p50/p95/p99 latency, QPS).
+- **Rollout patterns** (p.29): A/B (fixed split), gradual or canary (split adjusted by metrics),
+  and shadow (copied traffic with no user impact). They can be combined, e.g. shadow first, then
+  gradual.
+- **Monitoring and retraining** (p.15–16, 49–50): metric tables are Delta tables with an
+  auto-generated dashboard and SQL alerts. **A SQL alert's webhook can trigger the retraining
+  job.** The book warns that drift alone doesn't mean you should retrain; start with scheduled
+  retraining.
+- **LLM technique ladder** (p.56–58): prompting → RAG → fine-tuning → pre-training, compared on
+  data needs, time and cost. Start by prompting a third-party API. RAG cuts development cost;
+  fine-tuning cuts inference cost.
+- **LLM evaluation and cost** (p.67–73):
+  - Evaluation: BLEU and ROUGE fall short. Use LLM-as-judge with a stronger model, plus implicit
+    and explicit human feedback.
+  - Packaging: package prompts and chains as MLflow model versions (p.70).
+  - Cost levers: a smaller model, distillation, quantization, shorter prompts, and routing
+    low-value traffic to cheaper models.
+
+**Vintage note: it's ©2023, so translate these names.**
+- **Registry:** the Workspace Model Registry is legacy. Models in UC (which the book already
+  recommends) is the default, and UC has no registry *stages*; the book correctly uses aliases.
+- **Pipelines and orchestration:** Workflows → **Lakeflow Jobs**. DLT (p.50) → **Spark/Lakeflow
+  Declarative Pipelines**.
+- **Feature Store client (p.44):** replaced by **Feature Engineering in UC**.
+- **Gateway:** MLflow AI Gateway (p.71, 76) → **Mosaic AI Gateway**.
+- **Monitoring:** Lakehouse Monitoring now sits under data quality monitoring.
+- **Templates:** MLOps Stacks (p.50) is now a bundle template.
+- **LLM tooling (pp. 59–77):** LangChain-centric, uses FAISS/Chroma rather than Databricks Vector
+  Search, and covers no agents. The GenAI Big Book supersedes all of it.
+
+**Bias note.** Vendor framing on top of a sound architecture. Claims like "only tool that
+supports a common API for monitoring both models and data" (p.16) are sales lines, and the
+performance numbers are Databricks' own. But deploy-code and Champion/Challenger are mainstream
+MLOps practice and carry over to any platform.
+
+**Verdict.** **Read pp. 7–12, 17–26 and 31–50 (~90 min).** This is the ML lifecycle the folder
+was missing, and the UC layout pages (23–26) connect directly to the governance reading. Skim
+pp. 51–58 and 67–73 for LLMOps concepts (~20 min). Skip pp. 59–66 and 74–77; the GenAI Big Book
+covers the same ground with current tools.
+
+---
+
+## 13. `2025-09-eb-big-book-of-machine-learning-3rd-ed`
+**Big Book of Machine Learning Use Cases, 3rd Edition** · 78 pp. · Databricks anthology of republished blogs · 2025
+
+**What it is.** Seven blog posts in one cover. Despite the 2025 date, **five of them are from
+2019–21**; only Ch.6 (Chemprop) and Ch.7 (EDP) are recent. Six chapters show code, and one
+(on-shelf availability) is pure partner marketing. The chapters aren't dated, so you have to work
+out each one's vintage from its API calls.
+
+**Structure**
+| Pages | Section |
+|---|---|
+| 3 | Ch.1 Introduction |
+| 4–13 | Ch.2 MLB Statcast: Auto Loader → Delta → streaming model scoring (~2021) |
+| 14–19 | Ch.3 On-shelf availability with Tredence (no code) |
+| 20–33 | Ch.4 Dynamic time warping: audio (20–25), sales trends with MLflow (26–33) (~2019) |
+| 34–44 | Ch.5 Fraud detection: Spark ML decision tree + CrossValidator + MLflow (~2019) |
+| 45–52 | Ch.6 Chemprop drug discovery: PyTorch Lightning, MLflow autolog, UC registry (recent) |
+| 53–63 | Ch.7 EDP E-REDES: 200K load-forecast series with `applyInPandas` + Optuna (recent) |
+| 64–77 | Ch.8 Geospatial at scale: GeoMesa, GeoPandas UDFs, H3 (~2019–20) — TOC says p.63; it starts on p.64 |
+
+**Core argument.** Never stated outright, but carried by the case studies: run the whole ML
+lifecycle on one platform, so domain experts, data scientists and engineers share data and
+notebooks instead of handing samples and rule specs back and forth (p.35, 44).
+
+**Specifics worth extracting**
+- **Auto Loader + JSON path syntax** (p.8–9): `selectExpr("tags:page.name", "tags:page.id::int")`.
+  The `col:path::type` colon syntax is plain Databricks SQL, and it's the most useful line in
+  Ch.2 for a SQL reader.
+- **MLflow run anatomy** (p.30–32): a run logs **params, metrics, artifacts, model**. The example
+  sweeps six stretch factors, one run each, then ranks the results with `%sql ... ORDER BY
+  dtw_dist`.
+- **pyfunc** (p.32): subclass `PythonModel` and override `.predict()` (pandas in, predictions
+  out), and any Python logic becomes a deployable model or Spark UDF. The chapter itself uses a
+  home-made flavor module instead, which is dated.
+- **The Spark ML loop, Ch.5** (p.37–44), the best classical-ML pages here:
+  - Pipeline: `StringIndexer → VectorAssembler → DecisionTreeClassifier`.
+  - Tuning: `CrossValidator` over `maxDepth × maxBins` with 3 folds, **optimizing PR because only
+    4% of rows are positive**. Test PR is 0.954.
+  - Undersampling to 401,898 balanced rows cuts missed rule-flagged cases from 58 to 1 (p.42–43).
+  - *Caveat:* the labels come from expert SQL rules (p.36), so the model is learning a known
+    rule, and near-perfect metrics are partly circular.
+- **Many-models with `applyInPandas`, Ch.7** (p.59, 62), the key page:
+  `df.repartition(n_keys, "key").groupBy("key").applyInPandas(fn, schema)` runs one pandas
+  function per series on its own core. **Gotcha:** EDP sets `spark.sql.adaptive.enabled=false`,
+  because AQE can coalesce away the manual repartition. That setting is session-wide, so scope
+  it.
+- **EDP at scale** (p.53–60):
+  - Data: 200K series at 15-minute grain, a 3-day horizon, 14.5B training rows, and 60M new rows
+    per day.
+  - Models: Elastic Net, LightGBM and Prophet, plus a "yesterday" baseline. Each series uses
+    whichever model had the best MAE yesterday.
+  - Tuning and runtime: Optuna TPE with 7 sliding 60-day folds. Daily inference takes about 3 h
+    on 40 nodes.
+  - Orchestration: **Lakeflow Jobs**, triggered from Azure Data Factory. Logging tuning runs to
+    MLflow is listed as future work (p.63).
+- **MLflow with UC** (p.50): `mlflow.pytorch.autolog(registered_model_name=...)`, plus copying
+  artifacts to a **UC Volume**. This is the only chapter that reflects current UC practice.
+- **Three ways to scale geospatial** (p.66): Spark-native libraries, single-node libraries
+  wrapped in UDFs, or **grid indexing (H3)**, which turns spatial joins into equi-joins on a
+  cell-ID column (p.69–72).
+
+**Vintage note.**
+- **Registry and paths:** `models:/name/Production` (p.11) uses deprecated registry stages; use
+  `models:/cat.schema.model@champion`. `/mnt/` and `dbfs:/FileStore` paths have given way to UC
+  Volumes. Ch.2's streaming snippet also writes `events` instead of `model_output` (p.11).
+- **Geospatial:** the H3 code uses Scala UDFs and the v3 API. Databricks now has built-in
+  `h3_longlatash3` and `h3_polyfillash3` SQL functions, and GeoSpark is now Apache Sedona.
+
+**Bias note.** Every chapter ends with an accelerator or partner pitch, and Ch.3 is nothing but
+that. The fraud metrics are circular, as noted above. EDP is the most credible chapter because it
+reports run times, data volumes and what it hasn't done yet.
+
+**Verdict.** **Read Ch.5 (pp. 37–44, ~30 min) and Ch.7 (pp. 56–62, ~30 min).** Between them they
+cover the classical-ML loop and the standard many-models pattern. Skim p.8–9 (JSON path syntax),
+p.32 (pyfunc), and p.66 plus 69–71 (the H3 idea). Skip Ch.3, Ch.4 Part 1, Ch.6 (unless you work
+in pharma) and Ch.8's code.
+
+---
+
+## 14. `big-book-of-data-science-2ndedition`
+**The Big Book of Data Science Use Cases, 2nd Edition** · 120 pp. · Databricks anthology of republished blogs · 2023
+
+**What it is.** Fifteen blog posts from 2020–22: ten technical chapters, then five customer
+stories (p.86 on). It has no Unity Catalog anywhere (tables use Hive-metastore naming), and
+several chapters are thin teasers for downloadable accelerators. **Two chapters are excellent**
+(Ch.4 on fairness and Ch.12 on spatial joins) and one is directly useful for SQL work (Ch.6 on
+CDC).
+
+**Structure**
+| Pages | Section |
+|---|---|
+| 4–8 | Ch.1 Multi-factory OEE & KPI monitoring (DLT medallion; no code) |
+| 9–18 | Ch.2 Supply chain demand forecasting (Citi Bike; Prophet vs random forest) |
+| 19–30 | Ch.3 QoS analytics for streaming video (Auto Loader, AWS-centric) |
+| 31–45 | Ch.4 Mitigating bias with SHAP and Fairlearn (Sean Owen) |
+| 46–50 | Ch.5 Real-time point-of-sale analytics (lessons, no code) |
+| 51–59 | Ch.6 Real-time insights in financial services — CDC with DLT SQL |
+| 60–71 | Ch.7 Patient cohorts with Spark NLP + Neo4j knowledge graph (paid John Snow Labs library) |
+| 72–74 | Ch.8 Scalable route generation with OSRM (teaser) |
+| 75–79 | Ch.9 Fine-grained forecasting **with R** (SparkR `gapply` / sparklyr `spark_apply`) — not Prophet, despite the TOC |
+| 80–85 | Ch.10 GPU sentiment analysis with PyTorch + Hugging Face (single node, no Spark) |
+| 86–88 | Ch.11 Jumbo: personalization (customer story) |
+| 89–106 | Ch.12 Ordnance Survey: spatial partitioning with the British National Grid |
+| 107–111 | Ch.13 HSBC: SIEM + lakehouse for cybersecurity (customer story) |
+| 112–114 | Ch.14 City of Spokane: data quality with DQLabs (customer story) |
+| 115–119 | Ch.15 Thasos: geospatial with Mosaic (customer story, real numbers) |
+
+**Core argument.** None beyond the anthology itself: real-world use cases that show data science
+running on the lakehouse.
+
+**Specifics worth extracting**
+- **Fairness, Ch.4** (p.33–43), the strongest classical-ML chapter in the folder:
+  - Setup: XGBoost tracked in MLflow; Fairlearn `MetricFrame` computes TPR/FPR per group
+    (p.36–38).
+  - Four mitigations compared:
+    1. Do nothing: the TPR/FPR gap is 26.5% / 22.8%.
+    2. **Drop the demographic columns:** the gap is still about 19%, because proxies like
+       `priors_count` carry the signal (p.39–40).
+    3. **`ThresholdOptimizer(constraints="equalized_odds")`:** per-group thresholds cut the gap
+       to about 3–4%, at some accuracy cost (p.41–42).
+    4. Subtract the SHAP contributions inside a pyfunc model: the gap stays about 19% (p.43).
+  - Framing: Owen says outright that fairness is a policy choice, not a modelling one.
+- **Intermittent demand, Ch.2** (p.14–18): per-station hourly counts are mostly zeros and
+  Poisson-shaped, which breaks Prophet (RMSE 5.35). A random forest on calendar features gets
+  3.4, and adding weather brings it to 2.37. Croston's method is named. The idea of a per-subset
+  "model bake-off" (p.18) is the same idea EDP runs in production in the ML book.
+- **CDC in DLT SQL, Ch.6** (p.54–57): compares three ingestion paths (Debezium → Kafka, the
+  Confluent sink, and Auto Loader on files). Then:
+  `CONSTRAINT ... EXPECT (customer_id IS NOT NULL) ON VIOLATION DROP ROW` and
+  `APPLY CHANGES INTO ... KEYS (customer_id) APPLY AS DELETE WHEN op = "d" SEQUENCE BY
+  datetime_updated` (SCD Type 1, tolerant of out-of-order records).
+- **Spatial joins, Ch.12** (p.90–105), the best Spark-internals chapter in the folder:
+  - **The problem:** a point-in-polygon join has no equality key, so Spark falls back to a
+    broadcast nested loop join. p.91 lists all of Spark's join strategies with their complexity.
+  - **The fix:** cover the polygons with grid-cell IDs, explode them, **equi-join on the cell
+    ID**, and run the geometry test only on the surviving candidates.
+  - **Refinement:** split cells into "core" (fully inside the polygon, no test needed) and
+    "border chips" (p.102–104).
+  - **Results:** 10M points × 1M polygons went from 2,549 s to 37 s, a 69× speedup. That's 4.5×
+    once prep time is included (p.105). Below 100 m resolution the job fails from cell explosion.
+    Thasos (Ch.15, p.117–118) applies the same method with H3 and reports a 10× cost reduction.
+- **Grouped-map mental model, Ch.9** (p.78–79): group by store-item so each group's rows land in
+  one partition, then fit one model per group. The figures are clear, but the APIs are R. The
+  Python equivalent is `applyInPandas` (see the ML book, p.62).
+- **Auto Loader + GDPR, Ch.3** (p.22–24): `cloudFiles` stream, an IP-anonymizing UDF (drop the
+  last IPv4 octet), and an append-only Delta table as fan-out so you don't have to scale Kinesis.
+  p.22 notes Structured Streaming's limits on chained aggregations.
+- **Lakehouse + SIEM, Ch.13** (p.109–110): keep high-volume security logs in the lakehouse and
+  send a subset or alerts to Splunk. Two patterns are shown.
+
+**Vintage note.**
+- **Pipelines and CDC:** DLT → Spark Declarative Pipelines, `CREATE STREAMING LIVE TABLE` →
+  `CREATE STREAMING TABLE`, `live.x` / `stream(live.x)` → `STREAM(x)`, `APPLY CHANGES` →
+  `AUTO CDC`, and `cloud_files()` → `read_files()`.
+- **ML tooling:** Feature Store → Feature Engineering in UC. Hyperopt and Horovod are no longer
+  bundled (use Optuna or TorchDistributor). `GroupedData.apply(pandas_udf)` (p.28) has been
+  replaced by `applyInPandas`.
+- **Geospatial:** Mosaic is superseded by built-in H3 and `ST_*` spatial SQL functions.
+- **Other:** SparkR is deprecated in Spark 4. `nn.DataParallel` has been superseded by DDP;
+  today you'd use pandas UDFs, `ai_query`, or Model Serving for batch inference.
+
+**Bias note.** Vendor blog reprints, several co-written with partners who sell the tool in
+question (John Snow Labs, DQLabs, Mosaic, a Splunk add-on). The four customer stories report
+numbers without baselines ("80% fewer duplicates," "50% lower TCO"). Ch.4 and Ch.12 are the
+exceptions. Ch.4 shows mitigations that *fail*. Ch.12 reports methods, data sizes and prep cost,
+though its 69× headline leaves out that prep cost (4.5× with it included). Ch.4 uses COMPAS, and
+arrest as the label is a proxy the chapter itself flags (p.41). Reuse its patterns, not its
+conclusions.
+
+**Verdict.** **Read Ch.4 (pp. 33–43, ~25 min), Ch.12 (pp. 90–92 and 96–105, ~35 min), and Ch.6
+(pp. 54–57, ~12 min).** Ch.12 teaches Spark join strategies, which also helps your SQL. Ch.2
+pp. 15–18 and Ch.9 pp. 78–79 are worth 15 minutes together. Skip Ch.1, 5, 8, 11 and 14.
+
+---
+
+## 15. `2026-01-eb-compact-guide-to-ai-agents-ss-200607_Interactive`
+**A Compact Guide to AI Agents** · 15 pp. · Databricks lead-gen e-book (Agent Bricks) · 2026
+
+**What it is.** A beginner explainer. It defines an agent and an "agent system," lists six use
+cases, and walks a five-stage build lifecycle (prepare data → build → deploy → evaluate →
+govern), then pitches Agent Bricks blueprints. It contains no code, diagrams, metrics or customer
+cases.
+
+**Structure**
+| Pages | Section |
+|---|---|
+| 3–4 | Introduction: Economist adoption stats, Agent Bricks pitch |
+| 5–6 | What is an AI agent / an AI agent system |
+| 7–8 | Six use cases by business function |
+| 9–12 | Building agents: the five stages |
+| 13 | Agent Bricks blueprints |
+| 14 | Conclusion: three principles, further reading |
+
+**Specifics worth extracting**
+- **Classical ML as an agent tool** (p.6): on structured data, ML models act as specialist tools,
+  e.g. forecasting inventory or flagging risky transactions. This is the guide's most useful idea
+  for an analyst, and it links the new ML books to the agent material.
+- **Tools as UC functions** (p.10): register a function in Unity Catalog and agents can call it,
+  governed like any other UC object.
+- **AI Gateway payload logging** (p.11): every request and response is stored as an inference
+  record, so a disputed answer can be traced back to its data.
+- **Blueprints** (p.13): Information Extraction, Knowledge Assistant, and **Supervisor Agent**.
+  The GenAI Big Book's blueprint list (p.24) has a Data Analysis agent in that slot instead. Per
+  `State of AI Agents`, Supervisor Agent later became the #1 Agent Bricks use case.
+- **Adoption stat** (p.3): 85% of enterprises use GenAI, but only 22% think their infrastructure
+  is AI-ready (Economist). The same stat appears in the GenAI Big Book, p.3.
+
+**Overlap.** It's essentially an early, shortened version of the GenAI Big Book's agent chapters,
+with much of the wording identical. The Agent Bricks pitch (p.3) is near-verbatim with GenAI
+p.14. The agent anatomy (p.9–10) is GenAI p.18 without the ReAct explanation. Evaluation (p.11)
+is GenAI pp. 43–45 at a tenth of the depth.
+
+**Bias note.** Pure vendor content. Its one outside statistic is used to justify the product, and
+it gives no failure modes, costs or alternatives. "Automatically improves performance" (p.3) is
+asserted without support.
+
+**Verdict.** **Skip if you've read the GenAI Big Book.** Otherwise, it's a 10-minute primer.
+At most, read p.6 and p.13.
+
+---
+
 ## Cross-cutting observations
 
-**1. The same four claims recur across all eleven documents.** Data foundations are the binding
+**1. The same four claims recur across all fifteen documents.** Data foundations are the binding
 constraint; governance enables rather than blocks speed; model choice is commoditised and
 optionality matters; the organizational work is harder than the technical work. When marketing,
 independent research, and platform telemetry converge on the same claim, it's probably true.
@@ -812,3 +1145,16 @@ something different.
 **4. The best technical writing is in the practitioner chapters**, not the guides: Big Book
 pp. 27–45 (cost), 74–81 (MV recomputes), 86–93 (data quality), and GenAI Ch.3–4. These are the
 only places that name specific failure modes and give you diagnostic queries.
+
+**5. The ML books are older than their covers.** The ML Use Cases book is dated 2025 but five of
+its seven chapters are 2019–21 blog posts; the Data Science book (2023) is 2020–22 throughout;
+the MLOps book is 2023. Expect registry *stages* (now aliases), DBFS mount paths (now UC
+Volumes), Feature Store (now Feature Engineering in UC), Mosaic (now built-in H3 functions) and
+MLflow AI Gateway (now Mosaic AI Gateway). The *patterns* — deploy code not models, Champion/
+Challenger aliases, `applyInPandas` for many models, grid-indexed spatial joins — are durable;
+the API calls often aren't.
+
+**6. Classical ML and agents meet at the tool layer.** The Compact Guide (p.6) frames ML models
+and UC functions as tools an agent calls; the MLOps book's UC layout (pp. 23–26) is where those
+models and functions live. That is the bridge between Block 8 and Block 4 of the learning plan.
+
