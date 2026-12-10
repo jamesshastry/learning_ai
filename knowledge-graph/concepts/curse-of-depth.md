@@ -6,11 +6,11 @@ first_seen: cs312/11
 sources:
   - course: cs312
     lecture: "11"
-    timestamps: []
+    timestamps: ["21:52", "22:37", "23:14", "51:54"]
 ---
 # Curse of Depth
 
-Sun et al. 2025 observe that in LLaMA-2, DeepSeek-7B and Qwen3, removing any single layer beyond about layer 18 barely moves MMLU. Pre-LN makes late layers redundant while Post-LN makes early layers redundant. Stable training does not mean all layers are used.
+In LLaMA, Qwen and DeepSeek models, about half of the later layers can be dropped with little loss on MMLU, and adjacent late layers have very similar outputs. Post-LN makes the last layers dominant and Pre-LN makes the first layers dominant. Stable training does not mean all layers are used, so easy optimization is not a free expressivity lunch.
 
 ## Key Points from Sources
 
@@ -18,5 +18,5 @@ Sun et al. 2025 observe that in LLaMA-2, DeepSeek-7B and Qwen3, removing any sin
 
 ## Related Concepts
 
-- [[Pre-LN vs Post-LN]] (related to) — Norm placement determines which layers are redundant
+- [[Pre-LN vs Post-LN]] (related to) — Norm placement decides which layers become redundant
 - [[Ensemble of Short Paths View]] (related to) — Similar finding for ResNets

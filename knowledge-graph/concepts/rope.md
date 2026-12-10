@@ -12,7 +12,7 @@ sources:
     timestamps: []
   - course: cs312
     lecture: "13"
-    timestamps: []
+    timestamps: ["06:14", "08:12", "08:58"]
   - course: cs336
     lecture: "03"
     timestamps: ["32:58", "36:00"]

@@ -6,11 +6,11 @@ first_seen: cs329z/17
 sources:
   - course: cs329z
     lecture: "17"
-    timestamps: []
+    timestamps: ["50:59", "01:14:40", "01:14:59"]
 ---
 # Chain-of-Thought Monitoring
 
-Using an LLM to watch the agent's reasoning for misbehavior at deployment. It is more effective than monitoring actions alone, though optimizing against it risks obfuscation, and activation probing can beat it on small open models.
+Using an LLM to watch the agent's reasoning for risky behavior during deployment. Research (Baker et al.) shows it catches more than watching actions alone, though optimizing against the monitor may teach models to hide their reasoning. Benchmarks such as R-Judge test LLMs as safety-risk monitors.
 
 ## Key Points from Sources
 
@@ -19,4 +19,5 @@ Using an LLM to watch the agent's reasoning for misbehavior at deployment. It is
 ## Related Concepts
 
 - [[Reward Hacking]] (related to) — Used to catch hacking in reasoning models
-- [[Input and Output Guardrails]] (related to) — Runtime monitoring complement
+- [[Activation Probing]] (contrasts with) — Probes often beat CoT monitors on open models
+- [[Input and Output Guardrails]] (related to) — Runtime monitoring companion

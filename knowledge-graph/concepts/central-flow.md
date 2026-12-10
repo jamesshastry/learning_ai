@@ -6,11 +6,11 @@ first_seen: cs312/09
 sources:
   - course: cs312
     lecture: "09"
-    timestamps: []
+    timestamps: ["13:15", "16:29", "18:30", "23:44"]
 ---
 # Central Flow
 
-An ODE modeling the time-averaged trajectory of gradient descent at the edge of stability, $\dot w=-\eta[\nabla L+\tfrac12\sigma^2(t)\nabla S]$. The variance $\sigma^2$ is the unique choice that holds sharpness constant, which makes the flow match empirical loss and sharpness curves.
+An equation for the time-averaged weights of gradient descent at the Edge of Stability, $\dot w=-\eta[\nabla L+\tfrac12\sigma^2(t)\nabla S]$. Averaging cancels the oscillation term. The oscillation size $\sigma^2(t)$ is the only choice that keeps $dS/dt=0$. It predicts the averaged loss, all top eigenvalues, and single-example outputs, and it follows the river floor of the river-valley picture. Versions exist for Scalar RMSProp and RMSProp.
 
 ## Key Points from Sources
 
@@ -18,6 +18,7 @@ An ODE modeling the time-averaged trajectory of gradient descent at the edge of 
 
 ## Related Concepts
 
-- [[Gradient Flow]] (contrasts with) — Corrects gradient flow past the EoS threshold
-- [[Self-Stabilization]] (uses) — Implicit sharpness penalty term
-- [[Effective Sharpness]] (prerequisite for) — Extended to RMSProp via effective sharpness
+- [[Gradient Flow]] (contrasts with) — Stays correct past the EoS threshold
+- [[Self-Stabilization]] (related to) — Uses the implicit sharpness penalty term
+- [[River Valley Loss Landscape]] (related to) — Tracks progress along the river direction
+- [[Effective Sharpness]] (prerequisite for) — Extended to RMSProp through effective sharpness

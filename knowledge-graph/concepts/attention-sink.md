@@ -6,14 +6,14 @@ first_seen: cs312/12
 sources:
   - course: cs312
     lecture: "12"
-    timestamps: []
+    timestamps: ["39:28", "40:39", "43:03", "44:03"]
   - course: cs312
     lecture: "13"
-    timestamps: []
+    timestamps: ["13:41", "22:12"]
 ---
 # Attention Sink
 
-A pattern where most heads put heavy weight on a useless token such as the first token or [SEP], whose value is near zero. It arises because softmax rows must sum to one, so a head wanting a no-op must dump mass somewhere, and it comes with massive activations on that token. Evicting the sink's KV in sliding-window inference raised perplexity to 5,158.
+A pattern where most heads in upper layers put heavy weight on a useless token, such as [SEP] in BERT or the first token in LLMs. Softmax weights must sum to one, so a head that wants to do nothing must dump its weight somewhere. Lower layers attend locally; the sink appears higher up, where the residual stream already has what the layer needs. Evicting the first token's KV entry in streaming inference makes perplexity blow up.
 
 ## Key Points from Sources
 
@@ -22,7 +22,9 @@ A pattern where most heads put heavy weight on a useless token such as the first
 
 ## Related Concepts
 
-- [[Self-Attention]] (part of) — Side effect of the sum-to-one softmax constraint
-- [[Sigmoid Attention]] (contrasts with) — Removes the sink at equal loss
-- [[KV Cache]] (related to) — Sink token must be kept in StreamingLLM eviction
-- [[Gradient Decay Over Context Distance]] (related to) — Visible when inspecting the gradient profile
+- [[Self-Attention]] (part of) — Side effect of the sum-to-one softmax
+- [[Massive Activations]] (related to) — Huge position-0 activations that make the sink reachable
+- [[Sigmoid Attention]] (contrasts with) — Removes the sink
+- [[KV Cache]] (related to) — The sink token must be kept during cache eviction
+- [[Gradient Decay Over Context Distance]] (related to) — Visible in the gradient profile
+- [[Attention Residuals]] (related to) — Proposed as a depth-wise sink

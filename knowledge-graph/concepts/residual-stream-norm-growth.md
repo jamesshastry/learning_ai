@@ -6,11 +6,11 @@ first_seen: cs312/13
 sources:
   - course: cs312
     lecture: "13"
-    timestamps: []
+    timestamps: ["03:56", "04:21", "05:04"]
 ---
 # Residual Stream Norm Growth
 
-The tendency of residual-stream norms to increase with layer depth. It appears comparably in RNNs and Transformers, so it is not attention-specific; later layers simply seem to want to contribute more. A plain RNN without MLPs, residuals, or pre-norm shows no growth after layer 2.
+The rise of the residual-stream norm with depth. It is about the same in a Transformer and a tanh RNN, so it comes from the residual structure, not the layer type. A plain stack with no residuals or MLPs grows a bit at first but stops after a few layers.
 
 ## Key Points from Sources
 
@@ -18,5 +18,5 @@ The tendency of residual-stream norms to increase with layer depth. It appears c
 
 ## Related Concepts
 
-- [[Residual Norm Pinning]] (related to) — Pinning norms after training a while is nearly harmless
-- [[Pre-Norm]] (related to) — Pre-norm models show growing activations
+- [[Residual Norm Pinning]] (related to) — Pinning norms halfway through training is nearly harmless
+- [[Unraveled View of Residual Networks]] (related to) — The main cause of the growth

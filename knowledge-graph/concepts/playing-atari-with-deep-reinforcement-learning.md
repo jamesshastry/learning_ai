@@ -334,8 +334,12 @@ Playing Atari with Deep Reinforcement Learning (2013, NIPS 2013 Deep Learning Wo
 - [[Quick-and-Dirty Prototyping]] (related to) — shared tags: agents
 - [[Trajectory-Based Evaluation]] (related to) — shared tags: agents
 - [[Agent-as-a-Judge]] (related to) — shared tags: agents
+- [[SWE-agent]] (related to) — shared tags: agents
 - [[Indirect Prompt Injection]] (related to) — shared tags: agents
 - [[CaMeL]] (related to) — shared tags: agents
+- [[Outcome vs. Process Rewards]] (related to) — shared tags: reinforcement-learning
+- [[Agent-Computer Interface]] (related to) — shared tags: agents
+- [[LongNAP]] (related to) — shared tags: reinforcement-learning
 - [[Generative UI]] (related to) — shared tags: agents
 - [[Interface Agents]] (related to) — shared tags: agents
 - [[End-to-End Robot Learning]] (related to) — shared tags: deep-learning
@@ -357,8 +361,6 @@ Playing Atari with Deep Reinforcement Learning (2013, NIPS 2013 Deep Learning Wo
 - [[Reasoning Agent]] (related to) — shared tags: agents
 - [[Digital Automation]] (related to) — shared tags: agents
 - [[Robustness vs Capability]] (related to) — shared tags: agents
-- [[Agent-Computer Interface]] (related to) — shared tags: agents
-- [[SWE-agent]] (related to) — shared tags: agents
 - [[Enterprise Agent Workflows]] (related to) — shared tags: agents
 - [[Eureka]] (related to) — shared tags: reinforcement-learning
 - [[DrEureka]] (related to) — shared tags: reinforcement-learning

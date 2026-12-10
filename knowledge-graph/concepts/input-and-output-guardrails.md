@@ -1,19 +1,19 @@
 ---
-aliases: ["Guard Models", "guardrails"]
+aliases: ["Guard Models", "Guard Model", "guardrails"]
 tags: [defense, guardrails, safety, trustworthy-ai, patient-safety]
 type: concept
 first_seen: cs329z/17
 sources:
   - course: cs329z
     lecture: "17"
-    timestamps: []
+    timestamps: ["29:58", "01:05:43", "01:06:12", "01:06:49"]
   - course: agentic-ai-summit-2026
     lecture: "93"
     timestamps: ["08:22"]
 ---
 # Input and Output Guardrails
 
-Filtering agent inputs and outputs with guard models such as Llama Guard, plus data filtering and auditing of the agent's decisions. The lecture warns that these are brittle against adaptive attackers and should be paired with design-level defenses.
+Filtering what goes into and out of the agent, for example with Llama Guard, along with data filtering, auditing the agent's thoughts and decisions, and training agents to spot attacks. The lecture calls these reasonable but not robust: they are usually tested on a fixed set of known attacks, and a blocking guard can make an agent useless (refusing to share even a meeting time).
 
 ## Key Points from Sources
 

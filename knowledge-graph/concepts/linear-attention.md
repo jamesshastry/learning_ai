@@ -9,7 +9,7 @@ sources:
     timestamps: ["20:08", "25:01"]
   - course: cs312
     lecture: "12"
-    timestamps: []
+    timestamps: ["53:09", "54:15", "54:56"]
   - course: cs329z
     lecture: "02"
     timestamps: ["30:12", "31:48", "32:26", "34:13", "34:53"]
@@ -31,8 +31,9 @@ Attention with the softmax dropped, so the matmul order can be changed to comput
 ## Related Concepts
 
 - [[Dense Attention]] (contrasts with) — It trades exact pairwise access for more favorable scaling.
-- [[State-Space Models]] (related to) — Duality between attention and recurrence
-- [[Gated DeltaNet]] (prerequisite for) — Gated and delta extensions build on this state update
+- [[State-Space Models]] (related to) — The duality between attention and recurrence
+- [[Mamba-2]] (prerequisite for) — Mamba-2 adds a forget gate
+- [[Gated DeltaNet]] (prerequisite for) — Gated DeltaNet adds gates and a delta-rule erase
 - [[Decoder-Only Transformer]] (contrasts with) — Full softmax attention is O(n^2) with a KV cache growing O(n)
 - [[KV Cache]] (contrasts with) — Replaces a growing cache with a constant-size state
 - [[Sliding Window Attention]] (related to) — Alternative layer mixed in to restore retrieval

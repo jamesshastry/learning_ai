@@ -6,11 +6,11 @@ first_seen: cs312/13
 sources:
   - course: cs312
     lecture: "13"
-    timestamps: []
+    timestamps: ["00:45", "03:11", "06:01"]
 ---
 # Post-Norm
 
-A block of the form $x' = N(x + F(x))$ that normalizes after the residual addition. It keeps activation RMS flat at 1 by construction, but every normalization rescales gradients flowing to earlier layers, so earlier layers get smaller gradients. It hurts Transformer training compared with pre-norm.
+A block of the form $x' = N(x + F(x))$ that normalizes after the residual add. It pins activation norm at exactly 1 at every layer by definition. Each norm shrinks a grown output, and in the backward pass these shrink factors multiply, so the earliest layers get the smallest gradients. It hurts Transformers a lot and barely affects a tanh RNN.
 
 ## Key Points from Sources
 
@@ -18,5 +18,5 @@ A block of the form $x' = N(x + F(x))$ that normalizes after the residual additi
 
 ## Related Concepts
 
-- [[Pre-Norm]] (contrasts with) — Pre-norm keeps an unscaled identity pathway to early layers
-- [[Layer Normalization]] (uses) — The normalizer N applied after the residual add
+- [[Pre-Norm]] (contrasts with) — Pre-norm keeps an unscaled identity path to early layers
+- [[Layer Normalization]] (related to) — The normalizer N applied after the residual add

@@ -1,16 +1,16 @@
 ---
-aliases: ["SkipInit", "Fixup", "ReZero"]
+aliases: []
 tags: [initialization, resnet]
 type: concept
 first_seen: cs312/11
 sources:
   - course: cs312
     lecture: "11"
-    timestamps: []
+    timestamps: ["42:28", "44:31", "45:41", "45:57", "53:39"]
 ---
 # Residual Branch Scaling
 
-Making each residual branch small or learnable-scaled at initialization (a learnable $\alpha=0$, $\alpha=1/\sqrt L$, or Fixup zero-init). SkipInit with $\alpha=0$ trains at depth 1000 with about 94% accuracy even without batch norm, while $\alpha=1$ fails beyond 16 layers.
+Making each residual branch small, or scaled by a learnable scalar, at init. Options include $\alpha=1/\sqrt{L}$ (depth-muP style), SkipInit (learnable $\alpha=0$), Fixup (zero-init branches plus scalars) and ReZero. With no norm and $\alpha=1$ the net blows up after 16 layers, and dividing by $\sqrt2$ is stable forward but not backward, so a clean shortcut alone is not enough.
 
 ## Key Points from Sources
 
@@ -19,4 +19,5 @@ Making each residual branch small or learnable-scaled at initialization (a learn
 ## Related Concepts
 
 - [[Batch Normalization]] (contrasts with) — Gets the same effect without normalization
-- [[Residual Connection]] (uses) — Keeps the block near identity at init
+- [[Residual Connection]] (related to) — Keeps the block near identity at init
+- [[Maximal Update Parametrization]] (related to) — The 1/sqrt(L) scale comes from depth-muP

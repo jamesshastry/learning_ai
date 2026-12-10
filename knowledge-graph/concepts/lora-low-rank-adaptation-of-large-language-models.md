@@ -42,7 +42,10 @@ LoRA: Low-Rank Adaptation of Large Language Models (2021, ICLR 2022). Seminal pa
 - [[Large-Batch Hyperparameter Scaling]] (related to) — name overlap
 - [[Weight Averaging]] (related to) — shared tags: fine-tuning
 - [[Model Soups]] (related to) — shared tags: fine-tuning
+- [[Greedy Soup]] (related to) — shared tags: fine-tuning
+- [[WiSE-FT]] (related to) — shared tags: fine-tuning
 - [[Task Arithmetic]] (related to) — shared tags: fine-tuning
+- [[Sharpness-Aware Pretraining]] (related to) — shared tags: fine-tuning
 - [[Effective Data Transferred]] (related to) — shared tags: fine-tuning
 - [[Rewarming Learning Rate]] (related to) — shared tags: fine-tuning
 - [[Out-of-Distribution Generalization]] (related to) — shared tags: fine-tuning
@@ -58,6 +61,7 @@ LoRA: Low-Rank Adaptation of Large Language Models (2021, ICLR 2022). Seminal pa
 - [[Recursive Language Models]] (related to) — name overlap
 - [[Retrieval-Aware Training]] (related to) — shared tags: fine-tuning
 - [[Parametric vs Context Memory]] (related to) — shared tags: fine-tuning
+- [[SWE-Llama]] (related to) — shared tags: fine-tuning
 - [[Vision-Language Model]] (related to) — name overlap
 - [[Pattern Language]] (related to) — name overlap
 - [[Team Structure Adaptation]] (related to) — name overlap

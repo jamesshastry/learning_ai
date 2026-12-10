@@ -9,14 +9,14 @@ sources:
     timestamps: ["11:56", "12:44", "13:46"]
   - course: cs312
     lecture: "08"
-    timestamps: []
+    timestamps: ["42:16", "43:12", "49:27", "49:58"]
   - course: cs312
     lecture: "18"
     timestamps: []
 ---
 # Warmup-Stable-Decay Schedule
 
-A schedule with warmup, a long constant-LR phase, and a decay phase. MiniCPM branches several decay phases off one stable phase to cover multiple token horizons, but a shared peak LR incurs regret since optimal LR depends on horizon. Horizon-free schedules such as WSqD decay the peak LR roughly as inverse square root of step.
+A schedule with warmup, a long constant-LR phase, and a decay phase. The loss stays high until the decay, then drops, matching linear decay in total progress. MiniCPM branches short cooldowns off one stable phase to measure many token horizons, but since the best LR depends on horizon, a shared constant LR leaves performance on the table.
 
 ## Key Points from Sources
 
@@ -28,6 +28,6 @@ A schedule with warmup, a long constant-LR phase, and a decay phase. MiniCPM bra
 
 - [[River Valley Loss Landscape]] (related to) — Wen et al. 2024 explanation for the shape
 - [[Learning Rate]] (uses) — The optimal LR can differ from linear or cosine schedules
-- [[River Valley Loss Landscape]] (example of) — Decay phase drops into the river
-- [[Polyak Averaging]] (contrasts with) — Alternative way to estimate multi-horizon performance
+- [[Horizon-Free Learning Rate Schedule]] (contrasts with) — Fixes the shared-peak-LR regret
+- [[Polyak Averaging]] (contrasts with) — Other way to estimate multi-horizon performance
 - [[Sharpness]] (related to) — Higher LR lowers sharpness and overfitting

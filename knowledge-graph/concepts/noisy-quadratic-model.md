@@ -9,7 +9,7 @@ sources:
     timestamps: ["10:43", "22:04", "25:20", "49:32"]
   - course: cs312
     lecture: "08"
-    timestamps: []
+    timestamps: ["29:37", "38:41", "43:48", "53:54"]
 ---
 # Noisy Quadratic Model
 
@@ -26,5 +26,6 @@ A toy model of training in which the loss is a diagonalized quadratic and gradie
 - [[Critical Batch Size]] (enables) — Reproduces the diminishing-returns point from the stability wall
 - [[Momentum]] (related to) — Used to analyze when momentum helps
 - [[Preconditioning]] (related to) — Used to analyze when preconditioning helps
-- [[Polyak Averaging]] (prerequisite for) — Averaging cancels the noise floor
-- [[River Valley Loss Landscape]] (prerequisite for) — Geometric picture of the same theory
+- [[Steady-State Risk]] (related to) — The floor that schedules and averaging remove
+- [[Polyak Averaging]] (prerequisite for) — Polyak's results were derived on quadratics
+- [[River Valley Loss Landscape]] (prerequisite for) — Compatible geometric picture of the same theory

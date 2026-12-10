@@ -21,10 +21,10 @@ sources:
     timestamps: []
   - course: cs312
     lecture: "11"
-    timestamps: []
+    timestamps: ["02:47", "06:44", "09:28", "11:57", "15:12"]
   - course: cs312
     lecture: "13"
-    timestamps: []
+    timestamps: ["02:05", "02:26", "18:54", "19:20"]
   - course: cs4756
     lecture: "16"
     timestamps: []
@@ -56,10 +56,10 @@ A network design pattern that directly adds the input of a block to its output: 
 - [[Backpropagation]] (related to) — Provides an additive path for the chain rule
 - [[Pre-Norm]] (related to) — Both are stability components of the default block
 - [[Architecture Ablation]] (example of) — Removal ablation shows how essential it is
-- [[Residual Stream]] (composes) — The stream is the accumulated sum along the identity path
-- [[Signal Propagation Theory]] (related to) — Theory explains why a clean identity keeps signal stable
-- [[Residual Branch Scaling]] (related to) — Branch scalars keep the block near identity at init
-- [[Unraveled View of Residual Networks]] (related to) — Explains why later layers contribute less and grow larger
+- [[Residual Stream]] (enables) — The stream is the running sum along the identity path
+- [[Signal Propagation Theory]] (related to) — The theory explains why a clean identity keeps signal stable
+- [[Residual Branch Scaling]] (related to) — Branch scalars keep each block near identity at init
+- [[Unraveled View of Residual Networks]] (related to) — Explains stream growth and early-layer gradients
 - [[Residual Stream Norm Growth]] (enables) — Accumulation across layers raises the stream norm
 - [[Convolutional Neural Network]] (part of) — Residual connections are the defining feature of ResNet-style CNN architectures
 - [[Convolution]] (related to) — Residual blocks are composed of conv-BN-ReLU sequences with skip connections

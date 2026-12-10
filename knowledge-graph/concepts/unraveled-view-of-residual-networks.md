@@ -6,11 +6,11 @@ first_seen: cs312/13
 sources:
   - course: cs312
     lecture: "13"
-    timestamps: []
+    timestamps: ["01:12", "01:39", "02:51"]
 ---
 # Unraveled View of Residual Networks
 
-A residual network can be expanded into an ensemble of paths of different lengths through the blocks. Deeper blocks contribute exponentially less to the output, so they need larger magnitude to matter, and earlier layers naturally receive larger gradients.
+Expanding a residual network into the many paths through its blocks. Whatever an early layer writes to the stream affects every later layer, so early layers have more influence on the output and get larger gradients. Later layers compete for influence by writing larger values, which makes the stream norm grow with depth.
 
 ## Key Points from Sources
 
@@ -19,4 +19,4 @@ A residual network can be expanded into an ensemble of paths of different length
 ## Related Concepts
 
 - [[Residual Connection]] (related to) — Interpretation of residual stacks
-- [[Residual Stream Norm Growth]] (related to) — Intuition for why later layers grow larger
+- [[Residual Stream Norm Growth]] (related to) — Explains why later layers grow the stream

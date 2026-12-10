@@ -18,7 +18,7 @@ sources:
     timestamps: ["15:43", "16:29"]
   - course: cs312
     lecture: "09"
-    timestamps: []
+    timestamps: ["07:00", "27:46", "48:35"]
   - course: cs4756
     lecture: "04"
     timestamps: []
@@ -54,8 +54,8 @@ A hyperparameter (eta) that controls the size of each gradient descent step: W :
 - [[Gradient Descent]] (component of) — The step-size factor in the update
 - [[Learning Rate Sweep]] (prerequisite for) — Tuned by sweeping
 - [[Learning Rate Warmup]] (related to) — Warmup shifts the optimal LR upward
-- [[Edge of Stability]] (related to) — Different LRs give different sharpness plateaus
-- [[Self-Stabilization]] (related to) — Larger LR gives more oscillation and more sharpness reduction
+- [[Edge of Stability]] (related to) — Different learning rates give different sharpness plateaus
+- [[Self-Stabilization]] (related to) — Larger learning rate gives more oscillation and more sharpness reduction
 - [[Gradient Descent]] (related to) — Learning rate is the primary hyperparameter of gradient descent
 - [[Stochastic Gradient Descent]] (related to) — Learning rate selection is especially sensitive in SGD due to gradient variance
 - [[Gradient Descent Update Rule]] (part of) — Determines the magnitude of each downhill step in the update rule.

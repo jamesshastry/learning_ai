@@ -18,7 +18,7 @@ sources:
     timestamps: ["11:29", "12:12", "16:38"]
   - course: cs312
     lecture: "10"
-    timestamps: []
+    timestamps: ["21:31", "22:15", "22:37"]
 ---
 # Adam Optimizer
 

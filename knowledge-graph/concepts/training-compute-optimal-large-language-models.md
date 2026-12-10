@@ -51,6 +51,8 @@ Training Compute-Optimal Large Language Models (2022, NeurIPS 2022). Seminal pap
 - [[Chaotic Training Dynamics]] (related to) — name overlap
 - [[Training Loss Jitter]] (related to) — name overlap
 - [[Large-Batch Hyperparameter Scaling]] (related to) — name overlap
+- [[Forked Training Runs]] (related to) — name overlap
+- [[Horizon-Free Learning Rate Schedule]] (related to) — shared tags: scaling-laws
 - [[Annealing Area]] (related to) — shared tags: scaling-laws
 - [[Data-Constrained Training]] (related to) — shared tags: scaling-laws
 - [[Regularized Parameter Scaling]] (related to) — shared tags: scaling-laws

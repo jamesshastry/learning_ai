@@ -68,6 +68,7 @@ Scaling Laws for Neural Language Models (2020, arXiv). Seminal paper in scaling.
 - [[Scaling Ladder Extrapolation]] (related to) — name overlap
 - [[Leading-Order Scaling Analysis]] (related to) — name overlap
 - [[Large-Batch Hyperparameter Scaling]] (related to) — name overlap
+- [[Horizon-Free Learning Rate Schedule]] (related to) — shared tags: scaling-laws
 - [[Annealing Area]] (related to) — shared tags: scaling-laws
 - [[Residual Branch Scaling]] (related to) — name overlap
 - [[Data-Constrained Training]] (related to) — shared tags: scaling-laws

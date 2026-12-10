@@ -98,7 +98,11 @@ Training language models to follow instructions with human feedback (2022, NeurI
 - [[CompleteP]] (related to) — shared tags: alignment
 - [[Weight Averaging]] (related to) — shared tags: fine-tuning
 - [[Model Soups]] (related to) — shared tags: fine-tuning
+- [[Greedy Soup]] (related to) — shared tags: fine-tuning
+- [[WiSE-FT]] (related to) — shared tags: fine-tuning
 - [[Task Arithmetic]] (related to) — shared tags: fine-tuning
+- [[Forked Training Runs]] (related to) — name overlap
+- [[Sharpness-Aware Pretraining]] (related to) — shared tags: fine-tuning
 - [[Data-Constrained Training]] (related to) — name overlap
 - [[Effective Data Transferred]] (related to) — shared tags: fine-tuning
 - [[Rewarming Learning Rate]] (related to) — shared tags: fine-tuning
@@ -121,6 +125,8 @@ Training language models to follow instructions with human feedback (2022, NeurI
 - [[Negative-Aware Training]] (related to) — name overlap
 - [[Human Code Review Bottleneck]] (related to) — name overlap
 - [[Human Graders]] (related to) — name overlap
+- [[SWE-Llama]] (related to) — shared tags: fine-tuning
+- [[Human Signal as Supervision]] (related to) — name overlap
 - [[Mixed Precision Training]] (related to) — name overlap
 - [[Training Data Composition]] (related to) — name overlap
 - [[Vision-Language Model]] (related to) — name overlap
@@ -133,6 +139,7 @@ Training language models to follow instructions with human feedback (2022, NeurI
 - [[Human-AI Interaction Guidelines]] (related to) — name overlap
 - [[Domain-Specific Language]] (related to) — name overlap
 - [[Model Human Processor]] (related to) — name overlap
+- [[The Psychology of Human-Computer Interaction]] (related to) — name overlap
 - [[Training Loop]] (related to) — name overlap
 - [[Language-Conditioned Reward]] (related to) — name overlap
 - [[Human Pose Estimation]] (related to) — name overlap

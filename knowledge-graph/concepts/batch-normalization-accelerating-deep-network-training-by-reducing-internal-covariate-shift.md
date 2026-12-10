@@ -74,7 +74,9 @@ Batch Normalization: Accelerating Deep Network Training by Reducing Internal Cov
 - [[Weight Norm Equilibrium]] (related to) — shared tags: normalization
 - [[Hyperball Optimizer]] (related to) — shared tags: normalization
 - [[Large-Batch Hyperparameter Scaling]] (related to) — name overlap
+- [[Forked Training Runs]] (related to) — name overlap
 - [[Weight Decay and Sharpness]] (related to) — shared tags: normalization
+- [[Sharpness Reparameterization]] (related to) — shared tags: normalization
 - [[Curse of Depth]] (related to) — shared tags: normalization
 - [[Batch Normalization]] (related to) — shared tags: normalization
 - [[Pre-LN vs Post-LN]] (related to) — shared tags: normalization

@@ -6,11 +6,11 @@ first_seen: cs312/10
 sources:
   - course: cs312
     lecture: "10"
-    timestamps: []
+    timestamps: ["04:09", "04:29", "07:19"]
 ---
 # Learning Rate Transient Timescale
 
-After an LR change, the loss effect decays over about $1/(\eta\lambda_{wd})$ updates, roughly 3,333 for $\eta=.003$ and weight decay .1. It explains why fixing a wrong peak LR late is costly and why a too-high start is first ahead and then behind.
+After an LR change, the effect on the loss lasts about $1/(\eta\lambda_{wd})$ updates, the LR-times-weight-decay timescale of the optimizer (about 3,000 updates here). An intervention helps at first, then a penalty persists. It explains why a too-high start fixed at 3,750 is first ahead then behind, and why raising a too-low LR at 60% is worse than never.
 
 ## Key Points from Sources
 

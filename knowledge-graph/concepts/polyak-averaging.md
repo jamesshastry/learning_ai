@@ -9,7 +9,7 @@ sources:
     timestamps: ["34:43", "34:57", "35:36", "37:24"]
   - course: cs312
     lecture: "08"
-    timestamps: []
+    timestamps: ["39:42", "40:15", "45:45", "50:59"]
   - course: cs4756
     lecture: "10"
     timestamps: []
@@ -27,6 +27,7 @@ A parameter update rule that maintains a running weighted average of network par
 ## Related Concepts
 
 - [[Target Network]] (component of) — One of two update schemes
-- [[River Valley Loss Landscape]] (related to) — Geometric interpretation
-- [[Weight Averaging]] (contrasts with) — WiSE-FT suggests EMA and init-endpoint averaging help differently
+- [[Exponential Moving Average of Weights]] (related to) — Recency-weighted variant
+- [[Steady-State Risk]] (related to) — Removes the steady-state floor
+- [[Weight Averaging]] (contrasts with) — WiSE-FT shows EMA and init-endpoint averaging help differently
 - [[Target Network]] (implements) — Polyak averaging is the standard update rule for target networks in deep RL

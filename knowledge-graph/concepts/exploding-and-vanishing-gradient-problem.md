@@ -9,10 +9,10 @@ sources:
     timestamps: ["51:57", "52:46", "53:04", "53:24", "54:04"]
   - course: cs312
     lecture: "12"
-    timestamps: []
+    timestamps: ["14:15", "15:57"]
   - course: cs312
     lecture: "13"
-    timestamps: []
+    timestamps: ["02:26", "12:29", "26:11"]
   - course: cs4756
     lecture: "12"
     timestamps: []
@@ -22,7 +22,7 @@ sources:
 ---
 # Exploding and Vanishing Gradient Problem
 
-When a recurrent time stepper is trained on an MSE objective summed over n recordings and p future steps, the network is applied p times, so backpropagated gradients vanish or explode depending on the system's eigenvalues. Long horizons force large p (100 or 1000), making the pathology unavoidable for single-scale networks.
+In an RNN the end-to-end Jacobian is a product of per-step Jacobians, bounded by $(\gamma\sigma_{\max}(W_h))^{t-k}$. If the top eigenvalues line up and exceed 1 the gradient explodes; below 1 it vanishes. Only a narrow slice is stable. It is worse than in depth because every step uses the same weights, so the same sensitive directions are multiplied again and again.
 
 ## Key Points from Sources
 
@@ -37,9 +37,9 @@ When a recurrent time stepper is trained on an MSE objective summed over n recor
 - [[Residual Connection]] (contrasts with) — Residuals mitigate vanishing gradients
 - [[Layer Normalization]] (contrasts with) — Normalization keeps magnitudes away from 0 and infinity
 - [[Xavier Initialization]] (contrasts with) — Proper initialization avoids bad scale at the start
-- [[Gradient Clipping]] (related to) — Clipping controls only the exploding half
-- [[Recurrent Neural Network]] (part of) — Failure mode of RNN training
-- [[Time Residual Recurrence]] (related to) — Time residuals explode earlier-step gradients
-- [[Gradient Decay Over Context Distance]] (related to) — Temporal version of the same problem
+- [[Gradient Clipping]] (related to) — Clipping handles only the exploding half
+- [[Recurrent Neural Network]] (part of) — Main failure mode of RNN training
+- [[Time Residual Recurrence]] (related to) — Time residuals blow up early-step gradients
+- [[Gradient Decay Over Context Distance]] (related to) — Time version of the same problem
 - [[Backpropagation Through Dynamics]] (related to) — Core failure mode of analytic policy gradients over long horizons
 - [[Hierarchical Multiscale Time Stepper]] (enabled by) — the hierarchy trains each network with p as small as 2, avoiding deep recursion

@@ -6,14 +6,14 @@ first_seen: cs312/12
 sources:
   - course: cs312
     lecture: "12"
-    timestamps: []
+    timestamps: ["57:37", "59:36", "01:01:42"]
   - course: cs336
     lecture: "04"
     timestamps: ["14:58", "19:01"]
 ---
 # Gated DeltaNet
 
-A recurrent mixer with $S_t=\gamma_t(I-\beta_tk_tk_t^\top)S_{t-1}+\beta_tk_tv_t^\top$. The decay $\gamma$ forgets, $\beta=0$ gives a no-input op, and $(I-\beta kk^\top)$ erases content along the current key. It beats Mamba-2 and DeltaNet on long needle-style retrieval and is widely adopted.
+A matrix-state recurrence $S_t=\gamma_t(I-\beta_tk_tk_t^\top)S_{t-1}+\beta_tk_tv_t^\top$, where $\gamma_t$ (forget) and $\beta_t$ (input gate) are separate small functions of $x_t$. It brings together input gates, GRU-style erase-on-write per key direction, a forget gate, and the parallel form of linear attention. Hashimoto calls it "probably the most modern state space model"; it is widely used, e.g. in Qwen hybrids.
 
 ## Key Points from Sources
 
@@ -22,7 +22,7 @@ A recurrent mixer with $S_t=\gamma_t(I-\beta_tk_tk_t^\top)S_{t-1}+\beta_tk_tv_t^
 
 ## Related Concepts
 
-- [[Linear Attention]] (uses) — Matrix-state recurrence with gating
-- [[Hybrid Attention Models]] (component of) — Used in 3:1 Qwen hybrids
-- [[Linear Attention]] (related to) — GDN elaborates linear attention with LSTM-inspired gating
+- [[Linear Attention]] (related to) — Matrix-state recurrence with gating
+- [[Delta Rule]] (related to) — Uses the delta-rule erase
+- [[Hybrid Attention Models]] (part of) — Used in 3:1 Qwen hybrids
 - [[Mamba]] (contrasts with) — GDN adds input gate and key-projection vs Mamba's single forget gate

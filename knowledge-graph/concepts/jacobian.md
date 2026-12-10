@@ -6,14 +6,14 @@ first_seen: cs312/11
 sources:
   - course: cs312
     lecture: "11"
-    timestamps: []
+    timestamps: ["32:05", "01:02:14", "01:04:08", "01:11:44"]
   - course: scientific-computing
     lecture: "14"
     timestamps: ["04:30", "05:40"]
 ---
 # Jacobian
 
-The matrix of derivatives of the last layer with respect to an earlier layer. Its spectrum shows how the network shrinks or explodes gradients across layers. The lecture tracks it alongside input correlation to describe geometry.
+The linear map you get by linearizing the whole network at init (a first-order Taylor expansion from inputs to outputs). It tells how gradients propagate. If it is low rank it collapses some gradient directions. If it is near the identity, signals pass through unchanged. It is too complex to derive in theory but its spectrum can be computed numerically.
 
 ## Key Points from Sources
 
@@ -22,6 +22,6 @@ The matrix of derivatives of the last layer with respect to an earlier layer. It
 
 ## Related Concepts
 
-- [[Dynamical Isometry]] (prerequisite for) — Isometry is defined on its spectrum
+- [[Dynamical Isometry]] (prerequisite for) — Isometry is a condition on its spectrum
 - [[Gradient Descent]] (part of) — Computing the Jacobian is how the algorithm finds the downhill direction.
 - [[Multivariate Newton's Method]] (part of) — The step is obtained by solving a linear system involving the Jacobian.

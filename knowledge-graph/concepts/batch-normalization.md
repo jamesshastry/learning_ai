@@ -6,11 +6,11 @@ first_seen: cs312/11
 sources:
   - course: cs312
     lecture: "11"
-    timestamps: []
+    timestamps: ["41:04", "42:07", "43:17", "43:54"]
 ---
 # Batch Normalization
 
-Normalization over the batch. On the residual branch it keeps contributions $O(1)$ while the stream variance grows as $1+l$, so each block's relative contribution decays and the network is biased toward identity. This is why it permits much deeper ResNets.
+Normalization over the batch. On the residual branch it makes each block add a unit-size amount, so the stream grows like $1+l$ instead of $2^l$. This sets the ratio of branch to stream, so each block's relative share shrinks with depth and the net leans toward the identity. For this argument it is interchangeable with LayerNorm.
 
 ## Key Points from Sources
 
@@ -18,5 +18,5 @@ Normalization over the batch. On the residual branch it keeps contributions $O(1
 
 ## Related Concepts
 
-- [[Residual Branch Scaling]] (related to) — Norm-free alternatives achieve the same shrinking
-- [[Layer Normalization]] (related to) — Same variance-shrinking logic in LMs
+- [[Residual Branch Scaling]] (related to) — Norm-free methods get the same shrinking effect
+- [[Layer Normalization]] (related to) — Same variance logic in language models

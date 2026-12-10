@@ -6,11 +6,11 @@ first_seen: cs312/11
 sources:
   - course: cs312
     lecture: "11"
-    timestamps: []
+    timestamps: ["32:55", "33:27", "34:00", "35:18"]
 ---
 # Edge of Chaos
 
-In the $(\sigma_w^2,\sigma_b^2)$ plane, $\chi_1<1$ is the ordered phase (all inputs converge to look alike) and $\chi_1>1$ is the chaotic phase (nothing looks alike). The boundary $\chi_1=1$ is where information, including input correlations, propagates across depth.
+The multiplier $\chi_1(\sigma_w,\sigma_b)$ is how fast two inputs become more or less correlated per layer. If $\chi_1<1$ (ordered phase, larger $\sigma_b$) inputs collapse onto each other and the net cannot tell them apart. If $\chi_1>1$ (chaotic phase, $\sigma_w$ much larger than $\sigma_b$) inputs are scrambled and decorrelate. At the boundary $\chi_1=1$ their relation is kept through depth.
 
 ## Key Points from Sources
 

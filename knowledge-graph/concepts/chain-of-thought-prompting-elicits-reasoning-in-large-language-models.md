@@ -170,9 +170,11 @@ Chain-of-Thought Prompting Elicits Reasoning in Large Language Models (2022, Neu
 - [[Quick-and-Dirty Prototyping]] (related to) — shared tags: agents
 - [[Trajectory-Based Evaluation]] (related to) — shared tags: agents
 - [[Agent-as-a-Judge]] (related to) — shared tags: agents
+- [[SWE-agent]] (related to) — shared tags: agents
 - [[Indirect Prompt Injection]] (related to) — shared tags: agents
 - [[CaMeL]] (related to) — shared tags: agents
 - [[Chain-of-Thought Monitoring]] (related to) — name overlap
+- [[Agent-Computer Interface]] (related to) — shared tags: agents
 - [[Vision-Language Model]] (related to) — name overlap
 - [[Pattern Language]] (related to) — name overlap
 - [[Generative UI]] (related to) — shared tags: agents
@@ -195,8 +197,6 @@ Chain-of-Thought Prompting Elicits Reasoning in Large Language Models (2022, Neu
 - [[Reasoning Agent]] (related to) — shared tags: reasoning, agents
 - [[Digital Automation]] (related to) — shared tags: agents
 - [[Robustness vs Capability]] (related to) — shared tags: agents
-- [[Agent-Computer Interface]] (related to) — shared tags: agents
-- [[SWE-agent]] (related to) — shared tags: agents
 - [[Enterprise Agent Workflows]] (related to) — shared tags: agents
 - [[Searchformer]] (related to) — shared tags: reasoning
 - [[Dualformer]] (related to) — shared tags: reasoning

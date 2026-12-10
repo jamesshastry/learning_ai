@@ -74,7 +74,7 @@ RL for reasoning where the reward is computed by checking the final answer (math
 - [[Process Advantage Verifier]] (contrasts with) — Dense advantage rewards outperform pure outcome rewards
 - [[Verifier]] (uses) — Verifiers or ensembles supply the reward
 - [[Train-Time Scaling]] (enables) — Verifiability closes the loop
-- [[Bug Injection Task Synthesis]] (enables) — Test-suite rewards make synthetic bug environments trainable
+- [[SWE-smith]] (enables) — Test-suite rewards make synthetic bug environments trainable
 - [[Verifiable vs. Judgment Tasks]] (uses) — Requires an objective checker
 - [[Transformer Architecture]] (related to) — Foundational concept in modern LLM development
 - [[Reliability Gap]] (component of) — careless non-verifiable RL raises approval while degrading factual accuracy

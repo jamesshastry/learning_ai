@@ -68,10 +68,13 @@ Neural Machine Translation by Jointly Learning to Align and Translate (2015, ICL
 - [[Chatbot Personalization Case Study]] (related to) — shared tags: alignment
 - [[QK Norm]] (related to) — shared tags: attention
 - [[CompleteP]] (related to) — shared tags: alignment
+- [[Attention Rank Collapse]] (related to) — shared tags: attention
 - [[Skipless Transformer]] (related to) — shared tags: attention
 - [[Attention Residuals]] (related to) — shared tags: attention
 - [[Attention Sink]] (related to) — shared tags: attention
+- [[Massive Activations]] (related to) — shared tags: attention
 - [[Sigmoid Attention]] (related to) — shared tags: attention
+- [[Gated Attention]] (related to) — shared tags: attention
 - [[Induction Head]] (related to) — shared tags: attention
 - [[Hybrid Attention Models]] (related to) — shared tags: attention
 - [[Attention Rank Bottleneck]] (related to) — shared tags: attention

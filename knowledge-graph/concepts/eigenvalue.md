@@ -6,14 +6,14 @@ first_seen: cs312/09
 sources:
   - course: cs312
     lecture: "09"
-    timestamps: []
+    timestamps: ["03:14", "11:02", "22:55"]
   - course: scientific-computing
     lecture: "12"
     timestamps: ["01:36", "06:32"]
 ---
 # Eigenvalue
 
-The scalar Lambda that measures how much an eigenvector is stretched or compressed when multiplied by a matrix; its sign and type (real, complex) determine growth, decay, or oscillation in linear systems.
+Hessian eigenvalues measure curvature along eigendirections. Stability needs each one below $2/\eta$. EoS happens for several top eigenvalues, not only the largest, and the central flow can predict them all.
 
 ## Key Points from Sources
 

@@ -6,7 +6,7 @@ first_seen: cs312/08
 sources:
   - course: cs312
     lecture: "08"
-    timestamps: []
+    timestamps: ["06:48", "55:50", "01:04:19", "01:05:21"]
   - course: scientific-computing
     lecture: "23"
     timestamps: ["01:37", "03:56"]
@@ -16,7 +16,7 @@ sources:
 ---
 # Local Minimum
 
-A critical point with all-positive Hessian curvature. Bray and Dean tie the error above the global minimum to the fraction of negative eigenvalues, so true local minima have loss near the global minimum and become exponentially unlikely with dimension. Some problems provably have none, such as nonconvex matrix completion, though counterexamples exist.
+A critical point where all Hessian eigenvalues are positive. By Bray and Dean, local minima are rare in high dimensions and have loss close to the global minimum, so little is lost by landing in one. Some problems provably have none (matrix completion, a one-layer linear MLP), though natural models with local minima also exist.
 
 ## Key Points from Sources
 
@@ -26,8 +26,8 @@ A critical point with all-positive Hessian curvature. Bray and Dean tie the erro
 
 ## Related Concepts
 
-- [[Saddle Point]] (contrasts with) — Saddles dominate
-- [[Hessian Spectrum]] (uses) — Wigner semicircle shifted by error
+- [[Saddle Point]] (contrasts with) — Saddles dominate in high dimensions
+- [[Critical Point Index]] (related to) — Index 0 implies low error
 - [[Optimization]] (related to) — Derivative-free iterative methods typically converge here from an initial guess.
 - [[Gradient Descent]] (related to) — Gradient descent typically converges to a local minimum determined by the starting guess.
 - [[Initial Guess]] (related to) — A poor initial guess can trap the algorithm in a distant, useless local minimum.

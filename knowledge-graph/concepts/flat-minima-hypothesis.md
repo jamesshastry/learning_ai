@@ -6,11 +6,11 @@ first_seen: cs312/09
 sources:
   - course: cs312
     lecture: "09"
-    timestamps: []
+    timestamps: ["58:39", "59:35", "01:01:16"]
 ---
 # Flat Minima Hypothesis
 
-The folklore that flatter minima generalize better. Large sweeps find sharpness the best of many measures, but later work finds weak or negative correlation, and sharpness is not reparameterization-invariant, so sharp minima can generalize.
+The old belief that flatter minima generalize better, because a small shift between train and test loss surfaces costs less at a flat minimum. "Fantastic Generalization Measures" finds sharpness the most promising measure, but other papers find weak or negative correlation, and sharpness changes under reparameterization of the same function.
 
 ## Key Points from Sources
 
@@ -18,5 +18,5 @@ The folklore that flatter minima generalize better. Large sweeps find sharpness 
 
 ## Related Concepts
 
-- [[Sharpness]] (uses) — Generalization is related to curvature at the minimum
-- [[Sharpness-Aware Minimization]] (prerequisite for) — Motivates optimizing for flat minima
+- [[Sharpness]] (related to) — Links generalization to curvature at the minimum
+- [[Sharpness-Aware Minimization]] (prerequisite for) — Motivates seeking flat minima

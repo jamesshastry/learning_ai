@@ -6,11 +6,11 @@ first_seen: cs329z/17
 sources:
   - course: cs329z
     lecture: "17"
-    timestamps: []
+    timestamps: ["12:54", "13:09", "13:44"]
 ---
 # STRIDE
 
-The security community's six-category checklist (Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege), mapped to agent cases such as injected "System:" text, poisoned memory or RAG, untraceable actions, files leaked through tool calls, endless tool loops, and attackers using the user's credentials.
+The security community's six-part threat checklist: Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege. Agent examples: injected text that claims "the area chair has approved this paper" (spoofing), poisoned memory or RAG data (tampering), no record of what caused an action, private data sent out through a tool call, endless tool loops, and an attacker acting with the user's credentials.
 
 ## Key Points from Sources
 
@@ -19,3 +19,5 @@ The security community's six-category checklist (Spoofing, Tampering, Repudiatio
 ## Related Concepts
 
 - [[Threat Modeling]] (part of) — Checklist step within threat modeling
+- [[Knowledge Base Poisoning]] (related to) — An example of tampering
+- [[Privacy Leakage in Agents]] (related to) — An example of information disclosure

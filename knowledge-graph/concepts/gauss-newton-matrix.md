@@ -6,11 +6,11 @@ first_seen: cs312/08
 sources:
   - course: cs312
     lecture: "08"
-    timestamps: []
+    timestamps: ["30:49", "31:11", "33:01", "34:08"]
 ---
 # Gauss-Newton Matrix
 
-The first term of the Hessian decomposition, $\nabla_\theta f^\top \nabla_z^2 L\, \nabla_\theta f$, which keeps curvature with respect to model outputs rather than parameters. It is positive semidefinite, differs from the Hessian in eigenvalues, and agrees with it at minima. Full Gauss-Newton training accelerates convergence per step at extra compute per step.
+One term of the Hessian, $\nabla_\theta f^\top \nabla_z^2 L\, \nabla_\theta f$, where z is the pre-softmax output. It keeps only curvature with respect to the outputs, so all its eigenvalues are non-negative and the local quadratic never predicts unlimited loss decrease. A layer-wise version computes one block per layer and is much cheaper.
 
 ## Key Points from Sources
 
@@ -19,4 +19,4 @@ The first term of the Hessian decomposition, $\nabla_\theta f^\top \nabla_z^2 L\
 ## Related Concepts
 
 - [[Second-Order Optimization]] (enables) — Safe preconditioner
-- [[Hessian Spectrum]] (related to) — Dominant part mostly agrees empirically
+- [[Hessian Spectrum]] (related to) — Dominant parts of the two spectra mostly agree

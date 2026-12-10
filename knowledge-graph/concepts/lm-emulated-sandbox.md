@@ -6,11 +6,11 @@ first_seen: cs329z/17
 sources:
   - course: cs329z
     lecture: "17"
-    timestamps: []
+    timestamps: ["15:09", "01:14:05", "01:14:19"]
 ---
 # LM-Emulated Sandbox
 
-A pre-deployment risk-discovery setup in which an LLM emulates tool execution and state, and another LLM evaluates the trajectory for risky outcomes, avoiding the need to replicate real environments. A related approach searches over attacks and defenses with simulation.
+A way to find risks before deployment: an LLM simulates tool execution and state, and another LLM checks the trajectory for risky outcomes, so no real environment is needed. A related approach lets agents search for attacks and defenses in turn to find risks ahead of time. The lecture notes that a sandbox never equals real deployment.
 
 ## Key Points from Sources
 
@@ -18,5 +18,5 @@ A pre-deployment risk-discovery setup in which an LLM emulates tool execution an
 
 ## Related Concepts
 
-- [[Agentic Red Teaming]] (related to) — Automated discovery of risky behavior
-- [[Agent Sandbox]] (contrasts with) — Emulated tools rather than real isolated execution
+- [[Agent Sandbox]] (contrasts with) — Simulated tools rather than real isolated execution
+- [[Chain-of-Thought Monitoring]] (related to) — Before-deployment versus during-deployment checks

@@ -6,7 +6,7 @@ first_seen: cs312/09
 sources:
   - course: cs312
     lecture: "09"
-    timestamps: []
+    timestamps: ["02:35", "57:35"]
   - course: cs312
     lecture: "17"
     timestamps: []
@@ -26,9 +26,9 @@ Sensitivity of the loss to weight perturbation. Flatter minima are argued to gen
 
 ## Related Concepts
 
-- [[Eigenvalue]] (example of) — The maximum Hessian eigenvalue
-- [[Edge of Stability]] (related to) — Sharpness saturates at 2/eta
-- [[Sharpness-Aware Minimization]] (enables) — SAM directly targets flat regions
+- [[Eigenvalue]] (related to) — Sharpness is the largest Hessian eigenvalue
+- [[Edge of Stability]] (related to) — Sharpness settles at 2/eta
+- [[Sharpness-Aware Minimization]] (related to) — SAM tries to lower it directly
 - [[Minimum Description Length]] (example of) — Hochreiter and Schmidhuber compressibility argument
 - [[Sharpness-Aware Minimization]] (prerequisite for) — SAM explicitly targets it
 - [[Quantization]] (related to) — Flat solutions tolerate low precision

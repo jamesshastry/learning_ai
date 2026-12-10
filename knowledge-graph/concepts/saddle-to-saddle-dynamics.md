@@ -6,11 +6,11 @@ first_seen: cs312/08
 sources:
   - course: cs312
     lecture: "08"
-    timestamps: []
+    timestamps: ["01:07:00", "01:07:22"]
 ---
 # Saddle-to-Saddle Dynamics
 
-In deep linear networks with small initialization, training visits neighborhoods of a sequence of saddles before converging to a global minimizer. It shows saddles can shape the trajectory without trapping it.
+In deep linear networks, a common theory model, training starts near a saddle, slows there, then moves to the next saddle, gaining positive eigenvalues each time, until it reaches a minimum where all eigenvalues are positive. Saddles shape the path without trapping it.
 
 ## Key Points from Sources
 
@@ -18,4 +18,5 @@ In deep linear networks with small initialization, training visits neighborhoods
 
 ## Related Concepts
 
-- [[Saddle Point]] (uses) — Sequence of saddle neighborhoods
+- [[Saddle Point]] (related to) — A series of saddle neighborhoods
+- [[Critical Point Index]] (related to) — Index falls from saddle to saddle

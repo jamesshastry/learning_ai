@@ -32,6 +32,8 @@ Guidelines for Human-AI Interaction (2019, CHI 2019). Seminal paper in hci.
 - [[Interaction-First Trajectory Synthesis]] (related to) — name overlap
 - [[Human Code Review Bottleneck]] (related to) — name overlap
 - [[Human Graders]] (related to) — name overlap
+- [[Human Signal as Supervision]] (related to) — name overlap
+- [[Mixed-Initiative Interaction]] (related to) — shared tags: hci
 - [[Ubiquitous Computing]] (related to) — shared tags: hci
 - [[Recommender Systems]] (related to) — shared tags: hci
 - [[HCI Interdisciplinarity]] (related to) — shared tags: hci
@@ -56,7 +58,6 @@ Guidelines for Human-AI Interaction (2019, CHI 2019). Seminal paper in hci.
 - [[Mental Model]] (related to) — shared tags: hci, ux
 - [[Human-AI Seam]] (related to) — name overlap
 - [[Human-AI Complementarity]] (related to) — name overlap
-- [[Mixed-Initiative Interaction]] (related to) — name overlap
 - [[Human-AI Interaction Guidelines]] (related to) — name overlap
 - [[Malleable Software]] (related to) — shared tags: hci
 - [[Data Visualization]] (related to) — shared tags: hci
@@ -76,6 +77,9 @@ Guidelines for Human-AI Interaction (2019, CHI 2019). Seminal paper in hci.
 - [[Thesis-Claim-Evaluation Framework]] (related to) — shared tags: hci
 - [[HCI Claim Structures]] (related to) — shared tags: hci
 - [[Reproducibility in HCI]] (related to) — shared tags: hci
+- [[Blind Verification of AI Descriptions]] (related to) — shared tags: human-ai-interaction
+- [[Man-Computer Symbiosis]] (related to) — shared tags: human-ai-interaction
+- [[The Psychology of Human-Computer Interaction]] (related to) — name overlap
 - [[Human Pose Estimation]] (related to) — name overlap
 - [[Human as Bottleneck]] (related to) — name overlap
 - [[Corpus of Human Knowledge Training]] (related to) — name overlap

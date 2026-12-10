@@ -6,11 +6,11 @@ first_seen: cs312/10
 sources:
   - course: cs312
     lecture: "10"
-    timestamps: []
+    timestamps: ["20:53", "21:42", "22:45"]
 ---
 # Top Hessian Subspace Gradient Projection
 
-Removing the top-k Hessian eigenspace component from each update costs nothing under SGDM, and keeping only it makes no progress because those directions are small. Fed to AdamW, the tiny top-10 component makes the loss blow up from 3.32 to 6.86.
+Keeping or removing only the component of a step in the top-k Hessian eigenspace. The top-10 directions hold very little gradient energy, so SGD in that space does nothing. Projecting the gradient (not the update) before AdamW makes the validation loss climb to about 7 (3.32 to 6.86). These are high-curvature, oscillating directions; progress along the river lives in low-curvature directions.
 
 ## Key Points from Sources
 
@@ -18,5 +18,5 @@ Removing the top-k Hessian eigenspace component from each update costs nothing u
 
 ## Related Concepts
 
-- [[Adam Optimizer]] (uses) — Second-moment normalization amplifies the tiny gradient
+- [[Adam Optimizer]] (related to) — Second-moment normalization amplifies the tiny gradient
 - [[Edge of Stability]] (related to) — Top eigenspace is where sharpness lives

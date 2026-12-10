@@ -6,14 +6,14 @@ first_seen: cs312/12
 sources:
   - course: cs312
     lecture: "12"
-    timestamps: []
+    timestamps: ["23:44", "25:43", "55:54", "01:03:51"]
   - course: cs336
     lecture: "18"
     timestamps: ["15:00"]
 ---
 # State-Space Models
 
-Sequence layers with linear temporal dependence and nonlinear input gating, e.g. Mamba $h_t=e^{-\Delta_tA}\odot h_{t-1}+\Delta_tBx_t$. Diagonal-timescale designs (S4, LRU) solved toy tasks but gave LM gains only once input-dependent gating arrived with Mamba. Their capacity is bounded by state size.
+Recurrent sequence models with a state carried by a near-identity path, a forget-like decay and a write, like the LSTM. Unlike the LSTM, the gates do not depend on the previous output, so the update is linear in time and can be trained in parallel. Newer ones (Mamba-2, Gated DeltaNet) use matrix states, whose size is not tied to per-step compute. Plain depth-style init tricks without gating failed on language models; capacity is bounded by state size.
 
 ## Key Points from Sources
 
@@ -22,6 +22,6 @@ Sequence layers with linear temporal dependence and nonlinear input gating, e.g.
 
 ## Related Concepts
 
-- [[LSTM]] (contrasts with) — Linear versus nonlinear temporal dependence
+- [[LSTM]] (contrasts with) — Linear versus nonlinear dependence on time
 - [[Associative Memory Capacity]] (related to) — Fixed state bounds storage
 - [[Scaling Laws]] (related to) — Foundational concept in modern LLM development

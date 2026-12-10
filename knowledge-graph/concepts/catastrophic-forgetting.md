@@ -9,7 +9,7 @@ sources:
     timestamps: ["00:00"]
   - course: cs312
     lecture: "09"
-    timestamps: []
+    timestamps: ["01:07:17"]
   - course: cs312
     lecture: "16"
     timestamps: []
@@ -32,7 +32,7 @@ Fine-tuning on a target task can erase earlier capabilities (McCloskey and Cohen
 
 - [[Parameter-Efficient Fine-Tuning]] (contrasts with) — PEFT methods avoid catastrophic forgetting by freezing the base model
 - [[LoRA Fine-Tuning]] (contrasts with) — LoRA preserves pretrained knowledge by only training small low-rank adapters
-- [[Sharpness-Aware Minimization]] (related to) — Flatter pretrained init eases fine-tuning
+- [[Sharpness-Aware Minimization]] (related to) — Flatter pretrained start makes fine-tuning less destructive
 - [[Supervised Fine-Tuning]] (related to) — The main risk of fine-tuning
 - [[Rewarming Learning Rate]] (related to) — Handoff choices trade fine-tuning loss against forgetting
 - [[Continual Learning]] (related to) — Catastrophic forgetting is the core problem that continual learning methods address.

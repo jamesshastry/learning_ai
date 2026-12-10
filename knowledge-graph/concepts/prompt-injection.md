@@ -9,7 +9,7 @@ sources:
     timestamps: ["14:44"]
   - course: cs329z
     lecture: "17"
-    timestamps: []
+    timestamps: ["40:10", "40:24", "41:01"]
   - course: llm-agents-f24
     lecture: "12"
     timestamps: ["35:00", "38:00"]
@@ -22,7 +22,7 @@ sources:
 ---
 # Prompt Injection
 
-An attack vector where malicious instructions are embedded in content that agents process (retrieved documents, tool outputs, user messages), causing the agent to execute unintended actions — the agent-safety analog of SQL injection in traditional software.
+Untrusted content (web pages, emails, documents, tool results) contains instructions that the agent follows instead of the user's, leading to an action no one authorized. The root problem is that the model sees all text in one context and cannot reliably tell the user's words apart from outside content. Agents make it worse because their output is executed through tools.
 
 ## Key Points from Sources
 
@@ -35,9 +35,10 @@ An attack vector where malicious instructions are embedded in content that agent
 ## Related Concepts
 
 - [[Agentic AI Attack Surface]] (exploits) — Prompt injection exploits the boundary between user input and model instructions
-- [[Indirect Prompt Injection]] (prerequisite for) — Indirect form arrives via retrieved content
+- [[Indirect Prompt Injection]] (related to) — The main form for agents, through content the agent reads
 - [[Plan-Then-Execute]] (contrasts with) — Pattern that limits what injected text can trigger
 - [[CaMeL]] (contrasts with) — Defense by design against injection
+- [[Utility-Security Trade-off]] (related to) — Injection defenses are scored on both axes
 - [[Agent Safety]] (critical threat to) — Prompt injection is one of the most critical agent-specific safety vulnerabilities.
 - [[Agentic RAG]] (threatens) — RAG systems are vulnerable to prompt injection through retrieved content.
 - [[DataSentinel]] (related to) — DataSentinel provides defense against prompt injection

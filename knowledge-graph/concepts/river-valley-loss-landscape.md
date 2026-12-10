@@ -9,11 +9,11 @@ sources:
     timestamps: ["13:00"]
   - course: cs312
     lecture: "08"
-    timestamps: []
+    timestamps: ["05:14", "06:01", "38:38", "42:07", "01:10:50"]
 ---
 # River Valley Loss Landscape
 
-A mental model in which training oscillates across high-curvature valley walls while making slow progress along the low-curvature river direction. High learning rates make hidden progress, and decaying the LR or averaging iterates reveals it. It predicts that re-warming the LR can make further progress.
+A mental model where the loss has sharp, high-curvature valley directions and a flat river direction. Training oscillates between the valley walls while slowly moving along the river, and oscillating is faster than going straight down. Annealing the LR drops into the river and reveals hidden progress, rewarming returns to oscillation, and averaging estimates the river-bottom loss.
 
 ## Key Points from Sources
 
@@ -23,6 +23,8 @@ A mental model in which training oscillates across high-curvature valley walls w
 ## Related Concepts
 
 - [[Warmup-Stable-Decay Schedule]] (enables) — Explains the sharp drop during the decay phase
-- [[Polyak Averaging]] (enables) — Averaging estimates river-bottom loss
-- [[Warmup-Stable-Decay Schedule]] (related to) — Wen et al. 2024 analyze WSD with this picture
-- [[Noisy Quadratic Model]] (uses) — Classical theory behind it
+- [[Hidden Progress]] (related to) — Core prediction
+- [[Polyak Averaging]] (enables) — Averaging estimates the river-bottom loss
+- [[Warmup-Stable-Decay Schedule]] (related to) — The decay phase drops into the river
+- [[Learning Rate Rewarm]] (related to) — Predicted to resume hidden progress
+- [[Noisy Quadratic Model]] (related to) — Classical theory behind it

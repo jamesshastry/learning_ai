@@ -6,11 +6,11 @@ first_seen: cs312/11
 sources:
   - course: cs312
     lecture: "11"
-    timestamps: []
+    timestamps: ["18:39", "19:24", "20:04", "21:05", "24:59"]
 ---
 # Ensemble of Short Paths View
 
-A ResNet can be unraveled into $2^n$ paths whose lengths follow a binomial distribution. Gradient magnitude decays quickly with path length, so most of the gradient flows through short paths of about 5-15 blocks. Deleting a single block therefore barely hurts, unlike a plain VGG network.
+Veit et al. unroll a ResNet into many paths, one for each choice of going through or skipping each block. Most of the signal and gradient comes through short paths, so a 100-layer ResNet is "shallow in a way". Dropping one ResNet block barely changes test error, while dropping any VGG layer breaks the model. The picture needs an extra assumption (no path dominates) to explain why dropping is safe.
 
 ## Key Points from Sources
 
@@ -18,5 +18,5 @@ A ResNet can be unraveled into $2^n$ paths whose lengths follow a binomial distr
 
 ## Related Concepts
 
-- [[Residual Connection]] (related to) — Explains behavior of networks with identity shortcuts
+- [[Unraveled View of Residual Networks]] (related to) — Same unrolled-paths picture used in the quiz review
 - [[Curse of Depth]] (related to) — Both show that many layers contribute little

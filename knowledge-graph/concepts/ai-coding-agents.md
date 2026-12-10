@@ -1,6 +1,6 @@
 ---
-aliases: ["Coding Agents", "LLM Coding Agents", "coding agents"]
-tags: [application, optimization, infrastructure, agents, coding, theory, coding-agents, tooling]
+aliases: ["Coding Agents", "LLM Coding Agents", "coding agents", "Software Engineering Agent", "Coding Agent"]
+tags: [application, optimization, infrastructure, agents, coding, coding-agents, terminal, theory, tooling]
 type: concept
 first_seen: cs153/03
 sources:
@@ -10,6 +10,9 @@ sources:
   - course: cs329a
     lecture: "01"
     timestamps: ["41:30", "48:09", "54:03"]
+  - course: cs329z
+    lecture: "18"
+    timestamps: ["04:33", "04:59", "05:30"]
   - course: llm-agents-sp25
     lecture: "05"
     timestamps: []
@@ -19,12 +22,13 @@ sources:
 ---
 # AI Coding Agents
 
-Agents such as Claude Code and Codex that work through a terminal, navigating repos, viewing and editing files, running commands, and looping on outputs. They now work for migrations, upgrades, data engineering, and unit tests because of stronger models and RL with verifiable rewards.
+A ReAct agent set up for the terminal. The environment is a command line, the actions are bash commands, and the observations are standard output plus any changes to files. It is evaluated on tasks that can be done in a terminal, such as fixing a GitHub issue or writing a codebase from scratch.
 
 ## Key Points from Sources
 
 - **cs153 Lecture 03**
 - **cs329a Lecture 01**
+- **cs329z Lecture 18**
 - **llm-agents-sp25 Lecture 05**
 - **config-2026 Lecture 13**
 
@@ -35,4 +39,7 @@ Agents such as Claude Code and Codex that work through a terminal, navigating re
 - [[Skillify]] (prerequisite for) — Agents execute skills created through the skillify process.
 - [[Verifier]] (uses) — Unit tests supply feedback
 - [[Agent]] (example of) — Most reliable real-world agent category
+- [[ReAct]] (part of) — A coding agent is ReAct with a terminal as the environment
+- [[Agent-Computer Interface]] (related to) — The interface decides how the agent touches the terminal
+- [[SWE-bench]] (related to) — Main early task setting for coding agents
 - [[Vibe Coding]] (enables) — the tool designers and POs use to prototype

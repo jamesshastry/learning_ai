@@ -167,13 +167,18 @@ Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (2020, NeurIPS 
 - [[Verifiable vs. Judgment Tasks]] (related to) — name overlap
 - [[Trajectory-Based Evaluation]] (related to) — shared tags: agents
 - [[Agent-as-a-Judge]] (related to) — shared tags: agents
+- [[Oracle Retrieval Setting]] (related to) — shared tags: retrieval
+- [[SWE-agent]] (related to) — shared tags: agents
 - [[Indirect Prompt Injection]] (related to) — shared tags: agents
 - [[Knowledge Base Poisoning]] (related to) — name overlap
 - [[CaMeL]] (related to) — shared tags: agents
+- [[Agent-Computer Interface]] (related to) — shared tags: agents
+- [[LongNAP]] (related to) — shared tags: retrieval
 - [[Augmented Reality]] (related to) — name overlap
 - [[Generative UI]] (related to) — shared tags: agents
 - [[Interface Agents]] (related to) — shared tags: agents
 - [[Spatial Control Problem in Text-to-Image Generation]] (related to) — name overlap
+- [[Ability-Based Interface Generation]] (related to) — name overlap
 - [[Automatic Environment Generation]] (related to) — name overlap
 - [[conditional_generation]] (related to) — name overlap
 - [[autoregressive_generation]] (related to) — shared tags: generation
@@ -182,8 +187,6 @@ Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (2020, NeurIPS 
 - [[Digital Automation]] (related to) — shared tags: agents
 - [[Robustness vs Capability]] (related to) — shared tags: agents
 - [[Dynamic Retrieval]] (related to) — name overlap
-- [[Agent-Computer Interface]] (related to) — shared tags: agents
-- [[SWE-agent]] (related to) — shared tags: agents
 - [[Enterprise Agent Workflows]] (related to) — shared tags: agents
 - [[Search-Augmented Training]] (related to) — name overlap
 - [[Interview-Based Agent Creation]] (related to) — shared tags: agents

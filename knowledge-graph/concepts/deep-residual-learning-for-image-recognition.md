@@ -45,9 +45,11 @@ Deep Residual Learning for Image Recognition (2015, CVPR 2016). Seminal paper in
 - [[Unraveled View of Residual Networks]] (related to) — name overlap
 - [[Residual Stream Norm Growth]] (related to) — name overlap
 - [[Time Residual Recurrence]] (related to) — name overlap
+- [[Gated Residual Connection]] (related to) — name overlap
 - [[Residual Norm Pinning]] (related to) — name overlap
 - [[Activity Recognition]] (related to) — name overlap
 - [[Spatial Control Problem in Text-to-Image Generation]] (related to) — name overlap
+- [[Screen Recognition]] (related to) — name overlap
 - [[End-to-End Robot Learning]] (related to) — shared tags: deep-learning
 - [[Transformer Policy]] (related to) — shared tags: deep-learning
 - [[Residual Dynamics Model]] (related to) — name overlap

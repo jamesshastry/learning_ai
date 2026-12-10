@@ -1,5 +1,5 @@
 ---
-aliases: ["RNN", "vanilla RNN", "recurrent neural network", "recurrent network", "recurrent neural net", "LSTM", "GRU"]
+aliases: ["RNN", "vanilla RNN", "tanh RNN", "recurrent neural network", "recurrent network", "recurrent neural net", "LSTM", "GRU"]
 tags: [architecture, sequence-modeling, rnn, sequence-models, recurrence, stability, RNN, recurrent-neural-networks, latent-space]
 type: concept
 first_seen: cme295/01
@@ -9,10 +9,10 @@ sources:
     timestamps: ["48:49", "51:11", "54:31"]
   - course: cs312
     lecture: "12"
-    timestamps: []
+    timestamps: ["12:32", "13:21"]
   - course: cs312
     lecture: "13"
-    timestamps: []
+    timestamps: ["06:29", "06:41", "12:29", "12:36"]
   - course: cs4756
     lecture: "25"
     timestamps: []
@@ -25,7 +25,7 @@ sources:
 ---
 # Recurrent Neural Network
 
-A sequence model that processes tokens one at a time while maintaining a hidden state encoding the sequence seen so far, thereby capturing word order. Dominant in the 2010s, it struggles with long-range dependencies (vanishing gradients) and is slow to train because computation is inherently sequential.
+A recurrent model whose tanh output is always in $[-1,1]$, which gives it natural norm control, so pre-norm and post-norm change it little. It processes tokens in order, so positional encoding does not help. It does not manage its memory well: early tokens have almost no influence, and last-token gradients decay exponentially with distance.
 
 ## Key Points from Sources
 
@@ -40,9 +40,9 @@ A sequence model that processes tokens one at a time while maintaining a hidden 
 
 - [[Vanishing Gradient Problem]] (related to) — Root cause of RNNs' long-range dependency issue
 - [[Attention Mechanism]] (contrasts with) — Attention adds direct connections instead of relying on one hidden state
-- [[Exploding and Vanishing Gradient Problem]] (related to) — Product of Jacobians across time diverges exponentially
-- [[LSTM]] (prerequisite for) — Gated fix for the RNN's propagation problem
-- [[Gated Recurrent Unit]] (contrasts with) — GRU preserves context and gradients better
+- [[Exploding and Vanishing Gradient Problem]] (related to) — Product of same-weight Jacobians across time
+- [[LSTM]] (prerequisite for) — The LSTM adds a residual-like cell to fix propagation
+- [[Gated Recurrent Unit]] (contrasts with) — GRU keeps context and gradients much better
 - [[RoPE]] (contrasts with) — Positional encoding helps Transformers, not RNNs
 - [[Vanishing Gradient Problem]] (suffers from)
 - [[exploding_gradient]] (suffers from)

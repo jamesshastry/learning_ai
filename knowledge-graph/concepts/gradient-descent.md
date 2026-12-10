@@ -15,7 +15,7 @@ sources:
     timestamps: ["26:23", "28:04", "50:52"]
   - course: cs312
     lecture: "09"
-    timestamps: []
+    timestamps: ["02:27", "07:50"]
   - course: cs4756
     lecture: "04"
     timestamps: []
@@ -81,7 +81,7 @@ An iterative local optimization method that repeatedly computes the gradient of 
 - [[Backpropagation]] (uses) — Gradients for neural networks come from backprop
 - [[Binary Cross-Entropy]] (uses) — Minimizes the logistic loss
 - [[Zero-One Loss]] (contrasts with) — Gets zero gradient on it
-- [[Edge of Stability]] (prerequisite for) — Full-batch GD exhibits EoS
+- [[Edge of Stability]] (prerequisite for) — Full-batch GD shows EoS
 - [[Stochastic Gradient Descent]] (contrasts with) — SGD approximates the full gradient using a minibatch, trading accuracy for speed
 - [[Saddle Point]] (related to) — Gradient descent can stall at saddle points where the gradient is near zero
 - [[Backpropagation]] (depends on) — Gradient descent requires backpropagation to compute gradients.

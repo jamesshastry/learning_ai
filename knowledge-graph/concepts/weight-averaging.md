@@ -6,14 +6,14 @@ first_seen: cs312/08
 sources:
   - course: cs312
     lecture: "08"
-    timestamps: []
+    timestamps: ["04:47", "08:28", "11:07", "16:23"]
   - course: cs312
     lecture: "10"
-    timestamps: []
+    timestamps: ["00:43", "02:05", "03:09"]
 ---
 # Weight Averaging
 
-Averaging the parameters of models in one basin yields a point closer to the basin bottom, often better than either endpoint. It works for a fine-tune with its initialization (WiSE-FT), across fine-tuning seeds, and across forked pre-training runs, but not across independent pre-training runs.
+Averaging the parameters of several models, $\theta = (1-\alpha)\theta_A + \alpha\theta_B$. If the models share a basin, the average sits closer to the bottom and beats the endpoints, so it doubles as a test for a shared basin. It works for fine-tunes, for a fine-tune with its initialization (WiSE-FT), and for forked runs, but not for independent pre-training runs. Unlike ensembling, it costs no extra inference compute.
 
 ## Key Points from Sources
 
@@ -22,8 +22,9 @@ Averaging the parameters of models in one basin yields a point closer to the bas
 
 ## Related Concepts
 
-- [[Model Soups]] (composes) — Averaging many fine-tunes
-- [[Polyak Averaging]] (related to) — Within-run counterpart; WiSE-FT suggests the benefits differ
-- [[Mode Connectivity]] (prerequisite for) — Needs a shared basin
+- [[Model Soups]] (part of) — Soups apply averaging across many fine-tunes
+- [[Model Ensembling]] (contrasts with) — Ensembling averages predictions and works across basins
+- [[Polyak Averaging]] (related to) — Averaging within one trajectory; WiSE-FT shows the gains differ
 - [[Linear Mode Connectivity]] (prerequisite for) — Needs connected endpoints
 - [[Exponential Moving Average of Weights]] (related to) — Both average weights to imitate LR decay
+- [[Prediction Ensembling]] (contrasts with) — Averages weights instead of outputs

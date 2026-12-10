@@ -12,7 +12,7 @@ sources:
     timestamps: ["35:01", "53:00"]
   - course: cs312
     lecture: "12"
-    timestamps: []
+    timestamps: ["44:03", "01:08:28"]
   - course: cs329z
     lecture: "02"
     timestamps: ["56:31", "56:38", "01:14:04", "01:14:37"]
@@ -38,5 +38,6 @@ During decode, the K and V activations of all previous tokens are kept so each n
 - [[Grouped-Query Attention]] (related to) — GQA shrinks the number of cached K/V heads
 - [[Prompt Caching]] (part of) — Cross-request prefix reuse persists and shares KV state beyond one decode call.
 - [[Associative Memory Capacity]] (related to) — Largest capacity among the state types
+- [[Attention Sink]] (related to) — Eviction of the sink token raises perplexity
 - [[Prefill vs Decode]] (component of) — The cache is built during prefill and read at every decode step
 - [[Context Engineering]] (prerequisite for) — Cache validity motivates adding to the context sequentially

@@ -6,11 +6,11 @@ first_seen: cs312/11
 sources:
   - course: cs312
     lecture: "11"
-    timestamps: []
+    timestamps: ["48:19", "48:56", "49:59", "50:34", "52:09", "52:37"]
 ---
 # Pre-LN vs Post-LN
 
-Pre-LN keeps a clean residual path and the stream variance grows like $l$. Post-LN normalizes the stream, scaling the identity path by about $1/\sqrt{1+\mathrm{Var}F}$ per block, which attenuates early signals and concentrates gradients at the end, hence the need for warmup. Peri-LN (norms before and after, as in OLMo and Gemma) controls output growth and the backward pass.
+Post-LN (the original Transformer) puts a LayerNorm on the residual path, so early signals are divided again and again and the last layers dominate gradients at init, which is why it needed warmup. Pre-LN moves the norm into the branch, keeps a clean path, and is used by almost everyone, but its stream RMS still grows ("grow, divide, grow, divide") and it favors the first layers. Many recent models put norms both before and after each block.
 
 ## Key Points from Sources
 
@@ -18,5 +18,6 @@ Pre-LN keeps a clean residual path and the stream variance grows like $l$. Post-
 
 ## Related Concepts
 
-- [[Layer Normalization]] (uses) — Differ only in placement
+- [[Pre-Norm]] (related to) — Pre-LN is the pre-norm transformer layout
+- [[Layer Normalization]] (related to) — The two layouts differ only in norm placement
 - [[Curse of Depth]] (related to) — Placement decides which layers are redundant

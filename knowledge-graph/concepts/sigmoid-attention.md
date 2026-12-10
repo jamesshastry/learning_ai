@@ -6,11 +6,11 @@ first_seen: cs312/12
 sources:
   - course: cs312
     lecture: "12"
-    timestamps: []
+    timestamps: ["46:00", "46:55", "47:31"]
 ---
 # Sigmoid Attention
 
-Attention that replaces softmax with a sigmoid, optionally with no normalization so rows can sum to anything. Gu et al. 2025 report sink on token 1 falling from 18.2% to 0.4% at equal validation loss, and from 45.1% to 2.5% at 1B parameters. Related fixes include sink logits, a learnable sink token, and attention gating (Qwen3: 46.7% to 4.8%).
+Attention that uses a sigmoid on each query-key score instead of a softmax. With normalization (dividing by the sum) sinks remain. With no normalization, weights need not sum to one, so a head can truly do nothing and the sink essentially disappears. Gu et al. 2025 report the token-1 sink falling from 18.2% to 0.4% with about the same loss, and the effect holds at 1B parameters.
 
 ## Key Points from Sources
 
@@ -18,4 +18,5 @@ Attention that replaces softmax with a sigmoid, optionally with no normalization
 
 ## Related Concepts
 
-- [[Attention Sink]] (contrasts with) — Eliminates the need for a dump token
+- [[Attention Sink]] (contrasts with) — Removes the need for a dump token
+- [[Gated Attention]] (related to) — Another fix that allows a no-op

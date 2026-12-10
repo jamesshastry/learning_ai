@@ -80,8 +80,10 @@ BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding
 - [[Training Loss Jitter]] (related to) — name overlap
 - [[Warmup-Stable-Decay Schedule]] (related to) — shared tags: pre-training
 - [[Permutation Symmetry]] (related to) — shared tags: pre-training
+- [[Forked Training Runs]] (related to) — shared tags: pre-training
 - [[Residual Stream]] (related to) — shared tags: transformers
 - [[Pre-LN vs Post-LN]] (related to) — shared tags: transformers
+- [[Attention Rank Collapse]] (related to) — shared tags: transformers
 - [[Skipless Transformer]] (related to) — shared tags: transformers
 - [[Softmax Bottleneck]] (related to) — shared tags: transformers
 - [[Gradient Bottleneck]] (related to) — shared tags: transformers
@@ -101,6 +103,7 @@ BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding
 - [[Pattern Language]] (related to) — name overlap
 - [[Covert Stereotypes in Language Models]] (related to) — shared tags: language-models
 - [[Domain-Specific Language]] (related to) — name overlap
+- [[Understanding Computers and Cognition]] (related to) — name overlap
 - [[Transformer Policy]] (related to) — shared tags: transformers
 - [[Training Loop]] (related to) — name overlap
 - [[Language-Conditioned Reward]] (related to) — name overlap

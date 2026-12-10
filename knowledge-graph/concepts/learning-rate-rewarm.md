@@ -6,11 +6,11 @@ first_seen: cs312/10
 sources:
   - course: cs312
     lecture: "10"
-    timestamps: []
+    timestamps: ["12:17", "12:34", "13:21"]
 ---
 # Learning Rate Rewarm
 
-Raising the LR back up after a dip or cooldown. An instant jump back to peak beats a gradual linear rewarm in the undertrained quiz setting (-.010 in final loss), since gradual rewarming wastes useful high-LR steps.
+Raising the LR back up after a dip or cooldown. In the undertrained quiz setting, an instant jump back to peak clearly beats a gradual linear rewarm, because the gradual rewarm removes more useful high-LR steps. The instructor plans to revisit rewarming for adaptation, where the dynamics differ.
 
 ## Key Points from Sources
 
@@ -18,4 +18,4 @@ Raising the LR back up after a dip or cooldown. An instant jump back to peak bea
 
 ## Related Concepts
 
-- [[Annealing Area]] (related to) — Rewarm shape changes the effective annealing
+- [[Annealing Area]] (related to) — Rewarm shape changes the area removed

@@ -6,11 +6,11 @@ first_seen: cs312/08
 sources:
   - course: cs312
     lecture: "08"
-    timestamps: []
+    timestamps: ["01:06:15", "01:06:28"]
 ---
 # Strict Saddle Property
 
-Every saddle has a direction of nonzero negative curvature. Under this condition, Lee et al. show gradient descent converges to minimizers and first-order methods almost always avoid saddles, though no convergence rate follows. Noise-perturbation methods (Jin et al. 2017) are the algorithmic counterpart.
+Every saddle has a direction of nonzero negative curvature. Under this condition, Lee et al. prove gradient descent gets stuck on a saddle with vanishing probability and almost always converges to a local minimum, though no rate follows. Random-perturbation methods are the algorithmic way to escape saddles.
 
 ## Key Points from Sources
 
@@ -19,3 +19,4 @@ Every saddle has a direction of nonzero negative curvature. Under this condition
 ## Related Concepts
 
 - [[Saddle Point]] (related to) — Condition on saddles
+- [[Gradient Descent]] (related to) — Guarantee is for plain gradient descent

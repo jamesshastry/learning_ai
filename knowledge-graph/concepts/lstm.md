@@ -9,7 +9,7 @@ sources:
     timestamps: ["52:46", "53:03"]
   - course: cs312
     lecture: "12"
-    timestamps: []
+    timestamps: ["17:12", "23:24", "24:42"]
   - course: mit-6s191
     lecture: "02"
     timestamps: ["36:15", "36:28"]
@@ -22,7 +22,7 @@ sources:
 ---
 # LSTM
 
-Gated recurrence with a cell $c_t=f_t\odot c_{t-1}+i_t\odot g_t$ and output $h_t=o_t\odot\tanh(c_t)$. The cell is a constant error carousel, a residual connection in time that lets error flow back over 1,000+ steps. Sweeps found that only the forget gate and output tanh are essential.
+A gated recurrence whose cell $c_t$ runs across time with a near-identity path, a residual connection in time (Hochreiter and Schmidhuber 1997, which came before ResNets). Writes are gated by an input gate, and the output $h_t=o_t\odot\tanh(c_t)$ feeds back into the gates, so gates depend nonlinearly on time, which blocks parallel training. The modern form adds a forget gate. Sweeps found only the forget gate and output tanh essential. LSTMs use only a few hundred positions of context.
 
 ## Key Points from Sources
 
@@ -35,9 +35,9 @@ Gated recurrence with a cell $c_t=f_t\odot c_{t-1}+i_t\odot g_t$ and output $h_t
 ## Related Concepts
 
 - [[Recurrent Neural Network]] (example of) — A variation of the RNN
-- [[Residual Connection]] (example of) — The time-axis analogue of a residual path
-- [[Forget Gate]] (uses) — Downscales the carried cell
-- [[Gated Recurrent Unit]] (contrasts with) — Simplified merged-state variant
+- [[Residual Connection]] (related to) — The time-axis version of a residual path
+- [[Forget Gate]] (related to) — Needed to control the growing cell variance
+- [[Gated Recurrent Unit]] (contrasts with) — Simpler variant with merged gates
 - [[Vanishing Gradient Problem]] (addresses) — LSTM's gating mechanisms control information flow to prevent gradient vanishing.
 - [[SHRED]] (part of) — Serves as the interchangeable time pipe within the SHRED architecture.
 - [[Takens Embedding Theorem]] (related to) — Builds a time-delayed representation that is diffeomorphic to the full state space.

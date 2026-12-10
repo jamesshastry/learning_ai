@@ -12,11 +12,11 @@ sources:
     timestamps: []
   - course: cs312
     lecture: "12"
-    timestamps: []
+    timestamps: ["15:18", "16:25"]
 ---
 # Gradient Clipping
 
-If the global gradient norm exceeds a threshold (1.0), rescale the gradient to that norm, preserving direction. It does not directly bound Adam's update norm and is applied after accumulation, before the optimizer step.
+The classic RNN workaround: run the model in the unstable regime and rescale large gradients. It does not fix vanishing gradients, and clipped gradients are degenerate. They are often not a descent direction, so the loss tends to plateau far above where it should.
 
 ## Key Points from Sources
 

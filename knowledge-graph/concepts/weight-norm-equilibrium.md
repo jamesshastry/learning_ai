@@ -9,7 +9,7 @@ sources:
     timestamps: ["57:36", "58:51", "01:02:45"]
   - course: cs312
     lecture: "10"
-    timestamps: []
+    timestamps: ["05:11", "05:28"]
 ---
 # Weight Norm Equilibrium
 
@@ -25,4 +25,5 @@ For scale-invariant weights, gradient steps are tangent to the sphere and so gro
 - [[Scale Invariance]] (uses) — Rests on tangent gradients
 - [[Effective Learning Rate]] (enables) — Norm changes the effective step
 - [[Learning Rate Transient Timescale]] (related to) — Sets how fast the norm moves toward the new equilibrium
+- [[Implicit Cooldown]] (enables) — A larger norm lowers the effective LR
 - [[Weight Decay and Sharpness]] (related to) — Norm shrinkage compensated by norm gains

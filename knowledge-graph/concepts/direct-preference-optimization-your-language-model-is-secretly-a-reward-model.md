@@ -84,7 +84,10 @@ Direct Preference Optimization: Your Language Model is Secretly a Reward Model (
 - [[CompleteP]] (related to) — shared tags: alignment
 - [[Weight Averaging]] (related to) — shared tags: fine-tuning
 - [[Model Soups]] (related to) — shared tags: fine-tuning
+- [[Greedy Soup]] (related to) — shared tags: fine-tuning
+- [[WiSE-FT]] (related to) — shared tags: fine-tuning
 - [[Task Arithmetic]] (related to) — shared tags: fine-tuning
+- [[Sharpness-Aware Pretraining]] (related to) — shared tags: fine-tuning
 - [[Effective Data Transferred]] (related to) — shared tags: fine-tuning
 - [[Rewarming Learning Rate]] (related to) — shared tags: fine-tuning
 - [[Out-of-Distribution Generalization]] (related to) — shared tags: fine-tuning
@@ -103,6 +106,7 @@ Direct Preference Optimization: Your Language Model is Secretly a Reward Model (
 - [[Recursive Language Models]] (related to) — name overlap
 - [[Retrieval-Aware Training]] (related to) — shared tags: fine-tuning
 - [[Parametric vs Context Memory]] (related to) — shared tags: fine-tuning
+- [[SWE-Llama]] (related to) — shared tags: fine-tuning
 - [[Vision-Language Model]] (related to) — name overlap
 - [[Direct Manipulation]] (related to) — name overlap
 - [[Pattern Language]] (related to) — name overlap

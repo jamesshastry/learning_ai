@@ -46,6 +46,7 @@ Learning Transferable Visual Models From Natural Language Supervision (2021, ICM
 - [[Weak Supervision]] (related to) — name overlap
 - [[Language Agent Tree Search]] (related to) — name overlap
 - [[Recursive Language Models]] (related to) — name overlap
+- [[Human Signal as Supervision]] (related to) — name overlap
 - [[Vision-Language Model]] (related to) — shared tags: multimodal
 - [[Ubiquitous Computing]] (related to) — shared tags: vision
 - [[Ubicomp's Dominant Vision]] (related to) — shared tags: vision
@@ -57,6 +58,11 @@ Learning Transferable Visual Models From Natural Language Supervision (2021, ICM
 - [[Design Principles for Visual Communication]] (related to) — name overlap
 - [[Visual Encoding]] (related to) — name overlap
 - [[Visual Variables]] (related to) — name overlap
+- [[Screen Reader]] (related to) — shared tags: vision
+- [[Screen Recognition]] (related to) — shared tags: vision
+- [[Context-Aware Live Visual Description]] (related to) — shared tags: vision
+- [[Blind Verification of AI Descriptions]] (related to) — shared tags: vision
+- [[Surfacing Description Variations]] (related to) — shared tags: vision
 - [[Robot Perception]] (related to) — shared tags: vision
 - [[Language-Conditioned Reward]] (related to) — shared tags: multimodal, language, clip
 - [[Visual Mesh]] (related to) — name overlap

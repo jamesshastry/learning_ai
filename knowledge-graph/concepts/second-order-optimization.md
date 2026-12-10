@@ -6,11 +6,11 @@ first_seen: cs312/08
 sources:
   - course: cs312
     lecture: "08"
-    timestamps: []
+    timestamps: ["28:42", "29:07", "33:13", "33:50"]
 ---
 # Second-Order Optimization
 
-Updating with the Hessian as preconditioner, $\theta_{t+1}=\theta_t - H^{-1}\nabla L$. Convex theory gives $O(1/T^2)$ error vs. $O(1/T)$ for GD, and in the noisy quadratic model optimal preconditioning converges much faster at the cost of possibly higher steady-state risk. Negative eigenvalues motivate Gauss-Newton.
+Preconditioning the gradient by the inverse Hessian, $\theta_{t+1}=\theta_t - H^{-1}\nabla L$, which rescales curvature to be even in all directions. In theory the error falls like $1/T^2$ instead of $1/T$. Full Gauss-Newton reached a target loss in about 50 steps vs. hundreds or thousands for Adam-style methods, but each step costs far more, so first-order methods may win per unit of compute.
 
 ## Key Points from Sources
 
@@ -18,5 +18,6 @@ Updating with the Hessian as preconditioner, $\theta_{t+1}=\theta_t - H^{-1}\nab
 
 ## Related Concepts
 
-- [[Gauss-Newton Matrix]] (uses) — Replaces the indefinite Hessian
-- [[Noisy Quadratic Model]] (related to) — Preconditioning exponent p
+- [[Gauss-Newton Matrix]] (related to) — Replaces the indefinite Hessian
+- [[Preconditioning]] (part of) — Optimal preconditioning, p = 1 in the noisy quadratic model
+- [[Adam Optimizer]] (contrasts with) — Adam is a diagonal preconditioner

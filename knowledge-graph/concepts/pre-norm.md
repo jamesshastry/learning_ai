@@ -18,7 +18,7 @@ sources:
     timestamps: ["01:05:30", "01:05:41", "01:06:11"]
   - course: cs312
     lecture: "13"
-    timestamps: []
+    timestamps: ["00:10", "05:46"]
 ---
 # Pre-Norm
 
@@ -38,5 +38,4 @@ Placing the layer norm in front of each transformer sub-module rather than on th
 - [[Learning Rate]] (related to) — Pre-norm widens the range of workable learning rates
 - [[Residual Connection]] (related to) — Used together in the default block
 - [[Activation and Cotangent Monitoring]] (uses) — Verified through gradient statistics across layers
-- [[Post-Norm]] (contrasts with) — Different norm placement yields flat vs growing activations
-- [[Residual Connection]] (uses) — Relies on the identity path
+- [[Post-Norm]] (contrasts with) — Different norm placement gives flat vs growing activations

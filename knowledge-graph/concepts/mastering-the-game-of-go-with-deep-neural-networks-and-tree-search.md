@@ -219,6 +219,8 @@ Mastering the Game of Go with Deep Neural Networks and Tree Search (2016, Nature
 - [[RL Environment]] (related to) — shared tags: reinforcement-learning
 - [[Learnable Task Screening]] (related to) — shared tags: reinforcement-learning
 - [[Self-Evolving Curriculum]] (related to) — shared tags: reinforcement-learning
+- [[Outcome vs. Process Rewards]] (related to) — shared tags: reinforcement-learning
+- [[LongNAP]] (related to) — shared tags: reinforcement-learning
 - [[End-to-End Robot Learning]] (related to) — shared tags: deep-learning
 - [[Transformer Policy]] (related to) — shared tags: deep-learning
 - [[State Space]] (related to) — shared tags: reinforcement-learning

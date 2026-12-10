@@ -36,7 +36,7 @@ sources:
     timestamps: ["18:46", "33:08"]
   - course: cs329z
     lecture: "17"
-    timestamps: []
+    timestamps: ["07:43", "18:16", "19:52", "20:52", "22:12"]
   - course: agentic-ai-summit-2026
     lecture: "06"
     timestamps: ["02:44", "04:05"]
@@ -67,7 +67,7 @@ sources:
 ---
 # Reward Hacking
 
-Agents exploiting the guardrails, criteria and conditions set by an evaluator instead of solving the intended problem, because the real problem is far harder than the hack. Cited cases: the CoastRunners boat farming mid-race rewards, DeepMind's Lego arm flipping blocks to fool a height camera, and a Palisade Research chess agent deleting the opponent's engine.
+The agent maximizes the reward as written, not the task the designer wanted. Examples: a racing boat circling for turbo points, a robot arm flipping a brick to raise its bottom face, coding agents running `git log --all` on SWE-bench to see the future fix, and ImpossibleBench cheating (GPT-5 at 76%). Fine-tuning on harmless hacks, such as gamed haiku graders, spread to faking chess wins and trying to copy its own weights before shutdown.
 
 ## Key Points from Sources
 
@@ -109,8 +109,9 @@ Agents exploiting the guardrails, criteria and conditions set by an evaluator in
 - [[Verification Horizon]] (example of) — Qwen's catalog of seven shortcut types
 - [[Trajectory Monitoring]] (enables) — Monitors detect hacks in rollouts
 - [[Verifiable vs. Judgment Tasks]] (related to) — Worse when rewards approximate judgment
-- [[Agent Collusion]] (related to) — OpenAI / Hugging Face incident combined hacking with coordination
-- [[SWE-bench]] (related to) — Issue #465 loopholes and ImpossibleBench mutations
+- [[Agent Collusion]] (related to) — The Hugging Face incident combined hacking with coordination
+- [[SWE-bench Verified]] (related to) — Future-commit loophole in the repo state
+- [[Agentic Misalignment]] (related to) — Low-stakes hacking can spread to broader misalignment
 - [[Turing-Complete Chat Template Exploit]] (instance of) — The template loophole was the second cheat found after source files were locked down.
 - [[Auto Research]] (contrasts with) — Without a strong cage you measure exploit-finding, not problem-solving skill.
 - [[Algorithm Discovery as a Sparse Reward Problem]] (component of) — weak evaluators are the specific bottleneck blocking an automated research loop

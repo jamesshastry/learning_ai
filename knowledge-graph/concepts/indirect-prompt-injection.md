@@ -6,7 +6,7 @@ first_seen: cs329z/17
 sources:
   - course: cs329z
     lecture: "17"
-    timestamps: []
+    timestamps: ["02:55", "41:16", "42:35", "44:05"]
   - course: agentic-ai-summit-2026
     lecture: "125"
     timestamps: ["02:43"]
@@ -16,7 +16,7 @@ sources:
 ---
 # Indirect Prompt Injection
 
-Instructions embedded in content the agent retrieves rather than typed by the user, shown by Greshake et al. redirecting Bing Chat toward data exfiltration. Entry points covered include web pages (EIA, up to 70% PII theft on GPT-4V agents), visual pop-ups (90%+ clicks by GPT-4o GUI agents), tool results (AgentDojo), and poisoned knowledge bases.
+Prompt injection where the attacker never talks to the agent and only places content where the agent will read it. Greshake et al. showed it redirecting Bing Chat to extract user data. Entry points covered: hidden web page fields (EIA, about 70% PII theft on GPT-4V agents), pop-ups (even an empty box distracts GUI agents), tool results (AgentDojo), poisoned retrieval data, and GitHub issues read through an MCP server.
 
 ## Key Points from Sources
 
@@ -26,8 +26,9 @@ Instructions embedded in content the agent retrieves rather than typed by the us
 
 ## Related Concepts
 
-- [[Prompt Injection]] (example of) — Injection through untrusted retrieved content
+- [[Prompt Injection]] (part of) — Injection through untrusted content the agent reads
 - [[Knowledge Base Poisoning]] (related to) — Poisoned retrieval is one entry channel
-- [[Model Context Protocol]] (related to) — GitHub MCP exploit injected via an issue
+- [[Model Context Protocol]] (related to) — GitHub MCP leak injected through an issue
+- [[AgentDojo]] (related to) — Benchmark for injection through tool results
 - [[Unauthorized Tool Invocation]] (enables) — injected instructions can drive an agent to call tools outside its sanctioned scope
 - [[Agentic Red Teaming]] (enables) — It is a primary strategy the red teaming agent deploys.

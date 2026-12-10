@@ -56,9 +56,11 @@ Language Models Can Control Their Own Attention (2026, arXiv). Seminal paper in 
 - [[Language-Conditioned Behavior Cloning]] (related to) — name overlap
 - [[Chain-of-Thought Policy]] (related to) — shared tags: chain-of-thought
 - [[Monte Carlo Control]] (related to) — name overlap
+- [[Attention Rank Collapse]] (related to) — name overlap
 - [[Attention Residuals]] (related to) — name overlap
 - [[Attention Sink]] (related to) — shared tags: long-context
 - [[Sigmoid Attention]] (related to) — name overlap
+- [[Gated Attention]] (related to) — name overlap
 - [[Hybrid Attention Models]] (related to) — shared tags: long-context
 - [[Attention Rank Bottleneck]] (related to) — name overlap
 - [[Language Agent Tree Search]] (related to) — name overlap

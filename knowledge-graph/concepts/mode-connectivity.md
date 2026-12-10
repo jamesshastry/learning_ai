@@ -6,11 +6,11 @@ first_seen: cs312/08
 sources:
   - course: cs312
     lecture: "08"
-    timestamps: []
+    timestamps: ["07:27", "08:16", "24:05"]
 ---
 # Mode Connectivity
 
-Two solutions are mode-connected when the path between them (here the linear interpolation) does not climb in loss. Fine-tunes of one initialization and runs forked from a shared prefix are connected, as is a pre-training endpoint to its own initialization. Independently pre-trained models are not, since their midpoint is nonsensical.
+Two solutions are mode-connected (in one basin) when the straight path between them does not rise in loss, so their weight average is at least as good as the endpoints. Fine-tunes of one model and runs forked from a shared early start are connected. Two independent d8 pre-training runs (seeds 42 and 43) are not: their midpoint is near random guessing.
 
 ## Key Points from Sources
 
@@ -18,5 +18,7 @@ Two solutions are mode-connected when the path between them (here the linear int
 
 ## Related Concepts
 
-- [[Weight Averaging]] (enables) — Averaging only helps within a basin
-- [[Permutation Symmetry]] (related to) — May explain apparent disconnection of separate runs
+- [[Weight Averaging]] (enables) — Averaging only helps inside a shared basin
+- [[Permutation Symmetry]] (related to) — May explain why separate runs look disconnected
+- [[Forked Training Runs]] (related to) — A way to make pre-training runs connected
+- [[Linear Mode Connectivity]] (related to) — Quiz-review name for the linear-path test

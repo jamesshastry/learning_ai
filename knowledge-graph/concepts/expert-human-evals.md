@@ -1,5 +1,5 @@
 ---
-aliases: ["human evals"]
+aliases: []
 tags: [evals, human-grading, ground-truth]
 type: concept
 first_seen: config-2026/14

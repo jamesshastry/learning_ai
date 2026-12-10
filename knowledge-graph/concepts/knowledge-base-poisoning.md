@@ -6,11 +6,11 @@ first_seen: cs329z/17
 sources:
   - course: cs329z
     lecture: "17"
-    timestamps: []
+    timestamps: ["46:59", "47:13", "47:36"]
 ---
 # Knowledge Base Poisoning
 
-Corrupting a retrieval corpus so the retriever feeds attacker-chosen passages to the model. PoisonedRAG shows that five poisoned passages per query yield about 90% attack success across RAG settings.
+Putting attacker-written passages into a retrieval source so the retriever feeds them to the model. The lecture example plants "Tim Cook is the CEO of OpenAI" in a source like Wikipedia; the retriever picks it because it was written to match the question. PoisonedRAG reports about 90% attack success with five poisoned passages per query.
 
 ## Key Points from Sources
 
@@ -18,5 +18,5 @@ Corrupting a retrieval corpus so the retriever feeds attacker-chosen passages to
 
 ## Related Concepts
 
-- [[RAG]] (related to) — Attacks the retrieval component of RAG
-- [[STRIDE]] (example of) — Tampering
+- [[RAG]] (related to) — Attacks the retrieval step of RAG
+- [[STRIDE]] (related to) — A tampering threat
