@@ -4,10 +4,13 @@ author: Chip Huyen
 publisher: O'Reilly
 year: 2022
 isbn: 978-1-098-10796-3
+url: https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/
 tags: [ml-systems, mlops, data-engineering, model-deployment, monitoring, continual-learning]
 ---
 
 # Designing Machine Learning Systems — Chapter Summaries
+
+**Original:** [O'Reilly](https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/)
 
 ---
 

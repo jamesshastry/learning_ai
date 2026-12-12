@@ -39,6 +39,15 @@ org, track, session_type) ride along untouched. `saveArtifact` renames back to
 `platforms/` is a reference collection, not a video-backed artifact kind. Do
 not add it to `ArtifactKind` or route it through the lecture/talk pipeline.
 
+### Folder READMEs (links to the originals)
+Each course and conference folder has a `README.md` that GitHub shows under the
+file list. It links each lecture or talk to its notes, transcript, video, and
+slides. `courses/README.md` and `conferences/README.md` list them all. These
+files are made by a script, so do not edit them by hand. Run
+`node scripts/gen-readmes.mjs` after you add, refresh, or rename lectures.
+Put links in the config (`video_id`, `slide_url`, `website`, `playlist`) so the
+script can find them.
+
 ### Adding a conference
 1. `learn conference add <playlist-url> --name … --year …` — splits full-length
    stage recordings (kept under `sessions:` as provenance, not transcribed)
@@ -72,7 +81,8 @@ Some books are hosted as multi-page HTML sites rather than PDFs. Approach:
 5. No PDF to gitignore — web books have no local binary, so just commit the summary.
 
 ### Summary file format (both types)
-YAML frontmatter, then per-chapter sections. Each section: `### TL;DR`,
+YAML frontmatter (include a `url:` to the book's official page), then a line
+`**Original:** [label](url)` under the title, then per-chapter sections. Each section: `### TL;DR`,
 `### Key Concepts`, `### Notable Techniques/Frameworks`, `### Key Takeaway`.
 
 ## Conventions

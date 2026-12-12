@@ -10,6 +10,11 @@ tags: [state-estimation, kalman-filter, bayes-filter, robot-learning, localizati
 timestamp: 2026-06-20
 ---
 
+# State Estimation
+
+**Course:** CS 4756/5756 Robot Learning
+**Slides:** [Google Drive](https://drive.google.com/file/d/1qLc-iFhKvOR37EhmbKPbkJl08rbSBgmZ/view?usp=sharing)
+
 ## TL;DR
 
 State estimation is the first and foundational stage of a robotic pipeline, responsible for converting raw, high-dimensional, noisy sensor observations into compact, structured, Markovian state representations that downstream modules (modeling, planning, control) can act on. The lecture surveys both single-frame (detection, pose estimation, 3D reconstruction) and temporal (tracking, filtering, SLAM) estimation tasks, framing all of them probabilistically as inference over $p(s_t \mid o_{0:t})$. Temporal filtering methods — Bayesian filter, Kalman filter, particle filter — combine a predict step over past observations with an update step that incorporates the new measurement.

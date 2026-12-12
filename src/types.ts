@@ -109,6 +109,7 @@ export interface LectureEntry {
   duration_seconds?: number;
   date?: string;
   error?: string;
+  slide_url?: string;  // Link to the original slides, for slide-based lectures
   // Personal learning state (separate from pipeline status)
   watched?: boolean;
   watched_date?: string;

@@ -9,6 +9,11 @@ tags: [transfer-learning, domain-adaptation, sim-to-real, domain-randomization, 
 timestamp: 2026-04-14T00:00:00Z
 ---
 
+# Transfer Learning
+
+**Course:** CS 4756/5756 Robot Learning
+**Slides:** [Google Drive](https://drive.google.com/file/d/10slHQvkci8T402pU8Ig3z7a1VbRhl8L5/view?usp=sharing)
+
 ## TL;DR
 
 Transfer learning reuses knowledge from a source task $\mathcal{T}_a$ to bootstrap a target task $\mathcal{T}_b$, assuming no access to $\mathcal{D}_a$ at transfer time. The lecture covers three related but distinct settings: (1) **transfer learning** via fine-tuning and modular networks, including the challenge of catastrophic forgetting in continual learning; (2) **domain adaptation**, specifically unsupervised feature alignment using adversarial training (DANN) to bridge sim-to-real gaps; and (3) **meta-learning** ("learning to learn"), which explicitly optimizes for fast adaptability — either through optimization-based methods (MAML) or context-based methods (one-shot imitation, PEARL).

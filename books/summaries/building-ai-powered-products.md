@@ -4,10 +4,13 @@ author: "Dr. Marily Nika"
 publisher: "O'Reilly Media"
 year: 2025
 isbn: "978-1-098-17491-2"
+url: https://www.oreilly.com/library/view/building-ai-powered-products/9781098152697/
 tags: [ai, product-management, genai, llm, machine-learning, strategy, okrs, ai-agents]
 ---
 
 # Building AI-Powered Products
+
+**Original:** [O'Reilly](https://www.oreilly.com/library/view/building-ai-powered-products/9781098152697/)
 
 ## Chapter 1 — What Is AI Product Management?
 **Pages: 1–23**

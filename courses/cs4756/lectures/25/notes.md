@@ -9,6 +9,11 @@ tags: [RNN, transformer, attention, decision-transformer, sequence-modeling]
 timestamp: 2026-04-23T00:00:00Z
 ---
 
+# Sequence Models: RNN, Transformer, and Transformer Policy
+
+**Course:** CS 4756/5756 Robot Learning
+**Slides:** [Google Drive](https://drive.google.com/file/d/1E-7eeX--IgET1CALeAiI-Ct9zsdNcLyh/view?usp=sharing)
+
 ## TL;DR
 
 Sequence modeling is the backbone of modern robot learning: given a history of observations (or states and actions), how do we aggregate them into a useful representation? The lecture traces the progression from naive pooling, to RNNs, to transformers. RNNs process tokens one step at a time through a hidden state but suffer from limited parallelism, poor long-range memory, and vanishing/exploding gradients. Transformers fix this with scaled dot-product attention — every token attends directly to every other token in $O(1)$ path length, at the cost of $O(n^2 d)$ compute. The lecture closes by showing how transformers are deployed as robot policies: the Scene Memory Transformer maintains an episodic observation buffer for POMDP navigation, the Decision Transformer recasts RL as sequence modeling over $(R, s, a)$ triples with a causal mask, and Action Chunking with Transformers (ACT) uses a CVAE to predict coherent multi-step action chunks.

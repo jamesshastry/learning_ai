@@ -10,6 +10,11 @@ tags: [camera-models, computer-vision, robot-learning, projective-geometry]
 timestamp: 2026-06-20
 ---
 
+# Camera Models
+
+**Course:** CS 4756/5756 Robot Learning
+**Slides:** [Google Drive](https://drive.google.com/file/d/1pjo5xB-DYQ_8JrI4-WmSxpo3MkwMOi-b/view?usp=sharing)
+
 ## TL;DR
 
 This lecture develops the mathematical model that maps 3D world coordinates to 2D pixel coordinates, building from the intuition of pinhole cameras through the full camera matrix $M = K[R \; T]$. The key insight is that perspective projection — a nonlinear operation involving division by depth — can be expressed as linear matrix multiplication using homogeneous coordinates. Camera parameters are divided into intrinsics (focal length, principal point, skew) and extrinsics (rotation and translation between world and camera frames), and camera calibration estimates all of these from correspondences using a checkerboard pattern.

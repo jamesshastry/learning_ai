@@ -9,6 +9,11 @@ tags: [q-learning, reinforcement-learning, temporal-difference, exploration]
 timestamp: 2026-02-10T00:00:00Z
 ---
 
+# Q-Learning
+
+**Course:** CS 4756/5756 Robot Learning
+**Slides:** [Google Drive](https://drive.google.com/file/d/1iTYH9RujW8FNXYikTq7Rdp7_Ncgc774k/view?usp=sharing)
+
 ## TL;DR
 
 Value iteration requires knowing the transition dynamics $P(\cdot|s,a)$, which is often unavailable in robot learning. This lecture bridges model-based value iteration to the fully model-free Q-learning algorithm. The key insight is that the Bellman backup expectation over next states can be approximated with sampled roll-out data $(s, a, s')$, turning RL into a supervised regression problem. Fitted Q-Value Iteration (FQI) formalizes this with a dataset; Q-learning is its online, SGD-based variant. Because the target $y_i = R(s,a) + \gamma \max_{a'} Q(s', a')$ depends only on the transition tuple and not on which policy collected it, Q-learning is an **off-policy** method — the canonical practical instance being Deep Q-Networks (DQN), which "launched the field of deep RL." For continuous action spaces, action maximization is handled by random sampling or the Cross-Entropy Method (CEM), as demonstrated at scale in QT-Opt for robotic grasping.

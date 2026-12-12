@@ -4,10 +4,13 @@ author: Martin Kleppmann
 publisher: O'Reilly
 year: 2017
 isbn: 978-1-449-37332-0
+url: https://dataintensive.net/
 tags: [distributed-systems, databases, replication, consistency, batch-processing, stream-processing]
 ---
 
 # Designing Data-Intensive Applications
+
+**Original:** [Book website](https://dataintensive.net/)
 
 **Martin Kleppmann — O'Reilly, 2017**
 

@@ -9,6 +9,8 @@ tags: [ai, ux, human-ai-interaction, design, trust, explainability, feedback, er
 
 # People + AI Guidebook
 
+**Original:** [Online guidebook](https://pair.withgoogle.com/guidebook)
+
 A web-based design guide for teams building AI products, organized as six chapters, each split into 3-4 topic pages plus downloadable worksheets, and a separate Patterns library. Examples run through hypothetical apps (Plannerific for event planning, Develocity for code generation, Run for route recommendations, PlantPal for plant identification). The 2025 revision is rewritten around generative AI; an earlier version (still linked as "guidebook-v2") used a different chapter layout (User Needs, Data Collection, Mental Models, Explainability + Trust, Feedback + Controls, Errors + Failing Gracefully).
 
 Source note: the site is a JavaScript single-page app that the fetch tool could not render, so the page text was extracted from the site's own JS bundle. Chapter order below follows the site's chapter list as best it could be recovered and may differ slightly from the live navigation.

@@ -9,6 +9,11 @@ tags: [generative-models, VAE, diffusion, flow-matching, action-generation]
 timestamp: 2026-04-21T00:00:00Z
 ---
 
+# Generative Models
+
+**Course:** CS 4756/5756 Robot Learning
+**Slides:** [Google Drive](https://drive.google.com/file/d/1CqSQlo5gbDymCE7FsJDrdjg0_8IjTM0l/view?usp=sharing)
+
 ## TL;DR
 
 Generative models learn a distribution $p(x)$ over high-dimensional data and can draw novel samples from it. This lecture covers the three dominant families — VAEs, GANs, and Diffusion Models — then shows how all of them can be repurposed for robotic control by modeling action distributions conditioned on observations. The headline application is **Diffusion Policy** (Chi et al. 2023), which treats imitation learning as conditional denoising of action sequences and directly handles multimodal, temporally correlated robot behavior.

@@ -1088,7 +1088,9 @@ function generateCoursePage(
     // Find matching lecture directory
     const lecturesDir = resolve(projectRoot, 'courses', courseConfig.name, 'lectures');
     const dirs = existsSync(lecturesDir) ? readdirSync(lecturesDir) : [];
-    const matchingDir = dirs.find(d => d.split('-')[0] === l.id);
+    // If two folders match the id, pick the one that has notes.
+    const matches = dirs.filter(d => d.split('-')[0] === l.id);
+    const matchingDir = matches.find(d => existsSync(resolve(lecturesDir, d, 'notes.md'))) ?? matches[0];
     const hasNotes = matchingDir && existsSync(resolve(lecturesDir, matchingDir, 'notes.md'));
     const href = hasNotes ? `${matchingDir}.html` : '#';
 
@@ -1096,19 +1098,42 @@ function generateCoursePage(
       ? `<span style="font-size:12px;color:var(--faint)">${Math.round(l.duration_seconds / 60)} min</span>`
       : '';
 
-    return `<a href="${href}" style="text-decoration:none;color:inherit">
-      <div class="card" style="display:flex;align-items:center;gap:12px">
+    // Links to the original video and slides, so the source is one click away.
+    const slideUrl = l.slide_url;
+    const sourceLinks = [
+      l.video_id ? `<a href="https://www.youtube.com/watch?v=${encodeURIComponent(l.video_id)}" target="_blank" rel="noopener">▶ Video ↗</a>` : '',
+      slideUrl && /^https?:\/\//.test(slideUrl) ? `<a href="${escapeHtml(slideUrl)}" target="_blank" rel="noopener">📊 Slides ↗</a>` : '',
+    ].filter(Boolean).join(' ');
+
+    const titleHtml = hasNotes
+      ? `<a href="${href}" style="text-decoration:none;color:inherit">${escapeHtml(l.title)}</a>`
+      : escapeHtml(l.title);
+
+    return `<div class="card" style="display:flex;align-items:center;gap:12px">
         <span style="font-size:16px">${watchIcon}</span>
         <div style="flex:1;min-width:0">
-          <div style="font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(l.title)}</div>
+          <div style="font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${titleHtml}</div>
           <div style="display:flex;gap:6px;align-items:center;margin-top:4px">
             ${statusBadge} ${revisitBadge}
             ${confLabel ? `<span class="badge badge-dim ${confClass}">${confLabel}</span>` : ''}
             ${duration}
+            ${sourceLinks ? `<span style="font-size:12px;margin-left:auto;display:flex;gap:10px">${sourceLinks}</span>` : ''}
           </div>
         </div>
-      </div></a>`;
+      </div>`;
   }).join('\n');
+
+  // Links to the course site, the video playlist, and code, when known.
+  const extra = courseConfig as CourseWithReadings & { github?: string };
+  const isUrl = (u?: string): u is string => !!u && /^https?:\/\//.test(u);
+  const playlistLabel = (u: string) =>
+    /list=/.test(u) ? 'YouTube playlist' : /youtube\.com\/(@|channel\/|c\/)/.test(u) ? 'YouTube channel' : 'Lecture videos';
+  const headerLinks = [
+    isUrl(courseConfig.website) ? `<a href="${escapeHtml(courseConfig.website)}" target="_blank" rel="noopener">Course website ↗</a>` : '',
+    isUrl(courseConfig.playlist) && courseConfig.playlist !== courseConfig.website
+      ? `<a href="${escapeHtml(courseConfig.playlist)}" target="_blank" rel="noopener">${playlistLabel(courseConfig.playlist)} ↗</a>` : '',
+    isUrl(extra.github) ? `<a href="${escapeHtml(extra.github)}" target="_blank" rel="noopener">GitHub ↗</a>` : '',
+  ].filter(Boolean).join('');
 
   const content = `
     <div class="hero">
@@ -1116,7 +1141,7 @@ function generateCoursePage(
       <p>${courseConfig.university ? escapeHtml(courseConfig.university) + ' · ' : ''}${courseConfig.lectures.length} lectures${totalDuration ? ' · ' + Math.round(totalDuration / 3600) + 'h total' : ''}</p>
       <div class="progress-bar"><div class="progress-fill green" style="width:${pct}%"></div></div>
       <div style="font-size:13px;color:var(--muted);margin-top:6px">${watchedCount}/${courseConfig.lectures.length} watched (${pct}%) · ${completedCount} with notes</div>
-      ${courseConfig.website ? `<p style="margin-top:12px"><a href="${courseConfig.website}">Course website ↗</a></p>` : ''}
+      ${headerLinks ? `<p style="margin-top:12px;display:flex;gap:16px;flex-wrap:wrap">${headerLinks}</p>` : ''}
     </div>
     ${lectureRows}`;
 

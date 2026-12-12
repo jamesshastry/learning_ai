@@ -9,6 +9,11 @@ tags: [dynamics, model-based-rl, system-identification, gaussian-processes, neur
 timestamp: 2026-03-03
 ---
 
+# Dynamics Learning
+
+**Course:** CS 4756/5756 Robot Learning
+**Slides:** [Google Drive](https://drive.google.com/file/d/1q7yWpG4DUP9h1dAYdDZoFlzDpBPlXM9z/view?usp=sharing)
+
 ## TL;DR
 
 Dynamics learning is about fitting a model $f(s, a) \approx s'$ from data so that a robot can plan or learn policies without relying on a hand-coded physics engine. The lecture covers four complementary approaches — linear models, Gaussian processes, neural networks, and ensembles — then shows how learned dynamics plug into two model-based RL paradigms: backpropagating gradients directly through the model, and using the model as a sample generator for model-free RL. The central pitfall is compounding error: small per-step model errors grow as $O(\epsilon T^2)$ over long rollouts, motivating short-rollout variants and the Dyna algorithm.

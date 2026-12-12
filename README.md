@@ -4,6 +4,8 @@ Personal learning acceleration system for AI courses and technical reference mat
 
 **🌐 [Browse the live site →](https://jamesshastry.github.io/learning_ai/)** — search notes, take quizzes, and explore the knowledge graph right in your browser. Auto-deployed from `main` via GitHub Pages.
 
+**📂 Browse on GitHub:** [Courses](courses/README.md) · [Conferences](conferences/README.md) · [Books](books/summaries/) · [Platforms](platforms/). Each course and conference folder has a README. It links to every set of notes, its transcript, and the original video or slides.
+
 **35 commands** covering the full learning lifecycle: ingest → study → review → synthesize → export.
 
 ## Features

@@ -4,10 +4,13 @@ author: Chip Huyen
 publisher: O'Reilly
 year: 2025
 isbn: 978-1-098-16630-4
+url: https://www.oreilly.com/library/view/ai-engineering/9781098166298/
 tags: [ai-engineering, foundation-models, LLMs, RAG, finetuning, prompt-engineering]
 ---
 
 # AI Engineering: Building Applications with Foundation Models
+
+**Original:** [O'Reilly](https://www.oreilly.com/library/view/ai-engineering/9781098166298/)
 
 **Author:** Chip Huyen | **Publisher:** O'Reilly, 2025
 

@@ -4,10 +4,13 @@ author: Philip Kiely
 publisher: Baseten Books
 year: 2026
 isbn: 979-8-9943597-2-3
+url: https://www.baseten.co/inference-engineering/
 tags: [inference-engineering, llm-serving, vllm, quantization, speculative-decoding, kv-cache, gpus, cuda, disaggregation]
 ---
 
 # Inference Engineering
+
+**Original:** [Baseten](https://www.baseten.co/inference-engineering/)
 
 **Author:** Philip Kiely | **Publisher:** Baseten Books, 2026
 

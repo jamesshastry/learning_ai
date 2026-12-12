@@ -4,10 +4,13 @@ author: Jay Alammar, Maarten Grootendorst
 publisher: O'Reilly
 year: 2024
 isbn: 978-1-098-15096-9
+url: https://www.oreilly.com/library/view/hands-on-large-language/9781098150952/
 tags: [LLMs, transformers, embeddings, fine-tuning, RAG, prompt-engineering, RLHF]
 ---
 
 # Hands-On Large Language Models — Chapter Summaries
+
+**Original:** [O'Reilly](https://www.oreilly.com/library/view/hands-on-large-language/9781098150952/)
 
 ## Part I: Understanding Language Models
 

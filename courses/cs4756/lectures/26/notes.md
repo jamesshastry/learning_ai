@@ -9,6 +9,11 @@ tags: [hierarchical-rl, options-framework, subgoals, task-decomposition, TAMP, s
 timestamp: 2026-04-28T00:00:00Z
 ---
 
+# Hierarchical Decision Making
+
+**Course:** CS 4756/5756 Robot Learning
+**Slides:** [Google Drive](https://drive.google.com/file/d/1WsCE9REpiTo8oxWOd7HjIgsKoWfImMig/view?usp=sharing)
+
 ## TL;DR
 
 Long-horizon robot tasks are hard because of sparse rewards, huge search spaces, compounding errors, and poor transfer. Hierarchical decision making addresses this by decomposing behavior across levels of abstraction: a high-level policy selects *what* to do (a subgoal, skill, or symbol), and a low-level policy decides *how* to do it. The lecture covers three main regimes — planning with existing skills (goal-conditioned, language-space, and symbolic/TAMP), learning the full hierarchy end-to-end (HRL / HIRO), and discovering skills without task supervision (DIAYN). The options framework provides the unifying formal vocabulary.

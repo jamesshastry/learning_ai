@@ -9,6 +9,11 @@ tags: [multi-task-learning, goal-conditioned, language-conditioned, shared-repre
 timestamp: 2026-04-16T00:00:00Z
 ---
 
+# Multi-Task Learning
+
+**Course:** CS 4756/5756 Robot Learning
+**Slides:** [Google Drive](https://drive.google.com/file/d/1G0PxQjAun5fkANDwn1T-9FpZjh4fF524/view?usp=sharing)
+
 ## TL;DR
 
 Multi-task learning trains a single policy conditioned on a task specification $c$ so that $a_t \sim \pi(a_t | s_t, c)$. The four main specification types — task index, goal state/observation, language instruction, and latent variable — trade off expressiveness, interpretability, ease of grounding, and ease of data relabeling. For each type, behavior cloning (maximize log-likelihood) and reinforcement learning (maximize discounted reward) are both applicable, with goal-conditioned RL gaining a critical practical advantage through Hindsight Experience Replay (HER).

@@ -10,6 +10,11 @@ tags: [visual-representations, 2d-vision, robot-learning, feature-extraction]
 timestamp: 2026-06-20
 ---
 
+# 2D Visual Representations
+
+**Course:** CS 4756/5756 Robot Learning
+**Slides:** [Google Drive](https://drive.google.com/file/d/1J2VGGH9TFtbWfmr2gHOn0JOYdtUoBqPM/view?usp=sharing)
+
 ## TL;DR
 This lecture covers how 2D images are represented and processed for robot learning, progressing from raw pixel arrays through hand-designed features to learned convolutional representations. CNNs are presented as a principled solution for learning translation-equivariant features, and the lecture closes with a concrete robotics application: framing 4-DoF grasp detection as an object detection problem solvable with the same CNN machinery.
 

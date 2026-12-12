@@ -4,10 +4,13 @@ author: Valliappa Lakshmanan, Sara Robinson, Michael Munn
 publisher: O'Reilly
 year: 2021
 isbn: 978-1-098-11578-4
+url: https://www.oreilly.com/library/view/machine-learning-design/9781098115777/
 tags: [ml-patterns, data-representation, model-training, serving, reproducibility, responsible-ai]
 ---
 
 # Machine Learning Design Patterns — Chapter Summaries
+
+**Original:** [O'Reilly](https://www.oreilly.com/library/view/machine-learning-design/9781098115777/)
 
 ---
 

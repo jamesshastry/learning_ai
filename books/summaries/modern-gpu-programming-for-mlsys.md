@@ -11,6 +11,8 @@ tags: [gpu, cuda, mlsys, tensor-cores, blackwell, gemm, flash-attention, tirx, k
 
 # Modern GPU Programming for MLSys
 
+**Original:** [Online book](https://mlc.ai/modern-gpu-programming-for-mlsys/)
+
 **Author:** MLC Community | **Year:** 2026 | **Source:** [mlc.ai](https://mlc.ai/modern-gpu-programming-for-mlsys/)
 
 A hands-on guide to writing high-performance GPU kernels for machine learning

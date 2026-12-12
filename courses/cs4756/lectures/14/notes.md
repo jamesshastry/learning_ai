@@ -9,6 +9,11 @@ tags: [simulation, physics-engine, urdf, mujoco, pybullet, reality-gap, sim-to-r
 timestamp: 2026-03-10
 ---
 
+# Simulation
+
+**Course:** CS 4756/5756 Robot Learning
+**Slides:** [Google Drive](https://drive.google.com/file/d/1okGJT6r_KEzBJh3z5A7OFXnEB9WYa1B6/view?usp=sharing)
+
 ## TL;DR
 
 Simulation is the environment in which robot learning algorithms are trained. This lecture covers how simulators work (rigid bodies, contact/collision, deformation), how robots and objects are represented (meshes, URDF, convex decomposition, textures), how to pick a simulator (MuJoCo vs PyBullet vs ManiSkill vs Isaac Gym), how to build simulated environments using the OpenAI Gym interface, and the fundamental sim-to-real challenge — the reality gap arising from imperfect physics modeling and perception differences.

@@ -22,6 +22,8 @@ tags:
 
 # Algorithms for Decision Making — Summary
 
+**Original:** [Book website (free PDF)](https://algorithmsbook.com)
+
 A comprehensive, algorithm-focused introduction to decision making under
 uncertainty. The book is organized around **four sources of uncertainty**
 (outcome, model, state, interaction) and progresses through **five parts**:

@@ -10,6 +10,11 @@ tags: [visual-representations, 3d-vision, robot-learning, point-clouds, neural-r
 timestamp: 2026-06-20
 ---
 
+# 3D Visual Representations
+
+**Course:** CS 4756/5756 Robot Learning
+**Slides:** [Google Drive](https://drive.google.com/file/d/1ZYm8meD0tLMDprPQqEc46PYI93UBfX-t/view?usp=sharing)
+
 ## TL;DR
 2D perception is fundamentally ambiguous for physical interaction tasks — a single image pixel corresponds to a ray in 3D space, not a point. This lecture surveys the 3D shape representations available to robots (depth images, meshes, voxels, point clouds, and neural implicit fields like NeRF), explains the trade-offs of each, and shows how architectures like PointNet and PointNet++ enable deep learning directly on unordered point sets. These representations then power downstream visuomotor tasks such as 6-DoF grasp detection.
 

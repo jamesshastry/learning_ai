@@ -9,6 +9,11 @@ tags: [reward-shaping, reward-learning, inverse-reinforcement-learning, IRL, spa
 timestamp: 2026-03-05
 ---
 
+# Reward Shaping and Learning
+
+**Course:** CS 4756/5756 Robot Learning
+**Slides:** [Google Drive](https://drive.google.com/file/d/11UMvzij8oTTvIA_E6_qxgPRuOTibSX79/view?usp=sharing)
+
 ## TL;DR
 
 Reward design is one of the hardest problems in RL for robotics. This lecture covers three strategies: (1) **reward shaping** — manually augmenting a sparse reward with auxiliary signals to guide learning without changing the optimal policy; (2) **supervised reward learning** — training a neural reward model from labeled data; and (3) **inverse reinforcement learning (IRL)** — inferring a reward function from expert demonstrations. The key theoretical result is that the only shaping functions that preserve the optimal policy are potential-based: $F(s,a,s') = \gamma\Phi(s') - \Phi(s)$.
