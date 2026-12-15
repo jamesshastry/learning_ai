@@ -1,12 +1,15 @@
 ---
-aliases: ["rho", "probability ratio", "IS ratio", "importance weights", "importance sampling weights", "importance weight", "likelihood ratio reweighting"]
-tags: [reinforcement-learning, efficiency, statistics, off-policy, policy-search, policy-gradients]
+aliases: ["rho", "probability ratio", "IS ratio", "importance sampling ratio", "importance weights", "importance sampling weights", "importance weight", "likelihood ratio reweighting"]
+tags: [reinforcement-learning, efficiency, optimization, theory, statistics, off-policy, policy-search, policy-gradients]
 type: concept
 first_seen: cme295/04
 sources:
   - course: cme295
     lecture: "04"
     timestamps: ["25:53", "29:46", "52:06"]
+  - course: cmu-agents-f26
+    lecture: "11"
+    timestamps: ["28:33", "29:50", "35:43"]
   - course: cs224r
     lecture: "03"
     timestamps: ["56:29", "57:29", "1:00:41", "1:01:18"]
@@ -30,6 +33,7 @@ To estimate an expectation under p using samples from a proposal q, weight each 
 ## Key Points from Sources
 
 - **cme295 Lecture 04**
+- **cmu-agents-f26 Lecture 11**
 - **cs224r Lecture 03**
 - **cs224r Lecture 04**
 - **cs224r Lecture 05**

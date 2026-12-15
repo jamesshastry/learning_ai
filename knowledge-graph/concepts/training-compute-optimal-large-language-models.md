@@ -30,11 +30,14 @@ Training Compute-Optimal Large Language Models (2022, NeurIPS 2022). Seminal pap
 - [[AI Task Time Horizon]] (related to) — shared tags: scaling-laws
 - [[Code Model Mid-Training]] (related to) — name overlap
 - [[Reinforced Self-Training]] (related to) — name overlap
+- [[Agentic Mid-Training]] (related to) — name overlap
+- [[Contrastive Embedding Training]] (related to) — name overlap
+- [[Test-Time Compute]] (related to) — shared tags: scaling-laws
+- [[Recursive Language Model]] (related to) — name overlap
 - [[Compute Fungibility]] (related to) — name overlap
 - [[Compute-Revenue Correlation]] (related to) — name overlap
 - [[Compute Shortage]] (related to) — name overlap
 - [[Compute Distribution Fork]] (related to) — name overlap
-- [[Test-Time Compute]] (related to) — shared tags: scaling-laws
 - [[Autoregressive Language Model as Bayesian Network]] (related to) — name overlap
 - [[Language Model]] (related to) — name overlap
 - [[Autoregressive Language Modeling]] (related to) — name overlap
@@ -61,12 +64,8 @@ Training Compute-Optimal Large Language Models (2022, NeurIPS 2022). Seminal pap
 - [[Pre-training Initialization Mismatch]] (related to) — name overlap
 - [[Large Reasoning Models]] (related to) — name overlap
 - [[Compute-Optimal Test-Time Scaling]] (related to) — name overlap
-- [[Language Agent Tree Search]] (related to) — name overlap
 - [[Large-Scale Sampling]] (related to) — name overlap
-- [[Inference-Time Compute Scaling]] (related to) — name overlap
-- [[Recursive Language Models]] (related to) — name overlap
 - [[Retrieval-Aware Training]] (related to) — name overlap
-- [[Sleep-Time Compute]] (related to) — name overlap
 - [[Negative-Aware Training]] (related to) — name overlap
 - [[Mixed Precision Training]] (related to) — name overlap
 - [[Inference-Optimal Scaling]] (related to) — name overlap

@@ -1,9 +1,12 @@
 ---
-aliases: ["verbal reinforcement", "self-reflection agents", "Verbal Reinforcement Learning Agent", "Self-Reflection Learning"]
-tags: [agents, reasoning, memory, reflection, learning]
+aliases: ["Reflexion", "self-refine", "sequential refinement", "verbal reinforcement", "self-reflection agents", "Verbal Reinforcement Learning Agent", "Self-Reflection Learning", "Trajectory Refinement"]
+tags: [search, reflection, agents, reasoning, memory, learning]
 type: concept
-first_seen: cs329z/01
+first_seen: cmu-agents-f26/20
 sources:
+  - course: cmu-agents-f26
+    lecture: "20"
+    timestamps: ["23:50", "25:32", "28:20"]
   - course: cs329z
     lecture: "01"
     timestamps: ["35:05", "36:10", "37:15"]
@@ -20,12 +23,14 @@ An agent pattern where an actor LLM produces a trajectory, an evaluator scores i
 
 ## Key Points from Sources
 
+- **cmu-agents-f26 Lecture 20**
 - **cs329z Lecture 01**
 - **cs329z Lecture 06**
 - **llm-agents-f24 Lecture 02**
 
 ## Related Concepts
 
+- [[Reward Model]] (related to) — The same verification signals used for selection can supply refinement feedback.
 - [[ReAct]] (uses) — Improves on a ReAct-only agent
 - [[Semantic Memory]] (related to) — Reflections are compressed, synthesized experience
 - [[LLM Self-Correction Failure]] (contrasts with) — Pure intrinsic self-correction can hurt, Reflexion uses external feedback

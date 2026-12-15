@@ -1,12 +1,15 @@
 ---
-aliases: ["consensus@k", "majority voting", "cons@k", "Majority Voting", "CoT-SC", "Majority@k", "self-consistency decoding", "majority-vote decoding", "Marginal Inference"]
-tags: [evaluation, metrics, decoding, selection, inference, test-time-scaling, baseline, reasoning, test-time-compute, verification, sampling, prompting, optimization, theory]
+aliases: ["consensus@k", "majority voting", "cons@k", "minimum Bayes risk", "consensus selection", "Majority Voting", "CoT-SC", "Majority@k", "self-consistency decoding", "majority-vote decoding", "Marginal Inference"]
+tags: [evaluation, metrics, decoding, search, sampling, selection, inference, test-time-scaling, baseline, reasoning, test-time-compute, verification, prompting, optimization, theory]
 type: concept
 first_seen: cme295/07
 sources:
   - course: cme295
     lecture: "07"
     timestamps: ["28:28", "51:55"]
+  - course: cmu-agents-f26
+    lecture: "20"
+    timestamps: ["18:48", "19:16", "21:02"]
   - course: cs329a
     lecture: "02"
     timestamps: ["16:11", "18:04", "36:04"]
@@ -39,6 +42,7 @@ When no verifier exists, sample the model several times on the same problem and 
 ## Key Points from Sources
 
 - **cme295 Lecture 07**
+- **cmu-agents-f26 Lecture 20**
 - **cs329a Lecture 02**
 - **cs329a Lecture 03**
 - **cs329a Lecture 04**
@@ -52,12 +56,13 @@ When no verifier exists, sample the model several times on the same problem and 
 
 - [[Pass@k]] (contrasts with) — Majority vote needs no verifier, unlike pass@k
 - [[LLM-as-Judge]] (enables) — Majority vote over several judgments reduces judge noise
+- [[Parallel Distill-Refine]] (related to) — Distillation generalizes consensus by feeding cross-candidate information into new attempts.
 - [[Generation-Verification Gap]] (example of) — Falls far short of coverage
 - [[Process Reward Model]] (contrasts with) — PRM outperforms voting as N grows
 - [[Chain-of-Thought Prompting]] (composes) — Majority voting over CoT samples
 - [[ReAct]] (composes) — Fall-back hybrids between the two methods
 - [[LLM-as-Judge]] (related to) — The two scores are summed
 - [[Chain-of-Thought Prompting]] (uses) — Samples several CoT reasoning paths
-- [[Inference-Time Compute Scaling]] (example of) — Trades samples for accuracy
+- [[Test-Time Compute]] (example of) — Trades samples for accuracy
 - [[Chain-of-Thought Prompting]] (requires) — Self-consistency requires intermediate reasoning steps to generate diverse paths.
 - [[Chain-of-Thought Decoding]] (related to) — Both leverage multiple generation paths; CoT decoding explores via top-k tokens.

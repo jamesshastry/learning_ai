@@ -52,7 +52,7 @@ A layer made of multiple expert networks and a learned gate (router) that decide
 
 - [[Load Balancing Loss]] (uses) — needed to prevent routing collapse during training
 - [[Shared Experts]] (composes) — modern MoEs add always-on shared experts alongside routed ones
-- [[Inference-Time Compute Scaling]] (complementary to) — MoE improves training efficiency; test-time scaling improves inference quality
+- [[Test-Time Compute]] (complementary to) — MoE improves training efficiency; test-time scaling improves inference quality
 - [[Expressivity]] (related to) — Adds parameters at constant compute
 - [[Frozen and Random Routing]] (related to) — router ablations
 - [[Layer Looping]] (contrasts with) — Opposite use of runtime and description length

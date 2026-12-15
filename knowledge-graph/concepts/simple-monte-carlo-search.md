@@ -19,5 +19,5 @@ For each action at the current state, simulate K episodes with a model and a sim
 ## Related Concepts
 
 - [[Policy Improvement]] (example of) — Equivalent to a single policy-improvement step over the simulation policy
-- [[Trajectory]] (uses) — Estimates action values by simulated episodes
+- [[Rollout]] (uses) — Estimates action values by simulated episodes
 - [[Monte Carlo Policy Evaluation]] (uses) — Averages Monte Carlo returns per action

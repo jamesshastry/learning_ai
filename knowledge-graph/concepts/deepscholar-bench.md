@@ -18,6 +18,6 @@ A Stanford live benchmark where agents write related-work sections from recent a
 
 ## Related Concepts
 
-- [[Dynamic Benchmark]] (example of) — Refreshed monthly with new papers
+- [[Continuous Evaluation]] (example of) — Refreshed monthly with new papers
 - [[Citation Verifiability]] (uses) — One of three scoring axes
 - [[Deep Research Agent]] (related to) — Evaluates systems like OpenAI and Gemini Deep Research

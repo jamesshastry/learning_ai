@@ -1,9 +1,12 @@
 ---
-aliases: ["deep research"]
-tags: [agents, research, deep-research, agentic-ai, tool-use]
+aliases: ["deep search agent", "deep research"]
+tags: [agents, retrieval, research, deep-research, agentic-ai, tool-use]
 type: concept
-first_seen: cs329a/01
+first_seen: cmu-agents-f26/10
 sources:
+  - course: cmu-agents-f26
+    lecture: "10"
+    timestamps: ["02:08", "24:09"]
   - course: cs329a
     lecture: "01"
     timestamps: ["41:30", "44:08", "56:07"]
@@ -20,12 +23,15 @@ An agent built on a large reasoning model that iteratively issues searches, read
 
 ## Key Points from Sources
 
+- **cmu-agents-f26 Lecture 10**
 - **cs329a Lecture 01**
 - **cs329a Lecture 08**
 - **agentic-ai-summit-2026 Lecture 106**
 
 ## Related Concepts
 
+- [[Reasoning-Aware Retrieval]] (related to) — Better search helps the agent find good documents in fewer calls.
+- [[Function Calling]] (related to) — The agent needs search and browsing tools for every loop.
 - [[Agentic Workflow]] (example of) — Parallelization and aggregation pattern
 - [[AI Co-Scientist]] (prerequisite for) — Research agents extend toward scientific discovery
 - [[Search-o1]] (uses) — Search-o1 is the lecture's recipe

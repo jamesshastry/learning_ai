@@ -1,14 +1,14 @@
 ---
-aliases: ["shaped reward", "potential-based shaping", "distance reward", "auxiliary reward", "shaped reward function", "potential-based reward shaping", "sparse vs dense rewards", "Dense Reward"]
-tags: [reward, reward-design, robot-learning, dense, rl, shaping, technique, model-based, theory]
+aliases: ["partial reward", "reward shaping", "shaped reward", "potential-based shaping", "auxiliary reward", "shaped reward function", "potential-based reward shaping", "sparse vs dense rewards"]
+tags: [reinforcement-learning, training, rewards, reward, reward-design, robot-learning, shaping, rl, technique, model-based, theory]
 type: concept
-first_seen: cs4756/03
+first_seen: cmu-agents-f26/11
 sources:
+  - course: cmu-agents-f26
+    lecture: "11"
+    timestamps: ["56:08", "56:55", "57:50"]
   - course: cs4756
     lecture: "03"
-    timestamps: []
-  - course: cs4756
-    lecture: "13"
     timestamps: []
   - course: cs4756
     lecture: "13"
@@ -23,16 +23,17 @@ Modifying the reward to speed learning: R'(s,a,s') = R(s,a,s') + F(s,a,s'), trad
 
 ## Key Points from Sources
 
+- **cmu-agents-f26 Lecture 11**
 - **cs4756 Lecture 03**
-- **cs4756 Lecture 13**
 - **cs4756 Lecture 13**
 - **cs4756 Lecture 20**
 
 ## Related Concepts
 
+- [[Reward Hacking]] (related to) — The model may chase the bonus at the cost of the main goal.
 - [[Reward Function]] (related to) — Reward shaping produces the R component of an MDP.
 - [[Sparse Reward]] (contrasts with) — Shaping is used to create dense rewards that supplement or replace sparse rewards.
-- [[Potential-Based Reward Shaping]] (related to) — Distance improvement d(s,g)-d(s',g) is a potential-based shaping function
+- [[Potential-Based Reward Shaping]] (related to) — Potential-based form guarantees optimal policy is preserved
 - [[Sparse Reward]] (related to) — Shaping is often used to densify sparse rewards
 - [[Multi-Stage Reward]] (related to) — Multi-stage rewards are a form of reward shaping for sequential tasks
 - [[Model Predictive Control]] (related to) — Both belong to the model-based decision making module

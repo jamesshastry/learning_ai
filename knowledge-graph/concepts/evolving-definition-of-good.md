@@ -19,4 +19,4 @@ User expectations of AI keep rising ("what feels like magic today will feel like
 ## Related Concepts
 
 - [[Quality Directed Throughout]] (enables) — a moving bar is why quality must be steered continuously
-- [[Online Rubric Evolution]] (related to) — updating criteria over time as expectations change
+- [[Evolving Rubrics]] (related to) — updating criteria over time as expectations change

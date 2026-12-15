@@ -46,9 +46,9 @@ A function pi_theta(a | s) mapping states, observations or observation histories
 
 ## Related Concepts
 
-- [[Trajectory]] (enables) — A rollout applies a policy until an end state
+- [[Rollout]] (enables) — A rollout applies a policy until an end state
 - [[Horizontal Scaling (Best-of-N)]] (enables) — Best-of-n samples rollouts from a policy used as a prior
-- [[Trajectory]] (prerequisite for) — A rollout simulates a policy in an MDP
+- [[Rollout]] (prerequisite for) — A rollout simulates a policy in an MDP
 - [[Value Function]] (related to) — The value of a policy is its expected utility
 - [[Reward Function]] (related to) — Optimized to maximize expected reward
 - [[Expected Return]] (component of) — Enters through the trajectory distribution
@@ -56,6 +56,7 @@ A function pi_theta(a | s) mapping states, observations or observation histories
 - [[Mars Rover MDP]] (example of) — always TryRight
 - [[Markov Decision Process]] (related to) — A policy is the agent's response to the MDP; it is not part of the MDP tuple itself.
 - [[Optimal Policy]] (related to) — The optimal policy pi* maximizes expected return J(pi).
+- [[Trajectory]] (enables) — A policy together with an MDP generates a distribution over trajectories.
 - [[Policy Improvement]] (part of) — The object being optimized to maximize expected return.
 - [[Agent]] (related to) — The policy is embedded into the agent to govern its actions.
 - [[Cumulative Reward]] (related to) — The optimal policy is the one maximizing cumulative reward.

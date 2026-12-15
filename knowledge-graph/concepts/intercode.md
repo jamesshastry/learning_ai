@@ -20,4 +20,4 @@ A framework (Yang et al., 2023) that wraps static coding benchmarks (MBPP, Human
 
 - [[SWE-agent]] (prerequisite for) — SWE-agent applied the InterCode loop to SWE-bench
 - [[Terminal-Bench]] (prerequisite for) — Early version of the terminal task setting
-- [[Inference-Time Compute Scaling]] (related to) — Its turns-vs-score curve is an early test-time compute chart
+- [[Test-Time Compute]] (related to) — Its turns-vs-score curve is an early test-time compute chart

@@ -1,5 +1,5 @@
 ---
-aliases: ["recomputation", "gradient checkpointing", "rematerialization", "Gradient Checkpointing", "Rematerialization"]
+aliases: ["recomputation", "gradient checkpointing", "selective activation checkpointing", "rematerialization", "Gradient Checkpointing", "Rematerialization"]
 tags: [systems, training, memory, optimization, distributed-training]
 type: concept
 first_seen: cme295/05
@@ -7,6 +7,9 @@ sources:
   - course: cme295
     lecture: "05"
     timestamps: ["42:21", "43:06", "44:13"]
+  - course: cmu-agents-f26
+    lecture: "12"
+    timestamps: ["21:34", "22:26"]
   - course: cs336
     lecture: "02"
     timestamps: ["01:13:23", "01:15:56"]
@@ -21,6 +24,7 @@ Discarding large intermediate results after the forward pass and recomputing the
 ## Key Points from Sources
 
 - **cme295 Lecture 05**
+- **cmu-agents-f26 Lecture 12**
 - **cs336 Lecture 02**
 - **mit-6s191 Lecture 09**
 
@@ -28,5 +32,6 @@ Discarding large intermediate results after the forward pass and recomputing the
 
 - [[Flash Attention]] (part of) — FlashAttention's backward pass recomputes the attention matrix
 - [[Arithmetic Intensity]] (related to) — Worth it when memory movement, not compute, is the bottleneck
+- [[Inference-Trainer Split]] (part of) — It addresses memory needs that inference does not have.
 - [[Gradient Accumulation]] (related to) — Both are memory-saving techniques that trade compute or latency for memory
 - [[Pipeline Parallelism]] (complements) — Often used together with pipeline parallelism for large model training.

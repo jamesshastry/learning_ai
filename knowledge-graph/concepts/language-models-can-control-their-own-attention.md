@@ -37,14 +37,16 @@ Language Models Can Control Their Own Attention (2026, arXiv). Seminal paper in 
 - [[Time to First Token]] (related to) — shared tags: inference-efficiency
 - [[Multi-Latent Attention]] (related to) — name overlap
 - [[Needle in a Haystack Test]] (related to) — shared tags: long-context
+- [[Prefix Caching]] (related to) — shared tags: kv-cache
 - [[Context Compaction]] (related to) — shared tags: long-context
 - [[Memory Systems (Agentic Systems)]] (related to) — shared tags: long-context
 - [[Agent Harness]] (related to) — shared tags: inference-efficiency
 - [[Dense Attention]] (related to) — shared tags: long-context
 - [[Linear Attention]] (related to) — shared tags: long-context
+- [[Test-Time Compute]] (related to) — shared tags: chain-of-thought
+- [[Recursive Language Model]] (related to) — shared tags: long-context
 - [[Centralized Control Shared Economics]] (related to) — name overlap
 - [[Emotional Expressivity Control]] (related to) — name overlap
-- [[Test-Time Compute]] (related to) — shared tags: chain-of-thought
 - [[Control Variates]] (related to) — name overlap
 - [[Autoregressive Language Model as Bayesian Network]] (related to) — name overlap
 - [[Language Model]] (related to) — name overlap
@@ -63,8 +65,6 @@ Language Models Can Control Their Own Attention (2026, arXiv). Seminal paper in 
 - [[Gated Attention]] (related to) — name overlap
 - [[Hybrid Attention Models]] (related to) — shared tags: long-context
 - [[Attention Rank Bottleneck]] (related to) — name overlap
-- [[Language Agent Tree Search]] (related to) — name overlap
-- [[Recursive Language Models]] (related to) — shared tags: long-context
 - [[Lost in the Middle]] (related to) — shared tags: long-context
 - [[DeepSeek Sparse Attention]] (related to) — name overlap
 - [[Vision-Language Model]] (related to) — name overlap

@@ -28,6 +28,6 @@ Processing memories before or after storing them (reflecting on trajectories, re
 
 - [[External Agent Memory]] (part of) — Persistent memory requires lifecycle management rather than append-only storage.
 - [[Reflexion]] (uses) — reflection step
-- [[Sleep-Time Compute]] (related to) — offline consolidation
+- [[Sleep-Time Memory Update]] (related to) — offline consolidation
 - [[Generative Agents]] (related to) — reflections in memory stream
 - [[Retention Benchmark]] (enabled by) — the retention benchmark is what tunes consolidation batch size and cadence

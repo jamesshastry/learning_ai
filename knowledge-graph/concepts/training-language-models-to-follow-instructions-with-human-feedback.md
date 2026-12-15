@@ -44,12 +44,16 @@ Training language models to follow instructions with human feedback (2022, NeurI
 - [[KL Divergence]] (related to) — shared tags: rlhf
 - [[Code Model Mid-Training]] (related to) — name overlap
 - [[Reinforced Self-Training]] (related to) — name overlap
+- [[Agentic Mid-Training]] (related to) — name overlap
+- [[Contrastive Embedding Training]] (related to) — name overlap
+- [[Test-Time Compute]] (related to) — shared tags: language-models
+- [[Horizontal Scaling (Best-of-N)]] (related to) — shared tags: rlhf
+- [[Tree of Thoughts]] (related to) — shared tags: language-models
+- [[Recursive Language Model]] (related to) — name overlap
 - [[Preference Feedback Flywheel]] (related to) — name overlap
 - [[Alignment]] (related to) — shared tags: alignment
 - [[Foundation Model]] (related to) — shared tags: language-models
-- [[Trajectory]] (related to) — shared tags: language-models
-- [[Horizontal Scaling (Best-of-N)]] (related to) — shared tags: rlhf
-- [[Test-Time Compute]] (related to) — shared tags: language-models
+- [[Rollout]] (related to) — shared tags: language-models
 - [[Verifier]] (related to) — shared tags: language-models
 - [[Autoregressive Language Model as Bayesian Network]] (related to) — shared tags: language-models
 - [[Rejection Sampling]] (related to) — shared tags: fine-tuning
@@ -111,14 +115,12 @@ Training language models to follow instructions with human feedback (2022, NeurI
 - [[Execution Feedback]] (related to) — name overlap
 - [[Self-Critique and Revision]] (related to) — shared tags: alignment
 - [[Helpfulness-Harmlessness Pareto Frontier]] (related to) — shared tags: alignment
-- [[Language Agent Tree Search]] (related to) — name overlap
 - [[Self-Taught Reasoner]] (related to) — shared tags: fine-tuning
 - [[GOLD Regularized Fine-Tuning]] (related to) — shared tags: fine-tuning
 - [[Human Baseline Time Calibration]] (related to) — name overlap
 - [[Multi-Agent Fine-Tuning]] (related to) — shared tags: fine-tuning
 - [[Toolformer]] (related to) — shared tags: fine-tuning
 - [[Gorilla]] (related to) — shared tags: fine-tuning
-- [[Recursive Language Models]] (related to) — name overlap
 - [[Retrieval-Aware Training]] (related to) — shared tags: fine-tuning
 - [[Parametric vs Context Memory]] (related to) — shared tags: fine-tuning
 - [[Human Demonstration Recording]] (related to) — name overlap

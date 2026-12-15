@@ -22,6 +22,6 @@ The first large-scale practical web agent benchmark, built from 1M+ scraped Amaz
 
 ## Related Concepts
 
-- [[Language Agent Tree Search]] (related to) — Evaluation domain
+- [[Environment-Grounded Search]] (related to) — Evaluation domain
 - [[Digital Automation]] (instantiation of) — WebShop is a benchmark for the broader digital automation vision.
 - [[ReAct]] (evaluated by) — WebShop was used to evaluate ReAct-style agents.

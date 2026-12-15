@@ -1,12 +1,15 @@
 ---
-aliases: ["RM", "preference model", "learned reward function", "Learned Reward Model", "scoring model", "Preference Model", "reward model", "regression reward", "scalar reward", "Supervised Reward Learning"]
-tags: [alignment, reward, language-models, rlhf, reward-learning, preference-learning, training, evaluation, reward-model, selection, verification, supervised-learning, neural-network, human-in-the-loop, reinforcement-learning]
+aliases: ["RM", "preference model", "critic model", "verifier model", "LLM as a judge", "learned reward function", "Learned Reward Model", "scoring model", "Preference Model", "reward model", "regression reward", "scalar reward", "Supervised Reward Learning"]
+tags: [alignment, reward, search, reranking, evaluation, language-models, rlhf, reward-learning, preference-learning, training, reward-model, selection, verification, supervised-learning, neural-network, human-in-the-loop, reinforcement-learning]
 type: concept
 first_seen: cme295/03
 sources:
   - course: cme295
     lecture: "03"
     timestamps: ["51:48", "56:56", "01:00:07"]
+  - course: cmu-agents-f26
+    lecture: "20"
+    timestamps: ["14:38", "15:50", "17:02"]
   - course: cs221
     lecture: "17"
     timestamps: ["57:59", "58:10"]
@@ -48,6 +51,7 @@ Learning a parameterized reward model R_theta(s,a,s') from a labeled dataset D =
 ## Key Points from Sources
 
 - **cme295 Lecture 03**
+- **cmu-agents-f26 Lecture 20**
 - **cs221 Lecture 17**
 - **cs224r Lecture 08**
 - **cs224r Lecture 09**
@@ -64,6 +68,7 @@ Learning a parameterized reward model R_theta(s,a,s') from a labeled dataset D =
 
 - [[RLHF]] (component of) — Stage 1 of RLHF
 - [[Reward Hacking]] (related to) — Its imperfections are what the policy exploits
+- [[Horizontal Scaling (Best-of-N)]] (enables) — Its scores decide which candidate best of N returns.
 - [[RLHF]] (part of) — Stage 3b of the pipeline
 - [[Preference-Based Reward Learning]] (example of) — LLM instance of pairwise reward learning
 - [[Bradley-Terry / Elo Rating]] (uses) — Trained with the Bradley-Terry loss

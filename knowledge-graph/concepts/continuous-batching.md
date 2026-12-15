@@ -1,9 +1,12 @@
 ---
 aliases: ["dynamic batching", "iteration-level batching"]
-tags: [infrastructure]
+tags: [inference, scheduling, infrastructure]
 type: concept
-first_seen: cs336/10
+first_seen: cmu-agents-f26/12
 sources:
+  - course: cmu-agents-f26
+    lecture: "12"
+    timestamps: ["13:48", "15:09"]
   - course: cs336
     lecture: "10"
     timestamps: ["55:00"]
@@ -14,8 +17,10 @@ An inference serving technique that dynamically adds and removes requests from t
 
 ## Key Points from Sources
 
+- **cmu-agents-f26 Lecture 12**
 - **cs336 Lecture 10**
 
 ## Related Concepts
 
+- [[Inference-Trainer Split]] (part of) — It is a core optimization inside the inference engine.
 - [[PagedAttention]] (related to) — Often implemented together in inference servers like vLLM

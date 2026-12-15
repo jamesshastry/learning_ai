@@ -1,12 +1,15 @@
 ---
-aliases: ["LaaJ", "LLM judge", "LLM-as-Judge", "model-based evaluation", "AI judge", "LLM as a judge", "LLM evaluator", "LLM Judge", "LM-as-a-Judge", "LLM-as-a-Judge", "Language Model as Judge", "AI Judge", "auto evals", "AI grading AI"]
-tags: [evaluation, llm-as-a-judge, methodology, verification, llm-as-judge, training, theory, llm, evals, automation]
+aliases: ["LaaJ", "LLM judge", "LLM-as-Judge", "model-based evaluation", "AI judge", "LLM as a judge", "LLM evaluator", "LLM Judge", "LM-as-a-Judge", "LLM-as-a-Judge", "Language Model as Judge", "AI Judge", "auto evals", "AI grading AI", "Model as a Judge"]
+tags: [evaluation, llm-as-a-judge, monitoring, safety, methodology, verification, llm-as-judge, training, theory, llm, evals, automation]
 type: concept
 first_seen: cme295/07
 sources:
   - course: cme295
     lecture: "07"
     timestamps: ["34:09", "35:18", "39:55", "49:25"]
+  - course: cmu-agents-f26
+    lecture: "15"
+    timestamps: ["30:15", "31:37", "32:06"]
   - course: cs294-agentic-f25
     lecture: "04"
     timestamps: ["17:00"]
@@ -42,6 +45,7 @@ Using an LLM to grade an output given the prompt, the response and a criterion, 
 ## Key Points from Sources
 
 - **cme295 Lecture 07**
+- **cmu-agents-f26 Lecture 15**
 - **cs294-agentic-f25 Lecture 04**
 - **cs329a Lecture 01**
 - **cs329a Lecture 03**
@@ -57,6 +61,7 @@ Using an LLM to grade an output given the prompt, the response and a criterion, 
 - [[Grammar-Constrained Decoding]] (uses) — Structured outputs guarantee a parseable score and rationale
 - [[Cohen's Kappa]] (related to) — Must be calibrated against human ratings
 - [[Position Bias]] (related to) — One of several systematic judge biases
+- [[Agent Safety]] (related to) — A judge that misses reward hacking leaves suspicious behavior in place.
 - [[Human Graders]] (approximates) — LLM judges are cheaper but less reliable than human evaluators
 - [[Verifier]] (related to) — Soft alternative for domains lacking checkable answers
 - [[Agentic Workflow]] (component of) — Evaluator role in a workflow

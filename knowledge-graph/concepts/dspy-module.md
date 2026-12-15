@@ -21,4 +21,4 @@ A callable that composes signatures and ordinary Python logic and specifies the 
 - [[Signatures]] (uses) — Each module fulfils a signature contract
 - [[Chain-of-Thought Prompting]] (uses) — ChainOfThought adds a reasoning output before the answer fields
 - [[ReAct]] (composes) — dspy.ReAct is a built-in agent module
-- [[Recursive Language Models]] (composes) — dspy.RLM is a built-in long-context module
+- [[Recursive Language Model]] (composes) — dspy.RLM is a built-in long-context module

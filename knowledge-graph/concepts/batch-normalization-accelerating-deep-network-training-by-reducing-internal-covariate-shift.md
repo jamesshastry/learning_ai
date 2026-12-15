@@ -39,6 +39,8 @@ Batch Normalization: Accelerating Deep Network Training by Reducing Internal Cov
 - [[KL Divergence]] (related to) — shared tags: regularization
 - [[Code Model Mid-Training]] (related to) — name overlap
 - [[Reinforced Self-Training]] (related to) — name overlap
+- [[Agentic Mid-Training]] (related to) — name overlap
+- [[Contrastive Embedding Training]] (related to) — name overlap
 - [[AI Workload Reliability Shift]] (related to) — name overlap
 - [[Computation Graph]] (related to) — shared tags: deep-learning
 - [[PyTorch]] (related to) — shared tags: deep-learning

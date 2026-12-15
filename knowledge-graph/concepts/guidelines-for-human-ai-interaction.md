@@ -20,6 +20,7 @@ Guidelines for Human-AI Interaction (2019, CHI 2019). Seminal paper in hci.
 
 - [[Constitutional AI]] (related to) — referenced in paper
 - [[InstructGPT]] (related to) — referenced in paper
+- [[Mixed-Initiative Interaction]] (related to) — shared tags: hci
 - [[Government-Technology Interaction]] (related to) — name overlap
 - [[Participatory Design]] (related to) — shared tags: hci
 - [[Human-Gated DAgger]] (related to) — name overlap
@@ -33,7 +34,6 @@ Guidelines for Human-AI Interaction (2019, CHI 2019). Seminal paper in hci.
 - [[Human Code Review Bottleneck]] (related to) — name overlap
 - [[Human Graders]] (related to) — name overlap
 - [[Human Signal as Supervision]] (related to) — name overlap
-- [[Mixed-Initiative Interaction]] (related to) — shared tags: hci
 - [[Ubiquitous Computing]] (related to) — shared tags: hci
 - [[Recommender Systems]] (related to) — shared tags: hci
 - [[HCI Interdisciplinarity]] (related to) — shared tags: hci

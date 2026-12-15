@@ -18,4 +18,4 @@ One agent architecture reused across code review, security analysis, testing, do
 
 ## Related Concepts
 
-- [[Software Factory]] (component of) — the execution substrate for every factory surface
+- [[Software Development Automations]] (component of) — the execution substrate for every factory surface

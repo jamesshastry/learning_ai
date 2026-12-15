@@ -24,8 +24,10 @@ Chain-of-Thought Prompting Elicits Reasoning in Large Language Models (2022, Neu
 - [[Large Language Model]] (related to) — name overlap
 - [[Chain-of-Thought Prompting]] (related to) — shared tags: prompting, reasoning, chain-of-thought
 - [[RAG]] (related to) — shared tags: prompting, agents
-- [[Reinforcement Learning with Verifiable Rewards]] (related to) — shared tags: reasoning
+- [[Reward Hacking]] (related to) — shared tags: agents
+- [[Reinforcement Learning with Verifiable Rewards]] (related to) — shared tags: reasoning, agents
 - [[Group Relative Policy Optimization]] (related to) — shared tags: reasoning, agents
+- [[On-Policy Distillation]] (related to) — shared tags: agents
 - [[Token-Level Credit Assignment]] (related to) — shared tags: reasoning
 - [[DAPO]] (related to) — shared tags: reasoning
 - [[DrGRPO]] (related to) — shared tags: reasoning, agents
@@ -33,7 +35,7 @@ Chain-of-Thought Prompting Elicits Reasoning in Large Language Models (2022, Neu
 - [[Prompt Optimization]] (related to) — shared tags: prompting, agents
 - [[Tool Selection]] (related to) — shared tags: agents
 - [[Model Context Protocol]] (related to) — shared tags: agents
-- [[Prompt Caching]] (related to) — shared tags: prompting
+- [[Prefix Caching]] (related to) — shared tags: prompting, agents
 - [[Agentic Harness]] (related to) — shared tags: agents
 - [[Context Compaction]] (related to) — shared tags: agents
 - [[Memory Systems (Agentic Systems)]] (related to) — shared tags: agents
@@ -74,6 +76,31 @@ Chain-of-Thought Prompting Elicits Reasoning in Large Language Models (2022, Neu
 - [[SFT Cold Start]] (related to) — shared tags: agents
 - [[On-Policy Reinforcement Learning]] (related to) — shared tags: agents
 - [[Reinforced Self-Training]] (related to) — shared tags: agents
+- [[Deep Research Agent]] (related to) — shared tags: agents
+- [[Agentic Mid-Training]] (related to) — shared tags: agents
+- [[Reasoning-Aware Retrieval]] (related to) — shared tags: reasoning, agents
+- [[Asynchronous RL]] (related to) — shared tags: agents
+- [[Sequence Extension]] (related to) — shared tags: agents
+- [[Service-Based RL Framework]] (related to) — shared tags: agents
+- [[Threat Model]] (related to) — shared tags: agents
+- [[Prompt Injection]] (related to) — shared tags: agents
+- [[Agent Error]] (related to) — shared tags: agents
+- [[Chain-of-Thought Monitoring]] (related to) — shared tags: agents
+- [[Single-Agent System]] (related to) — shared tags: agents
+- [[Multi-Agent System]] (related to) — shared tags: agents
+- [[Trajectory]] (related to) — shared tags: agents
+- [[Multi-Agent Debate]] (related to) — shared tags: reasoning
+- [[Test-Time Compute]] (related to) — shared tags: reasoning, chain-of-thought, agents
+- [[Reflexion]] (related to) — shared tags: reasoning, agents
+- [[Parallel Distill-Refine]] (related to) — shared tags: agents
+- [[Meta Harness]] (related to) — shared tags: agents
+- [[Frontier]] (related to) — shared tags: agents
+- [[Tree of Thoughts]] (related to) — shared tags: reasoning
+- [[Stream of Search]] (related to) — shared tags: reasoning
+- [[Environment-Grounded Search]] (related to) — shared tags: agents
+- [[World Model]] (related to) — shared tags: agents
+- [[Recursive Language Model]] (related to) — shared tags: agents
+- [[Autonomy Levels]] (related to) — shared tags: agents
 - [[AI Coding Agents]] (related to) — shared tags: agents
 - [[Agentic Computing]] (related to) — shared tags: agents
 - [[Meta-Prompting]] (related to) — name overlap
@@ -84,8 +111,6 @@ Chain-of-Thought Prompting Elicits Reasoning in Large Language Models (2022, Neu
 - [[Fused Audio Architecture]] (related to) — shared tags: agents
 - [[Recursive Self-Improvement]] (related to) — shared tags: agents
 - [[Agent]] (related to) — shared tags: agents
-- [[Trajectory]] (related to) — shared tags: agents
-- [[Test-Time Compute]] (related to) — shared tags: reasoning, chain-of-thought
 - [[Autoregressive Language Model as Bayesian Network]] (related to) — name overlap
 - [[Language Model]] (related to) — name overlap
 - [[Autoregressive Language Modeling]] (related to) — name overlap
@@ -114,15 +139,12 @@ Chain-of-Thought Prompting Elicits Reasoning in Large Language Models (2022, Neu
 - [[Intelligent Complete Agent]] (related to) — shared tags: agents
 - [[Compound AI Systems]] (related to) — shared tags: agents
 - [[Agentic AI Attack Surface]] (related to) — shared tags: agents
-- [[Prompt Injection]] (related to) — shared tags: agents
 - [[Large-Batch Hyperparameter Scaling]] (related to) — name overlap
 - [[Large Reasoning Models]] (related to) — shared tags: reasoning, agents
 - [[Agentic Workflow]] (related to) — shared tags: agents
 - [[Prompt Chaining]] (related to) — shared tags: prompting, agents
 - [[Self-Improvement]] (related to) — shared tags: agents
-- [[Deep Research Agent]] (related to) — shared tags: agents
 - [[Grounding with Search]] (related to) — shared tags: agents
-- [[Language Agent Tree Search]] (related to) — shared tags: agents
 - [[Trajectory Reflection]] (related to) — shared tags: agents
 - [[WebShop]] (related to) — shared tags: agents
 - [[Parallel Reasoning]] (related to) — shared tags: reasoning
@@ -139,17 +161,12 @@ Chain-of-Thought Prompting Elicits Reasoning in Large Language Models (2022, Neu
 - [[Continual Learning]] (related to) — shared tags: agents
 - [[Core Agent Loop]] (related to) — shared tags: agents
 - [[Anatomy of an Agent]] (related to) — shared tags: agents
-- [[Reflexion]] (related to) — shared tags: reasoning, agents
-- [[Multi-Agent Debate]] (related to) — shared tags: reasoning
 - [[Procedural Memory]] (related to) — shared tags: agents
 - [[Toolformer]] (related to) — shared tags: agents
 - [[Gorilla]] (related to) — shared tags: agents
 - [[Workflow vs. Agent]] (related to) — shared tags: agents
-- [[Inference-Time Compute Scaling]] (related to) — shared tags: reasoning
-- [[Recursive Language Models]] (related to) — shared tags: agents
 - [[tau-bench]] (related to) — shared tags: agents
 - [[Spectrum of Agency]] (related to) — shared tags: agents
-- [[Meta Harness]] (related to) — shared tags: agents
 - [[Agent Observability]] (related to) — shared tags: agents
 - [[LLM Self-Correction Failure]] (related to) — shared tags: reasoning
 - [[CodeAct]] (related to) — shared tags: agents
@@ -158,7 +175,6 @@ Chain-of-Thought Prompting Elicits Reasoning in Large Language Models (2022, Neu
 - [[CoALA]] (related to) — shared tags: agents
 - [[Voyager]] (related to) — shared tags: agents
 - [[Generative Agents]] (related to) — shared tags: agents
-- [[Multi-Agent System]] (related to) — shared tags: agents
 - [[Context Optimization]] (related to) — shared tags: prompting
 - [[Prompt Order Sensitivity]] (related to) — shared tags: prompting
 - [[Bootstrap Few-Shot]] (related to) — shared tags: prompting
@@ -173,7 +189,6 @@ Chain-of-Thought Prompting Elicits Reasoning in Large Language Models (2022, Neu
 - [[SWE-agent]] (related to) — shared tags: agents
 - [[Indirect Prompt Injection]] (related to) — shared tags: agents
 - [[CaMeL]] (related to) — shared tags: agents
-- [[Chain-of-Thought Monitoring]] (related to) — name overlap
 - [[Agent-Computer Interface]] (related to) — shared tags: agents
 - [[Vision-Language Model]] (related to) — name overlap
 - [[Pattern Language]] (related to) — name overlap
@@ -217,7 +232,6 @@ Chain-of-Thought Prompting Elicits Reasoning in Large Language Models (2022, Neu
 - [[Strong Law of Large Numbers]] (related to) — name overlap
 - [[Autonomous Reasoning Loop]] (related to) — shared tags: reasoning
 - [[Coordinated Reasoning]] (related to) — shared tags: reasoning
-- [[Reasoning-Aware Retrieval]] (related to) — shared tags: reasoning
 - [[Reasoning Only on Recovery]] (related to) — shared tags: reasoning
 - [[Reasoning Graph]] (related to) — name overlap
 - [[Compositional Reasoning]] (related to) — name overlap

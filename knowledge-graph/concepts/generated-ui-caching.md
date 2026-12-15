@@ -19,4 +19,4 @@ Caching the A2UI output for a generated screen once a user has succeeded with it
 ## Related Concepts
 
 - [[Quality-Latency-Cost Tradeoff]] (related to) — recovers token cost and latency at Level 3
-- [[Prompt Caching]] (contrasts with) — caches the generated UI output rather than model input prefixes
+- [[Prefix Caching]] (contrasts with) — caches the generated UI output rather than model input prefixes

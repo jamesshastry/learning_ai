@@ -1,9 +1,12 @@
 ---
 aliases: ["verifiable tasks", "judgment tasks", "unverifiable tasks"]
-tags: [evaluation, human-ai, rl]
+tags: [evaluation, coding, math, human-ai, rl]
 type: concept
-first_seen: cs329z/14
+first_seen: cmu-agents-f26/17
 sources:
+  - course: cmu-agents-f26
+    lecture: "17"
+    timestamps: ["31:42", "32:36"]
   - course: cs329z
     lecture: "14"
     timestamps: ["16:19", "17:16", "19:06", "20:13"]
@@ -14,10 +17,12 @@ Verifiable tasks (code, proofs, factual answers) have objective answers that can
 
 ## Key Points from Sources
 
+- **cmu-agents-f26 Lecture 17**
 - **cs329z Lecture 14**
 
 ## Related Concepts
 
+- [[Rubric-Based Evaluation]] (contrasts with) — Open-ended work has no single correct result, so it needs a rubric instead.
 - [[Reinforcement Learning with Verifiable Rewards]] (enables) — Verifiability makes RL gyms possible
 - [[Reward Hacking]] (related to) — Reward functions for judgment tasks are imperfect
 - [[Jagged Frontier]] (related to) — The gap is the main source of jaggedness

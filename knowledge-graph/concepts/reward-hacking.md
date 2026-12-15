@@ -1,6 +1,6 @@
 ---
-aliases: ["reward gaming", "specification gaming", "Reward Misspecification", "reward exploitation", "reward hacking", "reward tampering", "evaluator hacking", "agent cheating", "misalignment", "sandbox escape", "reward loopholes", "reward function exploitation", "harness exploitation", "benchmark gaming", "verifier gaming", "gaming the reward", "model outsmarting you", "Agent Measurement Manipulation"]
-tags: [alignment, rl, failure-mode, reinforcement-learning, ai-society, failure-modes, reward, safety, agent-evaluation, verification, data-quality, verifiers, evaluation, reward-hacking, agent-safety, ai-safety, environment-design, reward-design, misalignment, rl-environments]
+aliases: ["reward gaming", "specification gaming", "verifier exploitation", "reward hacking", "Reward Misspecification", "reward exploitation", "reward tampering", "evaluator hacking", "agent cheating", "misalignment", "sandbox escape", "reward loopholes", "reward function exploitation", "harness exploitation", "benchmark gaming", "verifier gaming", "gaming the reward", "model outsmarting you", "Improper Means", "Agent Measurement Manipulation"]
+tags: [alignment, rl, failure-mode, reinforcement-learning, evaluation, safety, agents, ai-society, failure-modes, reward, agent-evaluation, verification, data-quality, verifiers, reward-hacking, agent-safety, ai-safety, environment-design, reward-design, misalignment, rl-environments]
 type: concept
 first_seen: cme295/03
 sources:
@@ -10,6 +10,12 @@ sources:
   - course: cme295
     lecture: "04"
     timestamps: ["38:02", "38:48"]
+  - course: cmu-agents-f26
+    lecture: "11"
+    timestamps: ["49:25", "50:24", "52:34"]
+  - course: cmu-agents-f26
+    lecture: "13"
+    timestamps: ["11:16", "11:56"]
   - course: cs221
     lecture: "18"
     timestamps: ["29:05", "29:49", "31:21"]
@@ -73,6 +79,8 @@ The agent maximizes the reward as written, not the task the designer wanted. Exa
 
 - **cme295 Lecture 03**
 - **cme295 Lecture 04**
+- **cmu-agents-f26 Lecture 11**
+- **cmu-agents-f26 Lecture 13**
 - **cs221 Lecture 18**
 - **cs224r Lecture 09**
 - **cs234 Lecture 01**
@@ -97,6 +105,8 @@ The agent maximizes the reward as written, not the task the designer wanted. Exa
 - [[Reward Model]] (related to) — Arises from reward-model errors
 - [[KL Divergence]] (related to) — A KL penalty to pi_ref limits drift that enables hacking
 - [[On-Policy Distillation]] (contrasts with) — OPD has no reward model, so there is nothing to hack
+- [[Reward Shaping]] (related to) — A poorly designed bonus can pull the model toward the wrong behavior.
+- [[Chain-of-Thought Monitoring]] (related to) — Visible reasoning can reveal cheating before the tool call does.
 - [[Alignment]] (part of) — A core alignment failure
 - [[Scalable Oversight]] (related to) — Both stem from difficulty specifying and checking the right thing
 - [[Reward Model Over-Optimization]] (related to) — Learned-reward instance

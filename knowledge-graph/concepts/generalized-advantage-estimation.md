@@ -1,9 +1,12 @@
 ---
 aliases: ["GAE"]
-tags: [reinforcement-learning, advantage-estimation, policy-gradients, bias-variance]
+tags: [reinforcement-learning, credit-assignment, optimization, advantage-estimation, policy-gradients, bias-variance]
 type: concept
-first_seen: cs224r/05
+first_seen: cmu-agents-f26/11
 sources:
+  - course: cmu-agents-f26
+    lecture: "11"
+    timestamps: ["18:26", "19:48", "21:14"]
   - course: cs224r
     lecture: "05"
     timestamps: ["37:55", "40:14", "41:14"]
@@ -17,11 +20,13 @@ An advantage estimator that takes an exponentially weighted average of all k-ste
 
 ## Key Points from Sources
 
+- **cmu-agents-f26 Lecture 11**
 - **cs224r Lecture 05**
 - **cs234 Lecture 07**
 
 ## Related Concepts
 
+- [[Value Function]] (related to) — PPO uses GAE from a learned critic as its reward weight.
 - [[Advantage Function]] (related to) — Estimator for A
 - [[PPO]] (component of) — Trick 3 of PPO
 - [[TD Error]] (uses) — The estimator is a discounted sum of one-step TD errors

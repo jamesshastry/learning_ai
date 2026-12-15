@@ -24,5 +24,5 @@ A workflow pattern where one LLM generates an output and another evaluates it an
 
 - [[Reflexion]] (related to) — Reflexion is an evaluator-optimizer loop across attempts
 - [[Archon]] (related to) — Archon's critic and verifier components follow this paradigm
-- [[Agentic Workflow]] (component of) — The last of the workflow patterns before true agents.
+- [[Workflow Orchestration]] (component of) — The last of the workflow patterns before true agents.
 - [[Reward Model]] (contrasts with) — Both score outputs, but the evaluator is another LLM rather than a trained scalar reward function.

@@ -1,6 +1,6 @@
 ---
-aliases: ["RLVR", "verifiable rewards", "outcome-reward RL", "ORM RL", "RL gym", "reinforcement learning with verifiable rewards", "non-verifiable RL", "verifiable reward signal", "verifiable task", "clean reward signal", "Verifiable RL", "Verifiable Reward"]
-tags: [reasoning, rl, post-training, reinforcement-learning, online-rl, llm-reasoning, policy-gradients, verification, training, verifiable, theory, rlhf, evaluation, coding-agents, reward-design]
+aliases: ["RLVR", "verifiable rewards", "outcome-reward RL", "ORM RL", "RL gym", "reinforcement learning with verifiable rewards", "non-verifiable RL", "verifiable reward signal", "verifiable task", "clean reward signal", "RL with Verifiable Rewards", "Verifiable RL", "Verifiable Reward"]
+tags: [reasoning, rl, post-training, reinforcement-learning, training, agents, online-rl, llm-reasoning, policy-gradients, verification, verifiable, theory, rlhf, evaluation, coding-agents, reward-design]
 type: concept
 first_seen: cme295/03
 sources:
@@ -10,6 +10,9 @@ sources:
   - course: cme295
     lecture: "04"
     timestamps: ["11:10", "11:57"]
+  - course: cmu-agents-f26
+    lecture: "10"
+    timestamps: ["31:15", "31:50"]
   - course: cs224r
     lecture: "10"
     timestamps: ["01:02:00", "01:02:57", "01:05:41"]
@@ -52,6 +55,7 @@ RL for reasoning where the reward is computed by checking the final answer (math
 
 - **cme295 Lecture 03**
 - **cme295 Lecture 04**
+- **cmu-agents-f26 Lecture 10**
 - **cs224r Lecture 10**
 - **cs329a Lecture 06**
 - **cs329z Lecture 02**
@@ -69,8 +73,9 @@ RL for reasoning where the reward is computed by checking the final answer (math
 - [[Group Relative Policy Optimization]] (uses) — GRPO is the popular optimizer for RLVR
 - [[Chain-of-Thought Prompting]] (related to) — Trains the model to produce reasoning chains unprompted
 - [[RLHF]] (contrasts with) — RLHF uses a learned Bradley-Terry reward model for subjective quality
+- [[Group Relative Policy Optimization]] (related to) — Search-R1 used GRPO with checkable rewards for search agents.
+- [[Evolving Rubrics]] (contrasts with) — Rubric rewards cover open-ended reports that no single answer can check.
 - [[Policy Gradients]] (uses) — REINFORCE-style update with a 0/1 reward
-- [[Group Relative Policy Optimization]] (related to) — A common optimizer for this setting
 - [[Process Advantage Verifier]] (contrasts with) — Dense advantage rewards outperform pure outcome rewards
 - [[Verifier]] (uses) — Verifiers or ensembles supply the reward
 - [[Train-Time Scaling]] (enables) — Verifiability closes the loop

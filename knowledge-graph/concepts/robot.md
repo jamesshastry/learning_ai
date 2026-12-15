@@ -19,4 +19,4 @@ A machine — especially one programmable by a computer — capable of carrying 
 ## Related Concepts
 
 - [[Robot Morphology]] (related to) — The physical form factor (arms, legs, wheels, etc.) is one dimension of robot classification
-- [[Robot Autonomy]] (related to) — Degree of autonomy is the second classification axis
+- [[Autonomy Levels]] (related to) — Degree of autonomy is the second classification axis

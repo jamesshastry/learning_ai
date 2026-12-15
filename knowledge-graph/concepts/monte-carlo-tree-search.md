@@ -1,9 +1,12 @@
 ---
 aliases: ["MCTS"]
-tags: [planning, tree-search, games, search, reinforcement-learning]
+tags: [search, planning, games, tree-search, reinforcement-learning]
 type: concept
-first_seen: cs234/14
+first_seen: cmu-agents-f26/21
 sources:
+  - course: cmu-agents-f26
+    lecture: "21"
+    timestamps: ["06:14", "08:41"]
   - course: cs234
     lecture: "14"
     timestamps: ["19:00", "22:54", "23:37"]
@@ -23,6 +26,7 @@ Build a search tree rooted at the current state, sampling actions and next state
 
 ## Key Points from Sources
 
+- **cmu-agents-f26 Lecture 21**
 - **cs234 Lecture 14**
 - **cs234 Lecture 15**
 - **cs234 Lecture 16**
@@ -30,6 +34,7 @@ Build a search tree rooted at the current state, sampling actions and next state
 
 ## Related Concepts
 
+- [[Expert Iteration]] (enables) — AlphaGo Zero trained its policy on decisions that search found.
 - [[Expectimax Tree]] (uses) — Samples a subset of the tree instead of enumerating it
 - [[Upper Confidence Trees]] (uses) — UCT selects which actions to expand
 - [[AlphaZero]] (component of) — Guided MCTS is used both in training and at play time

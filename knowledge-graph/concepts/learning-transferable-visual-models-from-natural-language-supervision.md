@@ -28,11 +28,13 @@ Learning Transferable Visual Models From Natural Language Supervision (2021, ICM
 - [[Large Language Model]] (related to) — name overlap
 - [[Computer Use Agent]] (related to) — shared tags: multimodal
 - [[Visual Grounding]] (related to) — shared tags: multimodal
+- [[Debate for Supervision]] (related to) — name overlap
+- [[World Model]] (related to) — shared tags: multimodal
+- [[Recursive Language Model]] (related to) — name overlap
 - [[Nemotron]] (related to) — shared tags: language
 - [[Unified Model Architecture]] (related to) — shared tags: multimodal
 - [[Natural vs Unnatural Representations]] (related to) — shared tags: multimodal
 - [[Self-Flow]] (related to) — shared tags: multimodal
-- [[World Model]] (related to) — shared tags: multimodal
 - [[Autoregressive Language Model as Bayesian Network]] (related to) — name overlap
 - [[Language Model]] (related to) — name overlap
 - [[Autoregressive Language Modeling]] (related to) — name overlap
@@ -44,8 +46,6 @@ Learning Transferable Visual Models From Natural Language Supervision (2021, ICM
 - [[Stochastic Policy]] (related to) — shared tags: multimodal
 - [[Process Supervision]] (related to) — name overlap
 - [[Weak Supervision]] (related to) — name overlap
-- [[Language Agent Tree Search]] (related to) — name overlap
-- [[Recursive Language Models]] (related to) — name overlap
 - [[Human Signal as Supervision]] (related to) — name overlap
 - [[Vision-Language Model]] (related to) — shared tags: multimodal
 - [[Ubiquitous Computing]] (related to) — shared tags: vision

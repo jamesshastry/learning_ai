@@ -50,7 +50,7 @@ A scalar gamma in [0, 1] that controls the relative weight of future rewards in 
 
 ## Related Concepts
 
-- [[Trajectory]] (component of) — Weights the rewards in a rollout's utility
+- [[Rollout]] (component of) — Weights the rewards in a rollout's utility
 - [[Expected Return]] (component of) — Weights the sum of rewards
 - [[N-Step Return]] (related to) — Enters as gamma^n in the n-step target
 - [[Discounted Return]] (component of) — multiplies future rewards

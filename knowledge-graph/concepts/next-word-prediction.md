@@ -19,4 +19,4 @@ The core language-modeling task of estimating p(w_{j+1} | w_j, w_{j-1}, …, w_{
 ## Related Concepts
 
 - [[Sequence Model]] (enabled by) — a trained F_theta supplies the conditional distribution
-- [[Trajectory]] (composes) — repeated next-word sampling produces a rollout
+- [[Rollout]] (composes) — repeated next-word sampling produces a rollout

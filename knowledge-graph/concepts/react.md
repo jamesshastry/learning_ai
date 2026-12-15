@@ -48,7 +48,7 @@ An agent pattern that interleaves a reasoning thought before each action, descri
 - [[Grounding with Search]] (enables) — Observations from search calls anchor later reasoning
 - [[Chain-of-Thought Prompting]] (contrasts with) — CoT reasons from internal state only, ReAct adds actions and observations
 - [[Self-Consistency]] (composes) — ReAct and CoT-SC hybrids fall back on each other and beat both alone
-- [[Language Agent Tree Search]] (prerequisite for) — LATS borrows environment feedback from ReAct
+- [[Environment-Grounded Search]] (prerequisite for) — LATS borrows environment feedback from ReAct
 - [[Reflexion]] (prerequisite for) — Reflexion adds verbal self-reflection on top of ReAct-style agents
 - [[CodeAct]] (prerequisite for) — CodeAct keeps the ReAct loop but makes actions code
 - [[ReWOO]] (contrasts with) — ReWOO plans without interleaving observations

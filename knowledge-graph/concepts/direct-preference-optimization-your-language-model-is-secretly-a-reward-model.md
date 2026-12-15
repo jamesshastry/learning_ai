@@ -37,9 +37,12 @@ Direct Preference Optimization: Your Language Model is Secretly a Reward Model (
 - [[Reward-Filtered Distillation]] (related to) — name overlap
 - [[Reward Baseline]] (related to) — name overlap
 - [[Reward-to-Go]] (related to) — name overlap
+- [[Reward Shaping]] (related to) — name overlap
+- [[Horizontal Scaling (Best-of-N)]] (related to) — shared tags: rlhf
+- [[Recursive Language Model]] (related to) — name overlap
+- [[Proxy Reward]] (related to) — name overlap
 - [[Preference Feedback Flywheel]] (related to) — name overlap
 - [[Alignment]] (related to) — shared tags: alignment
-- [[Horizontal Scaling (Best-of-N)]] (related to) — shared tags: rlhf
 - [[Autoregressive Language Model as Bayesian Network]] (related to) — name overlap
 - [[Rejection Sampling]] (related to) — shared tags: fine-tuning
 - [[Language Model]] (related to) — name overlap
@@ -95,7 +98,6 @@ Direct Preference Optimization: Your Language Model is Secretly a Reward Model (
 - [[Outcome Reward Model]] (related to) — name overlap
 - [[Self-Critique and Revision]] (related to) — shared tags: alignment
 - [[Helpfulness-Harmlessness Pareto Frontier]] (related to) — shared tags: alignment
-- [[Language Agent Tree Search]] (related to) — name overlap
 - [[Step-Level Process Reward]] (related to) — name overlap
 - [[Self-Taught Reasoner]] (related to) — shared tags: fine-tuning
 - [[GOLD Regularized Fine-Tuning]] (related to) — shared tags: fine-tuning
@@ -103,7 +105,6 @@ Direct Preference Optimization: Your Language Model is Secretly a Reward Model (
 - [[Learnability Reward]] (related to) — name overlap
 - [[Toolformer]] (related to) — shared tags: fine-tuning
 - [[Gorilla]] (related to) — shared tags: fine-tuning
-- [[Recursive Language Models]] (related to) — name overlap
 - [[Retrieval-Aware Training]] (related to) — shared tags: fine-tuning
 - [[Parametric vs Context Memory]] (related to) — shared tags: fine-tuning
 - [[SWE-Llama]] (related to) — shared tags: fine-tuning
@@ -112,7 +113,7 @@ Direct Preference Optimization: Your Language Model is Secretly a Reward Model (
 - [[Pattern Language]] (related to) — name overlap
 - [[Covert Stereotypes in Language Models]] (related to) — name overlap
 - [[Domain-Specific Language]] (related to) — name overlap
-- [[Reward Shaping]] (related to) — name overlap
+- [[Dense Reward]] (related to) — name overlap
 - [[Potential-Based Reward Shaping]] (related to) — name overlap
 - [[Multi-Stage Reward]] (related to) — name overlap
 - [[Linear Reward Function IRL]] (related to) — name overlap

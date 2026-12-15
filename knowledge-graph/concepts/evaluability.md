@@ -18,4 +18,4 @@ The ability to determine whether an agent-run step failed, and to define metrics
 
 ## Related Concepts
 
-- [[Software Factory]] (benchmark for) — outcome metrics (cycle time, code shelf life, incidents) gauge factory health
+- [[Software Development Automations]] (benchmark for) — outcome metrics (cycle time, code shelf life, incidents) gauge factory health

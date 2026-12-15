@@ -1,9 +1,12 @@
 ---
 aliases: ["prompt attack", "injection attack", "Indirect Prompt Injection", "Direct Prompt Injection", "agent hijacking"]
-tags: [security, attacks, LLM, attack, agents, safety, adversarial, application, privacy, prompt-injection]
+tags: [safety, security, tool-use, attacks, LLM, attack, agents, adversarial, application, privacy, prompt-injection]
 type: concept
-first_seen: cs294-agentic-f25/12
+first_seen: cmu-agents-f26/13
 sources:
+  - course: cmu-agents-f26
+    lecture: "13"
+    timestamps: ["08:47", "09:17"]
   - course: cs294-agentic-f25
     lecture: "12"
     timestamps: ["14:44"]
@@ -26,6 +29,7 @@ Untrusted content (web pages, emails, documents, tool results) contains instruct
 
 ## Key Points from Sources
 
+- **cmu-agents-f26 Lecture 13**
 - **cs294-agentic-f25 Lecture 12**
 - **cs329z Lecture 17**
 - **llm-agents-f24 Lecture 12**
@@ -34,6 +38,7 @@ Untrusted content (web pages, emails, documents, tool results) contains instruct
 
 ## Related Concepts
 
+- [[Least Permission]] (related to) — Narrow permissions limit what injected instructions can reach.
 - [[Agentic AI Attack Surface]] (exploits) — Prompt injection exploits the boundary between user input and model instructions
 - [[Indirect Prompt Injection]] (related to) — The main form for agents, through content the agent reads
 - [[Plan-Then-Execute]] (contrasts with) — Pattern that limits what injected text can trigger

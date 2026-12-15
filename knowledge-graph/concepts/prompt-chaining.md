@@ -44,4 +44,5 @@ A workflow pattern that decomposes a larger task into a series of smaller LLM ca
 - [[Crowdsourcing Workflow]] (related to) — Direct analogue from human crowd work to LLM calls
 - [[Vibe Coding]] (contrasts with) — Structured, inspectable steps vs. unexamined generation
 - [[Threshold and Ceiling]] (related to) — Adds structure and control without lowering the ceiling
+- [[Workflow Orchestration]] (component of) — One of the enumerated workflow patterns.
 - [[Node-Based AI Workflow]] (component of) — the chain laid out on a canvas

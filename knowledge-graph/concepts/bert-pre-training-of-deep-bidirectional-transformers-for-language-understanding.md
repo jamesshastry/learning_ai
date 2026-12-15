@@ -46,10 +46,14 @@ BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding
 - [[METEOR]] (related to) — shared tags: nlp
 - [[Code Model Mid-Training]] (related to) — name overlap
 - [[Reinforced Self-Training]] (related to) — name overlap
+- [[Agentic Mid-Training]] (related to) — name overlap
+- [[Contrastive Embedding Training]] (related to) — name overlap
+- [[Test-Time Compute]] (related to) — shared tags: language-models
+- [[Tree of Thoughts]] (related to) — shared tags: language-models
+- [[Recursive Language Model]] (related to) — name overlap
 - [[Foundation Model]] (related to) — shared tags: transformers, language-models
 - [[One-Hot Encoding]] (related to) — shared tags: nlp
-- [[Trajectory]] (related to) — shared tags: language-models
-- [[Test-Time Compute]] (related to) — shared tags: language-models
+- [[Rollout]] (related to) — shared tags: language-models
 - [[Verifier]] (related to) — shared tags: language-models
 - [[Autoregressive Language Model as Bayesian Network]] (related to) — shared tags: language-models
 - [[Hidden Markov Model]] (related to) — shared tags: language-models
@@ -91,9 +95,7 @@ BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding
 - [[Transformer Shortcuts to Automata]] (related to) — shared tags: transformers
 - [[Data-Constrained Training]] (related to) — name overlap
 - [[Pre-training Initialization Mismatch]] (related to) — name overlap
-- [[Language Agent Tree Search]] (related to) — name overlap
 - [[Prefill vs Decode]] (related to) — shared tags: transformers
-- [[Recursive Language Models]] (related to) — name overlap
 - [[Retrieval-Aware Training]] (related to) — name overlap
 - [[Negative-Aware Training]] (related to) — name overlap
 - [[Mixed Precision Training]] (related to) — name overlap

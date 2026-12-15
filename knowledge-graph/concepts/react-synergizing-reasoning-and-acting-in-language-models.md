@@ -23,8 +23,10 @@ ReAct: Synergizing Reasoning and Acting in Language Models (2023, ICLR 2023). Se
 - [[GPT-3 API]] (related to) — referenced in paper
 - [[Masked Language Modeling]] (related to) — name overlap
 - [[Large Language Model]] (related to) — name overlap
-- [[Reinforcement Learning with Verifiable Rewards]] (related to) — shared tags: reasoning
+- [[Reward Hacking]] (related to) — shared tags: agents
+- [[Reinforcement Learning with Verifiable Rewards]] (related to) — shared tags: agents, reasoning
 - [[Group Relative Policy Optimization]] (related to) — shared tags: agents, reasoning
+- [[On-Policy Distillation]] (related to) — shared tags: agents
 - [[Token-Level Credit Assignment]] (related to) — shared tags: reasoning
 - [[DAPO]] (related to) — shared tags: reasoning
 - [[DrGRPO]] (related to) — shared tags: agents, reasoning
@@ -32,6 +34,7 @@ ReAct: Synergizing Reasoning and Acting in Language Models (2023, ICLR 2023). Se
 - [[Prompt Optimization]] (related to) — shared tags: agents
 - [[Tool Selection]] (related to) — shared tags: agents
 - [[Model Context Protocol]] (related to) — shared tags: agents, tool-use
+- [[Prefix Caching]] (related to) — shared tags: agents
 - [[Agentic Harness]] (related to) — shared tags: agents
 - [[ReAct]] (related to) — shared tags: agents, reasoning, planning
 - [[Context Compaction]] (related to) — shared tags: agents
@@ -74,6 +77,33 @@ ReAct: Synergizing Reasoning and Acting in Language Models (2023, ICLR 2023). Se
 - [[SFT Cold Start]] (related to) — shared tags: agents
 - [[On-Policy Reinforcement Learning]] (related to) — shared tags: agents
 - [[Reinforced Self-Training]] (related to) — shared tags: agents
+- [[Deep Research Agent]] (related to) — shared tags: agents, tool-use
+- [[Agentic Mid-Training]] (related to) — shared tags: agents
+- [[Reasoning-Aware Retrieval]] (related to) — shared tags: agents, reasoning
+- [[Asynchronous RL]] (related to) — shared tags: agents
+- [[Sequence Extension]] (related to) — shared tags: agents
+- [[Service-Based RL Framework]] (related to) — shared tags: agents
+- [[Threat Model]] (related to) — shared tags: agents
+- [[Prompt Injection]] (related to) — shared tags: agents, tool-use
+- [[Agent Error]] (related to) — shared tags: agents
+- [[Chain-of-Thought Monitoring]] (related to) — shared tags: agents
+- [[Single-Agent System]] (related to) — shared tags: agents
+- [[Multi-Agent System]] (related to) — shared tags: agents
+- [[Trajectory]] (related to) — shared tags: agents
+- [[Multi-Agent Debate]] (related to) — shared tags: reasoning
+- [[Test-Time Compute]] (related to) — shared tags: agents, reasoning, chain-of-thought
+- [[Reflexion]] (related to) — shared tags: agents, reasoning
+- [[Parallel Distill-Refine]] (related to) — shared tags: agents
+- [[Meta Harness]] (related to) — shared tags: agents
+- [[Frontier]] (related to) — shared tags: agents, planning
+- [[Monte Carlo Tree Search]] (related to) — shared tags: planning
+- [[Tree of Thoughts]] (related to) — shared tags: reasoning
+- [[Stream of Search]] (related to) — shared tags: reasoning
+- [[Environment-Grounded Search]] (related to) — shared tags: agents, planning
+- [[World Model]] (related to) — shared tags: agents, planning
+- [[Recursive Language Model]] (related to) — shared tags: agents
+- [[Dependency Graph]] (related to) — shared tags: planning
+- [[Autonomy Levels]] (related to) — shared tags: agents
 - [[AI Coding Agents]] (related to) — shared tags: agents
 - [[Agentic Computing]] (related to) — shared tags: agents
 - [[Vera Rubin Architecture]] (related to) — shared tags: agents
@@ -83,11 +113,9 @@ ReAct: Synergizing Reasoning and Acting in Language Models (2023, ICLR 2023). Se
 - [[Fused Audio Architecture]] (related to) — shared tags: agents
 - [[Recursive Self-Improvement]] (related to) — shared tags: agents
 - [[Agent]] (related to) — shared tags: agents
-- [[Trajectory]] (related to) — shared tags: agents, planning
-- [[Test-Time Compute]] (related to) — shared tags: reasoning, chain-of-thought
+- [[Rollout]] (related to) — shared tags: planning
 - [[Value Iteration]] (related to) — shared tags: planning
 - [[Model-Based Reinforcement Learning]] (related to) — shared tags: planning
-- [[World Model]] (related to) — shared tags: planning
 - [[Autoregressive Language Model as Bayesian Network]] (related to) — name overlap
 - [[Language Model]] (related to) — name overlap
 - [[Autoregressive Language Modeling]] (related to) — name overlap
@@ -116,7 +144,6 @@ ReAct: Synergizing Reasoning and Acting in Language Models (2023, ICLR 2023). Se
 - [[Simulation-Based Search]] (related to) — shared tags: planning
 - [[Simple Monte Carlo Search]] (related to) — shared tags: planning
 - [[Expectimax Tree]] (related to) — shared tags: planning
-- [[Monte Carlo Tree Search]] (related to) — shared tags: planning
 - [[Upper Confidence Trees]] (related to) — shared tags: planning
 - [[AlphaZero]] (related to) — shared tags: planning
 - [[Verifiable Agent]] (related to) — shared tags: agents
@@ -136,14 +163,11 @@ ReAct: Synergizing Reasoning and Acting in Language Models (2023, ICLR 2023). Se
 - [[Intelligent Complete Agent]] (related to) — shared tags: agents
 - [[Compound AI Systems]] (related to) — shared tags: agents
 - [[Agentic AI Attack Surface]] (related to) — shared tags: agents
-- [[Prompt Injection]] (related to) — shared tags: agents
 - [[Large Reasoning Models]] (related to) — shared tags: agents, reasoning
 - [[Agentic Workflow]] (related to) — shared tags: agents
 - [[Prompt Chaining]] (related to) — shared tags: agents
 - [[Self-Improvement]] (related to) — shared tags: agents
-- [[Deep Research Agent]] (related to) — shared tags: agents, tool-use
 - [[Grounding with Search]] (related to) — shared tags: agents
-- [[Language Agent Tree Search]] (related to) — shared tags: agents, planning
 - [[Trajectory Reflection]] (related to) — shared tags: agents, planning
 - [[WebShop]] (related to) — shared tags: agents
 - [[Parallel Reasoning]] (related to) — shared tags: reasoning
@@ -161,17 +185,12 @@ ReAct: Synergizing Reasoning and Acting in Language Models (2023, ICLR 2023). Se
 - [[Continual Learning]] (related to) — shared tags: agents
 - [[Core Agent Loop]] (related to) — shared tags: agents
 - [[Anatomy of an Agent]] (related to) — shared tags: agents
-- [[Reflexion]] (related to) — shared tags: agents, reasoning
-- [[Multi-Agent Debate]] (related to) — shared tags: reasoning
 - [[Procedural Memory]] (related to) — shared tags: agents
 - [[Toolformer]] (related to) — shared tags: agents, tool-use
 - [[Gorilla]] (related to) — shared tags: agents, tool-use
 - [[Workflow vs. Agent]] (related to) — shared tags: agents
-- [[Inference-Time Compute Scaling]] (related to) — shared tags: reasoning
-- [[Recursive Language Models]] (related to) — shared tags: agents
 - [[tau-bench]] (related to) — shared tags: agents
 - [[Spectrum of Agency]] (related to) — shared tags: agents
-- [[Meta Harness]] (related to) — shared tags: agents
 - [[Agent Observability]] (related to) — shared tags: agents
 - [[LLM Self-Correction Failure]] (related to) — shared tags: reasoning
 - [[CodeAct]] (related to) — shared tags: agents
@@ -181,7 +200,6 @@ ReAct: Synergizing Reasoning and Acting in Language Models (2023, ICLR 2023). Se
 - [[Voyager]] (related to) — shared tags: agents
 - [[MemGPT]] (related to) — shared tags: tool-use
 - [[Generative Agents]] (related to) — shared tags: agents
-- [[Multi-Agent System]] (related to) — shared tags: agents
 - [[Darwin Gödel Machine]] (related to) — shared tags: agents
 - [[Auto Research]] (related to) — shared tags: agents
 - [[Eval-Driven Development]] (related to) — shared tags: agents
@@ -242,7 +260,6 @@ ReAct: Synergizing Reasoning and Acting in Language Models (2023, ICLR 2023). Se
 - [[Accelerated Agentic Tools]] (related to) — shared tags: tool-use
 - [[Bidirectional Agent]] (related to) — shared tags: tool-use
 - [[Coordinated Reasoning]] (related to) — shared tags: reasoning
-- [[Reasoning-Aware Retrieval]] (related to) — shared tags: reasoning
 - [[Reasoning Only on Recovery]] (related to) — shared tags: reasoning
 - [[Reasoning Graph]] (related to) — name overlap
 - [[Temporal Activity]] (related to) — shared tags: tool-use

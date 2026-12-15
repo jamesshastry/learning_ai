@@ -1,12 +1,15 @@
 ---
-aliases: ["agent runtime", "scaffolding", "agent orchestrator", "agent framework", "harness", "scaffold", "agent scaffolding", "containing harness", "agent harness", "governance harness", "slash goal", "plan mode", "sub-agents", "harness space", "agent execution platform", "abstraction layer", "coding harness", "programmable LLM framework", "agentic harness", "idea-generation harness", "Temporal Agent Harness", "Governing Harness", "Research Harness"]
-tags: [agents, architecture, infrastructure, harness, design, generalization, tools, agent-harness, agent-architecture, inference-efficiency, guardrails, tool-use, temporal, agent-infrastructure, observability, runtime-enforcement, scaffolding, codex, claude-code, orchestration, systems, system-design, sandboxing, platform-engineering, prompt-engineering, systems-design, agent-harnesses, ai-safety, memory, agent-frameworks, application-layer, benchmarking, cost, tool-calling, multi-agent, agentic-ai]
+aliases: ["agent runtime", "scaffolding", "software agent SDK", "OpenHands SDK", "agent orchestrator", "agent framework", "harness", "scaffold", "agent scaffolding", "containing harness", "agent harness", "governance harness", "slash goal", "plan mode", "sub-agents", "harness space", "agent execution platform", "abstraction layer", "coding harness", "programmable LLM framework", "agentic harness", "idea-generation harness", "Temporal Agent Harness", "Governing Harness", "Research Harness"]
+tags: [agents, architecture, infrastructure, frameworks, coding-agents, tools, harness, design, generalization, agent-harness, agent-architecture, inference-efficiency, guardrails, tool-use, temporal, agent-infrastructure, observability, runtime-enforcement, scaffolding, codex, claude-code, orchestration, systems, system-design, sandboxing, platform-engineering, prompt-engineering, systems-design, agent-harnesses, ai-safety, memory, agent-frameworks, application-layer, benchmarking, cost, tool-calling, multi-agent, agentic-ai]
 type: concept
 first_seen: cmu-agents-f26/01
 sources:
   - course: cmu-agents-f26
     lecture: "01"
     timestamps: ["23:33", "35:35", "52:16"]
+  - course: cmu-agents-f26
+    lecture: "14"
+    timestamps: ["13:47", "14:19", "15:15"]
   - course: cs294-agentic-f25
     lecture: "10"
     timestamps: ["04:15"]
@@ -69,6 +72,7 @@ The scaffold around the model: tools, prompts, memory handling and guardrails. N
 ## Key Points from Sources
 
 - **cmu-agents-f26 Lecture 01**
+- **cmu-agents-f26 Lecture 14**
 - **cs294-agentic-f25 Lecture 10**
 - **cs329z Lecture 05**
 - **cs329z Lecture 11**
@@ -91,6 +95,7 @@ The scaffold around the model: tools, prompts, memory handling and guardrails. N
 ## Related Concepts
 
 - [[Agent Sandbox]] (related to) — Sandboxing is a key execution boundary used by a harness.
+- [[Function Calling]] (enables) — The harness gives the model its terminal, file editing, and custom tools.
 - [[Customer-Facing Agent]] (component of) — Agent harnesses power deployed customer-facing agents
 - [[OpenHands]] (example of) — Event store, persistent tmux terminal, stuck detector
 - [[SWE-agent]] (example of) — Mini SWE-Agent, bash only with linear history

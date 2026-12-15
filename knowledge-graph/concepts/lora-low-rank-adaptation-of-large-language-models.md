@@ -27,6 +27,7 @@ LoRA: Low-Rank Adaptation of Large Language Models (2021, ICLR 2022). Seminal pa
 - [[LoRA Fine-Tuning]] (related to) — shared tags: fine-tuning, lora
 - [[Catastrophic Forgetting]] (related to) — shared tags: fine-tuning
 - [[Supervised Fine-Tuning]] (related to) — shared tags: fine-tuning
+- [[Recursive Language Model]] (related to) — name overlap
 - [[Autoregressive Language Model as Bayesian Network]] (related to) — name overlap
 - [[Rejection Sampling]] (related to) — shared tags: fine-tuning
 - [[Language Model]] (related to) — name overlap
@@ -51,14 +52,12 @@ LoRA: Low-Rank Adaptation of Large Language Models (2021, ICLR 2022). Seminal pa
 - [[Out-of-Distribution Generalization]] (related to) — shared tags: fine-tuning
 - [[Pre-training Initialization Mismatch]] (related to) — shared tags: fine-tuning
 - [[Large Reasoning Models]] (related to) — name overlap
-- [[Language Agent Tree Search]] (related to) — name overlap
 - [[Self-Taught Reasoner]] (related to) — shared tags: fine-tuning
 - [[Large-Scale Sampling]] (related to) — name overlap
 - [[GOLD Regularized Fine-Tuning]] (related to) — shared tags: fine-tuning
 - [[Multi-Agent Fine-Tuning]] (related to) — shared tags: fine-tuning
 - [[Toolformer]] (related to) — shared tags: fine-tuning
 - [[Gorilla]] (related to) — shared tags: fine-tuning
-- [[Recursive Language Models]] (related to) — name overlap
 - [[Retrieval-Aware Training]] (related to) — shared tags: fine-tuning
 - [[Parametric vs Context Memory]] (related to) — shared tags: fine-tuning
 - [[SWE-Llama]] (related to) — shared tags: fine-tuning

@@ -1,9 +1,12 @@
 ---
-aliases: ["MAS", "Multi-Agent Systems"]
-tags: [multi-agent, agents, architecture]
+aliases: ["subagents", "multi-agent", "MAS", "Multi-Agent Systems"]
+tags: [agents, multi-agent, context, architecture]
 type: concept
-first_seen: cs329z/08
+first_seen: cmu-agents-f26/14
 sources:
+  - course: cmu-agents-f26
+    lecture: "14"
+    timestamps: ["36:48", "37:54", "39:51"]
   - course: cs329z
     lecture: "08"
     timestamps: ["05:01", "08:01", "10:24", "13:00"]
@@ -14,10 +17,12 @@ A collection of multiple agents oriented toward a shared task, where control flo
 
 ## Key Points from Sources
 
+- **cmu-agents-f26 Lecture 14**
 - **cs329z Lecture 08**
 
 ## Related Concepts
 
+- [[Deep Research]] (related to) — Splitting work is easier for deep research than for code that agents must integrate.
 - [[Multi-Agent Orchestration]] (uses) — Choice of how agents are run
 - [[Multi-Agent Coordination]] (uses) — Task ownership, dependencies, and conflict resolution
 - [[Agent-to-Agent Context Sharing]] (uses) — Standardized agent-to-agent communication

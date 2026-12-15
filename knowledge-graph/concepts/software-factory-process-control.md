@@ -18,5 +18,5 @@ The evolving human role in the factory, borrowed from Industry 4.0 chip fabs: ob
 
 ## Related Concepts
 
-- [[Software Factory]] (component of) — the maintenance and evolution function of the factory
+- [[Software Development Automations]] (component of) — the maintenance and evolution function of the factory
 - [[Evaluability]] (enabled by) — refinement requires being able to detect that a failure happened

@@ -1,6 +1,6 @@
 ---
-aliases: ["pass at k", "pass@1", "pass@k", "Pass At K Oracle"]
-tags: [evaluation, metrics, code, math, reasoning, test-time-scaling, sampling, non-determinism, benchmarks]
+aliases: ["pass at k", "pass@1", "pass@k", "coverage", "Pass At K Oracle"]
+tags: [evaluation, metrics, code, math, reasoning, search, sampling, test-time-scaling, non-determinism, benchmarks]
 type: concept
 first_seen: cme295/07
 sources:
@@ -10,6 +10,9 @@ sources:
   - course: cmu-agents-f26
     lecture: "06"
     timestamps: ["40:00"]
+  - course: cmu-agents-f26
+    lecture: "20"
+    timestamps: ["05:14", "06:27", "09:13"]
   - course: cs329a
     lecture: "01"
     timestamps: ["22:43", "36:57", "52:06"]
@@ -37,6 +40,7 @@ The probability that at least one of k attempts succeeds, relevant when you can 
 
 - **cme295 Lecture 07**
 - **cmu-agents-f26 Lecture 06**
+- **cmu-agents-f26 Lecture 20**
 - **cs329a Lecture 01**
 - **cs329a Lecture 02**
 - **cs329a Lecture 03**
@@ -49,6 +53,8 @@ The probability that at least one of k attempts succeeds, relevant when you can 
 - [[Self-Consistency]] (contrasts with) — consensus@k is used when no inference-time verifier exists
 - [[Sampling Temperature]] (related to) — At T=0 pass@k is flat in k; higher T adds diversity until outputs degrade
 - [[Execution-Based Code Evaluation]] (part of) — The metric depends on executable tests as its correctness oracle.
+- [[Horizontal Scaling (Best-of-N)]] (prerequisite for) — Selection cannot beat coverage, so low pass at k calls for more diversity first.
+- [[On-Policy Reinforcement Learning]] (related to) — It also shows how good the candidate set is that reinforcement learning samples from.
 - [[Repeated Sampling]] (related to) — Coverage curves are plotted against number of samples
 - [[Self-Improvement]] (related to) — Debate whether RL raises pass@1 only or also the underlying capability
 - [[Long Tail of Hard Problems]] (related to) — Per-problem exponential plus long tail yields aggregate power law

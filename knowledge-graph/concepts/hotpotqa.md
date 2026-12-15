@@ -18,5 +18,5 @@ A multi-hop question answering dataset where each question requires retrieval fr
 
 ## Related Concepts
 
-- [[Language Agent Tree Search]] (related to) — Accuracy grows with the number of sampled trajectories
+- [[Environment-Grounded Search]] (related to) — Accuracy grows with the number of sampled trajectories
 - [[SWiRL]] (related to) — Training and evaluation domain

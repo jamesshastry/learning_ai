@@ -1,6 +1,6 @@
 ---
-aliases: ["skills", "skill package", "procedural memory", "Runbooks (AI)", "Agent Skills", "SKILL.md", "Skill Files", "custom skill", "agentic skill", "Skills (Agentic Systems)"]
-tags: [agents, coding-agents, memory, tools, architecture, application, infrastructure, agent-memory, procedural-memory, filesystem, agent-skills, context, steering, knowledge-capture, ai-workflow, prompting, verification, skills, reuse]
+aliases: ["skills", "skill package", "procedural memory", "microagents", "Runbooks (AI)", "Agent Skills", "SKILL.md", "Skill Files", "custom skill", "agentic skill", "Skills (Agentic Systems)"]
+tags: [agents, coding-agents, memory, tools, skills, context, architecture, application, infrastructure, agent-memory, procedural-memory, filesystem, agent-skills, steering, knowledge-capture, ai-workflow, prompting, verification, reuse]
 type: concept
 first_seen: cme295/06
 sources:
@@ -10,6 +10,9 @@ sources:
   - course: cmu-agents-f26
     lecture: "04"
     timestamps: ["15:01", "45:13"]
+  - course: cmu-agents-f26
+    lecture: "14"
+    timestamps: ["34:04", "34:15", "34:56"]
   - course: cs153
     lecture: "03"
     timestamps: ["00:00", "18:56", "20:05", "21:11", "24:53", "30:23"]
@@ -52,6 +55,7 @@ A folder containing a recipe for a workflow you repeat: a prompt plus any script
 
 - **cme295 Lecture 06**
 - **cmu-agents-f26 Lecture 04**
+- **cmu-agents-f26 Lecture 14**
 - **cs153 Lecture 03**
 - **cs329z Lecture 07**
 - **config-2026 Lecture 01**
@@ -68,8 +72,9 @@ A folder containing a recipe for a workflow you repeat: a prompt plus any script
 
 - [[Agentic Harness]] (part of) — Skills are a harness-level way to package workflows
 - [[Progressive Disclosure]] (related to) — Skill packages are commonly indexed compactly and loaded on demand.
+- [[Single-Agent System]] (enables) — With MCP tools, skills pull in the right context at the right time for one agent.
 - [[Agentic Computing]] (part of) — Skills are fundamental building blocks of agentic systems.
-- [[Automation]] (enables) — Skills enable automation of complex workflows through agents.
+- [[Software Development Automations]] (enables) — Skills enable automation of complex workflows through agents.
 - [[Skillify]] (prerequisite for) — Skills are created and refined through the skillify process.
 - [[Procedural Memory]] (example of) — skills as procedural memory
 - [[Memory Systems (Agentic Systems)]] (part of) — filesystem-based memory

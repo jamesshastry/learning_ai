@@ -18,4 +18,4 @@ Designing the factory so the agent harness is not bound to a single model vendor
 
 ## Related Concepts
 
-- [[Software Factory]] (enables) — lets the factory outlive any particular model vendor
+- [[Software Development Automations]] (enables) — lets the factory outlive any particular model vendor

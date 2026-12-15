@@ -33,13 +33,15 @@ Scaling Laws for Neural Language Models (2020, arXiv). Seminal paper in scaling.
 - [[Reward Model]] (related to) — shared tags: language-models
 - [[AI Task Time Horizon]] (related to) — shared tags: scaling-laws
 - [[Agent Sandbox]] (related to) — shared tags: compute
+- [[Test-Time Compute]] (related to) — shared tags: scaling-laws, language-models
+- [[Horizontal Scaling (Best-of-N)]] (related to) — name overlap
+- [[Tree of Thoughts]] (related to) — shared tags: language-models
+- [[Recursive Language Model]] (related to) — name overlap
 - [[Capital as a Weapon]] (related to) — shared tags: compute
 - [[Compute Fungibility]] (related to) — shared tags: compute
 - [[Compute-Revenue Correlation]] (related to) — shared tags: compute
 - [[Foundation Model]] (related to) — shared tags: language-models
-- [[Trajectory]] (related to) — shared tags: language-models
-- [[Horizontal Scaling (Best-of-N)]] (related to) — name overlap
-- [[Test-Time Compute]] (related to) — shared tags: scaling-laws, language-models
+- [[Rollout]] (related to) — shared tags: language-models
 - [[Verifier]] (related to) — shared tags: language-models
 - [[Autoregressive Language Model as Bayesian Network]] (related to) — shared tags: language-models
 - [[Hidden Markov Model]] (related to) — shared tags: language-models
@@ -78,10 +80,7 @@ Scaling Laws for Neural Language Models (2020, arXiv). Seminal paper in scaling.
 - [[Coverage Scaling Law]] (related to) — name overlap
 - [[Parallel vs Sequential Test-Time Scaling]] (related to) — name overlap
 - [[Compute-Optimal Test-Time Scaling]] (related to) — name overlap
-- [[Language Agent Tree Search]] (related to) — name overlap
 - [[Train-Time Scaling]] (related to) — name overlap
-- [[Inference-Time Compute Scaling]] (related to) — name overlap
-- [[Recursive Language Models]] (related to) — name overlap
 - [[Environment Diversity Scaling]] (related to) — name overlap
 - [[Scaling Recipe]] (related to) — name overlap
 - [[Inference-Optimal Scaling]] (related to) — name overlap

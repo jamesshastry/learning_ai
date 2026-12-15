@@ -36,13 +36,15 @@ Language Models are Few-Shot Learners (2020, NeurIPS 2020). Seminal paper in lan
 - [[Reward Model]] (related to) — shared tags: language-models
 - [[Value Function]] (related to) — shared tags: scaling
 - [[DAPO]] (related to) — shared tags: scaling
+- [[Test-Time Compute]] (related to) — shared tags: language-models, scaling
+- [[Tree of Thoughts]] (related to) — shared tags: language-models
+- [[Recursive Language Model]] (related to) — name overlap
 - [[Preference Feedback Flywheel]] (related to) — shared tags: scaling
 - [[Forward-Deployed Revenue Model]] (related to) — shared tags: scaling
 - [[Compute-Revenue Correlation]] (related to) — shared tags: scaling
 - [[Recursive Self-Improvement]] (related to) — shared tags: scaling
 - [[Foundation Model]] (related to) — shared tags: language-models
-- [[Trajectory]] (related to) — shared tags: language-models
-- [[Test-Time Compute]] (related to) — shared tags: language-models, scaling
+- [[Rollout]] (related to) — shared tags: language-models
 - [[Verifier]] (related to) — shared tags: language-models
 - [[Bitter Lesson]] (related to) — shared tags: scaling
 - [[Autoregressive Language Model as Bayesian Network]] (related to) — shared tags: language-models
@@ -84,11 +86,8 @@ Language Models are Few-Shot Learners (2020, NeurIPS 2020). Seminal paper in lan
 - [[Long Tail of Hard Problems]] (related to) — shared tags: scaling
 - [[Parallel vs Sequential Test-Time Scaling]] (related to) — shared tags: scaling
 - [[Compute-Optimal Test-Time Scaling]] (related to) — shared tags: scaling
-- [[Language Agent Tree Search]] (related to) — name overlap
 - [[Train-Time Scaling]] (related to) — shared tags: scaling
 - [[METR Task-Length Doubling]] (related to) — shared tags: scaling
-- [[Inference-Time Compute Scaling]] (related to) — shared tags: scaling
-- [[Recursive Language Models]] (related to) — name overlap
 - [[Less Is More for Agents]] (related to) — shared tags: scaling
 - [[Scale vs Selection]] (related to) — shared tags: scaling
 - [[Environment Diversity Scaling]] (related to) — shared tags: scaling

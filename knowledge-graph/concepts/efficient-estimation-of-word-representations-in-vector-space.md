@@ -32,10 +32,10 @@ Efficient Estimation of Word Representations in Vector Space (2013, ICLR 2013 Wo
 - [[Byte Pair Encoding]] (related to) — shared tags: nlp
 - [[BLEU]] (related to) — shared tags: nlp
 - [[METEOR]] (related to) — shared tags: nlp
+- [[Generalized Advantage Estimation]] (related to) — name overlap
 - [[Natural vs Unnatural Representations]] (related to) — name overlap
 - [[Maximum Likelihood Estimation]] (related to) — name overlap
 - [[One-Hot Encoding]] (related to) — shared tags: nlp
-- [[Generalized Advantage Estimation]] (related to) — name overlap
 - [[Rollout-Based Q-Value Estimation]] (related to) — name overlap
 - [[Latent Dynamics Model]] (related to) — shared tags: representation-learning
 - [[Latent Task Representation]] (related to) — shared tags: representation-learning

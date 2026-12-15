@@ -18,6 +18,6 @@ A benchmark and training set for proactive agents (Lu et al., 2024). A user simu
 
 ## Related Concepts
 
-- [[Simulated User]] (related to) — A user agent role-plays the person
+- [[User Simulator]] (related to) — A user agent role-plays the person
 - [[Reward Model]] (related to) — Learns human accept/reject judgments
 - [[Proactive Agent]] (related to) — Scores and trains proactive help

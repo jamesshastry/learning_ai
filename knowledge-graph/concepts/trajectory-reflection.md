@@ -18,5 +18,5 @@ After backpropagation in LATS, the model writes a short analysis of what led a t
 
 ## Related Concepts
 
-- [[Language Agent Tree Search]] (component of) — The sixth stage of LATS
+- [[Environment-Grounded Search]] (component of) — The sixth stage of LATS
 - [[Reflexion]] (related to) — Verbal self-feedback from past attempts
