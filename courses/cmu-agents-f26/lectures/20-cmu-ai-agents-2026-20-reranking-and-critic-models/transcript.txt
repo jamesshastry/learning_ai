@@ -1,0 +1,1126 @@
+[00:00] Let's go ahead and get started. So today
+[00:02] is going to be the first of two search
+[00:05] lectures, and it's it'll be about
+[00:08] selecting between trajectories and
+[00:12] producing an entire trajectory and then
+[00:14] making decisions about what to do based
+[00:16] on the results of that trajectory.
+[00:19] In the next search lecture, which will
+[00:20] be a guest lecture from JY Co, who's
+[00:23] done a lot of work on tree search and,
+[00:26] multi-agent methods, for agents,
+[00:29] we'll talk about making choices within a
+[00:31] single trajectory using separate models
+[00:33] that evaluate and also models that
+[00:35] predict what might happen in the future.
+[00:37] But today's going to just be kind of the
+[00:39] foundation for that, doing refinement
+[00:42] and search at the trajectory level.
+[00:46] So the most basic search method that you
+[00:49] could use is to just try over and over
+[00:52] again from the same starting point.
+[00:55] So an example of how this might work on,
+[00:57] for example, a web agent would be to
+[01:01] take one step at a time and
+[01:06] generate multiple trajectories
+[01:09] in parallel. So to do this, you would
+[01:11] need to have multiple copies of your
+[01:14] environment all running at the same
+[01:15] time.
+[01:16] And in each environment, you're going to
+[01:18] be generating an action from your
+[01:21] language model by sampling from it,
+[01:23] sampling from the language model in the
+[01:25] harness.
+[01:26] And you would then take that action
+[01:30] and get to another state and continue
+[01:32] this process until you complete the
+[01:36] trajectory.
+[01:37] So if you only have one of these, this
+[01:39] just looks like the standard generation
+[01:41] procedure, right? You're just taking
+[01:42] actions from the agent in the
+[01:44] environment. But if we do multiple in
+[01:48] parallel, we are going to be sampling
+[01:50] each action and we could get different
+[01:53] actions in different sort of branches,
+[01:55] which would lead to different
+[01:57] trajectories.
+[01:58] So you could do all of these, you know,
+[01:59] sort one at a time, which would look
+[02:02] just like, you know, have the agent
+[02:03] carry out the actions, reset the
+[02:05] environment, start again. But it could
+[02:07] be more efficient to do all of them
+[02:09] at the same time, where each one
+[02:12] where each action prediction can be done
+[02:14] using a batched prediction from the
+[02:16] language model.
+[02:17] And to do that, you just need multiple
+[02:18] copies of your environment running in
+[02:20] parallel.
+[02:22] But these some of these runs may fail
+[02:26] and others may pass.
+[02:27] we need to have some way of selecting
+[02:30] from these different independent
+[02:32] runs.
+[02:36] So sampling methods, just a quick recap
+[02:39] from from, you know, language
+[02:42] model inference. We have this
+[02:44] distribution over tokens produced by
+[02:47] the language model, which is given by
+[02:50] a softmax over scores. So you have
+[02:53] these unnormalized scores and then you
+[02:56] turn them into a probability
+[02:57] distribution by exponentiating and then
+[03:00] dividing by the sum of the exponentiated
+[03:01] scores.
+[03:03] How many folks have seen temperature
+[03:04] parameters before?
+[03:06] Okay, most folks have. So the
+[03:08] temperature is sort of a way of
+[03:10] making that distribution sharper or
+[03:13] flatter.
+[03:14] and
+[03:17] the temperature will kind of
+[03:20] change how much diversity you get in
+[03:22] your actions and change how much
+[03:25] randomness you get in the
+[03:26] trajectories that you sample when you
+[03:29] repeat this process.
+[03:31] So a lot of recent models will actually
+[03:34] fix the temperature at 1.0 to better
+[03:36] match what was done during reinforcement
+[03:38] learning training. so with most
+[03:41] recent models, you will likely need to
+[03:43] use some other method other than just
+[03:45] varying the temperature of getting
+[03:46] diversity in your samples. We'll talk
+[03:49] about ways of doing that. but for
+[03:53] other models, you can vary this
+[03:54] temperature to control how much
+[03:57] randomness or diversity you get.
+[04:01] So each attempt
+[04:04] at a solution will sample
+[04:07] independently from each other in this
+[04:09] most basic case. So like we said a
+[04:11] little bit ago, we would for each of
+[04:13] these trajectories that we're
+[04:15] generating, we would start from the same
+[04:17] base initialized environment and
+[04:21] generate this trajectory.
+[04:23] And for this one, we would start from
+[04:25] the same base environment and generate
+[04:27] this trajectory. And this trajectory has
+[04:29] no observation of this other trajectory
+[04:32] that was produced, this other attempt at
+[04:33] solving the same problem.
+[04:35] So you're just relying on sort of the
+[04:36] randomness in the model and if you
+[04:38] have any randomness in your environment
+[04:40] that as well to produce different
+[04:42] solutions.
+[04:48] So we need to sort of measure how good
+[04:50] is this set of candidate trajectories
+[04:53] that have been produced. And the
+[04:55] standard way to measure this, if you
+[04:58] have a pass that you're able to
+[05:00] define on a single trajectory, like you
+[05:02] would for example in tasks with binary
+[05:05] reward, like some of the reasoning
+[05:08] tasks that we've looked at before or
+[05:11] code generation tasks with test cases,
+[05:14] is the the pass at K metric.
+[05:16] And this says if you had K different
+[05:18] attempts at solving the problem,
+[05:23] did at least one of those attempts
+[05:25] succeed?
+[05:26] So we generate eight different
+[05:28] solutions. if at least one passed our
+[05:31] verifier criteria, then the pass at K
+[05:34] for that example is one. And then we
+[05:36] average this over all the instances
+[05:39] in our data set.
+[05:41] So we could if we think about like so
+[05:45] as you increase the number of candidates
+[05:46] that you sample, as you increase K,
+[05:50] your pass at K score should increase,
+[05:52] right? Because you're getting more
+[05:53] attempts at solving the problem. And we
+[05:56] can we can quantify this pass at K
+[06:00] score as a function of the probability
+[06:03] of success in just one attempt.
+[06:05] And do this, we say, well, first, what's
+[06:07] the probability that all of these K
+[06:09] attempts did not succeed? And that
+[06:12] should be 1 minus the probability of
+[06:14] success in a single attempt, raised
+[06:16] to the Kth power, right? So the,
+[06:20] these, product of independent
+[06:22] events. And then to get the probability
+[06:25] that at least one succeeds, it would be
+[06:27] 1 minus that, right?
+[06:30] So what does this actually look like,
+[06:32] for varying values of P? So often
+[06:35] in, papers that propose new tasks or
+[06:38] kind of, you know, test time scaling,
+[06:41] approaches for solving problems, you
+[06:43] might see a plot that looks something
+[06:45] like this where the X-axis here is the
+[06:47] number of, attempts that you have at
+[06:50] the problem, or more generally the
+[06:53] amount of like compute that you're
+[06:55] applying at inference time to try to
+[06:56] solve the problem.
+[06:57] This is often on a log scale.
+[07:01] and so like a single value here is
+[07:04] the pass at, K for that value of K.
+[07:07] So like the pass at 100, if you have a
+[07:11] probability of 25% of getting the
+[07:14] problem right in a single attempt is
+[07:16] actually pretty close to 100%.
+[07:19] But this assumes that you are able to,
+[07:21] perfectly look within this list of
+[07:23] 100 candidates and pick out anyone that
+[07:26] is correct, right? And this is sort of a
+[07:29] strong assumption.
+[07:33] So we can see how if we vary the value
+[07:36] of P, so this, strongly controls the
+[07:42] pass rate at one, which is just equal to
+[07:46] this probability of P.
+[07:48] But we can see that if you get even for
+[07:51] like very low probabilities, like if you
+[07:54] have an, correct answer probability
+[07:56] of like 2%, if you sample enough times
+[07:59] and you're able to choose perfectly from
+[08:01] that sampled set, your success rate
+[08:03] can still be very high.
+[08:06] Any questions about this? Yeah.
+[08:08] >> Why would you even use that as a metric?
+[08:11] It seems kind of not quite at all.
+[08:15] >> Like it's kind of too permissive, you
+[08:17] mean? Yeah, so the question was why use
+[08:19] this as a metric? And there's two
+[08:20] reasons. So one is well, three
+[08:23] reasons. So one is that it's actually
+[08:25] some domains where this is totally okay.
+[08:28] so like for theorem proving, as
+[08:31] long as you have sort of like a correct
+[08:33] formalization of your theorem into like
+[08:35] Lean, for example, if you find a
+[08:38] proof that passes, you know that proof
+[08:40] is correct.
+[08:42] So the pass at k score there is like
+[08:45] assuming that you've translated the
+[08:47] program the problem appropriately,
+[08:49] that pass at k score is exactly what
+[08:52] you're you know evaluating.
+[08:54] so that's one reason. In some
+[08:56] settings, we are able to choose
+[08:58] perfectly from the set of generated
+[09:00] solutions. if you have like known
+[09:03] test cases for code and those are the
+[09:05] only test cases that matter, then you
+[09:07] can also do the same thing. So like
+[09:09] AlphaCode was a paper that did that. The
+[09:11] second reason is that this is sort of an
+[09:13] upper bound on selection methods that
+[09:15] we'll talk about in a little bit. so
+[09:18] they kind of tell you how well you could
+[09:19] do with a perfect selection method. And
+[09:21] if this is too low, then you need to
+[09:23] improve diversity before improving your
+[09:25] selection method. And the third one is
+[09:27] is that if you're doing reinforcement
+[09:28] learning, pass at k for your
+[09:31] current model tells you how good your
+[09:33] candidate set is that you're choosing
+[09:35] from.
+[09:35] And if that's too low, then you're going
+[09:37] to have limits on how well RL can can
+[09:40] do. Yeah, good question.
+[09:44] Yeah, so this is idealized, but it's
+[09:46] useful for those reasons.
+[09:49] So how can you improve the coverage?
+[09:52] Well, first you could just sample more
+[09:53] candidates, as we saw. You could, if
+[09:56] your model permits it, increase the
+[09:58] sampling temperature, which can
+[10:00] produce more diverse solutions. the
+[10:03] Codex paper has sort of a systematic
+[10:05] investigation of this. Codex from 2021,
+[10:09] not to be confused with the more
+[10:10] recent Codex model or agent from
+[10:14] OpenAI.
+[10:15] You could also generate multiple
+[10:18] responses in a single pass, sort of
+[10:20] breaking this independence assumption
+[10:22] where the model is able to see the
+[10:24] previous attempts that it has produced
+[10:26] and then generate something which
+[10:28] explicitly differs from it.
+[10:30] A verbalized sampling is a paper that it
+[10:33] has an example of that and also a few
+[10:35] other things like generating
+[10:37] probabilities for a sampling
+[10:38] distribution. You could have each of
+[10:41] your attempts use a different prompt.
+[10:44] So maybe you know that there are
+[10:46] different possible solution strategies
+[10:48] that you could use for your problem, and
+[10:50] you could have each attempt tell the
+[10:52] model to use a different solution
+[10:54] strategy. Or also, you know, often in
+[10:58] kind of like user modeling or social
+[11:00] agent settings, you would have each
+[11:02] attempt be prompted with a different
+[11:03] persona to increase diversity.
+[11:06] And there's a nice paper, mode
+[11:07] conditioning from folks here at CMU,
+[11:10] Chen Wu, who have a nice
+[11:14] sort of analysis of this approach.
+[11:17] But you could also train your model to
+[11:19] explicitly optimize for pass at K. And
+[11:22] there's a number of papers that do this.
+[11:24] this is a little bit of a biased
+[11:26] sample. These are all CMU papers that
+[11:28] that train for this, including one by
+[11:31] by Andrej Hu and yeah, and
+[11:35] differential smoothing and MaxRO.
+[11:40] But as you pointed out in your question,
+[11:43] choosing a candidate can be hard. So
+[11:46] the Codex paper, which was one of the
+[11:47] first models for code generation, has
+[11:50] this plot where the blue line here is
+[11:52] that coverage pass at K score that we
+[11:55] saw before. So it goes up and it doesn't
+[11:58] even trail off. the Y-axis here goes
+[12:02] up to 70% pass and at 100
+[12:06] candidates, we're still increasing
+[12:08] there. They explored a few different
+[12:10] selection methods to choose from that
+[12:12] candidate set using basically like
+[12:14] the probability of the model in
+[12:17] different ways. but none of them did
+[12:20] substantially better than a random
+[12:21] selection.
+[12:23] And this is true recently, too. So,
+[12:25] there's this paper called Large Language
+[12:27] Monkeys, which experimented with
+[12:30] scaling up the number of candidate
+[12:32] solutions that you generate, and also
+[12:35] showed that there can be pretty large
+[12:37] gaps between the coverage score, the
+[12:39] pass at k score, and the success that
+[12:42] you get if you're just choosing one of
+[12:44] those using a selection method.
+[12:47] And we'll talk about these various
+[12:48] selection methods in the next few
+[12:50] slides.
+[12:51] So, often the thing to do here as you're
+[12:54] designing a test time scaling inference
+[12:56] method is to figure out what the pass at
+[12:59] k score is and then figure out how
+[13:02] close to that you're getting with your
+[13:03] selection method and then improve one or
+[13:05] the other depending on how things look.
+[13:10] So, what are some methods for actually
+[13:11] selecting an answer? So, as we talked
+[13:15] about, if you have some ground truth
+[13:17] signal about whether an answer is
+[13:19] correct or not that's permissible to use
+[13:21] in your use case, you can just use that.
+[13:24] So, if you're doing theorem proving, you
+[13:26] can using like Lean for example, if your
+[13:29] proof compiles, you know that it's a
+[13:32] correct proof of that initial
+[13:35] conjecture. So, you're just good to
+[13:37] return that. You can go through all of
+[13:38] your candidate proofs, see which ones
+[13:41] check, and return one of those. if
+[13:44] you have reference test cases that you
+[13:48] know give complete coverage of all the
+[13:49] behavior that you want, you could just
+[13:51] return a sampled program that passes all
+[13:54] of those test cases.
+[13:56] But for a lot of problems, we don't have
+[13:59] this and so we need to have some method
+[14:00] of predicting correctness.
+[14:02] For code, you could generate test cases
+[14:05] based on the problem description and
+[14:07] maybe based on the initial code and
+[14:10] then apply those predicted test cases to
+[14:14] your generated candidate solutions
+[14:16] choose ones that pass. This relies on
+[14:18] your test generation being good. And
+[14:20] there's a number of nice papers,
+[14:22] including one called CodeT, which
+[14:25] have these sort of agreement-based ways
+[14:27] of like choosing good test cases.
+[14:29] There's also approaches that use like
+[14:31] fuzzing based on work in software
+[14:33] engineering.
+[14:35] more generally, you could use a
+[14:38] reward model, which is a model that
+[14:40] takes in a candidate solution and then
+[14:43] predicts whether this is correct or not.
+[14:45] Often LLMs are used for this, either
+[14:48] just a non-fine-tuned off-the-shelf
+[14:51] large language model that you prompt
+[14:53] with the problem description, the
+[14:56] candidate solution, and maybe some
+[14:58] criteria about what makes a solution
+[15:00] good.
+[15:01] but you can also fine-tune a language
+[15:03] model to act as a judge to judge
+[15:06] solutions. And we'll talk about a paper
+[15:08] too that does this.
+[15:10] But a particularly interesting one is
+[15:14] similarity to other sampled outputs.
+[15:17] So you've sampled a lot of different
+[15:18] candidates from your model and you could
+[15:21] judge the quality of one by seeing sort
+[15:23] of what's the consensus across all the
+[15:25] solutions that have been generated.
+[15:27] We'll also talk about this in a little
+[15:29] bit.
+[15:32] So using a reward model, a nice example
+[15:34] of this is a paper called SweeGen,
+[15:38] which was from Jiayi Pan, right?
+[15:42] And Graham was on this paper too. And
+[15:46] so one of the contributions of this
+[15:48] paper was to train a model which
+[15:50] verified whether a trajectory produced a
+[15:53] correct solution to an issue
+[15:56] evaluated on SweetBench.
+[15:58] And so if you have a number of
+[16:00] trajectories, some of which are
+[16:02] successful, some of which are not, and
+[16:04] you know that ground truth success or
+[16:06] not label, you can fine-tune a language
+[16:09] model to take in the trajectory and then
+[16:12] with binary classification on, you know,
+[16:15] one of the outputs of that model
+[16:18] applied to the whole trajectory predict
+[16:20] yes or no.
+[16:25] So, yeah, if you have a large
+[16:27] corpus of training data, both
+[16:30] instances with test cases that can be
+[16:32] used to define these yes, no, ground
+[16:34] truth pass criteria and then agent
+[16:36] trajectories, you can fine-tune this
+[16:39] model.
+[16:40] And they find really nice
+[16:43] inference time scaling where as the
+[16:45] number of rollouts goes up, we get
+[16:49] increases in the number of problems
+[16:51] that are solved.
+[16:56] And these reward models can either
+[16:58] be just an off-the-shelf language model
+[17:00] that has not been fine-tuned, or if
+[17:02] you have trajectories with labels
+[17:05] available, you can fine-tune a model on
+[17:07] those.
+[17:12] So, given a reward model or more
+[17:14] generally a model which takes in a
+[17:16] candidate solution and produces a score,
+[17:18] a really common way to select is just
+[17:21] best of N.
+[17:22] And this is pretty simple. It's sort of
+[17:24] what you would expect. You have a
+[17:25] candidate, you assign a score using your
+[17:28] reward model, which for example, if
+[17:30] your model was trained as a binary
+[17:33] classifier like the one that we saw on
+[17:35] the last slide, you would have a
+[17:37] score predicted, which is, you know,
+[17:40] the logit
+[17:43] for that particular instance. And
+[17:47] this is going to be, if the model's well
+[17:49] calibrated, sort of the probability that
+[17:52] this solution is correct as estimated
+[17:56] by the model.
+[17:57] And you would get that score for every
+[18:00] candidate and then just choose the one
+[18:02] that has the highest score.
+[18:05] So, if your scoring model, if your
+[18:07] reward model shares a lot of parameters
+[18:10] with your model that has actually
+[18:13] produced the candidate solution, this
+[18:16] could be very efficient because you
+[18:18] basically just apply like a reward head
+[18:20] to the model after it has generated the
+[18:22] solution. and that's a pretty common
+[18:24] approach for for like RLHF
+[18:28] methods, especially if you're using
+[18:30] like an adaptor to to train
+[18:36] this reward model.
+[18:42] Now, if you don't have a reward model,
+[18:44] you can get a lot of signal just from
+[18:46] the solution that was produced. And this
+[18:48] is the self-consistency methods that we
+[18:50] talked that we briefly mentioned.
+[18:53] So you have different reasoning
+[18:54] paths, and then you have a final
+[18:57] answer that's produced by the model for
+[19:00] each candidate. And a really simple
+[19:03] method is to just group the candidates
+[19:05] by the final answer and then select
+[19:09] the answer of the largest group.
+[19:13] But this is actually interpretable as
+[19:16] something called minimum Bayes risk. And
+[19:18] there's this nice paper by Sean
+[19:20] Welleck and a number of others which
+[19:22] surveys different what they call
+[19:25] meta-generation strategies, strategies
+[19:27] for aggregating together multiple
+[19:29] candidates that gives you the derivation
+[19:32] of this.
+[19:32] But basically, we're trying to select
+[19:36] an answer which marginalizes over the
+[19:39] different possible reasoning traces or
+[19:41] ways of producing that answer.
+[19:43] So we're trying to maximize the
+[19:45] probability of the answer given our
+[19:47] model, marginalizing out the ways
+[19:50] of getting that answer, which you can
+[19:52] approximate by just sampling different
+[19:54] candidates from your model, grouping
+[19:56] them together, and then choosing one
+[19:57] from the largest group.
+[20:03] But this also generalizes to
+[20:07] agentive settings where you are doing
+[20:11] tool calls or execution in an
+[20:13] environment.
+[20:14] So for example, if you are generating
+[20:17] programs to match some input like
+[20:21] some the even numbers up to and
+[20:23] including n equals 12, you could sample
+[20:25] different candidate programs. and you
+[20:29] can then execute these programs to get a
+[20:33] result and then group things according
+[20:35] to the result and choose a program
+[20:38] from the largest group and then choose
+[20:41] the answer as well from that.
+[20:44] And I think AlphaCode and MBR Exact
+[20:47] were were some of the first papers to do
+[20:49] this. But this could also generalize to
+[20:51] agentive settings as well. And there's
+[20:53] generalizations of this too where if you
+[20:56] don't have a good way of sort of exactly
+[20:58] matching the final output that the
+[21:00] system has produced, you can use
+[21:02] similarities between different outputs
+[21:05] to cluster things together and choose
+[21:07] things from large clusters.
+[21:09] And this is also interpretable as
+[21:12] as min-base risk. Any
+[21:14] questions about this so far? A lot of
+[21:17] this should be pretty pretty intuitive.
+[21:21] Sort of the thing that you would expect
+[21:23] to do if you can just, you know,
+[21:24] generate multiple outputs and then
+[21:26] want to try to choose the best one.
+[21:31] So if you have an imperfect verifier
+[21:34] like you do if you are using an LLM as a
+[21:37] judge or using one of these
+[21:39] consensus-based selection methods or
+[21:41] generating your test cases, you are
+[21:44] definitely not going to be able to do as
+[21:45] well as you could in the idealized
+[21:47] setting. So you're going to have lower
+[21:48] performance than your pass at K. And
+[21:51] so here's a visualization of this. If we
+[21:53] assume that we have an LLM as a judge
+[21:56] which makes errors according to
+[21:59] these values Q and R.
+[22:01] So Q is our going to is our probability
+[22:04] that we accept a correct answer and R
+[22:09] is going to be our probability that we
+[22:10] accept a wrong answer. So we want Q to
+[22:12] be high and R to be low. If we have
+[22:16] and so our pass at K is this dotted red
+[22:18] line. that's the best that we could
+[22:21] hope to do for this best of N method.
+[22:24] and then the blue line is what
+[22:27] success we actually achieve using
+[22:30] this imperfect selector.
+[22:35] So, if our selector is perfect, Q is
+[22:37] 100, R is zero, then we match.
+[22:40] But in practice, we're probably going to
+[22:42] have something that's imperfect. And
+[22:44] even if it's pretty good, like, you
+[22:46] know, it has a 95% chance that it
+[22:50] accepts a correct answer and has a
+[22:53] fair number of false positives, you
+[22:55] know, 10% of accepting a wrong answer,
+[22:58] we're going to take a pretty big hit
+[22:59] going from close to 100% to 75%.
+[23:06] If there's no signal in your classifier,
+[23:08] then you would not do better than
+[23:10] just you know, sampling a single
+[23:11] solution on average. And actually, if
+[23:15] your classifier is biased in the wrong
+[23:17] direction, you you could do worse.
+[23:21] So, the classifier can play a pretty
+[23:23] big role in the performance of overall
+[23:25] test time scaling system. Any questions
+[23:28] about this?
+[23:33] Okay.
+[23:34] So, those were all methods for choosing
+[23:36] between candidates that are generated
+[23:39] independently from each other, sort of
+[23:41] just taking a bunch of stabs at the
+[23:43] problem and then choosing between them.
+[23:45] But especially for complex tasks, it
+[23:48] could be really useful to take an
+[23:50] initial attempt at the problem and then
+[23:52] refine that attempt based on some
+[23:55] feedback that you get about the
+[23:57] solution.
+[24:00] So, we'll show this by kind of going
+[24:03] in another axis along the same figure
+[24:05] that we had earlier.
+[24:07] Where
+[24:09] for like a single candidate here, we
+[24:12] generate it.
+[24:13] so this could be like an agentive
+[24:15] trajectory. And then we'll get some
+[24:17] feedback about it and allow the agent
+[24:20] to make changes to the solution
+[24:22] conditioning on this feedback and maybe
+[24:24] also conditioning on its prior solution.
+[24:28] And then we can repeat this for more
+[24:30] rounds. So this is sort of inherently
+[24:33] serial, right? we have to
+[24:36] actually execute or judge in some way
+[24:40] this solution as a whole and then revise
+[24:42] it.
+[24:43] So going in this direction, we have to
+[24:45] be sequential. Whereas this other
+[24:48] direction, this independent parallel
+[24:50] sampling that we talked about before,
+[24:52] that could be parallelized. each of
+[24:54] these trajectories could be generated
+[24:56] at the same time as others.
+[25:02] And in the next few slides, we'll talk
+[25:05] about various ways that within a single
+[25:07] slice of this, within sort of the
+[25:09] refinement of a single trajectory here,
+[25:12] you could what are different ways
+[25:14] that you could incorporate feedback from
+[25:16] the environment or from another model
+[25:19] to make changes to it.
+[25:24] Any questions about the the overall
+[25:25] setup?
+[25:30] So I think one of the first papers to do
+[25:32] this for agents was the reflection paper
+[25:34] that we talked about a number of
+[25:36] lectures ago.
+[25:38] But the basic idea here is that you have
+[25:40] an attempt like the agent's trajectory
+[25:42] to try to solve a problem. and then
+[25:45] you'll have some sort of evaluator which
+[25:47] either uses like a ground truth reward
+[25:50] like, you know, is if this is a proof,
+[25:52] does the proof compile or does this pass
+[25:54] test cases?
+[25:56] Or it could be predicted using one of
+[25:58] the methods that we've talked about
+[25:59] before, like a model as a judge. And you
+[26:02] get that feedback from the evaluator
+[26:05] which is typically a score, like
+[26:07] either, you know, a binary success
+[26:09] failure score or if you're using like a
+[26:11] model as a judge, a a numeric score.
+[26:15] But then you'll also have a reflector
+[26:17] which generates natural language
+[26:19] feedback about what was good or bad
+[26:21] about that solution. And then you'll
+[26:23] have the agent retry the same task
+[26:25] conditioning on this signal from the
+[26:28] evaluator and the natural language
+[26:30] feedback.
+[26:31] So here's an example from their paper
+[26:33] where they're doing this on a question
+[26:35] answering task where you have this
+[26:38] question which is fixed. What was the
+[26:40] series of battles? The model produces
+[26:43] an answer to that and you get the ground
+[26:44] truth signal that that answer is
+[26:46] incorrect. Then you'll have a model,
+[26:49] your reflection model, generate a
+[26:51] natural language piece of feedback
+[26:53] about it and then try again.
+[27:00] So, just like we had different types of
+[27:02] verification signals that we could use
+[27:04] to choose between candidates, we could
+[27:06] basically use all those same types of
+[27:08] signals here to make refinements
+[27:12] to solutions.
+[27:13] like these ground truth ones from
+[27:16] like a proof checker or reference test
+[27:18] results. self debugging was a paper
+[27:22] that that was sort of one of the
+[27:25] first to apply this reflection type
+[27:27] approach to coding.
+[27:28] although reflection also had some
+[27:30] results on this. And we can use
+[27:33] predicted correctness as well. So, we
+[27:36] could like predict tests and then
+[27:38] run those.
+[27:40] we could use a reward model as a
+[27:43] judge and in some cases you can even use
+[27:46] the agent itself as the judge.
+[27:48] self-refine was a paper that did that.
+[27:53] And you can also use similarity to
+[27:56] other candidates and we'll see a paper a
+[27:58] little bit later on called well the
+[28:00] method is called PDR that that does
+[28:03] this.
+[28:07] But refinement can have some
+[28:09] limitations too, right? Because
+[28:12] you're your your judgment about
+[28:17] the trajectory could be correct or
+[28:19] incorrect.
+[28:20] but also your model needs to
+[28:23] condition on that judgment and
+[28:25] regenerate and the model may be bad at
+[28:28] using the feedback as well.
+[28:30] So, you have a couple possible sources
+[28:32] of error. And correct answers can
+[28:37] flip to incorrect, which can over
+[28:40] can outweigh the benefits of incorrect
+[28:42] answers flipping to correct.
+[28:45] and this was a paper that analyzed
+[28:47] this or quantified this sort of
+[28:50] effect for reflection type approaches
+[28:53] applied to some question answering
+[28:55] problems a few years ago.
+[28:59] So really you should think of these
+[29:02] test time scaling approaches as being
+[29:04] systems. They use models to generate
+[29:08] solutions, they use models to evaluate
+[29:11] solutions and use kind of like the
+[29:14] outputs of one model to make decisions.
+[29:16] So when you're trying to improve a
+[29:18] system like this, break it down into its
+[29:20] parts and measure the performance of
+[29:24] each part if you can. So if you can
+[29:26] measure how good your evaluator model
+[29:29] is using ground truth data, if you can
+[29:31] measure how good your candidate
+[29:32] solutions are, if you can measure how
+[29:35] good your model is at taking feedback
+[29:38] if you have a reflection type approach.
+[29:40] In each of these you want to kind of try
+[29:42] to run an oracle version where you use
+[29:44] the best inputs that you have, like a
+[29:47] set of solutions that does have the
+[29:49] ground truth solution in it. You see if
+[29:51] your model is able to choose the correct
+[29:53] one. or for example, if you're trying
+[29:55] to improve like a reflect see if in a
+[29:58] reflection type approach, refinement
+[30:00] type approach, see if the model's
+[30:01] ability to take feedback is the
+[30:03] bottleneck.
+[30:04] You might take an incorrect solution
+[30:07] with feedback that you know is good
+[30:09] and see if your model is able to use
+[30:11] that to improve the solution. And if
+[30:14] it's not, then that might mean you need
+[30:15] to train your model to use feedback in a
+[30:17] better way or find a different source
+[30:20] of feedback.
+[30:25] So it is possible to we've talked about,
+[30:28] you know, scaling this breadth dimension
+[30:31] and different ways of refining along
+[30:34] this width dimension. but it is
+[30:36] possible to combine these together too,
+[30:38] so that these different
+[30:41] branches can talk to each other. And
+[30:44] this is in some ways sort of a
+[30:45] generalization of the the
+[30:47] self-consistency or the min-base risk
+[30:50] approaches.
+[30:51] one example of this is this paper
+[30:54] that proposes a method called
+[30:56] parallel distill refine. And the idea
+[30:59] here is you're generating multiple
+[31:02] possible solutions to a problem.
+[31:05] So this looks like, you know, kind of
+[31:06] the first step in that grid that we
+[31:09] showed. And then you want to
+[31:14] aggregate information across these and
+[31:17] then use that to inform future
+[31:19] refinements of these candidates.
+[31:22] So the way they do this is by a
+[31:23] distillation step where you'll have a
+[31:26] language model take in these
+[31:28] solutions and then produce structured
+[31:31] or natural language summaries of what
+[31:35] seems to be good and bad in those
+[31:36] solutions based on the solutions
+[31:39] themselves and any additional feedback
+[31:42] that you get from the environment.
+[31:46] And then you take this distilled
+[31:48] summary of these candidates and you use
+[31:51] that as starting context for making new
+[31:54] attempts at the problem.
+[31:57] So you could, if you squint, you can
+[31:59] kind of see how this combines some of
+[32:01] the things that we've talked about
+[32:02] before, right? So like this is
+[32:05] independent generation,
+[32:08] right?
+[32:08] And we're looking for similarities and
+[32:10] differences in those. and then this
+[32:14] part here is like reflection, right?
+[32:17] We're making a new attempt at the
+[32:19] problem conditioned on feedback from the
+[32:21] past, but crucially here, this feedback
+[32:23] is aggregating information from multiple
+[32:27] attempts at the solution rather than
+[32:29] just one as in reflection.
+[32:33] And we've skipped over a lot of the
+[32:35] details of this paper, but I just want
+[32:38] to give you a sense for kind of this
+[32:39] general set of techniques. Does anyone
+[32:42] have questions about this? Yeah.
+[32:44] >> more efficient than
+[32:46] >> Yeah.
+[32:58] Yeah, so the question was like how
+[33:00] does this compare to just doing more
+[33:01] breadth scaling? So, this is going to
+[33:05] take more compute and more wall clock
+[33:08] time because you need to wait for all
+[33:11] of these candidates to be generated,
+[33:13] then you produce a summary for them, and
+[33:15] then you do a round of iteration
+[33:19] on it.
+[33:19] So, you have this inherent kind of
+[33:21] sequential step, but this could be
+[33:24] motivated if you're not able to generate
+[33:27] high quality enough solutions just by
+[33:29] sampling.
+[33:30] So, if you know, maybe the solution
+[33:32] space is just too big, especially for
+[33:34] agentic tasks, and one of these
+[33:37] trajectories did some things right, but
+[33:39] other things wrong.
+[33:41] and in another one, you know, it was
+[33:43] reversed. But if we are able to
+[33:47] combine those together and sort of like
+[33:49] stitch the good things together, then
+[33:51] we could do better in this next step.
+[33:54] And in the the next paper that we'll go
+[33:56] into in more depth, they basically
+[33:59] have comparisons to either just the
+[34:01] breadth scaling or just like a single
+[34:03] track of reflection and show that it
+[34:05] works better.
+[34:07] Yeah. But you do pay more of a
+[34:09] computation cost here and a wall clock
+[34:11] cost too because of the sequential
+[34:13] nature of it. Good question. Yeah.
+[34:22] good question. I have not seen papers
+[34:25] with more than two stages. Yeah.
+[34:30] Yeah, there it seems like there should
+[34:31] be sort of diminishing returns maybe,
+[34:33] right? so, we will talk about harness
+[34:36] optimization. and in harness
+[34:38] optimization, it's very common to have
+[34:40] more than two steps that done. but
+[34:43] it's hard for me to think of papers off
+[34:44] the top of my head that have more than
+[34:46] two steps. If you have of sort of
+[34:50] sequential refinement, if you have a lot
+[34:52] of candidates being generated in Brett
+[34:54] also. I think the original reflection
+[34:56] paper had more than two steps of
+[34:58] refinement being done, but there they
+[35:00] were just refining a single candidate.
+[35:02] Yeah, so there's this sort of
+[35:03] interesting tradeoff between, you know,
+[35:05] how much compute do you do in parallel
+[35:07] versus how much do you do of sequential
+[35:09] refinement? And that's like totally
+[35:10] problem dependent. Yeah, good
+[35:13] question. Other questions?
+[35:18] Okay. Yeah, so just kind of, you know,
+[35:20] very schematically, it looks a little
+[35:23] bit more like this. You're sharing some
+[35:24] information across these refinement
+[35:26] tracks that should hopefully improve
+[35:29] the quality of these solutions by
+[35:32] combining good things across candidates
+[35:34] from earlier rounds.
+[35:39] Okay. So, let's look at a quick case
+[35:41] study of applying techniques like this
+[35:44] to agents.
+[35:48] And
+[35:51] for agents, the trajectories are very
+[35:53] long and it could potentially work
+[35:56] better, but should at least be more
+[35:58] efficient if the representation of the
+[36:02] trajectories that you're using to do all
+[36:04] of these sorts of selection and
+[36:07] aggregation methods is a summary of
+[36:11] the trajectory.
+[36:12] So, this paper proposes an approach for
+[36:15] generating structured summaries that are
+[36:16] sort of problem specific. They're
+[36:19] doing this for agentive coding evaluated
+[36:22] on SWE-bench.
+[36:23] And they will prompt the model to
+[36:26] extract like key discoveries from the
+[36:29] trajectory, which might be things like
+[36:31] this in this codebase adding together
+[36:34] these zero matrix classes evaluates to a
+[36:36] scalar zero.
+[36:38] but also summarize something about
+[36:40] the solution approach that was used in a
+[36:43] given trajectory. So, this will be a
+[36:45] more compact representation, which you
+[36:47] know, strips out a lot of the tool calls
+[36:49] which might potentially be irrelevant
+[36:51] and allows your selection and
+[36:53] aggregation methods to operate
+[36:57] just on this compact representation.
+[37:03] This paper proposes a So, you know,
+[37:06] another problem when you are doing
+[37:09] selection for agentive trajectories is
+[37:11] that these trajectories, maybe even the
+[37:13] summarized versions of them, could be
+[37:15] quite long and difficult to fit into
+[37:19] the context window of a judge which is
+[37:23] choosing from the set of all of them.
+[37:26] So one solution to this is to do
+[37:28] selection recursively, sort of like
+[37:30] March Madness where or some other sort
+[37:32] of tournament where you have your
+[37:34] initial candidate set and you will
+[37:37] divide it up into groups of candidates
+[37:40] and then select a best candidate from
+[37:43] each group. So like in the first
+[37:46] round, you take pairs of candidates, you
+[37:51] pass the summaries for both of those
+[37:53] into a judge. the judge chooses which
+[37:56] one is the best. That one goes on, the
+[37:59] loser drops out, and then you repeat
+[38:01] this process until you have a
+[38:03] winnowed down set, which could be as few
+[38:06] as one or we'll we'll also see on the
+[38:09] next slide that if it's useful to
+[38:12] have multiple candidates to pass onto
+[38:13] the next stage, you could stop at like
+[38:15] four, for example.
+[38:18] Another helpful trick when you're using
+[38:19] model as a judge is especially if
+[38:22] your judge model is producing a chain of
+[38:24] thought before producing its final
+[38:26] judgment, there can be a lot of
+[38:28] randomness in the judge model.
+[38:30] And it's often helpful to aggregate
+[38:34] multiple sampled judgments from
+[38:38] your LLM as a judge.
+[38:40] We found this for example in a a paper
+[38:42] that JY will probably talk about on tree
+[38:44] search for language models. this
+[38:47] paper found it too, but you would for
+[38:51] example have your judge model, which
+[38:53] is choosing between these two summaries,
+[38:56] produce eight independent judgments
+[38:58] of which summary is the best and then do
+[39:00] majority voting self-consistency over
+[39:03] those to choose.
+[39:07] And yeah, then you repeat this until
+[39:08] you've sort of winnowed down to the
+[39:11] number of summaries that you want.
+[39:16] And then you can kind of combine this
+[39:18] all together so that you get an
+[39:21] approach that looks like this. You have
+[39:23] your initial independently generated
+[39:26] candidates. You summarize each one. You
+[39:29] apply this recursive tournament voting
+[39:31] approach that we just talked about to
+[39:33] winnow down to they're using four.
+[39:37] you start with 16 trajectories, you
+[39:39] winnow down to four of those. and
+[39:41] then you aggregate those summaries
+[39:44] together in the same way that this
+[39:46] parallel distill refined it and take
+[39:49] those aggregated summaries and
+[39:52] generate 16 more attempts at the
+[39:55] problem that condition on those
+[39:57] summaries. So those summaries hopefully
+[39:59] have sort of aggregated information
+[40:00] about what works and doesn't, and then
+[40:02] you'll be hopefully able to get higher
+[40:04] quality rollouts in this next iteration
+[40:06] than you did in the first.
+[40:08] And in this paper they just do two
+[40:10] iterations, so they didn't go above two
+[40:13] to to your question. but then
+[40:15] after you do two, you select, you
+[40:17] know, the best one using models a judge
+[40:20] in this RTV procedure.
+[40:23] So here's their ablation experiments
+[40:26] on 100 sweep bench tasks. so the
+[40:30] single rollout version of this going
+[40:33] from iteration zero to iteration one,
+[40:35] that's kind of like just applying
+[40:37] reflection.
+[40:38] Like you just have, you know, a
+[40:40] single candidate which you then revise
+[40:42] based on feedback. And the scores do go
+[40:44] up, but just a little bit, right? From
+[40:46] like 69.8 to 70.8.
+[40:50] if you're doing multiple candidates
+[40:52] in parallel, but you don't do this
+[40:54] recursive tournament voting, you just
+[40:55] choose randomly from those candidates.
+[40:58] but then you do summarize those and
+[41:00] condition on that summary of those K
+[41:02] candidates to do new solutions, that
+[41:05] increases the scores more.
+[41:07] But if you're using this like kind of
+[41:08] recursive selection using model as a
+[41:11] judge, that obtains the best
+[41:13] performance.
+[41:15] But, you know, the inference time costs
+[41:17] are huge. and this is work that was
+[41:19] done at Meta.
+[41:23] Okay. So with the last little bit of
+[41:25] time that we have, we'll we'll talk
+[41:27] about harness optimization, which is
+[41:30] a growing area of research that we
+[41:33] will just kind of briefly touch on with
+[41:35] some of the some of the initial
+[41:37] papers in this area.
+[41:41] So you all have implemented harnesses
+[41:44] for A1, but just as a reminder, the
+[41:47] harness is the code that controls how
+[41:50] the model gets used to be an agent.
+[41:53] and a harness is, you know, just a
+[41:56] piece of code. So in this extract
+[41:59] example of a harness for doing a text
+[42:03] classification task with few-shot
+[42:05] examples, we have some code which for
+[42:09] example takes examples and stitches them
+[42:12] together, and then we call a language
+[42:14] model.
+[42:15] And the next couple papers that we'll
+[42:17] talk about will keep this language
+[42:19] model fixed, won't train the language
+[42:21] model, but will automatically optimize
+[42:24] all of the code within the agent harness
+[42:27] to try to improve performance on a task.
+[42:30] so this is trying to automate a lot
+[42:33] of the work that previously had been
+[42:36] done been hand-designed through, you
+[42:37] know, like designing a memory mechanism,
+[42:40] figuring out how many examples to use
+[42:42] in few-shot examples, and so on.
+[42:48] So meta harness is a pretty elegant
+[42:52] simple way of doing this. and rather
+[42:55] than trying to summarize kind of all
+[42:58] the past attempts that have been made by
+[43:01] a an agent on a problem, it just
+[43:04] stores all of them in a file system and
+[43:07] then uses a coding agent to make
+[43:11] edits to the code that implements the
+[43:13] harness.
+[43:14] And the coding agent is just instructed
+[43:16] to improve performance of the harness
+[43:20] on a set of fixed evaluation tasks
+[43:24] for a fixed model by having access to
+[43:27] tools that can look into the logs of all
+[43:30] the past invocations of previous
+[43:33] harnesses on this set of tasks and then
+[43:36] just propose changes to the code that
+[43:39] should make performance better on these
+[43:41] tasks.
+[43:45] So you have a proposer agent which can
+[43:47] read this prior code, scores and traces,
+[43:49] edits the harness. this could be like
+[43:51] Claude code, for example. And then you
+[43:54] have task evaluation which takes the
+[43:57] harness which has just been constructed
+[43:59] by this proposer agent and then
+[44:01] evaluates it using your fixed language
+[44:04] model on this set of tasks, gets logs
+[44:07] for that, and then sticks that coding
+[44:10] that that code for the harness and the
+[44:12] logs into the file system and then lets
+[44:15] the proposer agent try again.
+[44:19] So in some ways this is maybe what you
+[44:21] are doing is you're like trying to
+[44:23] design a harness for a task. You might
+[44:24] have done this a little bit yourself on
+[44:26] A1, but it's just sort of automating
+[44:28] that process and relying on this is
+[44:31] really undirected, right? Like you're
+[44:33] not the coding agent, the proposer
+[44:36] agent could take into account, you know,
+[44:38] kind of the score of each of these prior
+[44:41] harnesses when it's choosing which ones
+[44:43] to modify to construct this new
+[44:46] harness.
+[44:47] but it could also choose to ignore
+[44:49] that and this is just totally
+[44:50] unstructured. There's a number of
+[44:53] papers that are being written now on
+[44:54] more structured ways of guiding this
+[44:57] search. as some of these may, you
+[45:00] know, take inspiration from some of the
+[45:02] other approaches that we've talked
+[45:04] about for optimizing trajectories within
+[45:06] a single harness.
+[45:08] And with the last like one minute
+[45:10] that we have, I also want to mention
+[45:11] this paper whale, which kind of try
+[45:15] which is a an answer to the natural
+[45:18] question of like, why not also optimize
+[45:20] the model weights if you're optimizing
+[45:22] the model harness?
+[45:24] Because we know that harnesses can be
+[45:27] designed for a particular model. and
+[45:30] when we fine tune models, we're fine
+[45:33] tuning them in a given harness. So why
+[45:35] not co-optimize these together? So the
+[45:37] idea here is basically to do alternating
+[45:39] optimization where you will keep your
+[45:42] harness fixed and then update the
+[45:45] model weights with that fixed harness
+[45:47] using just rejection sampling fine
+[45:49] tuning, which we talked about much
+[45:51] earlier in the course.
+[45:52] And then after you've done that for some
+[45:54] amount of time, which could be like a
+[45:55] fixed number of steps or until
+[45:57] performance plateaus, then you'll switch
+[45:59] to optimizing the harness. And to do
+[46:02] that, you just use meta harness for this
+[46:04] updated model weights.
+[46:07] And then you just, you know, repeat this
+[46:09] and get to what should be a better
+[46:12] performing system than you could get
+[46:14] either by optimizing the harness alone
+[46:17] or the weights alone.
+[46:20] And they have results that show
+[46:23] that this is the case across a few
+[46:24] different data sets. So their method
+[46:28] whale is in green, which does this joint
+[46:30] optimization and in these data sets, it
+[46:33] does better than either of these two
+[46:35] directions on its own. Either just
+[46:36] optimizing the harness using meta
+[46:38] harness, which is this purple or
+[46:40] optimizing the weights using just
+[46:43] standard rejection SFT.
+[46:47] yeah.
+[46:49] That's all that we have and we'll see
+[46:51] you on Tuesday for more advanced search
+[46:54] techniques with JY.

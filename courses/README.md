@@ -6,7 +6,7 @@ Click a name to see its lectures, with links to the notes and to the original vi
 | Name | School | Notes done | Links |
 |---|---|---|---|
 | [Transformers & Large Language Models](cme295/README.md) | Stanford | 7 / 7 | [Course website](https://cme295.stanford.edu/) · [YouTube playlist](https://www.youtube.com/playlist?list=PLakGfbKCei80) |
-| [11-768: AI Agents](cmu-agents-f26/README.md) | Carnegie Mellon University | 9 / 9 | [Course website](https://www.cmu-agents.com/#/schedule) · [YouTube playlist](https://www.youtube.com/playlist?list=PLSN0qpDfUvTM) |
+| [11-768: AI Agents](cmu-agents-f26/README.md) | Carnegie Mellon University | 21 / 23 | [Course website](https://www.cmu-agents.com/#/schedule) · [YouTube playlist](https://www.youtube.com/playlist?list=PLSN0qpDfUvTM) |
 | [Frontier Systems](cs153/README.md) | Stanford | 13 / 13 | [Course website](https://cs153.stanford.edu/) · [YouTube playlist](https://www.youtube.com/playlist?list=PLoROMvodv4rN447WKQ5oz_YdYbS74M5IA) |
 | [Artificial Intelligence: Principles and Techniques](cs221/README.md) | Stanford | 20 / 20 | [Course website](https://stanford-cs221.github.io/autumn2025/) · [YouTube playlist](https://www.youtube.com/playlist?list=PLoROMvodv4rMeDqwS1yFl3j3sR_-MQNEN) |
 | [Deep Reinforcement Learning](cs224r/README.md) | Stanford | 19 / 19 | [Course website](https://cs224r.stanford.edu/spring_2025/) · [YouTube playlist](https://www.youtube.com/playlist?list=PLoROMvodv4rPwxE0ONYRa_itZFdaKCylL) |

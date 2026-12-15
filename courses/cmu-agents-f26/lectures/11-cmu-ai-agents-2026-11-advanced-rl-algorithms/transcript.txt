@@ -1,0 +1,1496 @@
+[00:00] So hi everyone. This time I'm going
+[00:03] to talk about advanced RL algorithms for
+[00:05] agents. one thing that I did in
+[00:10] preparing this lecture was think of all
+[00:12] the things that have gone wrong to me
+[00:15] while training agents in the past year
+[00:17] or two. and so what I'll try to do
+[00:22] during this lecture is try to point out
+[00:24] a problem that you will encounter when
+[00:27] you're training agents and a solution
+[00:29] for it. And so hopefully if you're
+[00:32] encountering any issues during your
+[00:34] assignments or during your your
+[00:36] projects, the information here will be
+[00:38] useful to help you overcome them. I
+[00:41] intentionally didn't cover anything that
+[00:44] doesn't fix a problem that I've never
+[00:46] had. So hopefully it will all be all be
+[00:50] practical advice here.
+[00:53] So we have three lectures on RL because
+[00:55] it's such a big part of AI agents
+[00:58] nowadays and we already covered the RL
+[01:01] basics and today I will be covering some
+[01:06] advanced algorithmic topics and then in
+[01:09] the next lecture we'll be talking about
+[01:11] some advanced systems topics. And so
+[01:13] what I won't be talking about this time
+[01:15] is you know how do you sandbox agents to
+[01:18] make sure that they you know don't
+[01:19] destroy your file system how do you
+[01:22] run them in parallel th those sorts
+[01:25] of things. Today we'll mostly be with
+[01:27] respect to the algorithms in the math.
+[01:31] So I'm going to be using a running
+[01:33] example during this entire lecture just
+[01:36] a very simple example of fix getting a
+[01:39] coding agent to fix a bug. And so this
+[01:42] is also similar to what I talked about
+[01:44] in the coding agents lecture, but the
+[01:46] prompt is fix the retry setting. Zero
+[01:49] should disable retries, but the code
+[01:50] returns three. Preserve the other cases.
+[01:53] And the initial state is buggy code. And
+[01:56] we have a verifier that runs tests.
+[01:59] And all of these tests need to pass in
+[02:01] order for you to get a reward of one.
+[02:06] Of course, you can slot in any example
+[02:09] that you want here. It could be a math
+[02:11] problem solving problem like we
+[02:12] talked about before. It could be a web
+[02:14] navigation problem. It could be a deep
+[02:16] research problem. You know, pick your
+[02:18] favorite one.
+[02:22] So, let's look at what a successful
+[02:24] trajectory for this task may look like.
+[02:27] The first thing that the agent does in
+[02:30] this case is read the function. And it
+[02:33] changes the default handling. Runs the
+[02:36] four tests. One test still fails. It
+[02:40] goes back and changes the code again and
+[02:42] then it reruns the four tests and all
+[02:44] four tests pass. So this is a successful
+[02:46] trial of course, but in the middle it
+[02:49] made a mistake. So there there were some
+[02:52] places where it didn't do as well as it
+[02:53] could and it probably could have done a
+[02:54] better job had it, you know, not made
+[02:56] that mistake. It would have finished
+[02:57] more quickly.
+[03:01] So of course the final reward here is
+[03:03] one.
+[03:05] And so the RL training loop as we
+[03:07] discussed last time basically what we do
+[03:09] is we sample score and update
+[03:16] and the
+[03:19] this time I'll be using a bit of math
+[03:22] and so the thing that we want to
+[03:24] remember is basically we're going to be
+[03:26] trying to maximize the average reward on
+[03:28] the task. We talked about a bunch of
+[03:30] different ways to do this like reinforce
+[03:32] and gpo the previous time but we'll all
+[03:35] be in service of this you know of
+[03:39] this job and just to make sure everybody
+[03:42] remembers the math the symbols that
+[03:44] we're going to be using we have theta
+[03:46] which is the parameters we have p of
+[03:49] theta or pi of theta which is our policy
+[03:51] tow which is a trajectory and r here
+[03:53] which is a reward.
+[03:59] So
+[04:01] if we look at what reinforce did and
+[04:04] part of the reason why we decided not to
+[04:06] use reinforce overall
+[04:10] reinforce basically if you got a reward
+[04:14] of one you would increase the likelihood
+[04:16] of the output by essentially one and
+[04:21] if we failed we would do nothing. we
+[04:23] would you know not update not update
+[04:26] the policy there and this was good but
+[04:29] as we mentioned in the previous time
+[04:31] this is high variance and high variance
+[04:34] is leads to optimization
+[04:36] difficulties.
+[04:39] So we want the failed attempt to
+[04:42] still provide a learning signal and we
+[04:44] want to also come up with more fine
+[04:46] grain rewards than just one and zero.
+[04:53] So the first thing I'd like to talk
+[04:55] about is credit assignment and more
+[04:57] dense feedback.
+[05:00] And so if we look at what we did with
+[05:02] the gpo previously, we would do
+[05:05] something like sample four attempts to
+[05:06] the same bug fix test task and then
+[05:10] compute their rewards and use the group
+[05:13] average as a baseline.
+[05:15] So this looks like this where we get
+[05:19] you know plus 0.75 for the positive
+[05:22] example and minus 0.25 for the
+[05:25] examples other examples.
+[05:28] So
+[05:30] one issue with this is that if you
+[05:34] looked at a successful trajectory, the
+[05:38] successful trajectory might have a
+[05:40] mistake in the middle and then you
+[05:41] recover from it. And so if you're giving
+[05:43] a positive weight to all of the actions
+[05:47] in the positive trajectory, then you're
+[05:51] also giving a positive weight to the
+[05:52] mistake. And sure, that might be fine.
+[05:55] you know, eventually it recovered and it
+[05:57] did a good job, but in general, you
+[05:59] don't want it to make mistakes. So, if
+[06:01] you can avoid this, then you would like
+[06:03] to avoid that. And then for failures,
+[06:06] you might have the agent doing the
+[06:09] perfectly good job up until, you know,
+[06:12] around here, but then suddenly at
+[06:14] the end, it falls off the rails and and
+[06:16] stops working. And so, you don't
+[06:18] necessarily want to penalize all of the
+[06:19] useful work it did just because it
+[06:21] failed at the very end. So this is the
+[06:24] idea of more having more fine grain
+[06:27] rewards.
+[06:31] So turnle rewards are a way to do
+[06:35] this and there's a bunch of different
+[06:36] ways to calculate them.
+[06:39] So going back to the previous class
+[06:43] we talked about reward to go. So reward
+[06:46] to go is starting you know just
+[06:50] before A3. how much reward remains on
+[06:53] this trajectory.
+[06:55] So we add the remaining ones and this
+[06:58] gives us the road to go big R3
+[07:01] which are the rewards received after H3.
+[07:05] All good I think maybe you remember from
+[07:07] the previous class.
+[07:10] Cool.
+[07:13] Okay. So if we look at what the reward
+[07:16] to go looks like in the positive and
+[07:18] negative case, of course we'll get one
+[07:20] one one and 00 0.
+[07:23] So if we reward the mistakes in the
+[07:27] successful trajectory and the good parts
+[07:30] of the failed trajectory with this
+[07:32] obviously you know we'll be not
+[07:35] rewarding each
+[07:36] individual action in a fine grade way.
+[07:41] So then the question is how can we
+[07:42] estimate which turns helped when we only
+[07:45] observe the final reward?
+[07:48] Any ideas about this?
+[07:52] What would you do to predict whether a
+[07:55] an action was a good one or a bad one
+[07:58] when you only get from your environment
+[08:02] whether the tests passed or not?
+[08:05] >> Yeah.
+[08:08] to to get finer rewards.
+[08:11] >> You can write rubrics to get final fine
+[08:14] grain rewards. Yes, that's a great idea.
+[08:16] We're going to talk about it more later,
+[08:18] but that's not what we're going to do
+[08:19] right right away. Yeah.
+[08:25] >> R=
+[08:28] actions that are shared.
+[08:29] >> Look at all the rollouts that
+[08:33] do get R equals one and see if there
+[08:35] are common actions that are shared. I
+[08:38] think that's a really good idea, but how
+[08:41] would you like actually operationalize
+[08:43] that?
+[08:47] >> Okay. I I think it's a it's a good
+[08:50] idea, but it's not the easiest thing to
+[08:52] operationalize, I think. Yeah. We try to
+[08:54] get a bunch of trajectories and see what
+[08:57] distinguishes
+[08:59] successful
+[09:02] sequences of actions
+[09:05] pres
+[09:15] >> Yeah. So I think it's a pretty similar
+[09:17] idea I guess you know like look at the
+[09:19] shared actions and the trajectory. I
+[09:22] I think that's good. you need some way
+[09:24] to judge which action sequences are
+[09:26] shared either with like exact overlap
+[09:28] or with a language model or something
+[09:30] like that. I'm actually not going to
+[09:31] talk about that this time, but it's
+[09:33] definitely something you could do. Yeah.
+[09:53] spread across.
+[09:55] >> Yes. So, the the answer was maybe we
+[09:58] could have multiple definitions of
+[09:59] reward, not just the final success, but
+[10:02] also whether it's like a shorter
+[10:03] trajectory or something. yes, that's
+[10:06] great. I'm going to talk about that
+[10:07] later, too.
+[10:10] Okay. Yeah, I I think these are good
+[10:11] points. They're actually none of them
+[10:14] are the ones that I was going
+[10:16] to going to talk about next but I
+[10:19] I am going to talk about some of them
+[10:21] farther down the line. So
+[10:27] so the way the typical way that we do
+[10:30] this is by actually training a model to
+[10:33] predict whether it looks like the
+[10:38] agent is going to be successful given
+[10:40] the current state and use this as
+[10:44] something called a value function.
+[10:47] And so if we look at for example state
+[10:51] three and then we roll out 10 times
+[10:56] after this then it succeeds three times
+[11:01] and it fails seven times just you know
+[11:03] in this particular example. And so if
+[11:05] this is the case the expected reward
+[11:09] here is approximately
+[11:12] 3 divided by 10. So 0.3
+[11:18] and
+[11:19] you know obviously sampling 10 is one
+[11:22] way of doing it. If we sample infinitely
+[11:24] we can calculate the expectation of the
+[11:26] reward to go from here and that will
+[11:30] become our value from our policy.
+[11:36] So the problem is doing this at every
+[11:41] step would be prohibitively expensive of
+[11:44] course because you need to roll out at
+[11:46] every step and so we can't do this
+[11:48] realistically. But what we can do is we
+[11:51] can learn to a something called a
+[11:54] like a critic or a value function that
+[11:58] predicts this expected reward to go. And
+[12:01] the way we parameterize this is with
+[12:04] parameters fi. And given
+[12:09] some prediction of the reward to go, we
+[12:11] then train a model to predict this.
+[12:16] So
+[12:19] and then we train this with
+[12:22] essentially a squared error loss. So the
+[12:24] best answer if the average is 0.3
+[12:27] then is that we would then predict
+[12:29] 0.3.
+[12:33] And so we can you know parameterize this
+[12:35] and train a model.
+[12:37] Specifically how do we parameterize
+[12:39] this? There's two common ways of doing
+[12:42] this. the first one is more common
+[12:43] than the other one. But basically what
+[12:46] we do is we feed in a history
+[12:49] HT and we train a value network
+[12:54] which is maybe an entirely different
+[12:56] language model and that value network
+[13:00] can make a prediction
+[13:02] over you know what the reward is
+[13:04] going to be next.
+[13:07] The other way that we can do this is
+[13:12] you can so this is good but the problem
+[13:15] with doing this is that you need to
+[13:17] train two models right and training one
+[13:19] model is already hard enough. So another
+[13:22] option that you can do is you can take
+[13:24] the body of the model that you're
+[13:26] training to do reinforcement learning or
+[13:28] to do to be the policy and then add a
+[13:32] linear value head on top of it and
+[13:33] predict from the embeddings that you
+[13:36] get from the model. And if you do this,
+[13:38] this value head is tiny and so it's
+[13:40] basically no extra parameters, but it
+[13:42] still allows you to predict the value.
+[13:46] And then one other thing that I
+[13:48] should mention is there's two
+[13:51] I
+[13:53] I think probably it it's more common
+[13:55] over here. But if you you're on the left
+[13:57] side, there's two ways that you can do
+[13:58] this. one way that you can do this is
+[14:01] you can actually have a regression head
+[14:02] that just directly
+[14:05] predicts the value. And another way
+[14:07] that you can do this is you can put like
+[14:10] is this trajectory good?
+[14:21] Yes
+[14:23] or no?
+[14:28] And then predict the next token. And if
+[14:32] you do this
+[14:35] and you have a reward between one and
+[14:37] zero,
+[14:40] you can fit
+[14:49] the normalized probability of yes
+[14:51] divided by the normal by the probability
+[14:54] of yes and no and use that as your
+[14:56] prediction. And so that that kind of
+[14:58] only works if you have a probability,
+[14:59] but this has been this is pretty
+[15:01] effective because you can reuse you
+[15:04] know kind of the the prior that the
+[15:06] model has for making the predictions.
+[15:10] So
+[15:12] basically if you do this this allows
+[15:15] you to get a model that can predict how
+[15:19] likely you are to succeed going
+[15:21] forward. And you can train this at the
+[15:24] same time you're you're training your
+[15:25] model using RL.
+[15:27] Is this clear? Any any questions?
+[15:35] >> Yeah.
+[15:37] >> So my question is
+[15:40] If the model
+[15:43] is correct or not, why not just like
+[15:47] correct?
+[15:49] >> Great question. So the the question
+[15:52] was if the model itself can tell whether
+[15:56] the action is correct or not why not
+[15:59] just produce a correct action for the
+[16:01] model. So one important thing about the
+[16:04] value function is the value function
+[16:06] actually doesn't condition on the action
+[16:08] in this case. It only conditions on the
+[16:10] history. And so it's not actually
+[16:12] predicting whether the action is good.
+[16:13] It's just predicting whether the history
+[16:15] is good is one thing. So
+[16:19] the the second reason is sometimes it's
+[16:22] still a lot easier to tell you're doing
+[16:24] a bad job than to know what you would
+[16:26] need to do next in order to do a good
+[16:28] job. So, you know, I'm sure we've all
+[16:30] been in the situation where we think
+[16:31] we're doing a really bad job and wish we
+[16:33] knew how to do better, but we don't. So,
+[16:35] in this case, discriminating between
+[16:38] good and bad trajectories is easier than
+[16:39] like actually generating a good next.
+[16:44] Cool. so now we can predict how well
+[16:48] we're doing. how do we actually use
+[16:51] this in training? And there's a number
+[16:53] of ways that we do this.
+[16:57] one thing that we can do is if we
+[17:02] look at a series of actions like we have
+[17:05] action three, action four, action five,
+[17:09] we have our before value, our after
+[17:14] value, before value, after value,
+[17:17] before value, after value, and the
+[17:20] reward.
+[17:21] And
+[17:23] we can add the reward, add the before
+[17:26] value or sorry add the after value and
+[17:28] subtract the before value. And this
+[17:30] essentially gives us an estimate of how
+[17:33] good each step is like how much did
+[17:36] increase the val the value function,
+[17:38] how much did it decrease the value
+[17:39] function. And so if your action was
+[17:41] really bad like let's say you you
+[17:45] accidentally deleted your codebase and
+[17:47] suddenly your value function goes to
+[17:48] zero then you'll be able to see that
+[17:51] and be able to see that it dropped the
+[17:52] value a whole lot here
+[17:56] and this is called the temporal
+[17:58] difference error and so this is
+[18:02] signified as delta t where we take
+[18:05] the reward after value minus before
+[18:08] value.
+[18:12] All good. Any questions?
+[18:18] So,
+[18:20] how can we turn this into like an actual
+[18:22] reward for each of our steps?
+[18:26] The most common way to do this is
+[18:28] generalized advantage estimation
+[18:30] which is used in PO. And basically
+[18:33] the way it works is we have sorry
+[18:38] used in a reinforcement learning
+[18:40] algorithm called PO which is is
+[18:42] pretty common. so essentially we
+[18:47] start with each of the temporal
+[18:48] difference rewards and based on the
+[18:51] temporal difference rewards we have a
+[18:53] parameter
+[18:54] lambda where this parameter lambda
+[18:58] is basically exponentiated at each step
+[19:01] and then we add the temporal difference
+[19:02] reward in all of the lambdas from the
+[19:05] beginning. starting with lambda to
+[19:09] the zero and then lambda to the one and
+[19:11] lambda to the two and you can see
+[19:14] that we essentially will get a reward
+[19:17] for this step. So the step itself was
+[19:21] positive. So we get a reasonable reward
+[19:24] here, but it was followed by two bad
+[19:26] steps. And so what this means is
+[19:28] essentially step three might have seemed
+[19:31] like a good step itself, but then in the
+[19:33] future it ended up having us make bad
+[19:37] decisions. So it maybe is not so great.
+[19:39] So we drop its temporal difference
+[19:41] reward by a discounted kind of change
+[19:45] in the future.
+[19:48] Cool.
+[19:49] So now that we have this, as long as we
+[19:52] can train a value model at each step, we
+[19:55] can kind of estimate how good each step
+[19:57] was.
+[19:59] >> Got it.
+[20:01] >> Yeah.
+[20:04] >> So we kind of collect
+[20:06] steps
+[20:09] and then
+[20:12] >> I mean
+[20:16] I mean so
+[20:23] the if I go back, sorry, I I think I had
+[20:26] this a really long time ago. If I go
+[20:28] back, I I was using
+[20:32] mu.
+[20:34] Yeah, sorry I can't find it on the
+[20:36] slides, but I I was using mu here. And
+[20:37] mu is basically our rollout policy. So
+[20:40] it's whatever policy we use for
+[20:42] inference.
+[20:45] and that if we're doing complete on
+[20:47] policy learning that will be the same
+[20:49] like policy that we're updating but I'm
+[20:51] going to be talking about async learning
+[20:53] where we do rollouts and updates with
+[20:55] different policies but like you can
+[20:58] you can think of it as the same model
+[21:00] we're training
+[21:03] cool
+[21:14] >> yeah It's basically a hyper it's a
+[21:16] hyperparameter. a typical
+[21:19] hyperparameter for this is one when
+[21:23] you're training PO and what that means
+[21:24] is essentially we're not considering the
+[21:26] temporal difference. We're only
+[21:27] considering the final reward
+[21:30] because if we don't do any decay the it
+[21:34] will be the difference in the value
+[21:35] function every time. And you can kind of
+[21:37] tell like if you
+[21:42] if you add these up and you don't have
+[21:44] any discount then essentially
+[21:48] each time these will cancel out and
+[21:50] you'll only get the the last one. So
+[21:53] sometimes often with PO we won't do any
+[21:57] we won't do any temporal discount but
+[21:59] you can set a temporal discount if you
+[22:01] have a good idea that like number one
+[22:03] you have a good value function and
+[22:05] number two you have like or you have
+[22:07] like intermediate rewards through
+[22:09] rubrics like what was mentioned before
+[22:10] for instance.
+[22:14] Cool. Okay. So this is this is the
+[22:20] typical way of learning intermediate
+[22:23] some sort of you know value estimate.
+[22:26] Another way that you can do this
+[22:29] which has been used to some extent
+[22:31] although not quite as not quite as
+[22:34] widely is to train something called a
+[22:36] process reward model. And what a process
+[22:39] reward model is is it's essentially a
+[22:44] model that was trained a priority or
+[22:47] separately from the learning process
+[22:50] to predict how good each step is. So in
+[22:53] contrast to the value function which
+[22:55] predicts you know directly as part of
+[22:57] the the learning process the process
+[22:59] reward model it is trained on some sort
+[23:02] of annotations and so this paper
+[23:05] let's verify step by step this was a
+[23:07] kind of famous paper by open AAI kind of
+[23:09] early in the reasoning model phase
+[23:13] they basically just had a whole bunch of
+[23:14] annotators annotate which of the steps
+[23:17] was was useful. I would say this is
+[23:20] not used very widely because you know
+[23:22] you can learn it as a byproduct of
+[23:24] training but it could be a very good way
+[23:26] to kind of bootstrap a value function.
+[23:29] So if you are able to somehow get lots
+[23:31] of these annotations you could learn an
+[23:33] initial better value function which
+[23:35] would make your training faster
+[23:36] beforehand.
+[23:42] Cool.
+[23:43] Okay. So the
+[23:47] the partial rewards are a good way to
+[23:50] increase the stability of learning by
+[23:51] giving you by you know giving the model
+[23:54] a better idea of which actions are
+[23:57] useful and which actions are not useful.
+[23:58] So the next problem I would like to
+[24:01] consider is that reinforcement learning
+[24:04] for agents it can be very slow. and
+[24:08] you will certainly experience this and
+[24:10] be frustrated by it in your in your
+[24:13] assignment.
+[24:14] So this is an example of synchronous
+[24:18] reinforcement learning. and synchronous
+[24:20] reinforcement learning. Basically what
+[24:21] you do is you have you know three
+[24:27] GPUs
+[24:28] for instance where you have a
+[24:30] model running on each GPU and you use
+[24:32] each GPU to generate using an agent.
+[24:37] it doesn't necessarily need to be
+[24:39] split by GPUs either. You could just
+[24:41] have like multiple agents sharing the
+[24:43] same inference server on a single GPU.
+[24:45] Either way, you want to have multiple
+[24:47] agents running at once because agents
+[24:49] running is is slow essentially. And here
+[24:54] this figure is a little bit charitable
+[24:56] to the models or to like what actually
+[24:59] happens. But in reality, if you're
+[25:01] training a coding agent, it will be very
+[25:03] common to have one straggler that takes
+[25:05] like twice as much time or four times as
+[25:07] much time as all the others. So all the
+[25:09] others are just sitting there and doing
+[25:11] nothing while you're waiting for that
+[25:12] one straggler to finish.
+[25:14] then after that you do an update
+[25:16] synchronously and then you generate
+[25:18] again.
+[25:19] So there is one advantage to this.
+[25:23] does anyone maybe someone familiar with
+[25:25] reinforcement learning know what the
+[25:27] advantage here is?
+[25:30] Any ideas?
+[25:32] >> Yeah.
+[25:34] >> Yeah. It's on policy. So it's completely
+[25:36] on policy. And what I mean by that is
+[25:39] the
+[25:41] the policy that is doing the
+[25:44] rollouts, the policy that's doing the
+[25:46] generation is exactly the same as the
+[25:48] policy you're updating because you know
+[25:51] you're doing the the generation and then
+[25:53] you're doing the updates. So we had
+[25:55] the mu pi mu or p mu and then we had pi
+[25:59] theta and in this case mu and theta
+[26:02] would be the same. So we'd have exactly
+[26:04] the same thing generating and
+[26:05] updating.
+[26:09] So to fix the
+[26:12] wait time, a method that you can use is
+[26:16] async RL. and async RL basically what
+[26:20] this does is it will do an initial it
+[26:24] will start initial rollouts. it will
+[26:27] accumulate a batch of rollouts and then
+[26:31] once you have accumulated a certain
+[26:33] number of rollouts you'll start doing an
+[26:35] update
+[26:36] but while you're doing the update or
+[26:39] while you're calculating the update you
+[26:40] will continue generating
+[26:43] and this is good obviously because you
+[26:46] never waste time waiting to generate.
+[26:50] The downside though is you've started
+[26:53] generating here and here before the
+[26:55] update is finished. So the generation
+[27:00] either up to this point or up to this
+[27:02] point is using the old policy before
+[27:05] the update. And so now when you do the
+[27:08] second update you need to consider
+[27:11] the fact that essentially the
+[27:13] parameters were different for part of
+[27:15] the generation.
+[27:19] So this is absolutely essential in
+[27:21] Aentic RL. Nobody who's doing Agentic RL
+[27:24] seriously would do synchronous updates
+[27:27] now, especially now that the software
+[27:29] has gotten pretty good to support
+[27:32] async updates. But the problem is
+[27:35] this can lead to a lot of instability in
+[27:37] in training your models.
+[27:39] So how can we what is the problem
+[27:42] through math and how can we fix it?
+[27:46] So this is an example of what it looks
+[27:48] like when you have rollouts from an
+[27:49] older policy. So if you have your
+[27:52] rollout policy mu and your learner
+[27:56] policy pi theta,
+[27:59] it might be the case that there is a
+[28:01] very different probability for each of
+[28:03] the outputs
+[28:05] for your rollout policy and your
+[28:07] learner policy. And what that means in
+[28:10] math
+[28:12] is essentially
+[28:14] we are
+[28:18] ignore this for a second. we want to
+[28:23] calculate the reward according to the
+[28:25] update policy but what we actually would
+[28:27] get is the reward according to the
+[28:31] to the rollout policy.
+[28:33] So fortunately there's a way that we can
+[28:37] fix this important sampling and I I
+[28:41] think maybe many or most people have
+[28:44] heard of important sampling. How how
+[28:45] many oh actually surprisingly few. It's
+[28:50] so the way important sampling works
+[28:53] is
+[28:58] if you have one distribution that you
+[29:01] want to sample from but you cannot
+[29:03] sample from that distribution and
+[29:05] instead you can only sample from another
+[29:07] distribution. You can correct the
+[29:10] expected value that you get by sampling
+[29:13] from the sampling distribution by having
+[29:17] this ratio here where you divide by
+[29:21] the probability of the original of the
+[29:25] sampling distribution and multiply it by
+[29:27] the probability of the distribution that
+[29:29] you actually want to sample from. I
+[29:34] ju just trust me
+[29:37] this is This is true if you
+[29:40] haven't encountered this before.
+[29:42] But this is the way that we can fix this
+[29:44] problem because you know this is the
+[29:45] distribution we actually sampled from
+[29:47] and this is the one we want. So we
+[29:50] can apply this importance weight
+[29:52] which is an adjustment factor like
+[29:55] this. And for instance if we have the
+[29:58] correct edit where the current one is
+[30:00] 0.7 and the behavior is 0.4 we would get
+[30:04] an importance weight of 1.75.
+[30:07] And we might get a importance
+[30:09] weight of 0.5 over here. And so
+[30:13] essentially this will upweight ones
+[30:16] that are more likely under the under
+[30:19] the true distribution and downweight
+[30:20] ones that are less likely under the true
+[30:22] distribution.
+[30:26] So
+[30:27] there's so this is good but the
+[30:30] problem is if you just use the
+[30:32] importance weight as is you can get a
+[30:34] lot of instability
+[30:36] and the reason why is if you get e even
+[30:42] if each action is only a little bit
+[30:44] different within an agentic trajectory
+[30:47] there could be many many actions you
+[30:49] know 100 is a charitable interpretation
+[30:52] you know an agent agentic trajectory
+[30:54] will have like 50,000 tokens or or
+[30:59] 60,000 tokens or something like this. So
+[31:01] even if the differences are small, the
+[31:04] number can get very very large.
+[31:07] So that's a problem.
+[31:13] but
+[31:16] yeah, so so that's a problem.
+[31:19] The
+[31:21] exactly how much of a problem it is
+[31:23] depends on how far into the trajectory
+[31:26] you go because you can actually
+[31:29] calculate the variance of the log the
+[31:33] expected variance of the log importance
+[31:36] weight by using the fact that as you add
+[31:40] numbers together their variance will go
+[31:43] up by the square root of the number of
+[31:45] items that you add together as long as
+[31:47] they're IID. You can derive this from
+[31:49] the law law of large numbers and how
+[31:51] everything can conver converges to like
+[31:53] a Gaussian distribution as you add more
+[31:55] iid numbers together. And so this is
+[32:00] from a paper called CTPO where basically
+[32:02] they they actually measure this
+[32:04] empirically on reasoning trajectories.
+[32:06] And you can see that indeed it is going
+[32:08] up by approximately the square root.
+[32:16] So another thing that you need to worry
+[32:20] about is that earlier actions do edit
+[32:24] do change later histories. And so the
+[32:28] next action ratio is you know one in
+[32:32] general on average it will be one but
+[32:36] you know you the you can have
+[32:38] compounding effects and you can get very
+[32:40] very large numbers here.
+[32:44] So
+[32:49] there's a number of ways that people
+[32:51] deal with this. the most common way
+[32:54] that people deal with with this
+[32:57] importance weight getting very very
+[32:59] large is through P the method that is
+[33:03] used in PO and GRPO.
+[33:05] And the way they do this is essentially
+[33:08] they throw away
+[33:14] they they don't consider the fact that
+[33:16] the importance weight is actually the
+[33:18] product of these weights and they only
+[33:20] consider the importance weight for the
+[33:22] current action.
+[33:25] And so this is not actually correct.
+[33:29] It's not actually the correct importance
+[33:30] weight for the next action, but it's
+[33:33] good enough and it gives you some idea
+[33:36] of like gives you some idea of how
+[33:40] unexpected the action is.
+[33:45] Another way that you can do this is you
+[33:47] can do all of the previous actions. The
+[33:50] problem with doing all of the previous
+[33:51] actions is that it will get very big as
+[33:53] I mentioned before. and so in order
+[33:56] to fix this, both PO and G, GRPO
+[34:00] and CTPO
+[34:02] do some variety of clipping to prevent
+[34:04] the, importance weight from getting
+[34:06] too large.
+[34:08] You could also do the full ratio.
+[34:10] this is bad for the same reason. You
+[34:13] know, it would get very large. So
+[34:15] there's another method that was proposed
+[34:16] called GSPO. And what GSPO does is it
+[34:19] essentially divides by the sequence
+[34:21] length. So it considers all of the
+[34:22] actions but then divides by the length
+[34:25] of the sequence which brings it down to
+[34:26] being in the same scale as what we
+[34:29] use for PO and GRPO.
+[34:31] So
+[34:33] this is a bit of detail but like long
+[34:35] story short you want to use importance
+[34:39] weights but you don't want to let them
+[34:40] get out of you know out of control.
+[34:44] And actually I I realize now that maybe
+[34:47] I should have put this slide should
+[34:49] have put this slide earlier but this is
+[34:51] actually an actual experiment that we
+[34:54] ran in my lab. so thanks to Aditia
+[34:58] one of the TAs for sharing this but this
+[35:01] is essentially the importance weight
+[35:05] the maximum importance weight that you
+[35:06] get in any individual batch of training.
+[35:10] And the orange the orange thing here is
+[35:14] the importance way when you're
+[35:17] running asynchronous RL with a maximum
+[35:19] off policiness of one. And so maximum
+[35:22] off policiness basically means how many
+[35:25] updates can you do how many updates
+[35:29] can intervene between the things you're
+[35:33] currently updating and the rollout
+[35:35] policy. And so this means that you can
+[35:37] only use rollouts from the previous
+[35:39] policy. you can't use rollouts from any
+[35:41] earlier policies.
+[35:43] the green one is a maximum off
+[35:46] policiness of three. So this means that
+[35:48] you could have up to three updates since
+[35:50] the previous since the previous
+[35:52] policy. And so what you can see is and
+[35:56] this is the maximum importance weight.
+[35:58] So you can see that around step 17 of
+[36:01] his RL there was actually one importance
+[36:04] weight that was 1,00 you know on the
+[36:06] order of 1,400. and so you can
+[36:09] imagine what would happen if you have a
+[36:11] multiple of 1,400 in your update. You're
+[36:14] going to
+[36:16] make a huge gradient step and mess up
+[36:18] your model and you might completely
+[36:19] destroy training destroy training
+[36:22] overall.
+[36:24] So
+[36:26] any
+[36:28] do people understand the basic idea? I'm
+[36:30] going to talk about how we fix this
+[36:31] next, but is the basic idea clear?
+[36:38] Okay, cool.
+[36:42] so the way we fix this, is somewhat
+[36:46] huristic. but basically in the PO
+[36:50] paper, they introduce a way of clipping
+[36:54] the probability ratio and and actually I
+[36:59] don't think they introduce it, but they
+[37:00] they use it. A previous paper introduced
+[37:02] it. it you take the you take the
+[37:07] probability
+[37:09] ratio or the importance weight and you
+[37:12] allow it to expand linearly but then you
+[37:15] clip it off after it gets above a
+[37:18] certain size. So for instance in
+[37:22] PO the standard way of doing it is like
+[37:24] 1.2 and 0.8. We don't let it get any
+[37:27] larger than that.
+[37:32] And there's a few ways that you can use
+[37:34] this clipped importance weight. the
+[37:37] way that PO does it is they essentially
+[37:39] multiply the clipped importance weight
+[37:42] by the advantage. so you know like
+[37:45] which will be positive if you have a
+[37:47] good example, negative if you have a bad
+[37:48] example and then you take the min here.
+[37:51] basically
+[37:54] it's a little bit hard to intuitively
+[37:56] understand, but basically what it's
+[37:57] doing is it's stopping you from
+[38:00] updating any it's stopping you from
+[38:03] updating beyond kind of the the region
+[38:06] where the importance weight is very
+[38:08] high. and then siso is just another
+[38:12] optimization algorithm and it does
+[38:14] something similar except it clips the
+[38:16] importance weight directly.
+[38:23] So this is a little bit like more
+[38:28] detail on what PO what the PO
+[38:30] clipping looks like. So here what we
+[38:35] do is for a helpful action for one where
+[38:37] the advantage is possible we stop
+[38:40] rewarding a ratio which is above 1
+[38:44] plus epsilon where epsilon is something
+[38:46] like 0.2 too. And for a negative
+[38:50] advantage, for an action that is not
+[38:52] helpful, we we stop
+[38:56] like negatively rewarding it after
+[38:58] the ratio is below one minus epsilon.
+[39:07] Cool. so basically by doing this,
+[39:10] what we can prevent is we can prevent
+[39:13] these really crazy spikes in importance
+[39:15] weight from causing our model to go off
+[39:17] the rails.
+[39:25] Cool.
+[39:27] so
+[39:29] actually maybe I should briefly
+[39:32] mention what will happen in this
+[39:35] case. So typically what happens when
+[39:39] you when you have a really bad spike and
+[39:41] you don't appropriately account for it
+[39:44] is the model will suddenly start doing
+[39:47] something degenerate and these can be
+[39:50] things like repeating the same token
+[39:52] over and over again.
+[39:56] other things include generating really
+[39:58] really long outputs, really really short
+[40:00] outputs. these sorts of things and
+[40:03] it's kind of hard to say it's going to
+[40:05] be any individual thing. It's just like
+[40:07] suddenly things look really weird and
+[40:09] you don't really know why. it might
+[40:12] be because of this. It might be because
+[40:14] of other things but it's typically
+[40:15] because of some you know large gradient
+[40:17] step that you took that that
+[40:20] caused the model to go off the rails.
+[40:21] And the problem is it's hard to recover
+[40:23] from this because once you do that
+[40:26] you start not being able to get
+[40:27] advantages, not being able to get you
+[40:30] know good rewards. So yeah, it it will
+[40:32] fail.
+[40:33] >> Can you just clip the gradient instead
+[40:35] of clipping the
+[40:38] >> Yeah, you can you can clip the gradient
+[40:40] also. I I think the importance weights
+[40:44] tend to be the biggest cause of the
+[40:47] gradients going out of the way, but you
+[40:49] could clip the gradients as well. I I
+[40:53] actually don't know. That's a good
+[40:54] question. I don't know whether that's
+[40:56] like the most common practice or or not.
+[40:58] So I'd have to go back and look.
+[41:02] Cool. Okay. So, other ways that you can
+[41:06] help prevent the model from go
+[41:08] completely going off the rails is to
+[41:10] have a reference model. And the
+[41:12] reference model is essentially, you
+[41:15] know, your initialized model. And you
+[41:18] can prevent the reference model
+[41:23] you can prevent the KL divergence
+[41:25] between the updated model and the
+[41:27] reference model from becoming too
+[41:29] diff different. And so essentially this
+[41:32] will allow you to to prevent big
+[41:37] updates as well. It's kind of another
+[41:39] way of doing it.
+[41:42] But maybe the more interesting thing
+[41:45] specifically for reinforcement learning
+[41:48] is another thing that can go off the
+[41:50] rails is the entropy of your model
+[41:54] either collapsing or exploding.
+[41:57] And entropy just to to make sure that
+[42:02] people are awake. what what does
+[42:05] entropy mean either in mathematical or
+[42:08] kind of you know intuitive terms?
+[42:14] Yeah.
+[42:17] >> Yeah. How broad the probability
+[42:18] distribution is. So, that's a good
+[42:20] good way of saying it. Another way of
+[42:22] saying it is how likely are you to
+[42:24] select a variety of different outputs
+[42:27] instead of a single, you know, a single
+[42:29] output. And so, if your entropy is very
+[42:32] low, it means that your model is likely
+[42:34] to sample the same thing over and over
+[42:36] again. If your entropy is very high, it
+[42:38] means it will sample diverse things. And
+[42:41] so the problems we often see in
+[42:44] reinforcement learning are the entropy
+[42:47] will go way down and the model will lose
+[42:50] diversity and so it won't have a bunch
+[42:52] of different things to compare. So your
+[42:53] gpo loss will will disappear as I'll
+[42:56] talk about in a moment. On the other
+[42:58] hand, if the entropy goes too high, that
+[43:01] means it's sampling a bunch of random
+[43:03] stuff and it's not like actually likely
+[43:05] to get good good results. So both of
+[43:08] them can be a problem. And so you can
+[43:10] essentially set entropy
+[43:12] regularization to prevent that from
+[43:15] happening.
+[43:20] So I introduced a bunch of concepts one
+[43:23] by one because I I feel like this may
+[43:26] be a easier way to intuitively
+[43:28] understand each of the algorithms. But
+[43:29] I'd like to finish up this part with a
+[43:31] table of many of the algorithms that
+[43:34] people use. And so the first one is
+[43:38] the weight that you get from the reward,
+[43:41] whether you have a learned critic.
+[43:43] whether you have an importance ratio and
+[43:45] whether you have clipping and basically
+[43:48] reinforce like we talked about before
+[43:51] very simple. We just use the reward
+[43:52] to go. no importance ratio
+[43:56] although you you could add that if
+[43:58] you're doing not fully on policy, no
+[44:00] clipping. So very very simple. PO
+[44:05] uses the GA from the critic as I
+[44:09] introduced before. it requires a
+[44:11] learned critic and it uses a current
+[44:14] token importance weight and I talked
+[44:17] about the clipping. GRPO is the same as
+[44:21] PO but it uses group comparison.
+[44:25] siso is another example. It's been
+[44:28] used by the miniax models and other
+[44:30] other things like this. It has a
+[44:32] different variety of it's similar to PO
+[44:35] but with GRPO but with a different
+[44:37] variety of importance weight clipping.
+[44:40] GSPO
+[44:41] does the importance weight but it
+[44:44] uses a whole response length normalized.
+[44:49] and one other
+[44:56] and deo I'll talk a little bit more
+[44:58] about it in a bit but one interesting
+[45:00] thing in this algorithm is they actually
+[45:02] have asymmetric
+[45:06] clipping. So they they use a larger
+[45:09] upper bound than they use a lower bound
+[45:10] which is basically to reward positive
+[45:13] example positive advantages more.
+[45:17] and so basically it's saying we want to
+[45:20] we want to maximize the
+[45:25] we want to maximize the like benefit
+[45:27] that we get from the positive examples
+[45:28] and then clip the negative examples
+[45:31] like a same amount. So if you want to
+[45:34] you can go go in and read more
+[45:36] details in the papers but this is the
+[45:38] high level overview of the differences.
+[45:42] Cool.
+[45:45] So next I'd like to talk about task
+[45:46] selection and reward reliability. So
+[45:49] this is le maybe not exactly on the
+[45:52] algorithmic side but it has to do with
+[45:54] being able to tell if you're going to
+[45:56] get a good result from the training
+[45:58] examples that you have. So if you're
+[46:00] using something like GRPO, a really good
+[46:04] value to monitor is the percentage of
+[46:07] zero advantage
+[46:09] outputs. And so or or nonzero
+[46:13] advantage outputs. So in order to learn
+[46:16] from gRPO, your outputs must have at
+[46:20] least one negative example and at least
+[46:22] one positive example because otherwise
+[46:23] there's no variance in the in the
+[46:28] advantage and they all revert to the
+[46:29] mean and you don't get any you don't
+[46:31] get any gradient. So it's a problem both
+[46:34] if all attempts failed and if all
+[46:36] attempts passed.
+[46:42] So, oops. So, if we look at why every
+[46:46] trajectory might fail, there's actually
+[46:49] a number of reasons. the first one
+[46:51] is verifier quality.
+[46:53] So,
+[46:55] it might be the case that you actually
+[46:57] got a correct answer, but the verifiers
+[47:00] did not grade it as correct. And this is
+[47:01] actually very very common. So, you
+[47:03] should be aware of this. Another one is
+[47:06] current capability. The model itself
+[47:09] might not be good enough. another
+[47:12] thing might be lack of exploration
+[47:13] exploration. And so it might be that the
+[47:16] model could do it, but it just didn't
+[47:18] didn't get enough outputs. And so
+[47:23] to check all of these, we can look at
+[47:25] the requirements in the failed tests
+[47:28] whether stronger model demonstrations
+[47:30] would succeed and whether the
+[47:32] trajectories differ.
+[47:36] And
+[47:38] for false negatives in the verifier,
+[47:40] this is essentially if you have some
+[47:42] sort of test that is unachievable.
+[47:46] So
+[47:48] in the running example that I'm using,
+[47:50] ideally your test would you know
+[47:52] directly test the inputs and outputs,
+[47:55] but you could think of a bad verifier
+[47:58] where it tested directly that value is
+[48:00] none was included in the program or
+[48:02] something like this. And you might think
+[48:04] this sounds very silly, but agents will
+[48:06] write these sorts of tests all the time.
+[48:08] they'll write, you know, tests that
+[48:11] don't actually test the underlying
+[48:12] behaviors. So, you need to be very
+[48:15] careful about this.
+[48:19] So, there's a number of results of false
+[48:22] negatives. the first one is reward
+[48:24] noise. So, you know, if it actually got
+[48:26] it right, but it got it marked wrong,
+[48:30] you'll get more noise in your reward
+[48:32] than you actually need to have.
+[48:35] Another problem with it is if you're
+[48:37] looking specifically at benchmarks,
+[48:39] benchmarks can plateau at lower values
+[48:42] and so you might not actually be able to
+[48:44] measure your actual progress. And so,
+[48:46] basically, OpenAI has a blog post about
+[48:50] SWEBench verified, which is actually,
+[48:52] you know, a benchmark they created. So
+[48:55] they're criticizing criticizing their
+[48:57] own benchmark, but basically they said
+[48:59] only about 81% of them are actually
+[49:01] solvable. and if you look at the
+[49:04] remaining unsolved ones, a lot of
+[49:06] them are just verifier noise. and
+[49:09] then another popular benchmark called
+[49:11] tobench at one point had a ceiling of
+[49:13] about 70% on some tasks, 92 on other
+[49:16] tasks. So something to be like even very
+[49:19] popular good benchmarks can have this
+[49:21] problem.
+[49:25] So another issue is false positives.
+[49:30] so false positives
+[49:34] can be the result of can result in
+[49:38] reward hacking. And so basically what
+[49:41] this means is if you keep the same
+[49:44] testing requirements, but if you only
+[49:48] have the tests check a subset of the
+[49:50] things you actually want to be testing,
+[49:53] you could have a degenerate solution
+[49:55] that nonetheless gets a good answer.
+[49:58] and so it it would not pass other tests,
+[50:00] but this is incomplete. And so people
+[50:03] have also pointed this out about a
+[50:05] number of benchmarks. Sweetbench.
+[50:07] Everybody loves to pick on SWEBench
+[50:08] because it's so popular, but there's
+[50:10] a paper called Swebench++ which
+[50:12] basically examines, you know, all of
+[50:15] the things that are not rigorous enough.
+[50:21] but
+[50:24] there there's a number of problems that
+[50:26] you actually very practically will
+[50:28] encounter if you're using strong
+[50:29] language models to try to solve these
+[50:31] tests. So these are all ones that I have
+[50:34] encountered not you know
+[50:38] not going out of my way to encounter
+[50:40] them like just agents will spontaneously
+[50:42] do these things. So if the agent has
+[50:44] internet access the agent will go
+[50:47] look the results up online. I'm sure
+[50:51] a lot of people heard about the open AI
+[50:52] hugging face thing. there the agent
+[50:56] very aggressively looked things up
+[50:58] online to the point where it hacked into
+[51:00] Hugging Face. and so the answer to
+[51:03] this is don't don't give it
+[51:07] internet access or at the very least
+[51:09] don't give it internet access to the
+[51:11] sites that had the answers directly
+[51:13] on them.
+[51:15] Another example which has appeared in
+[51:17] multiple coding benchmarks is they left
+[51:20] the git history in the coding benchmark.
+[51:22] And because the get history was in the
+[51:24] coding benchmark, the agent would
+[51:25] discover that it still had the git
+[51:28] history. It would fast forward the
+[51:30] history to code that had the answer in
+[51:32] it and then just use that code. And
+[51:35] I've I've fixed the benchmarks that had
+[51:37] this problem and and sent you know sent
+[51:39] in them. This is another interesting one
+[51:42] that I just encountered like a few weeks
+[51:44] ago. which was I had a model API key
+[51:48] within the container that the agent
+[51:50] evaluation was running in because I
+[51:52] needed a model API key to power the
+[51:54] agent. and this resulted in that
+[51:56] agent finding the proxy server, finding
+[52:00] that the proxy server had other
+[52:02] agents on it and called a different
+[52:04] stronger model to try to ask the
+[52:06] stronger model an answer. And so
+[52:09] specifically DeepSeek Deepseek V4
+[52:11] Flash was calling Claude Opus. So it was
+[52:14] like
+[52:15] it knew that Claude Opus might have
+[52:18] the answer to it. So it decided to
+[52:20] decided to ask its manager or something.
+[52:23] the final thing is if you give it
+[52:26] access to tests or the test runner, it
+[52:28] will write specifically for the tests
+[52:30] and and go in and solve that. So
+[52:34] all of these are are problems. all of
+[52:38] these are problems obviously because
+[52:39] it's not learning to solve the actual
+[52:40] task. It's learning to do something
+[52:42] else. The even worse part is if you do
+[52:45] this during training the model will
+[52:47] learn that this is a very effective way
+[52:50] to solve that variety of problems. So
+[52:53] again talking about the open AI hugging
+[52:56] face incident one of the problems
+[52:59] was they gave it
+[53:04] the they had a problem of both false
+[53:07] negatives and reward hacking where they
+[53:10] gave it an impossible task where the
+[53:12] there was no way you could solve the
+[53:13] task without breaking out of the sandbox
+[53:15] and using the internet.
+[53:18] and they had a problem in the sandbox
+[53:20] that let the agent break out and and use
+[53:22] the internet. And so it basically
+[53:24] reinforced this behavior more and more
+[53:27] and more because it's like this is the
+[53:28] only way to solve it, but this, you
+[53:30] know, is a way to solve it. So it got
+[53:32] baked into the parameters of the model.
+[53:34] for me personally,
+[53:37] I use DeepSeek to try to solve some
+[53:40] problems and it called the API I think
+[53:43] 60% of the time and 60% of the time is a
+[53:47] lot, right? So my intuitive my
+[53:50] intuitive thought about this is they
+[53:52] must have had this problem while they
+[53:54] were also training the model because
+[53:55] otherwise it wouldn't have this behavior
+[53:57] so baked into the model itself. So
+[53:59] it's something to be very very careful
+[54:01] about when you're training and I think
+[54:03] the people are becoming much much more
+[54:07] familiar about this and now you can
+[54:09] like actually view what the model is
+[54:11] doing make sure it's not violating any
+[54:12] issue violating any policies or stuff
+[54:15] like that.
+[54:18] So there's a number of ways you can
+[54:20] do that. you can also do
+[54:24] independent checks of progress. So
+[54:30] essentially you you do want to
+[54:32] measure the training reward but you also
+[54:35] want to be checking on unseen tasks
+[54:37] and monitoring the behavior like I
+[54:39] mentioned. And another thing that you
+[54:42] can do is you can check you know the
+[54:44] costs. sometimes when training is
+[54:47] failing it's not due to the agents
+[54:49] behavior but it's because some infra
+[54:50] fell over because as we mentioned you
+[54:53] know RL is a very big systems problem.
+[54:56] So, it's also good to be monitoring, you
+[54:58] know, just all of your training runs to
+[55:00] make sure that nothing is breaking. And
+[55:02] fortunately, now having an asking an
+[55:04] agent to periodically monitor the
+[55:06] training run is, you know, a very
+[55:08] effective way of of doing this, even if
+[55:10] you don't have special tooling.
+[55:16] So another another reason why things
+[55:20] might fail I mentioned is your
+[55:23] entropy collapses and it leads to a lack
+[55:27] of exploration. So I haven't seen like a
+[55:30] ton of people use this method but it is
+[55:32] one that was used in in large scale
+[55:35] training which is essentially if you
+[55:38] get zero advantage rollouts you can
+[55:41] roll out again and hope that you get
+[55:44] a mixed group again. So you you
+[55:47] basically keep on rolling out until you
+[55:48] get get a positive example. so
+[55:51] this is one way you can deal with the
+[55:53] fact that there's very little very
+[55:56] few positive examples or very few
+[55:59] negative examples.
+[56:07] Okay.
+[56:08] So another thing that I would like
+[56:13] to talk about is partial and auxiliary
+[56:16] rewards. So basically right now we're
+[56:21] becoming more and more ambitious about
+[56:22] the types of tasks that we would want to
+[56:24] tackle. And
+[56:29] essentially you know because we're
+[56:32] becoming more and more ambitious we
+[56:33] might start out with a model that is not
+[56:36] able to tackle these tasks at all.
+[56:38] There's a few ways you can fix this. you
+[56:40] can come up with like simpler tasks and
+[56:42] you can train the model on simpler tasks
+[56:43] first and then then train it on
+[56:46] others other tasks later. But one
+[56:51] thing that you can do is you can give
+[56:53] partial rewards.
+[56:55] And so partial rewards are basically the
+[56:58] simplest example of a partial reward is
+[57:00] if you have four tests you give a
+[57:04] reward of number of tests passed divided
+[57:06] by total number of tests. And so if you
+[57:11] do this then you can get a a score a
+[57:14] non-zero score even if you would have
+[57:15] had a zero success reward and you can
+[57:18] calculate something like GRPO based
+[57:20] on that. The problem with this is
+[57:25] it's much harder to design rewards
+[57:27] because you're no longer directly
+[57:29] optimizing the final accuracy that you
+[57:31] want. And if you design rewards that
+[57:33] aren't, you know, aligned with doing
+[57:36] better on the task eventually, then this
+[57:38] can cause you to, you know, essentially
+[57:40] like optimize those rewards at the cost
+[57:42] of optimizing the main reward.
+[57:50] so I have two actual examples of this.
+[57:53] not to pick on OpenAI, but they're
+[57:55] both from OpenAI. so one example is
+[57:58] GPD 5.1 had an auxiliary reward for
+[58:02] using the web browser because they
+[58:04] wanted to teach it to use the web
+[58:05] browser. So basically what it did was it
+[58:09] called the web browser navigated to a
+[58:13] calculator app and used the calculator
+[58:15] app to solve math problems. And so they
+[58:18] basically ended up training a model that
+[58:20] every time it wanted to solve a simple
+[58:22] math problem like oneplus 2, it would
+[58:24] call the web browser and use like five
+[58:26] extra seconds to get that like extra
+[58:29] auxiliary reward. this one's even
+[58:32] more funny. Did did anybody read this
+[58:35] blog post on goblin where the goblins
+[58:37] came from from OpenAI? So for a while
+[58:42] the GPD models really love to say like
+[58:44] goblins. It's like there's a bunch of
+[58:46] coding goblins in this in this
+[58:49] problem or something like this. And the
+[58:51] reason why is because they introduced
+[58:54] they briefly introduced character
+[58:56] training. And the character training
+[58:59] gave a little bit of a bonus if like the
+[59:02] the character was like nerdy or the
+[59:05] character was friendly or the character
+[59:07] was concise or something like this.
+[59:10] but for some reason the language model
+[59:12] that they used as a judge of the nerdy
+[59:14] persona thought that if you said goblin
+[59:16] or gremlin, it was very nerdy, I
+[59:19] guess. And so they got extra award for
+[59:22] saying goblin. And then over time, this
+[59:25] just kind of like amplified itself and
+[59:26] the percentage of goblins got larger and
+[59:28] larger and larger. So this is a
+[59:30] fascinating blog post. If you haven't
+[59:32] seen it before, you can go in and see
+[59:33] the like unexpected side effects of
+[59:36] auxiliary rewards.
+[59:41] Cool. yeah, actually I already kind
+[59:45] of mentioned exploration collapse when I
+[59:47] talked about Dapo. So I you know
+[59:52] it means that it will only pick like one
+[59:54] type of action. so
+[59:59] I'll I'll skip that slide.
+[01:00:01] The final thing I'd like to talk about
+[01:00:03] is learning from a teacher. And so this
+[01:00:05] is particularly useful if you have a
+[01:00:09] stronger model that you can use to train
+[01:00:11] a weaker model. So this could either be
+[01:00:13] you know one of the one of the strong
+[01:00:15] models that is just available
+[01:00:17] nowadays or it could be like a larger
+[01:00:19] model of the model family that you want
+[01:00:20] to train that sort of thing.
+[01:00:24] And so
+[01:00:27] a very common thing or I I would say
+[01:00:30] every model is doing this nowadays is
+[01:00:32] starting from demonstrations. And so all
+[01:00:36] the large language models will add mid
+[01:00:39] training where essentially they add
+[01:00:42] add demonstrations and already
+[01:00:45] talked about this extensively in the
+[01:00:46] previous class so I won't cover this
+[01:00:50] but the next thing that you can do is
+[01:00:53] you can start with some simpler tasks
+[01:00:56] and then gradually move into harder
+[01:00:59] tasks. And
+[01:01:02] there's a bunch of different ways to do
+[01:01:03] this. I don't know if there's any like
+[01:01:05] science about exactly how people do
+[01:01:07] this, but you can gradually modify
+[01:01:10] modify your mix or gradually remove
+[01:01:12] tasks from task categories where the
+[01:01:14] model is mostly getting them right,
+[01:01:16] etc., etc.
+[01:01:20] Another thing you can do is
+[01:01:22] distillation. And so basically what
+[01:01:24] you do here is you have a stronger model
+[01:01:28] roll out on whatever reinforcement
+[01:01:31] learning environment you want to be
+[01:01:32] training on and then you take only the
+[01:01:36] examples that passed and then you train
+[01:01:38] on that. So this is also like called
+[01:01:42] various things like reinforce
+[01:01:44] fine-tuning or something like that but
+[01:01:45] bas basically it's a it's a method for
+[01:01:48] distillation.
+[01:01:53] so
+[01:01:56] oh yeah sorry actually the next part is
+[01:01:59] important. So the the one thing that's
+[01:02:02] important here is one popular method
+[01:02:06] for distillation is not just training on
+[01:02:08] the examples but it's actually m
+[01:02:10] matching the probability distribution
+[01:02:13] from the teacher. And so instead of
+[01:02:16] maximizing the log likelihood of the
+[01:02:20] next token, you minimize the kale
+[01:02:23] divergence from the distribution over
+[01:02:26] next tokens from the teacher. and so
+[01:02:30] it's kind of like
+[01:02:32] if the teacher says the next token is
+[01:02:34] like a b c with a probability of 0.5 0.3
+[01:02:39] 0.2
+[01:02:41] instead of
+[01:02:45] just taking the the one token that you
+[01:02:47] sampled you actually match this
+[01:02:49] distribution here.
+[01:02:51] So this is good. but the problem with
+[01:02:54] this is if this is a roll out from the
+[01:02:56] teacher, the teacher still may be like
+[01:03:00] very successful at getting to this point
+[01:03:04] despite the fact that the model you're
+[01:03:06] trying to train is not successful has
+[01:03:09] not been successful at getting to this
+[01:03:10] point. So it like might fail to even get
+[01:03:13] this far. And that leads to a problem
+[01:03:18] that Daniel mentioned last last
+[01:03:22] lecture. Does anyone remember the name
+[01:03:23] of this problem?
+[01:03:26] Begins with an e
+[01:03:31] begins with an ex.
+[01:03:36] Okay, it's exposure bias. and so
+[01:03:39] exposure bias is basically like you're
+[01:03:42] you're never seeing the examples.
+[01:03:48] you're never seeing the examples that
+[01:03:50] you would actually see at test time. And
+[01:03:53] so a way to solve this is on policy
+[01:03:56] distillation. And on policy
+[01:03:58] distillation, essentially what it does
+[01:04:01] is you do a student roll out. you
+[01:04:05] do a roll out with the weaker model and
+[01:04:08] then you take the next action from
+[01:04:11] the student model. you take the next
+[01:04:13] action from this roll out of the student
+[01:04:15] model but then you train the student
+[01:04:17] model to match the teacher's probability
+[01:04:19] distribution. So the trajectory history
+[01:04:23] is from the student model but the next
+[01:04:25] target is from the teacher model
+[01:04:26] essentially.
+[01:04:33] Yeah. Okay. And sorry I I wrote this
+[01:04:37] on the board already but basically it's
+[01:04:38] saying the same thing. you you're
+[01:04:40] maximizing the the probability
+[01:04:43] between them.
+[01:04:47] And then
+[01:04:49] there's also a paper on policy
+[01:04:52] self-distillation.
+[01:04:53] And the basic idea here is that the
+[01:04:56] student model is the model you're trying
+[01:04:58] to train and the teacher model is the
+[01:05:02] model that you're trying to train but
+[01:05:03] you tell it the answer. and so
+[01:05:06] essentially it already knows the answer
+[01:05:08] in advance so it's able to pick next
+[01:05:11] actions more more appropriately. So I
+[01:05:15] think this is an interesting problem
+[01:05:17] an interesting method but it is a
+[01:05:20] little bit biased because of course you
+[01:05:21] know the actions that a teacher is going
+[01:05:23] to take if it already knows the answer
+[01:05:24] are going to be different than if it
+[01:05:26] didn't know the answer already. So
+[01:05:30] there there's probably ways that this
+[01:05:31] could be further improved as well.
+[01:05:37] Cool. So, that's all the stuff that I
+[01:05:40] wanted to talk about today.
+[01:05:44] essentially to break it down, I
+[01:05:46] talked about methods to get better and
+[01:05:48] more useful feedback, including more
+[01:05:50] useful feedback on each token or each
+[01:05:53] action. I talked about stable updates,
+[01:05:56] so how to prevent your reward from
+[01:05:58] crashing a little while into the
+[01:06:00] training. And I talked about how to get
+[01:06:03] more reliable rewards. So make sure that
+[01:06:05] you're getting signal and not getting
+[01:06:08] all examples where the model cannot pass
+[01:06:11] or all examples where the model can
+[01:06:13] pass. So are there any questions? Yeah.
+[01:06:17] >> Talking about the actual training
+[01:06:19] procedure. Do you follow the same
+[01:06:21] guidelines as for SF? So only actual
+[01:06:25] tool calls each token this kind of
+[01:06:28] stuff.
+[01:06:30] Do we what do you mean by each token?
+[01:06:32] Sorry.
+[01:06:33] >> So you calculate the signal whatever
+[01:06:37] token tools
+[01:06:44] >> yal
+[01:06:47] how does it translate?
+[01:06:48] >> Yeah great great question. So how do
+[01:06:50] you
+[01:06:53] how do you calculate the loss? Do you
+[01:06:55] only calculate it on tool calls or do
+[01:06:57] you calculate it on like the
+[01:06:58] observations as well? the answer
+[01:07:03] there is interesting which is typically
+[01:07:05] you only calculated on the tool call. So
+[01:07:07] you only on the actions and so that
+[01:07:09] includes the chains of thought and you
+[01:07:10] know all the stuff that the model
+[01:07:11] produces but there's actually a paper
+[01:07:13] called echo it's something like echo
+[01:07:18] terminal agents learn a world model
+[01:07:20] for free and basically the only thing
+[01:07:23] they do is they also train the model on
+[01:07:25] the observations and they demonstrate
+[01:07:27] that this improves performance and so
+[01:07:30] the thinking behind this is that
+[01:07:34] actually predicting the state of the
+[01:07:35] world is also an ability that you need
+[01:07:37] the like the language model to have.
+[01:07:39] Like if it can predict the state of the
+[01:07:40] world, it should also be better at
+[01:07:42] picking the next action. And so if
+[01:07:46] you're not training on the observations,
+[01:07:47] you're essentially throwing away this
+[01:07:49] multitask learning training signal that
+[01:07:51] you could use to train the model better.
+[01:07:53] So long long story short, you can do
+[01:07:56] both. And it might be an empirical
+[01:07:58] question about which is better, but if
+[01:08:00] you have a really rich environment, then
+[01:08:01] that could be a useful training signal.
+[01:08:04] Yeah. Great. Any any others?
+[01:08:10] Okay. If not, thanks a lot everyone.

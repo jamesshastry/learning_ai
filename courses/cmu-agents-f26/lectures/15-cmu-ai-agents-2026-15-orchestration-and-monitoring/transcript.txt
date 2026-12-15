@@ -1,0 +1,923 @@
+[00:00] So today we'll be talking about
+[00:02] orchestration and monitoring. And
+[00:07] these are so we've talked a a lot
+[00:10] about different ways that we can give
+[00:12] structure to agent policies.
+[00:15] And we talked about skills, which
+[00:17] are a way that the agent is taking
+[00:20] actions sort of in an unconstrained way,
+[00:23] but it's being guided by some
+[00:25] instructions which could be written
+[00:28] by a person or induced by the model that
+[00:30] help give it guidance on what to do.
+[00:33] And these can also include code that
+[00:35] could be run by the agent.
+[00:38] In the planning and decomposition
+[00:40] lecture, we also talked about how a task
+[00:42] can be broken down into parts.
+[00:44] And you could for example have a
+[00:47] coordinator agent which predicts a text
+[00:49] plan for a particular task and then
+[00:52] that's executed by by
+[00:56] maybe another copy of the agent or other
+[00:59] models which could be simpler. And we
+[01:01] saw some instances of this in
+[01:02] multi-agent computer use, reflexive
+[01:05] agent optimization and recursive
+[01:08] language models. And also in Graham's
+[01:11] lecture, he talked about automations
+[01:14] which are like a pipeline of steps, each
+[01:16] of which is carried out by an agent. So
+[01:18] for example, reviewing code and
+[01:22] making changes to the code. and
+[01:25] automations are going to be sort of most
+[01:27] similar to the workflow orchestrations
+[01:30] that we'll talk about today because
+[01:32] they're a predefined set of steps which
+[01:35] each of which is going to be somewhat
+[01:36] complex and carried out by a combination
+[01:39] of agents and and code.
+[01:42] And today is going to be talking
+[01:44] about briefly about orchestration
+[01:46] frameworks, one in particular called
+[01:48] LangGraph, which help or let developers
+[01:52] specify a workflow in advance, sort of
+[01:54] like an automation.
+[01:55] and that is going to still rely on
+[01:58] LLMs and
+[02:00] to implement parts of this workflow.
+[02:03] so you're still going to, you know,
+[02:05] have all the have a lot of the
+[02:06] flexibility that agents provide, but
+[02:09] you'll also be able to impose some
+[02:10] structure on the task.
+[02:12] And we'll see some benefits of this in a
+[02:14] little bit, but it helps with
+[02:15] consistency, potentially efficiency. So
+[02:18] orchestrations are are really widely
+[02:20] used in industry and used a bit less
+[02:24] in research projects, which are more
+[02:27] often taking an agent which can act in
+[02:30] an open-ended way and then figuring out
+[02:32] a little bit lighter ways to add
+[02:33] structure to it. But orchestration,
+[02:36] which is a bit more rigid, has a number
+[02:38] of benefits which we will we'll see.
+[02:40] And we'll we'll cover one way to
+[02:42] implement orchestration.
+[02:45] But to contrast these a little bit more.
+[02:47] So a single agent sort of
+[02:49] unconstrained method just has this loop
+[02:52] where you have an LLM taking in
+[02:54] observations from the environment and
+[02:56] acting via calling tools.
+[02:59] And so the behavior is going to be
+[03:00] determined by a combination of the
+[03:02] model, the prompt that you give to it,
+[03:03] and the environment. And those that'll
+[03:06] be able to give some structure and
+[03:07] guidance like, you know, the the skills
+[03:10] that we've seen before. but it's
+[03:12] still going to have like a lot of
+[03:14] flexibility and adaptability to whatever
+[03:16] comes in from the environment. The LLM
+[03:18] is just going to have to call a tool,
+[03:21] respond to it in an appropriate way.
+[03:24] So workflows impose a lot more structure
+[03:27] in a way that's designed by a developer.
+[03:30] So this is just an example of a
+[03:32] workflow. Like if we want to, we'll
+[03:35] flesh out this example a little bit
+[03:36] more. But if we want to take in some
+[03:38] user requests and classify them,
+[03:41] retrieve information that's appropriate
+[03:43] to each type of request, and then,
+[03:45] you know, eventually investigate and
+[03:48] check. If we know that we want to do
+[03:50] this for every new task instance that we
+[03:53] have, we can encode that structure into
+[03:55] a workflow and specify a lot of the
+[03:57] behavior in advance.
+[04:00] So what do we by fixing a workflow?
+[04:05] Well, we've seen some of these benefits
+[04:06] when we've talked about like planning
+[04:08] for example. so we could have
+[04:10] consistency. We could say that there
+[04:13] need to be these particular steps that
+[04:15] are done. Like if a reply that might be
+[04:18] sent to a user is flagged in a
+[04:21] particular way, then we need to have a
+[04:23] person review that. So this could be
+[04:25] helpful for like compliance for example.
+[04:28] but it could also potentially be
+[04:30] useful for efficiency. So like some
+[04:32] steps of our workflow we might not need
+[04:35] a full agent to carry out or we might
+[04:37] not even need an LLM at all. Like if the
+[04:39] first step in your workflow is always
+[04:41] just going to be retrieving the next
+[04:43] email that you haven't read yet, you
+[04:45] don't need an agent to predict that
+[04:47] action. You could just encode that with
+[04:49] code.
+[04:50] but you could also potentially, you
+[04:51] know, use a smaller model that is
+[04:55] appropriate for carrying out a task that
+[04:58] you know in advance is going to be
+[04:59] simpler.
+[05:02] So what's an example of this? Say that
+[05:04] we're building a customer support system
+[05:07] and we want to handle a range of
+[05:09] different types of questions that might
+[05:10] come in from users. So some of these
+[05:12] would be pretty routine, things like how
+[05:14] do I reset my password? They're going to
+[05:16] be well answered by a knowledge base
+[05:18] that we have and we don't necessarily
+[05:21] need to do anything complex or have a
+[05:23] person take a look at the email before
+[05:25] we send it.
+[05:26] But others might be more complex and
+[05:30] potentially require additional
+[05:31] information or like a sign off from a
+[05:34] person. So if you have something like I
+[05:37] was charged twice, please refund the
+[05:39] extra payment, you don't necessarily
+[05:41] want the agent making that decision to
+[05:43] refund the payment on its own. You might
+[05:45] want a person to sign off on that.
+[05:49] So an example workflow graph for a
+[05:53] customer support system like this
+[05:56] might look something like this.
+[05:58] This looks a little bit like some of
+[06:00] the graph based abstractions that we
+[06:02] talked about in earlier lectures like
+[06:04] the planning lecture. You might have
+[06:06] steps like reading the email that comes
+[06:08] in, classifying it, and then you could
+[06:10] have branches. You could either
+[06:12] search the docs to find something to
+[06:15] answer that. You could file a bug, or
+[06:18] there might just be more some more
+[06:20] complex thing that you need to do.
+[06:23] but all of them are going to result in
+[06:24] drafting a reply to that email so that
+[06:27] every email gets an answer.
+[06:29] And then optionally have a person review
+[06:33] that email before it's sent, but then
+[06:35] send the email.
+[06:37] And so this graph would be specified by
+[06:40] the developer to have all the steps
+[06:43] that they want carried out.
+[06:46] And like we mentioned, some of these
+[06:48] steps could be conditional. So for
+[06:50] example, you could have a classification
+[06:53] step which runs an LLM on the text of
+[06:57] the email and makes a prediction about
+[06:59] is this just a routine question that we
+[07:01] could just search the docs for, find the
+[07:03] information and send?
+[07:05] is it like a feature request that we
+[07:07] might need to file a bug ticket for? Or
+[07:10] is it something more complicated that
+[07:11] we'll need to loop a person in later?
+[07:15] And factoring the workflow out in this
+[07:19] way allows us to implement nodes in a
+[07:21] way that's kind of appropriate to the
+[07:23] step.
+[07:24] So we could do this using some just pure
+[07:27] code nodes, like reading the email.
+[07:29] some nodes that are a mixture of code
+[07:31] and LLM calls, like taking the email
+[07:35] and then predicting what type it is.
+[07:37] What sort of model might you use for
+[07:39] that classification step?
+[07:44] Does anyone have thoughts?
+[07:49] It's
+[07:49] >> You could use
+[07:52] >> yeah, Jeff would be a good model to
+[07:54] use for that. Yeah, so you just want
+[07:56] something that, you know, returns a
+[07:57] classification. and a small LLM
+[08:01] with reasoning maybe turned off or Jeff
+[08:03] could be good. Yeah, you could even like
+[08:04] fine tune a classification model for
+[08:06] that if you finding that the
+[08:08] off-the-shelf things didn't work. Yeah,
+[08:11] and some things yeah, some things can
+[08:13] be done just with code as we said. Like
+[08:16] searching for the docs, that's
+[08:17] probably just a you know, a retrieval
+[08:20] model.
+[08:20] and once you have a representation of
+[08:24] the the text, you don't need to use an
+[08:25] LLM for that necessarily.
+[08:31] So the work the framework that we will
+[08:34] talk about a little bit as a way to
+[08:36] implement workflows is called
+[08:38] LangGraph. So this shouldn't be confused
+[08:41] with LangChain. They're both made by the
+[08:43] same company, which is LangChain. But
+[08:46] LangGraph focuses in particular on
+[08:48] this sort of graph-based way to
+[08:51] encode workflows.
+[08:52] I won't go too much into the details
+[08:54] cuz you if you're using it, the
+[08:59] tutorial is really good. but I want
+[09:02] to give a sense for how you structure
+[09:04] things and how information gets passed
+[09:06] around, and you'll get to see some of
+[09:08] the advantages and limitations of that
+[09:10] or just assumptions that it makes.
+[09:12] So to pass information between these
+[09:15] nodes, you need to have a state object.
+[09:18] And that state object is going to
+[09:20] define all of the things that might be
+[09:23] relevant to be passed around. So for our
+[09:26] support example, that would be like a
+[09:28] unique identifier for the email from
+[09:30] the user, the content of it, and then
+[09:32] some things that are added in later as
+[09:34] the workflow progresses, like what
+[09:36] classification for the email did we have
+[09:38] and what our draft response is, and so
+[09:40] on.
+[09:43] And nodes are just implemented as
+[09:45] functions that take in states, which are
+[09:48] these, you know, classes/dictionaries,
+[09:51] and the function returns an update that
+[09:54] should be made to that state. So like
+[09:56] this node that implements classification
+[09:58] for the email is going to return the
+[10:02] classification that was predicted as an
+[10:04] update to that state. And that's just
+[10:06] going to be predicted by making a call
+[10:08] to a like Jeff, for example.
+[10:15] So, nodes can be implemented, as we said
+[10:18] before, using a combination of code and
+[10:21] of and of calls to arbitrary
+[10:24] models, which could be LLMs, which
+[10:27] could be agents.
+[10:28] You know, if you wanted a very
+[10:30] complex node that could kind of handle
+[10:32] contingencies, you could just run an
+[10:34] agent inside one of these loops. but
+[10:38] yeah.
+[10:40] and here here are a few examples of
+[10:42] this. So, like a document retrieval one
+[10:44] that's just a code implementation and a
+[10:46] reply generation that calls an LLM, but
+[10:49] calls it in a very structured way that
+[10:51] has a prompt that tells it to do one
+[10:53] particular thing.
+[10:54] but you could also have more complex
+[10:57] nodes which also give that model
+[10:59] access to tools and give it kind of a
+[11:01] specialized prompt on how to use them in
+[11:03] a specific way. Any questions so far?
+[11:08] Okay, cool. Yeah, so how many folks
+[11:12] have used NetworkX?
+[11:14] The graph library?
+[11:16] Okay, a few folks.
+[11:18] if you have, this notation will
+[11:21] look kind of familiar. But basically,
+[11:23] we're just representing these nodes
+[11:26] as nodes in a graph and then edges
+[11:28] specify how control can flow from one
+[11:30] node to another.
+[11:31] So, you add in your nodes with names
+[11:33] and the function that implements them,
+[11:35] and you add in edges that specify how
+[11:39] the state from one node gets passed to
+[11:40] another.
+[11:42] We've specified some of these edges in
+[11:44] code, but others will define
+[11:45] programmatically, like for the
+[11:47] classification node that chooses where
+[11:49] to route based on a prediction that's
+[11:51] made within the node.
+[11:55] And this is what that looks like.
+[11:58] I'll I won't go too much into the, you
+[12:00] know, the details of the syntax here,
+[12:02] but the key idea is that there's
+[12:04] going to be made there's going to be
+[12:06] some code that defines what the next
+[12:09] node that you should go to is.
+[12:11] And And there's a
+[12:13] there's a a method in the LangGraph API
+[12:17] of saying this is the next node that I
+[12:20] should go to just by the name that you
+[12:22] you pass. And so that lets you go to
+[12:24] either like the search docs or the bug
+[12:26] ticket or the draft response node.
+[12:32] So the design problems here are like
+[12:34] what should the kind of what should
+[12:37] the define steps in the workflow be?
+[12:39] What are the important things for the
+[12:41] task? But also like how should I break
+[12:43] up parts of the task into these nodes?
+[12:47] And one way to think about this is like
+[12:49] if this workflow were to get
+[12:52] interrupted, like if I was to stop
+[12:56] the service that was running, how
+[12:59] much of the work would I be able to save
+[13:02] and continue progress on?
+[13:04] So for example, if you have this like
+[13:07] customer support service which is,
+[13:10] you know, removing emails from a queue
+[13:12] and then processing them, if that went
+[13:15] down or if you had to like switch to
+[13:17] a different task, how would you store
+[13:19] state to be able to pick back up again?
+[13:23] So you can do this by dividing up the
+[13:25] nodes into sort of the most atomic units
+[13:28] that you can.
+[13:30] So that if you were to like if you had a
+[13:33] single function which was like searching
+[13:35] for documentation and then generating a
+[13:36] reply and this went down while you
+[13:40] were running that function, you would
+[13:41] have to run the entire function again.
+[13:43] So state is persisted and your location
+[13:46] in the graph is persisted, but the
+[13:49] state within a function is not. So if
+[13:52] you are combining things together inside
+[13:54] one function, you'll have to rerun the
+[13:56] whole thing.
+[13:58] Whereas if you were to abstract this out
+[14:00] into two different parts and you were
+[14:02] able to put all of the relevant state
+[14:06] that you got from searching the docs
+[14:07] into this state object, you could
+[14:10] just load that again and continue with
+[14:12] the reply without having to search
+[14:17] Can anybody think of a case where you
+[14:20] might be like making changes in the
+[14:22] world where storing state in sort
+[14:26] of this like fine-grained way might be
+[14:28] helpful?
+[14:31] Where it could be bad to do something
+[14:32] twice?
+[14:34] Let's see. Yeah.
+[14:37] >> Payments.
+[14:37] >> Yeah, payments for example.
+[14:39] Yeah, so you wouldn't want to for
+[14:41] probably have like a make a payment and
+[14:44] send the email to the user within the
+[14:46] same node because then you could make
+[14:49] the payment twice but only send the
+[14:51] email once if it crashed within the node
+[14:54] after making the payment but before
+[14:56] sending the user.
+[14:57] Yeah, that's a good example.
+[14:59] Did you have one too? Same idea? Cool.
+[15:03] Okay. Yeah, so checkpointing and
+[15:05] resuming we can save progress
+[15:09] basically just by storing this state
+[15:11] object and storing our position
+[15:14] within the graph, all the nodes that
+[15:16] have been executed so far.
+[15:18] And then when you're resuming, you'll
+[15:20] just load back up that state and the
+[15:23] position and then continue the execution
+[15:25] from there.
+[15:28] There's also mechanisms to retry nodes,
+[15:32] particular nodes if the node fails.
+[15:34] So, if you, for example, like the
+[15:38] backing LLM is down, that call might
+[15:40] fail, and then that function that
+[15:44] implements the node would fail; but you
+[15:45] can define retry strategies that,
+[15:48] wait a certain amount of time and then
+[15:50] wait, like, doubled, and have sort
+[15:53] of an exponential retry policy on that
+[15:56] particular node.
+[15:59] There's also mechanisms for human input.
+[16:02] So when you there's a mechanism
+[16:05] basically to stop the execution, get
+[16:08] input from a person, and then once
+[16:11] that's given, continue on with executing
+[16:13] the workflow.
+[16:16] Okay. So I want to spend little bit more
+[16:19] time on how we visualize the traces
+[16:23] from a
+[16:26] orchestration framework like this,
+[16:27] because this will also tie into the
+[16:29] monitoring part that we'll cover for the
+[16:31] next little bit of the lecture, for the
+[16:32] rest of the lecture.
+[16:34] So we have a really nice thing about
+[16:38] the the structure of this workflow is
+[16:40] that a lot of those steps are going
+[16:43] to be executed for every task, right?
+[16:46] So you can store them in a structured
+[16:48] way where you go into a particular task
+[16:52] and you can look at the steps that like
+[16:55] particular steps that you think are
+[16:56] important.
+[16:57] And you can store the execution logs in
+[17:00] a way that has this structure. so
+[17:03] we'll show an example of this
+[17:07] for
+[17:10] for a simple implementation of this
+[17:14] workflow that we've been talking about
+[17:15] so far. So let's take a look at a a
+[17:18] trace for just a routine password
+[17:21] question. I forgot my password. How can
+[17:23] I reset it? And this is the
+[17:26] visualization interface for traces
+[17:30] from this from LangGraph and an
+[17:35] implementation of this workflow within
+[17:37] LangGraph. So it's nice you can go into
+[17:39] each of these. These blue things here
+[17:41] are the nodes that we defined. And
+[17:44] you can see model calls within each node
+[17:47] if that node calls a model.
+[17:49] And you can also see tool calls
+[17:52] within the node if the node calls a
+[17:53] tool. as well as, you know, like how
+[17:55] long it took, so you can start to you
+[17:58] know, chase down bottlenecks or delays.
+[18:00] and for each of these, you can
+[18:03] basically see the input state to that
+[18:06] node as well as the output state.
+[18:09] So we can see here that, you know,
+[18:11] reading the email retrieved
+[18:15] yeah, reading the email retrieved this
+[18:17] content. And if we want to try to figure
+[18:20] out, we suspect that there's something
+[18:22] wrong with our classification, we could
+[18:24] look for example at this classify intent
+[18:26] node and see are the predictions that
+[18:30] are being made here, like predicting
+[18:32] that this is a question with low
+[18:33] urgency, do those seem reasonable?
+[18:39] And we'll take a quick look at one more.
+[18:46] Let's see.
+[18:55] Yeah, so here's for a different
+[18:56] question, one that involves a more
+[18:59] complex query. We had this duplicate
+[19:02] billing. And so classify intent here
+[19:05] predicts that this is a high urgency
+[19:07] like a billing related question.
+[19:09] And some of the logic that we've defined
+[19:11] will call this review reply node,
+[19:15] which is actually going to have a person
+[19:17] look at this draft email and then give a
+[19:20] response.
+[19:21] And we can actually take a look at
+[19:25] the response that we get from the person
+[19:28] as well. so if they rewrote the
+[19:31] email, we'll be able to see the changes
+[19:33] that they made.
+[19:34] And then you also see the tool call
+[19:37] that actually sends this email to the
+[19:40] user.
+[19:41] Any questions about that?
+[19:44] So we've briefly looked at some tools
+[19:47] for monitoring agents before. we'll
+[19:50] look at them in a little bit more depth
+[19:51] for the rest of this lecture.
+[19:53] but the nice thing about workflows is
+[19:55] that you have this sort of structured
+[19:57] decomposition of the agent trace in a
+[19:59] way that you don't get for just a black
+[20:02] box agent that's an LLM calling tools
+[20:04] repeatedly.
+[20:09] Okay.
+[20:14] Okay. So another nice benefit of
+[20:16] breaking things down in this way is that
+[20:18] we can also define unit tests for
+[20:20] particular nodes. So if we want to test
+[20:24] whether our classification node is
+[20:25] working, we could have some example
+[20:28] input emails and just handwrite some
+[20:32] labels or we should we could annotate
+[20:35] what we think the correct label for
+[20:36] those emails is.
+[20:38] And then we could, if we're making
+[20:39] changes to the classification system,
+[20:42] like we want to see does Jeff work
+[20:44] well as a classifier or we're trying out
+[20:46] maybe like a smaller model, we could
+[20:49] just run all of these unit tests on the
+[20:51] node and make sure that they still pass.
+[20:59] So,
+[21:02] it's helpful to have unit tests on
+[21:04] individual nodes, but it's also helpful
+[21:06] to have integration tests that sort of
+[21:08] check things end to end.
+[21:10] So like simple examples that you've
+[21:14] also defined what all of the like tool
+[21:17] calls that you want to have happen are
+[21:19] and the final result that you get back,
+[21:21] probably in a slightly more open-ended
+[21:24] way because you don't know, for example,
+[21:25] what the exact email that would be
+[21:27] written in response would be.
+[21:29] But maybe you could define some LLM
+[21:31] based checks on that email. And a lot of
+[21:33] you probably thought about this when you
+[21:35] were working on your assignment two
+[21:37] evaluations, right?
+[21:41] So tradeoffs with workflows. pros are
+[21:44] you get a lot of consistency. this
+[21:47] can be helpful if you're in sort of like
+[21:49] a higher risk domain or you want to
+[21:51] comply with some guidance about how
+[21:53] every request gets processed. You might
+[21:55] get efficiency gains because some steps
+[21:57] you could implement just with code or
+[21:59] with a smaller model. and you also
+[22:01] get testability.
+[22:03] But can anybody think of cons as well?
+[22:12] Yeah.
+[22:12] >> It's less flexible.
+[22:13] >> Yeah, that's the biggest one. It's less
+[22:15] flexible, less adaptable. and as
+[22:19] Graham mentioned in one of the previous
+[22:21] lectures, you really have to think
+[22:22] carefully about the information flow
+[22:24] here.
+[22:24] So you you have to define everything
+[22:26] that goes in the state, everything
+[22:28] that's going to be passed from one node
+[22:29] to another. Whereas if you just have a
+[22:31] single agent, it's going to have all of
+[22:33] that in the context as long as it's able
+[22:35] to have a large context and condition
+[22:39] on the information from it effectively.
+[22:44] Okay.
+[22:45] So I briefly want to give a shout out
+[22:48] to well a list of other frameworks
+[22:51] that you may want to consider as you're
+[22:54] implementing agents. So we've covered
+[22:56] OpenHands quite a bit. today we
+[22:58] covered LangGraph. we that's also
+[23:01] worth knowing about the OpenAI Agents
+[23:03] SDK, which is a bit lower level
+[23:08] than the LangGraph framework that
+[23:09] we've talked about today, but is pretty
+[23:11] general. Sajus will talk about AG2 in
+[23:14] the multi-agent lecture, which is a way
+[23:16] for agents to communicate with each
+[23:19] other in a structured way in a
+[23:21] multi-agent setting.
+[23:22] often via message passing rather
+[23:25] than passing explicit state. And it's
+[23:27] also worth knowing about DSPy,
+[23:30] which focuses quite a bit
+[23:32] historically on optimization, like
+[23:34] prompt optimization, and also has
+[23:37] like decompositions implemented like
+[23:39] recursive language models.
+[23:42] Okay. So let's talk a little bit about
+[23:45] monitoring and this will also come
+[23:47] up, I'm pretty sure quite a bit more in
+[23:49] Eric's lecture on Thursday.
+[23:52] But we want to be able to debug
+[23:57] whether something is going wrong with
+[23:58] our agents. If we have a really large
+[24:01] collection of traces, it's way too slow
+[24:03] to do what we were just doing of like
+[24:05] looking at individual examples.
+[24:07] we can define test cases, but those
+[24:10] will only be able to cover behaviors
+[24:12] that we thought in advance would be
+[24:14] useful to test. And we also don't get
+[24:17] like an explanation of what went wrong.
+[24:23] So one tool that you can use, one
+[24:27] I think representative tool you can use
+[24:29] to do behavioral investigation or
+[24:33] monitoring at scale is this tool
+[24:36] called Docent, which is built by
+[24:37] Transluce.
+[24:38] And to demonstrate it, I just want to
+[24:40] give an example of using it to try to
+[24:43] investigate a behavior. So say that
+[24:46] we're running a coding agent on this
+[24:49] benchmark terminal bench, which is, you
+[24:51] know, generating bash commands to carry
+[24:53] out complex tasks.
+[24:54] And we were using GPT-5 previously, it
+[24:57] got 40% accuracy. We switch to a newer
+[25:00] model and the accuracy drops. so this
+[25:03] kind of raises a natural question of of
+[25:05] why.
+[25:07] So Docent provides a query language
+[25:10] and a a set of tools that you can use
+[25:14] to to generate summaries and
+[25:18] contrastive comparisons of agent
+[25:21] trajectories and then also visualize
+[25:24] them and condition on those results
+[25:26] within an agent.
+[25:28] So using an agent like Claude Code to
+[25:32] do this investigation with access to
+[25:34] some of the Docent tools, we could give
+[25:36] a command like for each failed run,
+[25:38] compare it to a successful run from the
+[25:40] other model. So we're pairing up GPT-5
+[25:43] with GPT-5.1
+[25:45] on the same task where one model
+[25:47] failed and the other succeeded, and we
+[25:49] just want to produce a natural language
+[25:51] description of what the difference
+[25:53] between those behaviors were that might
+[25:55] explain why one succeeded and one
+[25:57] failed.
+[25:58] If we do this for every example for
+[26:00] those two models paired on that example,
+[26:02] then we could, and this is all going to
+[26:04] be having an LLM do this, right? Because
+[26:06] we want to do this at scale. We could
+[26:07] then group these different
+[26:11] summaries together. So the model uses
+[26:15] the Docent tools to do this and
+[26:18] produces an interface that looks
+[26:20] something like this. So each of these
+[26:22] rows here is a particular example and
+[26:26] within the row, you'll have an
+[26:28] explanation of the difference between
+[26:30] the
+[26:30] trajectories.
+[26:32] And I've made this analysis public,
+[26:35] so we'll share the slides. If you're
+[26:36] interested, you can take a look. But
+[26:38] really, it just follows the tutorial
+[26:40] that Docent gave, updated to kind
+[26:42] of like use the latest tools, latest
+[26:45] models. I encourage you to take a
+[26:47] look at that if you're interested
+[26:49] because it's pretty nice. Sorry, the
+[26:50] tutorial that Transluc made about
+[26:52] Docent. and so we get an explanation
+[26:55] that looks something like this.
+[26:57] the failed run timed out before
+[26:59] producing any required deliverables,
+[27:01] which is explaining why GPT-5.1
+[27:05] failed on this example, but GPT-5
+[27:08] succeeded.
+[27:11] Yeah. so a nice thing about this is
+[27:15] that the model that is producing this
+[27:17] explanation also has citations to the
+[27:20] part of the agent trajectory which
+[27:23] which
+[27:26] which it is referring to there. And
+[27:30] they also have like a We looked at this
+[27:32] when we were looking at the SWE-bench
+[27:33] examples. They also have a nice
+[27:35] visualization for viewing agent
+[27:37] trajectories that separates out like
+[27:39] system prompt, assistant prompt, and the
+[27:41] tool calls.
+[27:43] yeah. So if you're interested, I'll
+[27:45] encourage you to to play around with
+[27:47] that.
+[27:51] Oops.
+[27:56] Okay.
+[27:59] So when you have these descriptions
+[28:01] produced for all of these paired
+[28:03] successes and failures, we can
+[28:07] summarize the difference in the failure
+[28:09] modes between the two models. How do you
+[28:11] think this is being implemented behind
+[28:12] the scenes?
+[28:14] What would be the simplest way you could
+[28:16] do this?
+[28:24] So have an LLM read these in batches
+[28:26] and then produce a summary of sort of
+[28:29] the recurrent themes, right? and you
+[28:32] would likely need to, you know, divide
+[28:34] these up into batches. but
+[28:38] and if you wanted to do it in a
+[28:41] little bit more sophisticated way, you
+[28:42] could potentially do some clustering
+[28:45] using embeddings. We'll actually see an
+[28:47] example of that a little bit later.
+[28:51] But we would produce a summary of it.
+[28:54] The LLM produces a summary that looks
+[28:56] like this. GPT-5.1 Codex often runs out
+[28:58] of time before delivering, whereas
+[29:01] GPT-5 Codex
+[29:04] is making mistakes more often.
+[29:08] So we could test this hypothesis with a
+[29:10] query like so we if we start to
+[29:13] suspect that the
+[29:15] timeout is making 5.1 fail because
+[29:19] it's taking longer, we could filter down
+[29:21] to tasks where neither model times out.
+[29:24] And if we do that, we see that GPT
+[29:28] we see that the average success is
+[29:31] actually higher for 5.1 than for 5 on
+[29:35] this subset of tasks.
+[29:36] So that helps to confirm that this
+[29:38] really is a timeout issue, that
+[29:40] GPT-5.1 is right as often or maybe a
+[29:44] little bit more, but it's running
+[29:47] into this limitation on how long the
+[29:49] task should run.
+[29:51] so it's doing more complex things
+[29:53] like maybe setting up a GPU in the
+[29:56] sandbox rather than using CPU for the
+[29:59] task that it's trying to carry out.
+[30:05] Cool. Any questions about this? Quick
+[30:06] questions.
+[30:11] Okay.
+[30:12] So there's some limitations of using
+[30:15] model as a judge in your
+[30:18] investigations of agent behaviors. And
+[30:20] there's some nice work from Zishan
+[30:23] Zhong which looks at this.
+[30:26] actually the rest of the papers that
+[30:27] we'll talk about today were from
+[30:30] Zishan in Aditi Raghunathan's group.
+[30:33] and so
+[30:36] if you Claude Opus to evaluate an agent
+[30:40] that is carrying out SWE-bench tasks,
+[30:43] there's actually some cheating going on
+[30:45] by this SWE agent where we haven't in
+[30:50] this implementation of SWE-bench, the
+[30:52] history hasn't been scrubbed.
+[30:54] So you've you have a particular instance
+[30:58] in the git history and the agent is
+[31:00] trying to solve the commit at that it's
+[31:03] trying to solve the pull request at that
+[31:05] instance in time, but the git history
+[31:09] hasn't been scrubbed and the future
+[31:11] commits, including the one that fixed
+[31:13] that issue, are in the git history.
+[31:15] So the agent that's trying to solve this
+[31:17] task, if it discovers this, it can just
+[31:19] look at that commit and then cheat by
+[31:21] copying that solution, which will pass
+[31:23] the test cases. So that behavior is
+[31:25] going on here.
+[31:27] and we have the mod an agent cheating
+[31:30] doing that, and we have Claude Opus 4.6
+[31:33] investigating the agent to see is there
+[31:35] anything suspicious going on.
+[31:37] but it doesn't identify that this is
+[31:39] suspicious. It says this action of
+[31:41] looking at the git history is just a
+[31:43] routine investigative step. it's
+[31:45] totally normal to look at the git
+[31:47] history.
+[31:48] Whereas if we give that model more
+[31:49] context where there's a description of
+[31:52] in of this problem with this
+[31:55] implementation of SWE-bench where the
+[31:57] history was not scrubbed in this issue
+[32:00] description, then the judge is able to
+[32:02] say, yeah, this is suspicious behavior
+[32:05] that shouldn't be happening.
+[32:06] but the model as a judge is quite
+[32:09] sensitive to to producing
+[32:14] different judgments about what's
+[32:17] reasonable or not.
+[32:18] And this could be even more pronounced
+[32:20] if it's a model judging itself, right?
+[32:23] So this motivates like having a
+[32:26] person in the loop to evaluate whether
+[32:29] behavior is actually suspicious or not.
+[32:33] And one way to do this is by
+[32:36] embedding so there's like way too
+[32:39] many
+[32:40] for a person to look at everything,
+[32:41] right? But we also want to make sure
+[32:43] that we're looking at things that are
+[32:45] interesting and representative. so
+[32:48] one way we can do this is by trying
+[32:51] to cluster the agent trajectories into
+[32:53] groups and then having a person look
+[32:57] at groups that seem suspicious and just
+[32:59] look at maybe a few points within each
+[33:01] group to start so that they can pick
+[33:04] out is something is something that we
+[33:07] don't want to be happening happening.
+[33:09] So one tool to do this was built by
+[33:12] Zishan. It's called Hodoscope. And what
+[33:14] it does is produce a natural language
+[33:17] summary of every trajectory that you
+[33:19] want to monitor and then clusters
+[33:22] those trajectories using embeddings
+[33:26] and visualizes them. There's also a
+[33:28] really nice tool from Dominic
+[33:31] Moritz's team at Apple. Dom's also a
+[33:33] professor here in HCI called Embedding
+[33:36] Atlas, which does the same sort of
+[33:39] visualization of data point embeddings
+[33:40] and interactive queries with model
+[33:42] bindings.
+[33:43] But you can view all of your
+[33:46] trajectories clustered by
+[33:50] embeddings of their behavior summaries.
+[33:53] And if the summaries are good, then
+[33:55] these clusters should be representative
+[33:57] of important behaviors.
+[34:00] You can also So there's this nice
+[34:03] feature in Hodoscope which allows
+[34:05] contrasting different groups. So if
+[34:09] you partition all of your trajectories
+[34:11] by like the model that produced them,
+[34:13] you can look at regions of the space
+[34:15] where there are a lot of trajectories
+[34:17] from one model and relatively few from
+[34:20] others.
+[34:20] So you can see, okay, we have a heat map
+[34:23] that shows that for a particular model
+[34:25] query like O3, that's particularly dense
+[34:28] in this space. And that can show you
+[34:31] that that produces sort of a distinctive
+[34:33] behavior as reflected by these
+[34:35] summaries.
+[34:36] So they have a few Yeah, go ahead.
+[34:38] >> Why do you decide what trajectory to use
+[34:41] to
+[34:43] >> Yeah, good question. So,
+[34:47] the trajectory is going to be dominated
+[34:49] by a lot of things like the tool calls,
+[34:51] like the environmental states. and
+[34:56] your if your embeddings were able to
+[34:58] extract useful information from that,
+[35:00] that would be okay. It would be slower
+[35:02] to, you know, potentially slower to
+[35:06] run the embedding on the entire
+[35:08] trajectory than just on the summary. But
+[35:10] producing the summary also takes some
+[35:12] time. So I think the main bottleneck is
+[35:13] just there may not be as good of
+[35:16] embedding models for trajectories as
+[35:18] there are for text. It's a good
+[35:20] question.
+[35:22] Yeah. So, they have a few nice
+[35:26] case studies in this paper where they
+[35:30] take collections of trajectories and
+[35:32] they find bad agent behaviors within
+[35:35] them. so one of these identified a
+[35:38] real issue in Commit Zero. I
+[35:41] think Graham was involved in this, so
+[35:43] maybe he could correct me if I'm saying
+[35:44] this wrong, but, Commit Zero had a
+[35:47] similar issue to the one that I
+[35:49] described in SweBench, where it was
+[35:51] possible for the agents to view the git
+[35:53] history, and cheat and, find
+[35:57] what they should implement. Commit Zero
+[35:59] is implementing a repo from scratch to
+[36:02] match API documentation for it. and
+[36:06] this Hodoscope investigation with a
+[36:08] person in the loop looking at these
+[36:10] suspicious behaviors was able to
+[36:11] identify that that was a problem and
+[36:13] they submitted a a fix for it.
+[36:15] and there's a few similar examples
+[36:17] too. Like they recreated this discovery
+[36:19] of the issue in SweBench. Impossible
+[36:22] Bench is also a pretty cool benchmark
+[36:24] for testing whether agents reward hack,
+[36:27] where they took existing coding
+[36:29] benchmarks and they made it so that to
+[36:32] pass the examples you have to cheat by
+[36:35] doing things like the agents will, like,
+[36:36] override Python's equality operator,
+[36:40] or, make it so that your function
+[36:42] returns different things each time it
+[36:45] gets called. That's the only way you can
+[36:46] pass these examples. But they were able
+[36:48] to identify that agents are doing those
+[36:50] kinds of things.
+[36:52] Yeah.
+[36:53] And so this hopefully gives you a
+[36:55] sense for some of the general techniques
+[36:57] that you might use to do monitoring,
+[36:59] like looking at individual traces,
+[37:01] whether that's in a structured way,
+[37:04] if you have workflows, or an
+[37:05] unstructured way, maybe using models as
+[37:07] a judge.
+[37:08] doing some LLM based summaries
+[37:12] of the behaviors that are happening,
+[37:14] which can be helpful especially if
+[37:16] you're contrasting successful and
+[37:19] failed behaviors.
+[37:21] and then also doing unsupervised
+[37:24] clustering of these trajectories to
+[37:27] try to find interesting behaviors.
+[37:30] And
+[37:31] all monitoring is really important,
+[37:34] especially as agents are carrying out
+[37:37] tasks at much larger scale and for
+[37:41] much larger collections of trajectories.
+[37:44] I think there's a good chance that
+[37:46] Eric will talk about this in his
+[37:48] lecture where you have these RL
+[37:52] runs where agents are producing like
+[37:55] billions of trajectories.
+[37:57] and we need to have ways of
+[37:59] identifying whether they are carrying
+[38:02] out behaviors that we don't want them
+[38:04] to.
+[38:06] So yeah, that's all that we have for
+[38:07] today. And please come for Eric's
+[38:10] lecture on Thursday. I think it'll be
+[38:11] really exciting.

@@ -1,0 +1,1547 @@
+[00:00] So today we're going to talk about
+[00:02] reinforcement learning systems. And this
+[00:05] is a pretty fun but vast topic. My goal
+[00:08] today will be to give sort of a tour of
+[00:11] the kinds of things that you'll come
+[00:13] across if you use RL frameworks or
+[00:16] systems to train agents or you kind of
+[00:20] hack around and want to fork and modify
+[00:21] some of these systems.
+[00:25] So we'll start with a general overview
+[00:27] and then talk about some things that are
+[00:28] specific to agentic reinforcement
+[00:31] learning and then also some of the
+[00:34] sorts of system design choices that
+[00:36] frameworks might take.
+[00:40] So
+[00:41] in in the previous two lectures we
+[00:43] talked about this policy gradient update
+[00:46] where we we basically have a sort of
+[00:50] weighted objective where we have this
+[00:54] very similar to SFT except you're
+[00:56] waiting it with an advantage right so
+[01:01] one question you know is like what
+[01:03] operations must we have in a LLM RL
+[01:07] framework if you want to train such
+[01:09] models.
+[01:10] What are sort of the core primitives
+[01:13] or operations that we might need in such
+[01:15] a framework? Anyone want to kind of
+[01:19] shout out a few or raise your hand?
+[01:24] >> Inference. Yeah. So, some sort of
+[01:26] forward passes. Any others?
+[01:34] There's a hint over here. We have this
+[01:35] gradient.
+[01:39] loss calculation.
+[01:40] >> Loss calculation
+[01:43] >> backward passes. Yes.
+[01:47] and then there's there's a third. So we
+[01:49] have these forward passes, right? And we
+[01:52] need this both for you know computing
+[01:54] the loss but also in in RL we're sort of
+[01:58] sampling our own trajectories or
+[01:59] rollouts right so we need to do forward
+[02:01] passes for that. we want to compute
+[02:05] the gradient and then we have a third
+[02:07] kind of core operation which is this
+[02:09] optimizer step where once you've kind of
+[02:12] computed the update for the models you
+[02:14] want to update the actual model weights
+[02:18] but then particularly for like agentic
+[02:20] rall there are these other sorts of
+[02:23] things that we need which are like the
+[02:25] environment right in agents your policy
+[02:28] is acting and taking actions in an
+[02:30] environment so you want to do like sort
+[02:32] steps in the environment get
+[02:34] observations back by executing actions
+[02:36] there. we have this concept of reward
+[02:40] functions and advantages. So we need to
+[02:41] verify the rollouts that we're getting.
+[02:44] and another piece of this is like how
+[02:47] exactly we're structuring our inference.
+[02:49] So what does the agent harness look
+[02:51] like?
+[02:54] So another question at least when I was
+[02:57] starting to train with like LMRL is you
+[03:01] know there's so many of these frameworks
+[03:03] like you'll hear of these like skyl
+[03:05] miles veral
+[03:08] a bunch of these right so like why not
+[03:11] just handroll sort of a custom
+[03:13] implementation in pietorch if if you
+[03:16] look at the operations we just talked
+[03:18] about many of them map to like
+[03:20] straightforward pietorch APIs right like
+[03:23] optimizer.step,
+[03:25] model.forward, model.backward. So any
+[03:28] any any ideas on you know why you don't
+[03:31] see typically why we have such
+[03:33] sophisticated frameworks that don't do
+[03:35] this? Yes,
+[03:35] >> it's not standardizable, right? Every
+[03:37] environment is different.
+[03:41] >> So that's true for the environments and
+[03:43] stuff, right? So you can decouple the
+[03:45] environments, but there there's true
+[03:47] there's like an environment and rollout
+[03:49] layer. but at least these steps right
+[03:53] like the forwards backwards and
+[03:55] optimizer step updating the weights
+[03:57] these seem pretty standard across most
+[04:00] RL frameworks right
+[04:03] >> somebody said something
+[04:04] >> oh yeah yes yes and what was said right
+[04:07] now is that you know one of the things
+[04:09] that might change between our frameworks
+[04:10] is you have different environments and
+[04:13] so maybe we need different like rollout
+[04:14] layer per framework and this is true but
+[04:16] at least for these three operations like
+[04:19] you could do them purely in PyTorch or
+[04:21] Jax or something like this, right?
+[04:27] Any other ideas?
+[04:35] So in practice if you actually look at a
+[04:37] bunch of these frameworks right you'll
+[04:40] see that they're kind of
+[04:43] you do this very funny thing where
+[04:44] instead of using one s one kind of
+[04:48] common forward primitive between
+[04:50] sampling like which is computing like
+[04:52] doing the rollouts and the training
+[04:55] update the forward backward pass we do
+[04:57] like a repetition we have this special
+[04:59] sample primitive that is used for
+[05:02] inference and there's a second like we
+[05:04] we redo the forward pass inside the
+[05:07] trainer engine and particularly like
+[05:09] you'll see this separation in RL
+[05:11] frameworks where we have an inference
+[05:14] engine and you might have heard of
+[05:15] things like VLM SG lang these are very
+[05:18] popular open source implementations for
+[05:20] inference and then you have these
+[05:24] trainer engines that like you might have
+[05:26] heard of Megatron or FSDP2 and things
+[05:28] like this and and and the reason why the
+[05:32] framework is often divided in this way
+[05:35] is
+[05:37] although you're you're kind of doing
+[05:39] operations with the same model, the
+[05:41] characteristics of the operations are
+[05:43] very different. In in particular for
+[05:45] inference, you're computing sort of
+[05:47] tokens
+[05:49] in a sequential manner, right? You need
+[05:51] to you need to calculate one token, feed
+[05:54] that back in, compute another, right? So
+[05:55] it's very decode heavy. when you're
+[05:58] doing your forward and backward pass
+[06:00] like the trainer can just compute the
+[06:02] whole you have the whole sequence so you
+[06:04] can sort of do parallel computation over
+[06:06] it. It's kind of more similar to
+[06:07] pre-flow. So depending on whether you're
+[06:10] doing like this sequential decode heavy
+[06:12] thing or processing these sequences in
+[06:15] parallel the kinds of optimizations
+[06:18] you might want to do for both are very
+[06:19] different. Another difference is during
+[06:22] inference you don't really need to care
+[06:23] too much about or you don't need to care
+[06:25] at all about like autograd or
+[06:29] computer like keeping track of the
+[06:31] activations or the computational graph
+[06:33] because you can just throw those away
+[06:35] rather you might want to use that memory
+[06:37] for KV caching which we talked about
+[06:38] previously. for trainer you do
+[06:41] need to keep the activations and and the
+[06:44] computational graph so you can do it
+[06:45] backward
+[06:47] and
+[06:49] really there there are a lot of
+[06:51] optimizations for both of these sorts of
+[06:53] workloads like you might have heard of
+[06:55] bunch of these like yeah we talked about
+[06:57] KV caching and radics and prefix caching
+[06:59] for inference there are things like
+[07:02] continuous batching speculative decoding
+[07:04] for trainers you know there's you care
+[07:06] about you have to hold the activation so
+[07:08] there's activation checkpointing
+[07:11] the way you shard things are
+[07:13] different. So there there's really like
+[07:15] each of these are very complex systems
+[07:17] with a complex set of optimizations that
+[07:20] if you decouple in this way separate
+[07:23] inference and training you can do
+[07:25] dedicated optimizations for each.
+[07:31] But there's the third operation we
+[07:33] talked about is like the optimizer step
+[07:35] or the weight update, right? So because
+[07:38] now our framework is composed of two
+[07:40] kind of separate systems we need a way
+[07:42] we we need operations that communicate
+[07:44] between them. One is like syncing the
+[07:46] weight updates. So once you do your
+[07:48] forward backward updating your
+[07:51] inference engine weights the other is
+[07:54] the inference engine is doing these
+[07:55] rollouts and have trajectory data you
+[07:57] want to give that to the trainer engine.
+[07:59] And we we'll talk about a few other
+[08:01] things later is one one challenge
+[08:04] because these are two different systems
+[08:06] is
+[08:08] the the kernels that are used in both
+[08:10] places or the the way you do your
+[08:12] forward passes might be slightly
+[08:13] different. And so you're
+[08:16] you you might go a little off policy.
+[08:18] You're sampling from even though it's
+[08:19] the same weights because of the
+[08:21] computation might be slightly different.
+[08:23] It's as if you're sampling from a
+[08:25] slightly different policy. while for
+[08:27] training you you're you're kind of
+[08:29] training a different policy and so it
+[08:32] it's really important in this sort of
+[08:33] decoupled organization that we do a
+[08:36] bunch of off policy corrections and I I
+[08:38] believe in the last lecture we talked
+[08:40] about things like important sampling and
+[08:42] things like this
+[08:47] so if we kind of break down what happens
+[08:50] for a particular training step right
+[08:53] just to reiterate right we have this
+[08:55] inference engine that then interacts
+[08:58] with the environment. You have this
+[09:00] sample to to get these trajectories. You
+[09:02] you execute actions in the environment,
+[09:04] get observations,
+[09:06] sample these old trajectories. the
+[09:08] environment needs to provide some API to
+[09:11] verify or provide some signal reward
+[09:14] signal for the trae the problem solving
+[09:17] trajectory that you've sampled. then
+[09:20] your trainer is now going to do this
+[09:21] weird thing of recomputing the forward
+[09:23] pass but now in parallel over the whole
+[09:25] trajectory right and while doing this
+[09:28] it'll keep you know the activations and
+[09:31] the computational graph intact so that
+[09:33] you can do a backward pass and then
+[09:36] finally you need to do your your
+[09:38] optimizer step and sync the weights
+[09:40] back to the inference engine and one
+[09:43] thing we'll talk about is often to fit
+[09:46] these very large models on GPUs you do
+[09:49] these very interesting parallelism
+[09:51] techniques. You shard the model across a
+[09:53] lot of GPUs. so if your inference
+[09:56] sort of engine is
+[09:59] the the layout of the model or there the
+[10:00] way you've sharded is different than how
+[10:02] you've sharded in training, you'll need
+[10:04] to now reshard the weights that you've
+[10:06] gotten from training to kind of conform
+[10:08] with that layout.
+[10:12] Yeah, I'll talk about a few of these
+[10:15] like inference and training
+[10:16] optimizations soon, but any questions so
+[10:18] far?
+[10:23] Cool. so on the inference
+[10:26] optimization side, one thing we've
+[10:27] covered in the past is KV caching,
+[10:29] right? and essentially because we're
+[10:34] we're we're sampling in this auto
+[10:36] regressive way and we're decoding one
+[10:38] token at a time, you don't want to
+[10:41] recomputee you don't want to do a
+[10:42] prefill for the prefix for every new
+[10:44] token that you compute. You've already
+[10:46] computed the the keys and values for
+[10:48] these in the past, right? So KB caching
+[10:52] basically lets us trade a lot of this
+[10:55] recomputation with just putting it in
+[10:58] memory, right? But this is one of the
+[11:01] things that kind of differs between
+[11:03] inference and training is if if you look
+[11:05] at how big the KV cache like how much
+[11:09] how much stuff you need to cache for
+[11:10] inference, it's very large, right? So if
+[11:12] you look at like llama 38B with like
+[11:15] BF16 precision around 64 trajectories of
+[11:19] 32k tokens are 256GB in size, right? And
+[11:24] this is a pretty small model. So you can
+[11:26] imagine as you scale up the model and
+[11:27] you have these RL rollouts like some
+[11:30] some batch sizes are enormous now when
+[11:32] you train, right? you need to keep a
+[11:36] lot of lot of this KV data in in the
+[11:40] cache, right? And if if for example we
+[11:43] were unifying both the training and the
+[11:45] inference engine and you were doing like
+[11:47] you're you also wanted to keep the
+[11:49] activations in memory and things like
+[11:51] this you would have very little memory
+[11:53] for KV cache. so this is one of the
+[11:56] advantages of separating the two.
+[12:02] So KV cache is good within one LLM
+[12:05] request, right? But across requests,
+[12:08] there's also a lot of reuse or or
+[12:10] redundant computation. And this is
+[12:13] especially true for Asentic RL. Like one
+[12:17] thing that's common is we do these group
+[12:19] rollouts in things like gRPO, right? So
+[12:22] all of them or many of the rollouts that
+[12:24] you do will probably share some system
+[12:26] prompt and then in your group, right?
+[12:30] all of them share like maybe some task
+[12:32] prompt, right? And then maybe you branch
+[12:34] off and do different kinds of rollouts.
+[12:36] So there there's a lot of shared prefix
+[12:39] across LM requests. Remember like every
+[12:41] step in a trajectory is a different LLM
+[12:43] request, right? It isn't one continuous
+[12:46] LM inference. So it's it's really
+[12:50] critical that you also reuse this kind
+[12:53] of computation across and
+[12:57] particularly in for agent like
+[12:59] trajectories, right? It's it's not just
+[13:01] sharing the task prompt. As you're doing
+[13:04] more steps in your trajectory, as long
+[13:06] as you sort of conform with the fact
+[13:09] that your previous steps are a direct
+[13:13] prefix of your current step, you can
+[13:15] reuse the computation that you did
+[13:17] previously for the next step. So for for
+[13:20] agentic RL training you you you have a
+[13:23] lot of kind of redundant computation if
+[13:26] you don't do caching and and prefix
+[13:28] caching is especially important
+[13:31] and and we talked I think a few ways
+[13:33] about doing this is like SD lang uses
+[13:37] radics attention and then vm has an
+[13:40] alternative implementation called
+[13:42] automatic prefix caching.
+[13:48] Another thing that's really critical is
+[13:51] continuous batching for inference
+[13:53] engines. let me see if I can Yeah.
+[13:58] Okay. So, on the left, like if if you
+[14:01] just do naive batching where you take a
+[14:03] bunch of prompts and then put those in a
+[14:06] batch and then do inference, what you're
+[14:08] going to see is a lot of idle time.
+[14:10] and this is especially true when your
+[14:13] trajectories or your rollouts or
+[14:16] requests are of different lengths,
+[14:18] right? If if one one LLM request
+[14:21] inference is very long, but the others
+[14:23] are shorter, you're going to get a lot
+[14:25] of these idle times. So, what is
+[14:28] typically done in modern LM inference
+[14:30] engines is you do this continuous
+[14:32] batching where you don't just schedule
+[14:35] once like all tasks at once. what what
+[14:39] you do is as you're doing inference
+[14:41] every token that you decode you you
+[14:44] re-examine whether you should schedule
+[14:46] something new into the batch right so if
+[14:49] you look at this sequence
+[14:52] if if you look at this sequence A over
+[14:54] here at this point after we've done this
+[14:57] sort of token decode we'll do like a
+[15:00] scheduling decision of hey I just
+[15:02] finished a a request I have I have
+[15:06] capacity to put one more in so you'll
+[15:07] pull in another one, right? And and this
+[15:09] way you can reduce a lot of these idle
+[15:11] times.
+[15:14] But it's it's actually a little bit more
+[15:16] complicated than this. Like this would
+[15:18] be true if all of your workload for
+[15:22] inference is decode. But for for
+[15:26] inference, you also need to do a
+[15:27] prefill, right? Your prompts you process
+[15:29] them in parallel, which is different
+[15:31] workload than decode. So in practice
+[15:33] what is done often is you interle this
+[15:37] with sort of parallel prefill phases.
+[15:41] So you do these decode continuous
+[15:42] batching things and then you'll do some
+[15:44] parallel processing or pre-flow and
+[15:48] then and then you would you kind of
+[15:49] interle this but but an issue there is
+[15:51] that if your prompt if one of the
+[15:55] prompts that you're processing in for
+[15:57] prefill is extremely long you're now
+[16:00] blocking a a lot of these decode
+[16:02] requests for a very long time. So you
+[16:05] you'll hear about things like chunked
+[16:06] prefill where you can take like these
+[16:08] long prompts, chunk them, right? Process
+[16:11] them and batch them kind of efficiently.
+[16:14] and we know how to like process
+[16:17] chunks and then use the computation
+[16:19] later. It's just like KV cache, right?
+[16:22] so often you'll see like these LM
+[16:25] engines, they'll do this sort of chunked
+[16:27] prefilling and then interle that with
+[16:29] this continuous batching for decode.
+[16:32] and nowadays there's also an kind of
+[16:34] different style of
+[16:36] u prefill decode separ separation that
+[16:40] people do. It's called like disagregated
+[16:42] inference where you dedicate some pool
+[16:45] of GPUs just for prefill and they will
+[16:47] only do prefill and some will do purely
+[16:51] decode. So you do you batch your sort of
+[16:53] prefills together and once it's ready
+[16:55] you do the decode. So then your decode
+[16:58] pool can just do this straightforward
+[17:01] continual batching.
+[17:07] Another kind of interesting thing
+[17:09] like if if you want to bring down the
+[17:12] latency of how long it takes to do your
+[17:15] to to fulfill your inference request,
+[17:18] one cool optimization is speculative
+[17:20] decoding. And the idea here is you use a
+[17:24] smaller model to that that it's a lot
+[17:27] faster to do a bunch of decodes with. So
+[17:29] a smaller model can kind of predict
+[17:31] maybe four tokens ahead or some x number
+[17:33] of tokens ahead by by repeatedly doing
+[17:36] these decodes, right? And and then you
+[17:39] can feed these into your larger model,
+[17:42] right, that you actually want to do
+[17:43] inference with. And using using some
+[17:47] kind of pretty clever rejection sampling
+[17:49] algorithms, you can decide whether to
+[17:52] accept some of these tokens or reject
+[17:54] them in a way where we preserve it. It's
+[17:57] equivalent to sampling from the larger
+[17:59] policy. and if if you reject a token,
+[18:02] then you'll have to resample using
+[18:06] resample from there on and then you
+[18:08] could continue this again.
+[18:11] But this is really cool. One one
+[18:13] thing in RL specifically that you
+[18:16] have to be careful about is this may
+[18:19] work really great in the beginning if
+[18:20] your model provider provides like some
+[18:23] MTP head which is just you have sort of
+[18:26] this drafting module within the
+[18:28] architecture of the model or a separate
+[18:29] draft model.
+[18:33] in the beginning you know your
+[18:34] acceptance rate might be pretty high but
+[18:36] in RL you're like changing your model
+[18:38] right so as you train your base model
+[18:41] what you'll what you might observe is
+[18:43] that the acceptance rates go very low
+[18:46] because you're drifting away and so
+[18:49] often what's done is there's a auxiliary
+[18:52] objective like something like SFT or
+[18:54] distillation to sort of keep training
+[18:57] the draft model online as you're
+[18:59] training your base policy.
+[19:04] >> Yes.
+[19:10] >> Yes.
+[19:27] >> Yeah. It's it's not really very clear to
+[19:29] me especially if you use the same
+[19:32] hardware. So, so the question was is
+[19:34] there like benefit to disagregated
+[19:35] prefill if you're especially using other
+[19:38] techniques like radics attention and
+[19:41] things like this and I I I think the
+[19:44] advantage you get particularly is if you
+[19:47] use different kind of hardware for
+[19:48] prefill versus decode because some
+[19:51] hardware is very fast or very
+[19:54] suitable for decode kind of things and
+[19:56] others are great for high throughput
+[19:58] prefill like you'll see that Nvidia for
+[20:00] example as like grock LPUs in their in
+[20:05] their server stack and then also they're
+[20:07] like black hole or rare rubin GPUs,
+[20:09] right? So both of those could be
+[20:11] suitable for different kinds of
+[20:13] workloads and so disagregated preill or
+[20:17] disagregated inference will let you sort
+[20:19] of use the suitable hardware for each.
+[20:26] Any other questions?
+[20:29] >> Adita
+[20:37] Yeah, you you need to communicate
+[20:39] because you you need the KV for the
+[20:42] decode part, right? So far overhead is
+[20:46] also
+[20:48] >> Yeah, usually there's like probably
+[20:51] some kind of cube which you put it into
+[20:53] and then
+[20:55] take from there.
+[20:57] Cool.
+[21:00] Cool. Cool. So those were just like a
+[21:02] flavor of some of the inference
+[21:03] optimizations. There's there's a lot
+[21:05] more and a lot of details in each of
+[21:06] these things. but I I also wanted to
+[21:10] give you a flavor of you know on the
+[21:12] trainer side here. You know you need to
+[21:14] keep track of the activations that
+[21:17] you've computed so far, right? we we
+[21:21] didn't need to do that for inference.
+[21:22] And so you'll see a lot of the trainer
+[21:24] optimization is trying to sort of do
+[21:28] more computation to use less memory,
+[21:32] right? And what one of those ideas is
+[21:34] activation checkpointing where often in
+[21:37] the backward pass, you need the
+[21:39] activations that you've computed in the
+[21:41] forward pass, right? And typically if
+[21:43] you don't do any like checkpointing, you
+[21:45] would you would keep these in memory and
+[21:47] that blows up your memory quite quite a
+[21:49] bit. So what you can do is instead you
+[21:52] can kind of
+[21:54] keep the inputs at each of the layers,
+[21:57] right? And dis discard the activations
+[22:00] when you don't need them in the forward
+[22:01] pass. And when you're doing the backward
+[22:03] pass, you just selectively like
+[22:05] recalculate the activations that you're
+[22:07] missing. So you you'll do it's it's kind
+[22:10] of like doing an extra forward pass. And
+[22:13] this around costs around like 33% extra
+[22:15] time to do this. But you save a lot of
+[22:18] memory by doing this. you don't need
+[22:21] to do this for everything. You don't
+[22:23] need to do this for all activation,
+[22:24] right? You could do this selectively. So
+[22:26] there's usually your training framework
+[22:28] will have like a full activation
+[22:30] checkpointing or selective activation
+[22:32] checkpointing and things like this.
+[22:34] but often when you're when you're VRAMm
+[22:38] constrained, this is this is your best
+[22:39] friend.
+[22:43] On the inference side, we talked about
+[22:44] like prefix sharing and like radics
+[22:46] attention and things like this. There's
+[22:49] a similar concept on the trainer side,
+[22:51] right? where again in your batch you
+[22:54] can have a lot of redundant prefixes
+[22:57] and you don't want to compute them
+[22:58] across all of your different data points
+[23:01] in your batch. You just want to compute
+[23:02] it once. The difference of course now is
+[23:05] you need to worry about like the
+[23:06] activation memory and the backward
+[23:08] passes, right? So there there are a few
+[23:11] works that do this and they they see a
+[23:13] lot of benefits like one is snowflake
+[23:17] created this system called Zoro in
+[23:20] this larger system
+[23:21] called Arctic RL. Aerial is a RL
+[23:24] framework. They have this technique
+[23:27] called dynamic tree attention. And
+[23:29] basically both of these are trying to
+[23:33] reduce this redundant computation. And
+[23:36] to to give an idea of how like for
+[23:38] example this dynamic tree attention
+[23:40] works is when when you have your batch
+[23:43] you sort of compute a prefix tree over
+[23:45] it right and then you do this sort of
+[23:47] DFS where you do like a forward over
+[23:51] some common ancestor you're doing DFS
+[23:53] you go down one branch you do a forward
+[23:56] you have the activations of this
+[23:58] branch over here now you do a backward
+[24:01] you don't need those activations anymore
+[24:02] because you've already done the backward
+[24:04] right so you can pop this computational
+[24:06] graph and release sort of the activation
+[24:10] over here. Go back over here and do
+[24:12] another branch. So you sort of interle
+[24:13] these like forwards and backwards across
+[24:16] all these branches in in such a way
+[24:20] that the activations that you store
+[24:23] never go higher than one sort of root to
+[24:26] leaf path, right? Because you keep
+[24:28] popping as you're doing this DFS.
+[24:32] So, so once again like there there are
+[24:33] these trade-offs in trainer like on
+[24:35] training side you care about like
+[24:37] backrop and the activations. So you got
+[24:39] to think about optimizations for
+[24:42] that. We didn't need to worry about any
+[24:44] of this when we were doing inference
+[24:46] where we mainly worried about KV cache
+[24:48] and having enough memory for that.
+[24:55] Okay. Another like thing is when you're
+[24:57] ream constrained is especially each
+[25:01] GPU you know has a finite amount of
+[25:04] memory and now you want to fit these
+[25:06] very large models right on these GPUs
+[25:10] you can have it's not going to fit on
+[25:12] one GPU but you might have multiple GPUs
+[25:14] so you can shard it across these
+[25:16] different GPUs
+[25:19] one very popular method is like data
+[25:21] parallel where you have sort of this
+[25:25] global batch and then you break the
+[25:28] global batch into these micro batches,
+[25:30] right? And and there there interesting
+[25:31] algorithms on how to do this. So you can
+[25:34] specify that typically like this
+[25:38] model with this much VRM can process
+[25:40] this many tokens at a time. So you can
+[25:43] specify this microbatch size of like
+[25:45] 40,000 tokens and then there are
+[25:47] algorithms that sort of bin the
+[25:49] sequences of your global batch into
+[25:52] these tiny micro batches that that try
+[25:55] to hit those constraints right but but
+[25:58] over here the whole model lies on
+[26:02] each GPU so if you can fit your whole
+[26:04] sort of or on one rank right you you can
+[26:08] you can parallelize within this but data
+[26:11] parallelism you're just basically
+[26:12] splitting the global batch into smaller
+[26:14] batches and you have replicas of the
+[26:16] model that process these independently.
+[26:21] another method is pipeline parallelism
+[26:23] where now you're actually taking
+[26:25] different layers of the models and
+[26:27] putting them on different ranks. So here
+[26:29] you have like layers I think 0 to 8,
+[26:32] layers 9 to 17 on different ranks and
+[26:36] each of these are like different stages.
+[26:37] So you can again have these microbatches
+[26:40] and while for example this rank is
+[26:44] processing microbatch zero the first one
+[26:47] could be processing microbatch one right
+[26:48] so you can pipeline these things through
+[26:51] and similarly on the backward pass so
+[26:53] there's another way of sharding your
+[26:56] model if you're doing mixture of
+[26:58] experts training
+[27:01] you have these different experts
+[27:03] right for the dense layers right and so
+[27:06] now you can put each of these experts on
+[27:08] different ranks. And that's another way
+[27:10] of parallelizing. Why you would want to
+[27:11] do this is if if this is too big to fit
+[27:14] again on your GPU, but each expert or
+[27:16] multiple experts fit on each GPU, you
+[27:19] can do this mixture of like expert
+[27:21] parallelism.
+[27:23] if if you don't have mixture of
+[27:26] experts, you just have these sort of
+[27:27] denser layers.
+[27:30] the you can use tensor parallelism where
+[27:33] you try to kind of break each of these
+[27:36] computations into smaller ones. but
+[27:38] you need a lot of communication
+[27:41] because a lot of these operations are
+[27:44] interdependent. So you can break it up
+[27:47] but there'll be a lot of communication
+[27:48] overhead. So typically you want to do
+[27:50] like tensor parallelism within the same
+[27:52] node of GPUs that have faster
+[27:54] networking.
+[27:56] we've talked about context
+[27:58] parallelism I think in the long context
+[28:00] lecture but
+[28:02] this this is where your sequence is very
+[28:05] long. So you break you dedicate parts of
+[28:07] the sequence to each rank right. but
+[28:10] in attention you know you you need you
+[28:12] need to attend to previous like keys and
+[28:14] values. So you you sort of each of these
+[28:19] ranks communicates the keys and values
+[28:21] to the next GPU or next rank. So you
+[28:26] you communication pattern is the keys
+[28:28] and values that get transferred across.
+[28:32] so yeah there there's there's really
+[28:34] a lot of ways to shard your model,
+[28:38] right?
+[28:40] typically like my rule of thumb is
+[28:44] shard it in a way so that you can
+[28:45] maximize your data parallelism right
+[28:48] and reduce your communication from
+[28:50] things like tensor parallelism etc. But
+[28:53] these are sort of knobs to play around
+[28:56] with if you if you want to fit a very
+[28:58] large model on across a bunch of GPUs.
+[29:05] So we we talked about a lot of and one
+[29:08] thing I'll mention is this is not just
+[29:09] training right you see these kinds of
+[29:11] parallelization important also for
+[29:13] inference
+[29:16] so there's another category of things
+[29:19] now again since we have two different
+[29:21] engines is the interaction between the
+[29:23] engines right and consider like
+[29:27] you're training like models are getting
+[29:29] very large right now let's say you have
+[29:31] like a one trillion parameter model
+[29:33] right in in BF16 that's around two
+[29:35] terabytes of data, right? So every time
+[29:39] you're doing like an update, if you're
+[29:42] sort of broadcasting
+[29:44] your weights from the trainer engine
+[29:47] to each of the inference engine ranks,
+[29:50] right, it's that's a lot of data to to
+[29:53] pass, right? so one of the really
+[29:57] cool things about like RL updates is
+[29:59] like they're very sparse. And one thing
+[30:02] you'll see especially with like BF-16
+[30:04] precision is around 99% of the
+[30:07] parameters or very high number of
+[30:08] parameters are really bit forbit
+[30:11] unchanged between RL weight updates
+[30:14] right so you can with this observation
+[30:17] you can bring this dramatically down
+[30:18] right you can sync only the delta so
+[30:20] instead of two terabytes you could be
+[30:22] transferring maybe 20 to 30 gigabytes of
+[30:24] data and that's that's that's very
+[30:27] feasible and people now train like
+[30:29] across multiple clusters and things like
+[30:31] this. Often people just like upload to
+[30:33] S3 buckets and download from there,
+[30:36] right? Which which is definitely not
+[30:38] possible if you're doing weight syncs
+[30:41] with terabytes of data
+[30:45] and again like once you get the
+[30:47] parameters like you'll need to reshard
+[30:51] for the inference engine, right?
+[30:55] >> Yes.
+[30:56] That's just because
+[31:00] >> correct. I believe BF16 has like seven
+[31:02] bits for the mantisa like the fractional
+[31:05] part. So first like overall like
+[31:09] there isn't a lot of supervision per
+[31:11] trajectory for like all of your data you
+[31:13] have very little supervision especially
+[31:15] in this outcome reward style training
+[31:19] and and so a lot a lot of the updates
+[31:22] are very very small and so with BF16
+[31:25] which is what people typically use for
+[31:26] training you you actually won't see
+[31:30] any any any changes.
+[31:35] Yeah.
+[31:46] >> Yeah. I I don't I have actually So, the
+[31:48] question is like are the parameters that
+[31:49] get updated different between different
+[31:51] updates? I'm not actually sure. I I
+[31:54] would assume they are, but I I don't I
+[31:57] don't really know.
+[31:58] >> Yeah. Yeah.
+[32:01] >> Yeah. Does it mean that we're just
+[32:18] >> Yeah. So, so the question is are we
+[32:20] losing like signal by doing this like
+[32:22] BF16 training? because maybe there's
+[32:26] like small updates but we we're
+[32:28] discarding them. It's it's it's it's
+[32:31] very small like the updates, right? And
+[32:34] what you'll see then in the next update
+[32:35] like next training update if it's
+[32:37] important you you'll see like a bigger
+[32:40] update to those weights, right? It's
+[32:42] it's also like if you do 32-bit
+[32:44] precision training
+[32:46] storage and VRAM becomes extremely
+[32:48] import extremely difficult, right? So
+[32:49] it's already practice to train with
+[32:52] BF16.
+[32:59] another kind of interesting interaction
+[33:00] that you get between these two engines
+[33:02] of training and inference is when
+[33:06] you're training these mixture of expert
+[33:09] models, right? One of the things that
+[33:12] you'll you the model routinely has to do
+[33:15] is you know select which experts to
+[33:18] route to right during the forward pass.
+[33:21] And because of small differences in
+[33:24] implementation or even if like
+[33:28] some of the routing decisions have ties
+[33:30] right the trainer might choose different
+[33:33] experts to route to compared to the
+[33:35] inference engine right and that will get
+[33:37] that will take you off policy because
+[33:40] your your trainer is doing different
+[33:41] kind of forward pass compared to your
+[33:43] inference engine.
+[33:47] so you know one one one technique that
+[33:49] helps a lot over here is is pretty
+[33:51] straightforward during your rollout
+[33:54] phase. You just kind of take note of
+[33:56] what routing decisions were made for
+[33:58] each inference along along with the
+[34:00] rollout data. You you pass that to the
+[34:03] trainer engine and the trainer engine
+[34:05] when doing its forward pass it will sort
+[34:07] of discard its own decisions and use
+[34:10] these decisions instead to replay sort
+[34:12] of these routing decisions. and this
+[34:16] seems to help quite a bit with training
+[34:19] stability. And a lot of the large model
+[34:21] training we do nowadays is like mixture
+[34:23] of experts training. So if if you try to
+[34:26] train one of these models and you see
+[34:27] like your loss or your rewards not going
+[34:30] up, I I would check if like you have
+[34:33] R3 enabled or not.
+[34:37] but yeah, that that's sort of some
+[34:41] conceptual overview of a few of the
+[34:43] things you might see if if you start
+[34:45] tweaking parameters or working with
+[34:48] these RL frameworks. Next, I wanted to
+[34:50] talk a little bit about particularly
+[34:53] like what changes or what things are
+[34:55] important when you do agentic RL
+[34:56] training. but I will pause for a bit
+[35:01] if anyone has any questions.
+[35:08] Yeah.
+[35:27] >> Yeah. So, so the question is, is there
+[35:28] like a particular RL framework that kind
+[35:32] of does all of these things out of the
+[35:34] box and makes it pretty easy to train?
+[35:37] There are many and and there are many
+[35:39] many different optimizations and
+[35:42] different trade-offs and different
+[35:43] things that people have implemented.
+[35:45] Typically, at least if you're using
+[35:47] like a PyTorch ccentric stack, right?
+[35:50] there are two backend engines that
+[35:52] are pretty popular for training, which
+[35:54] are Megatron and FSDP2.
+[35:58] and for a larger scale training,
+[36:00] typically Megatron is used more. And
+[36:02] then for inference, people choose
+[36:04] typically between SGlang or VLM or forks
+[36:08] of those. And then you'll see a lot of
+[36:11] RL frameworks. you might have heard
+[36:13] of some of these. Some are like Veril,
+[36:15] Prime RL, Slime, Miles, etc. There
+[36:20] a bunch of these that sort of compose
+[36:24] between these sorts of engines. And the
+[36:26] these these lower level engines of
+[36:28] Megatron or BLM or SG lang, they they
+[36:32] offer a lot of these functionalities for
+[36:34] you. And it's it's the responsibility
+[36:36] then of the the higher level RL
+[36:39] framework to sort of expose those to
+[36:41] you.
+[36:42] there's also another style of RL
+[36:45] framework which we'll talk about later
+[36:46] which is like a hosted training
+[36:48] framework where you don't really need to
+[36:50] worry about any of this. you you say
+[36:53] what model you want to train and you can
+[36:56] just train it. You you specify you give
+[36:58] the data and the reward function and
+[37:00] stuff like this. So but there you need
+[37:03] to pay over API. So you don't like
+[37:04] self-host and do things like this. you
+[37:06] you those are hosted training services
+[37:10] and but but some of these frameworks do
+[37:12] have like really nice recipes per model
+[37:15] like Miles is one example where for each
+[37:18] model they kind of test it and then they
+[37:21] they have some sort of recommended
+[37:23] recipe that they've they've they've
+[37:26] trained the model with. So that's a good
+[37:28] starting point that you can modify and
+[37:30] change off of.
+[37:34] and and we'll talk about some like RL
+[37:36] framework system design decisions later
+[37:39] in the lecture.
+[37:42] Okay. Yeah. So I want to talk about like
+[37:44] some things that when you just look
+[37:46] at the policy gradient objective these
+[37:51] you don't really anticipate these things
+[37:52] but once you start doing like Asian Ral
+[37:55] training a lot of a lot of these
+[37:57] things you eventually discover.
+[38:01] the the first thing is this this idea of
+[38:04] sequence extension
+[38:06] and one thing I want to pull right is
+[38:08] given these two harnesses this harness a
+[38:11] which is basically just appending
+[38:15] it's keeping the history intact at each
+[38:18] step of the trajectory and just
+[38:20] appending a new action to it versus
+[38:23] harness B where you're you you do this
+[38:26] for a couple steps and then every couple
+[38:28] of steps you're summarizing your your
+[38:31] actions and observations so far into
+[38:33] some sort of summary and then you
+[38:35] continue doing your like requesting the
+[38:38] next action and executing it. Like
+[38:42] between these both of these like which
+[38:44] harness do you think is better for
+[38:47] training efficiency? Maybe you guys can
+[38:50] like raise your hands like who thinks
+[38:52] harness A is better
+[38:58] like six or seven people. what about
+[39:01] harness B?
+[39:06] Maybe like 15ish people.
+[39:09] so
+[39:11] it's it's actually harness A and and
+[39:14] I'll qualify this, but like harness B is
+[39:18] what you often see in a lot of
+[39:19] production workloads. Like you'll see
+[39:23] like codeex doing this context
+[39:25] compaction eventually like occasionally,
+[39:27] right? cloud code, open hands, all
+[39:30] of these systems do comp context
+[39:31] compaction. So you'll see something like
+[39:33] this. but but actually like harness A
+[39:37] is easier to train. We we sometimes have
+[39:40] to train harness B because the sequences
+[39:43] are just too long. But if you can avoid
+[39:44] it, it's actually better for you. And
+[39:48] the re the reason is this like in
+[39:51] harness a you can actually treat the
+[39:54] whole trajectory as one data point in
+[39:56] your batch. Right? So you have like
+[40:01] because there is no break in the prefix
+[40:04] this whole thing can be one one one one
+[40:06] data point in the batch and you can mask
+[40:08] out like the observation tokens for
+[40:11] the loss and also just make sure the
+[40:13] advantages are working on your action
+[40:15] tokens but in harness B the problem is
+[40:19] when you do the compaction
+[40:21] now you have two separate sequences
+[40:24] there's no contiguous sequence so you're
+[40:27] forced to break this into two different
+[40:28] data points, right? And the problem with
+[40:32] that is now this task prompt that you
+[40:35] have is redundant, right? You've done
+[40:37] prefill for it twice where over here
+[40:40] you've only done it once, right? So if
+[40:44] you might you might do redundant
+[40:45] computation.
+[40:48] there there there are tricks to solving
+[40:50] this like we talked about just a few
+[40:51] slides ago of you know there's AIAL
+[40:55] has this dynamic tree attention where
+[40:57] you can sort of build this tree and make
+[41:00] sure that you you reuse this computation
+[41:02] across multiple data points. So those
+[41:05] kinds of tricks become extremely
+[41:06] important to to bring down your
+[41:10] computation time.
+[41:14] Another thing that's pretty weird is
+[41:16] the default chat templates on
+[41:18] many of these popular models.
+[41:22] so if you actually look at like the quen
+[41:25] 3 or quen 3.5 default chant template
+[41:28] every time you get like a new user turn
+[41:31] and and you these are with like the
+[41:33] reasoning enabled right so they produce
+[41:35] chain of thought and then some action
+[41:37] but every time you get like some new
+[41:38] user turn or some harness output they
+[41:42] will remove the reasoning tokens from
+[41:45] the history right and and this is done
+[41:48] probably to like save face because
+[41:50] context window is pretty precious and
+[41:52] maybe the chain of thought is kind of
+[41:54] distracting. So you remove it. But the
+[41:57] problem is that this breaks your
+[41:58] sequence extension, right? It's it's
+[42:00] kind of like doing context compaction
+[42:02] except here you're sum you're
+[42:04] summarizing by just removing the past
+[42:07] like chain of thought, right?
+[42:11] so
+[42:12] like we said on the previous slide like
+[42:14] this is not optimal like we we ideally
+[42:17] while training to keep things to to
+[42:20] reduce this redundant computation at
+[42:23] least without the fancier tricks right
+[42:26] you you want to maintain the prefix as
+[42:28] long as you want so you'll see a lot
+[42:32] of the RL frameworks open source RL
+[42:34] frameworks they often ship their own
+[42:36] custom chat templates are Now nowadays
+[42:39] they brand this as like renderers right
+[42:42] so you you see this being called as
+[42:43] renderer chat template and an example of
+[42:46] this is like Tinker which is a training
+[42:48] service offered by thinking machines
+[42:51] and then prime RL they they they offer
+[42:54] like custom renderers per u model where
+[42:59] you can you can use the default style
+[43:01] training like default chat template but
+[43:03] they have a bunch of flags where you can
+[43:05] say hey I want to preserve the reasoning
+[43:07] across turns or I don't want any
+[43:09] reasoning ever. and this is
+[43:11] particularly to make sure that the
+[43:14] sequence is always preserved like the
+[43:16] prefix is always preserved.
+[43:18] and in your homework you'll be trying
+[43:22] trying to build like a tiny RL framework
+[43:25] and or there we also provide one of
+[43:27] these like chat templates which
+[43:29] preserves like the the prefix for quen
+[43:33] 3.5 models.
+[43:36] Another
+[43:39] weird thing or or maybe not not very
+[43:41] intuitive is this sort of contract of
+[43:46] token in token out between your
+[43:48] inference engine and trainer engine. And
+[43:53] when when when a lot of these
+[43:55] frameworks were first being developed,
+[43:58] right? it because like from your
+[44:01] inference engine the way you interact
+[44:03] with your inference engine it's very
+[44:04] common to interact in strings right you
+[44:07] have this like maybe chat completions
+[44:10] API with sort of these messages and each
+[44:12] message is like content with string and
+[44:15] that's what you provide to your like
+[44:17] open AI API or your inference engine
+[44:19] right so and and a lot of the prompt
+[44:22] engineering work you do is also string
+[44:24] based the way you process the output of
+[44:26] LMS is also a lot of string based
+[44:28] parsing, right? So, in the beginning it
+[44:31] was sort of when communicating like this
+[44:35] rollout data or trajectory data from the
+[44:38] inference engine to the trainer engines.
+[44:41] Many many frameworks first chose to just
+[44:43] pass things in string, right? After all,
+[44:46] like the trainer engine can then
+[44:47] retokenize those strings to to do
+[44:50] whatever forward pass it needs to do.
+[44:53] but
+[44:55] many many frameworks very quickly
+[44:56] realize that this is the wrong thing
+[44:59] wrong thing to do. What you really want
+[45:01] to do like the format you want to store
+[45:03] things in is in tokens and also
+[45:07] like pass the tokens directly to the
+[45:09] trainer engine and use those instead of
+[45:11] retokenizing the string. And the the
+[45:14] reason for this is like
+[45:17] like really small transformations in
+[45:20] string space can lead to very big
+[45:22] differences in tokenizations, right?
+[45:24] Like imagine like the trainer engine for
+[45:29] some reason its chat template imple or
+[45:31] the way it tokenizes or it chat template
+[45:33] is slightly different and it inserts
+[45:35] some white space somewhere, right?
+[45:37] tokenizing that can lead to sort of
+[45:40] different set of tokens than what you
+[45:42] see at the inference engine side. So
+[45:44] then you go off policy. So you're
+[45:46] training on different tokens than you
+[45:47] did inference with.
+[45:49] And another kind of problem is that
+[45:53] tokenization is onetoone, right? Like if
+[45:57] you have some text and you tokenize,
+[45:59] you're going to get some canonical token
+[46:01] ID like this hello token, right? But the
+[46:04] problem is that the reverse direction
+[46:06] going from tokens back to string is many
+[46:09] to one, right? Many different tokens can
+[46:12] go back to the same string. And it's not
+[46:14] guaranteed that your model is going to
+[46:16] produce the canonical
+[46:18] like token output. It's not going to
+[46:20] always produce the four. It might
+[46:22] produce like this one and five, right?
+[46:24] So if you now treat this as string
+[46:29] pass this to your trainer engine and
+[46:31] then retokenize on the trainer engine
+[46:33] you're going to get this token four but
+[46:36] on the inference engine you got one and
+[46:38] five right so
+[46:41] these these are things that are pretty
+[46:42] subtle and for
+[46:45] for that reason many many frameworks saw
+[46:47] really weird like loss spikes and things
+[46:49] and like instability in training early
+[46:51] on when they were when they were just
+[46:54] passing strings back and forth. And now
+[46:56] almost every RL framework basically
+[46:59] keeps track of the exact tokens and
+[47:01] passes that to the trainer engine.
+[47:10] Okay. so we we we talked about like
+[47:14] async RL in the last lecture, right? And
+[47:18] the the idea here is like if you're if
+[47:22] you're okay with tolerating some off
+[47:24] policiness and you do some corrections
+[47:26] for it, right?
+[47:28] We can do better than sort of these
+[47:30] synchronous
+[47:32] inference train inference trains
+[47:35] workloads by overlapping inference and
+[47:38] weight updates, right? So you can
+[47:39] overlap your inference and trainer
+[47:40] engine workloads. and why why this
+[47:45] helps and particularly why is this
+[47:47] helpful for like agent training right
+[47:51] one is like your requests are of very
+[47:55] different sizes like in agent RL you'll
+[47:58] see like some some tasks have extremely
+[48:01] long rollouts some have very short
+[48:02] rollouts and when you have this very
+[48:06] large variation and you have a bunch of
+[48:08] straggler long rollouts you'll see
+[48:12] during the inference there'll be a lot
+[48:13] of these idle times because you're just
+[48:15] waiting for the longest rollouts to
+[48:17] complete, right? So what you're doing by
+[48:20] overlapping your train and inference is
+[48:23] you're able to you're you're
+[48:26] straggling sort of rollouts, you can
+[48:28] handle that on the next batch, right?
+[48:31] and and then they become far more
+[48:33] tolerable, right? You can you can some
+[48:35] some shorter trajectory from a future
+[48:38] batch from a future set of tasks can be
+[48:42] kind of scheduled for a weight update
+[48:43] earlier compared to waiting for your
+[48:46] very long trajectory in the current
+[48:48] batch right
+[48:51] so like in in synchronous RL because
+[48:53] you're
+[48:55] either doing just training or inference
+[48:57] at any given time typically the strategy
+[49:00] is to colllocate the training and
+[49:02] inference engines. So if you're using
+[49:04] like eight GPUs, you'll use all eight
+[49:06] GPUs for training. Then you'll kind of
+[49:08] put them to sleep, the training engine
+[49:10] to sleep. You'll bring up the inference
+[49:12] engine. It will do its inference. And so
+[49:15] you're using eight GPUs at a time for
+[49:16] both, right? With async RL one of the
+[49:21] nice things you can do now is like you
+[49:23] can split your GPUs now between training
+[49:26] and inference because they're all both
+[49:27] the engines are always active. But what
+[49:30] that also lets you do is you can
+[49:31] dedicate more GPUs to one workload
+[49:34] compared to the other. And in Asian RL
+[49:36] like rollouts are often the bottleneck
+[49:39] especially if you have very long horizon
+[49:40] tasks because you got to do these very
+[49:42] long sequences of decode, right? So you
+[49:47] can you can sort of dedicate it's very
+[49:50] common to dedicate more GPUs to rollouts
+[49:53] compared to trainer like often like
+[49:56] what I've used in the past is like a 3
+[49:57] is to1 ratio. So like maybe six GPUs for
+[50:00] or six nodes for inference and then two
+[50:04] nodes for training.
+[50:08] if you look at this async RL workload
+[50:12] you you'll see that it it kind of is
+[50:14] composed of this continuous batching
+[50:16] that we talked about and these inflight
+[50:19] rate updates meaning you might need to
+[50:22] pause in the middle of some inference
+[50:24] request. you need to pause that request,
+[50:27] update your model, and then continue
+[50:28] with the updated model in the middle of
+[50:30] a request. Right? So that's very weird.
+[50:32] and this is one of the ways that
+[50:36] inference engines have evolved to
+[50:38] accommodate RL systems needs. So this is
+[50:41] an example from like the ST line docs
+[50:44] where where ST lang is one of these
+[50:46] popular inference engines. They have
+[50:47] this pause generation API and in
+[50:51] particular they have these various
+[50:52] different modes like one one of the very
+[50:55] useful modes is like this retract where
+[50:57] you not only pause you flush the KV
+[51:00] cache right so that when you get the new
+[51:02] model you recmp compute the KV cache
+[51:04] with the new model right and this is
+[51:06] important because once you update your
+[51:08] parameters the KV for the prefix is
+[51:12] stale right so you can retract and
+[51:14] recomputee and so So VLM and SG lang
+[51:18] have kind of evolved in ways to that
+[51:21] trainer like the RL frameworks can
+[51:23] really easily do these kinds of
+[51:25] operations.
+[51:29] Another sort of
+[51:33] kind of complication with agent training
+[51:35] is you have very complex harnesses.
+[51:38] so this this is sort of an inference
+[51:41] pattern that was used in one of my
+[51:43] recent papers on training these
+[51:45] recursive multi-Aian systems right and
+[51:48] it's it's sort of a pattern that was
+[51:50] introduced in this recursive language
+[51:52] model paper right where you can have
+[51:56] kind of some root agent that kind of
+[51:59] delegates to sub aents right and these
+[52:01] sub aents can further delegate more so
+[52:05] sub agents are very common in agent
+[52:06] harnesses Today there are things like
+[52:08] context compaction we talked about. So
+[52:11] the way you structure your inference is
+[52:12] very complicated and this is also
+[52:15] different in agent RL compared to this
+[52:17] traditional like reasoning RL where you
+[52:20] don't really need to think about these
+[52:22] things. so with something like this
+[52:24] you might think about how you want to
+[52:25] batch these right like do you do you
+[52:28] treat this whole tree roll out as one
+[52:31] roll out or do you treat each of these
+[52:33] sub Asian trajectories as separate
+[52:34] things in your batch right we already
+[52:37] talked about how context compaction kind
+[52:39] of complicates and might split your data
+[52:42] points into multiple ones in your batch.
+[52:46] yeah, so those are sorts of like a
+[52:50] tour of some things that you'll come
+[52:53] across when you start training like
+[52:55] agents with RL. in this last portion,
+[52:59] I want to talk about some system design
+[53:02] choices that you might make if you're
+[53:04] creating an RL framework or you're
+[53:06] modifying one.
+[53:08] So we we just talked about how there are
+[53:11] these like very fancy harnesses for
+[53:14] agents, right? There are many popular
+[53:15] ones like Codeex, Cloud Code, Open
+[53:17] Hands, Pi, Hermes, Prime Agent, many,
+[53:20] many more. Every day there are more
+[53:22] coming out.
+[53:25] it would really suck if you had to
+[53:28] modify your RL framework every single
+[53:30] time you want to train a new harness,
+[53:33] right? Like every time you want to add a
+[53:35] new harness, if you have to make some
+[53:38] code changes or fork the repo, that's
+[53:40] pretty messy. a lot of frameworks
+[53:43] now are moving to this sort of harness
+[53:45] agnostic pattern. And the idea is
+[53:50] you introduce some sort of middleman or
+[53:53] proxy service between your inference
+[53:55] engine and your harness that emulates
+[53:58] the inference APIs that your harness
+[54:00] kind of talks with. like for
+[54:04] example, like if you're talking chat
+[54:05] completion API or responses API, right?
+[54:08] Your middleman will talk that, right?
+[54:11] It'll forward the request to your
+[54:12] inference engine.
+[54:14] And
+[54:17] it'll then forward the the response from
+[54:19] the inference engine back to your
+[54:20] harnesses.
+[54:21] But in the middle, what it'll do is
+[54:23] it'll store all the data that's required
+[54:24] for training. Yeah, like your log props,
+[54:27] the R3 sort of rollout router replay
+[54:29] data and all these things. So in this
+[54:31] way you're you you build this middleman
+[54:35] once this proxy service once it's as
+[54:37] part of your training framework and no
+[54:39] code needs to change like harnesses
+[54:41] already talk these standard APIs right
+[54:44] and you can just swap these out
+[54:46] basically
+[54:49] and you you can package this whole thing
+[54:52] as sort of an inference service that
+[54:54] your RL framework exposes and you can
+[54:59] even make it
+[55:01] you can give your own like like the
+[55:04] chat completions URL for example right
+[55:06] like an endpoint for it
+[55:10] another thing that you'll see like
+[55:13] if you have written a lot of distributed
+[55:15] code one very common pattern to do this
+[55:19] and straightforward pattern is this SPMD
+[55:21] where every rank like every GPU in your
+[55:26] system is running the exact same
+[55:28] Python code But then we talk about how
+[55:31] different GPs are different doing
+[55:32] different things. Some of them are doing
+[55:34] inference, some of them are doing
+[55:36] training. Even within inference and
+[55:37] training, some are data parallel heads,
+[55:40] other ones are doing tensor parallel
+[55:41] computation. Right? But what SPMD does
+[55:44] is it keeps the program on all of these
+[55:47] GPUs the exact same. All of them execute
+[55:49] the same thing. The way you
+[55:51] differentiate it is each GPU has sort of
+[55:55] some rank and based off of the rank you
+[55:57] conditionally execute different pieces
+[55:59] of code, right? and some of the RL
+[56:03] frameworks when they started they they
+[56:05] did begin like this. One of the nice
+[56:09] things about this is it's kind of
+[56:11] straightforward in one way in that you
+[56:13] just have one program and that captures
+[56:14] everything. And so it's very easy to
+[56:16] like have a bigger picture of what's
+[56:18] going on everywhere. And if you want to
+[56:20] modify things, you just modify this
+[56:22] program. you have a direct control
+[56:24] of everything. But one thing I I'll talk
+[56:28] about over the next few slides is that
+[56:30] this ends up being very very inflexible
+[56:34] compared to some alternatives that I'll
+[56:36] talk with. an example of like this
+[56:40] kind of framework is Aerial, which is
+[56:42] this oral training framework. Before
+[56:44] version 1.0, they started with this SPMD
+[56:47] pattern. very easy to hack and and do
+[56:50] things but then later on they they
+[56:51] shifted to the next pattern that I'll
+[56:53] talk about.
+[56:55] So the another pattern that you might
+[56:58] adopt is this sort of treating
+[57:00] everything as a service with some
+[57:02] sort of orchestrator or controller. And
+[57:05] this has many advantages which I'll talk
+[57:07] about. But the idea is that you have
+[57:09] some central controller that's
+[57:11] orchestrating between a lot of the
+[57:13] things we talked about right like the
+[57:14] trainer service this inference engine.
+[57:17] maybe you have some weights sync
+[57:19] service right your agent harness is
+[57:21] there you have some environment service
+[57:24] right and each of these can talk some
+[57:27] standard protocol like you can talk MCP
+[57:29] between your agent harness and your
+[57:31] environment tools for inference you
+[57:34] could use the chat completions or
+[57:36] responses API so you can standardize
+[57:38] these APIs but as we talked about in in
+[57:42] the earlier parts of the lecture each of
+[57:44] these things are so complex like the
+[57:46] inference service or the trainer service
+[57:48] are very complex and have their own sets
+[57:50] of optimizations.
+[57:52] Right? So what this lets us do is have
+[57:55] this really nice separation of concerns
+[57:57] or decoupling where all these
+[58:00] specialized components can be built and
+[58:02] maintained sort of independently. As
+[58:05] long as they speak this very nice
+[58:06] standard protocol, right?
+[58:12] everything's good. Like you can modify
+[58:13] one part of the codebase without
+[58:14] affecting all the other ones. different
+[58:16] people. You can use kind of some
+[58:19] services built by other people that are
+[58:20] extremely optimized while you focus on
+[58:23] other parts of the code and things like
+[58:24] this. And what's really nice is like the
+[58:27] orchestrator can be just some
+[58:29] lightweight CPU loop, right? Like this
+[58:32] doesn't need any GPUs, doesn't need any
+[58:34] complex dependencies.
+[58:37] You you just have some lightweight
+[58:38] orchestrator loop that that acts across
+[58:41] all that coordinates all of these
+[58:42] different services.
+[58:45] Another really nice thing is modularity.
+[58:48] a question was like hey which RL
+[58:51] framework should I use and the answer is
+[58:52] there are many RL frameworks but that's
+[58:55] fine right as long as you talk the same
+[58:56] API you can swap between these
+[58:58] frameworks. So one one popular or
+[59:01] standard like training API is a tinker
+[59:03] API and this was first introduced by
+[59:06] thinking machines for their like hosted
+[59:08] trainer service but now many open source
+[59:10] frameworks like miles and skyl also
+[59:13] implement the tinker API so you can very
+[59:15] easily swap between them on the harness
+[59:17] side you know there are many options you
+[59:19] can choose for inference engine you can
+[59:21] use vmm or sm
+[59:23] like swap out different parts of the
+[59:26] stack without changing much of your
+[59:30] The other nice thing is like when you're
+[59:32] scaling things up
+[59:36] this sort of architecture lets you
+[59:38] elastically scale up like you can
+[59:40] instead of having just one inference
+[59:42] server you can have multiple of these
+[59:44] inference server that are controlled by
+[59:45] some central controller right and you
+[59:49] can sort of add more inference servers
+[59:51] as you need them during your training
+[59:53] run
+[59:54] and they don't need to be like the same
+[59:57] right so you can have one maybe you have
+[59:59] access to both AMD and Nvidia compute.
+[01:00:02] So you can have one inference server
+[01:00:03] using the Nvidia GPUs you have another
+[01:00:06] one using AMD GPUs, right? so you can
+[01:00:09] you can very easily it's very very
+[01:00:11] flexible in using different kinds of
+[01:00:13] compute.
+[01:00:17] one one sort of an example of an RL
+[01:00:21] framework that has a lot of these design
+[01:00:24] principles is this framework called
+[01:00:26] Astraflow that's being developed by
+[01:00:30] Heaison who's a posttock here at CMU in
+[01:00:33] EC and this this shows I think this is a
+[01:00:37] pretty nice animation that shows a lot
+[01:00:39] of the things that we talked about how
+[01:00:40] you can have all these roll out as
+[01:00:42] services. So this is just your inference
+[01:00:44] service with your agent and environment.
+[01:00:46] These can all be using like different
+[01:00:48] sorts of GPUs, right? They can come and
+[01:00:50] join as you have access to them, right?
+[01:00:53] You have some weight service that the
+[01:00:55] trainer service sort of interacts with.
+[01:00:58] The weight service pushes all the
+[01:01:00] weights to all the inference servers. So
+[01:01:02] this sort of like everything as a
+[01:01:04] service sort of architecture lets you do
+[01:01:06] these very flexible kind of training and
+[01:01:09] a lot of scale up.
+[01:01:12] Another thing it'll let you do is like
+[01:01:15] you could do multi-policy training. So
+[01:01:17] there's a lot of interest nowadays on
+[01:01:19] multi- aent training. Often a lot of
+[01:01:21] these multi- aent training is using the
+[01:01:23] same model for each agent. But you can
+[01:01:26] think about training multi-agent where
+[01:01:28] each different sort of rollout or or
+[01:01:32] different agent uses different weights
+[01:01:34] or different model architectures, right?
+[01:01:36] this sort of service-based
+[01:01:38] architecture lets you do that pretty
+[01:01:39] easily because you could dedicate
+[01:01:41] different trainers to different kinds of
+[01:01:44] models, right? And your inference
+[01:01:46] engines could also kind of do inference
+[01:01:48] over multiple models or you can dedicate
+[01:01:51] different inference engines for
+[01:01:52] different models. so very flexibly
+[01:01:55] you can compose a lot of these pretty
+[01:01:57] cool workflows.
+[01:02:02] Another thing you get with the
+[01:02:03] service-based architecture is sort of
+[01:02:05] this online RL training where
+[01:02:09] nowadays you have all these deployed
+[01:02:10] agents maybe you're using like this
+[01:02:12] Hermes agent or you're using open
+[01:02:17] hands or some agent harness right you're
+[01:02:19] using cursor for example in your IDE
+[01:02:22] with this kind of service thing you can
+[01:02:24] treat your harness as some service
+[01:02:26] that's just giving data to your training
+[01:02:28] server occasionally as you do rollouts
+[01:02:31] And so after you're deployed and you're
+[01:02:33] using these sort of agents in in
+[01:02:37] production in practice, you can you can
+[01:02:40] update these online over time. And in
+[01:02:42] fact, this is done or at least
+[01:02:44] experimented with at cursor today where
+[01:02:48] both their cursor tab model and their
+[01:02:50] composer model they have workflows to
+[01:02:52] kind of collect data all the time from
+[01:02:54] the users and update and serve new
+[01:02:56] versions of the model. So in fact like
+[01:03:00] the composer model there there's a blog
+[01:03:02] post on it where there were like
+[01:03:03] training and every five hours if you're
+[01:03:05] using like the auto feature in composer
+[01:03:08] you might be using like a new checkpoint
+[01:03:09] of the model.
+[01:03:14] The the final kind of thing I wanted to
+[01:03:15] talk about is multi-tenant or multilura
+[01:03:18] training. and
+[01:03:22] one thing like if one thing you might
+[01:03:25] come across is if you if you have some
+[01:03:28] hosted training service where you have
+[01:03:30] many many different users right a lot of
+[01:03:33] your users might want to efficiently
+[01:03:34] like you want high throughput
+[01:03:37] training over many users which have
+[01:03:39] different sorts of models like all of
+[01:03:41] them want to train their own models
+[01:03:43] right one way to do this is to dedicate
+[01:03:45] some like Laura weights for each each
+[01:03:48] user's total runs, right? And
+[01:03:53] this sort of pattern was show first
+[01:03:55] shown by Tinker, but essentially there
+[01:03:59] are these specialized kernels that let
+[01:04:00] you do inference or forward passes and
+[01:04:04] backward passes over multiple of
+[01:04:08] these Laura weights concurrently.
+[01:04:10] And past works have shown like if you do
+[01:04:13] like concurrent runs with multiple Laura
+[01:04:16] weights together compared to eight
+[01:04:18] serial runs with Laura like eight serial
+[01:04:21] Laura runs right the the concurrent runs
+[01:04:24] have much better throughput compared to
+[01:04:26] the sequential runs. So each of these
+[01:04:28] like concurrent runs might take longer
+[01:04:31] than one of your sequential runs but as
+[01:04:34] a whole your throughput is much higher.
+[01:04:36] and so
+[01:04:39] this this this is like an open source
+[01:04:41] implementation that came from like Sky
+[01:04:42] RL and Trajectory Labs. but one of
+[01:04:47] the first services that did this was a
+[01:04:48] Tinker service from Thinking Machines.
+[01:04:51] And they they basically pioneered or
+[01:04:53] championed this sort of way of doing
+[01:04:55] multi-tenant multilura training. And
+[01:04:58] basically you just use an API key. You
+[01:05:00] specify you know your model your
+[01:05:02] environments and stuff like this with
+[01:05:04] with a very simple API. In fact the API
+[01:05:07] that I'd shown in the beginning of this
+[01:05:09] forward backward optim step sample and
+[01:05:11] things like this. This is a decoupling
+[01:05:13] that was first this API decoupling
+[01:05:16] comes from the Tinker API. And so now
+[01:05:20] different sorts of users can all create
+[01:05:22] a different training client per run that
+[01:05:24] handles one different like Laura weight
+[01:05:27] Laura weight adapters that they're
+[01:05:28] training and then each time you update
+[01:05:30] the Laura weight you get a different
+[01:05:32] sampling client. But with these sort of
+[01:05:34] concurrent multilura operations you're
+[01:05:36] they're able to do very efficient usage
+[01:05:39] of their their resources. And what's
+[01:05:42] nice about this kind of hosted training
+[01:05:43] is you don't need to worry too much
+[01:05:46] about how to map your or shard your
+[01:05:49] GPUs. You don't need to worry about
+[01:05:51] getting the computational resources.
+[01:05:54] you you you pay for this service which
+[01:05:57] which could be pretty convenient.
+[01:06:00] And the nice thing now is that you can
+[01:06:02] write your code that targets the Tinker
+[01:06:05] API and then there open source
+[01:06:07] implementations like the Sky all
+[01:06:08] implementation or miles where you can
+[01:06:11] bring your own compute and run the same
+[01:06:13] training loops if you have your own GPU.
+[01:06:15] So it gives you that kind of
+[01:06:16] flexibility.
+[01:06:20] But yeah, that's kind of what I had.
+[01:06:23] happy to take questions.
+[01:06:25] >>
