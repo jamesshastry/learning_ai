@@ -1,6 +1,6 @@
 ---
 aliases: ["RM", "preference model", "critic model", "verifier model", "LLM as a judge", "learned reward function", "Learned Reward Model", "scoring model", "Preference Model", "reward model", "regression reward", "scalar reward", "Supervised Reward Learning"]
-tags: [alignment, reward, search, reranking, evaluation, language-models, rlhf, reward-learning, preference-learning, training, reward-model, selection, verification, supervised-learning, neural-network, human-in-the-loop, reinforcement-learning]
+tags: [alignment, reward, search, reranking, evaluation, language-models, rlhf, reward-learning, preference-learning, training, rewards, reward-model, selection, verification, supervised-learning, neural-network, human-in-the-loop, reinforcement-learning]
 type: concept
 first_seen: cme295/03
 sources:
@@ -28,6 +28,9 @@ sources:
   - course: cs294-agentic-f25
     lecture: "01"
     timestamps: ["01:10:53"]
+  - course: cs312
+    lecture: "19"
+    timestamps: []
   - course: cs329a
     lecture: "08"
     timestamps: ["25:59", "28:33", "29:47"]
@@ -46,7 +49,7 @@ sources:
 ---
 # Reward Model
 
-Learning a parameterized reward model R_theta(s,a,s') from a labeled dataset D = {(s_i, a_i, s_i', r_i)} using regression loss: theta* = argmin sum||R_theta(s_i, a_i, s_i') - r_i||^2. The model is typically a neural network (CNN for image inputs). Useful when scalar reward labels are available from human annotators or simulators.
+A learned R_phi that predicts the true reward when verification is scarce or expensive, trained with squared error in the slide's form. RLHF is the language model version, with supervised fine-tuning, a reward model from human preferences, and PPO against it. Because R_phi may not equal the true reward, limited evaluation reduces to reward misspecification.
 
 ## Key Points from Sources
 
@@ -58,6 +61,7 @@ Learning a parameterized reward model R_theta(s,a,s') from a labeled dataset D =
 - **cs234 Lecture 08**
 - **cs234 Lecture 09**
 - **cs294-agentic-f25 Lecture 01**
+- **cs312 Lecture 19**
 - **cs329a Lecture 08**
 - **cs329z Lecture 15**
 - **cs336 Lecture 15**
@@ -74,6 +78,7 @@ Learning a parameterized reward model R_theta(s,a,s') from a labeled dataset D =
 - [[Bradley-Terry / Elo Rating]] (uses) — Trained with the Bradley-Terry loss
 - [[Reward Model Over-Optimization]] (related to) — Imperfect proxy gets exploited
 - [[PPO]] (enables) — optimizer applied to the learned reward
+- [[Reward Hacking]] (enables) — The policy can exploit the model
 - [[AlphaCode 2]] (component of) — Selection stage of the pipeline
 - [[Solution Clustering]] (contrasts with) — Learned vs heuristic selection
 - [[LLM-as-Judge]] (related to) — Same judge can evaluate or reward

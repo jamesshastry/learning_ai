@@ -22,6 +22,9 @@ sources:
   - course: cs234
     lecture: "06"
     timestamps: ["19:14", "19:27"]
+  - course: cs312
+    lecture: "19"
+    timestamps: []
   - course: cs4756
     lecture: "09"
     timestamps: []
@@ -38,6 +41,7 @@ A measure of how much better taking action a is compared to the policy's average
 - **cs224r Lecture 07**
 - **cs224r Lecture T1**
 - **cs234 Lecture 06**
+- **cs312 Lecture 19**
 - **cs4756 Lecture 09**
 
 ## Related Concepts
@@ -50,6 +54,8 @@ A measure of how much better taking action a is compared to the policy's average
 - [[Advantage-Weighted Regression]] (prerequisite for) — Provides the weights
 - [[Q-Function]] (uses) — Defined as Q minus V
 - [[Performance Difference Lemma]] (prerequisite for) — The lemma expresses policy improvement in terms of advantages
+- [[Generalized Advantage Estimation]] (related to) — Mixes horizons to estimate it
+- [[Baseline Subtraction]] (enabled by) — Advantage is the baselined return
 - [[Q-Function]] (related to) — Advantage is Q^pi minus V^pi
 - [[Value Function]] (related to) — V^pi serves as the baseline subtracted from Q^pi to form the advantage
 - [[Actor-Critic]] (related to) — Actor-critic policy gradient weights log-probs by the advantage estimate

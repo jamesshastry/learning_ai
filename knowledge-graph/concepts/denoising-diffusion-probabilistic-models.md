@@ -23,8 +23,16 @@ Denoising Diffusion Probabilistic Models (2020, NeurIPS 2020). Seminal paper in 
 - [[Diffusion Models]] (related to) — shared tags: diffusion, generative-models, denoising
 - [[Latent Diffusion]] (related to) — name overlap
 - [[Stable Diffusion]] (related to) — name overlap
-- [[VAE]] (related to) — shared tags: generative-models
+- [[VAE]] (related to) — shared tags: generative-models, image-generation
 - [[KL Divergence]] (related to) — shared tags: generative-models
+- [[Diffusion Language Model]] (related to) — shared tags: generative-models
+- [[Continuous Text Diffusion]] (related to) — name overlap
+- [[Discrete Diffusion]] (related to) — shared tags: generative-models
+- [[Block Diffusion]] (related to) — name overlap
+- [[Diffusion Step Distillation]] (related to) — shared tags: diffusion
+- [[Score Matching]] (related to) — shared tags: generative-models, image-generation
+- [[Flow Matching]] (related to) — shared tags: generative-models, image-generation
+- [[Diffusion Transformer]] (related to) — shared tags: image-generation
 - [[Adversarial Diffusion Distillation]] (related to) — name overlap
 - [[Probabilistic Inference]] (related to) — name overlap
 - [[Probabilistic Programming]] (related to) — name overlap
@@ -56,7 +64,4 @@ Denoising Diffusion Probabilistic Models (2020, NeurIPS 2020). Seminal paper in 
 - [[Diffusion Coefficient]] (related to) — shared tags: diffusion
 - [[Image-Based Thinking]] (related to) — shared tags: image-generation
 - [[Causal Video Diffusion]] (related to) — shared tags: diffusion
-- [[Diffusion Step Distillation]] (related to) — shared tags: diffusion
-- [[Diffusion Language Model]] (related to) — shared tags: generative-models
-- [[Discrete Diffusion]] (related to) — shared tags: generative-models
 - [[Probabilistic Voxel]] (related to) — name overlap

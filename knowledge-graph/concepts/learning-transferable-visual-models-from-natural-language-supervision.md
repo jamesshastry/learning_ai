@@ -26,6 +26,11 @@ Learning Transferable Visual Models From Natural Language Supervision (2021, ICM
 - [[Invariance and Equivariance]] (related to) — shared tags: vision
 - [[Masked Language Modeling]] (related to) — name overlap
 - [[Large Language Model]] (related to) — name overlap
+- [[CLIP]] (related to) — shared tags: multimodal, contrastive-learning, vision
+- [[Cross-Attention]] (related to) — shared tags: multimodal, vision
+- [[Diffusion Language Model]] (related to) — name overlap
+- [[Autoregressive Language Modeling]] (related to) — name overlap
+- [[vision_transformer]] (related to) — shared tags: multimodal, vision
 - [[Computer Use Agent]] (related to) — shared tags: multimodal
 - [[Visual Grounding]] (related to) — shared tags: multimodal
 - [[Debate for Supervision]] (related to) — name overlap
@@ -37,7 +42,6 @@ Learning Transferable Visual Models From Natural Language Supervision (2021, ICM
 - [[Self-Flow]] (related to) — shared tags: multimodal
 - [[Autoregressive Language Model as Bayesian Network]] (related to) — name overlap
 - [[Language Model]] (related to) — name overlap
-- [[Autoregressive Language Modeling]] (related to) — name overlap
 - [[N-gram Language Model]] (related to) — name overlap
 - [[Multimodal Action Distribution]] (related to) — shared tags: multimodal
 - [[Vision-Language-Action Model]] (related to) — shared tags: multimodal
@@ -74,7 +78,6 @@ Learning Transferable Visual Models From Natural Language Supervision (2021, ICM
 - [[Pre-Trained Visual Encoder]] (related to) — name overlap
 - [[Language-Conditioned Policy]] (related to) — name overlap
 - [[Language-Conditioned Reinforcement Learning]] (related to) — name overlap
-- [[vision_transformer]] (related to) — shared tags: vision
 - [[dosovitskiy2020]] (related to) — shared tags: vision
 - [[task_planning_language_space]] (related to) — name overlap
 - [[Multimodal RAG]] (related to) — shared tags: multimodal
@@ -83,7 +86,6 @@ Learning Transferable Visual Models From Natural Language Supervision (2021, ICM
 - [[Verbal Coaching Supervision]] (related to) — name overlap
 - [[Web Query Language]] (related to) — name overlap
 - [[Ludi 1.0]] (related to) — shared tags: multimodal
-- [[Diffusion Language Model]] (related to) — name overlap
 - [[Ontologically Structured Contrastive Training]] (related to) — shared tags: contrastive-learning
 - [[Stateful Visual Encoder]] (related to) — name overlap
 - [[Visual State Change Detection]] (related to) — name overlap

@@ -31,8 +31,9 @@ Constitutional AI: Harmlessness from AI Feedback (2022, arXiv). Seminal paper in
 - [[KL Divergence]] (related to) — shared tags: rlhf
 - [[Horizontal Scaling (Best-of-N)]] (related to) — shared tags: rlhf
 - [[Preference Feedback Flywheel]] (related to) — name overlap
-- [[Alignment]] (related to) — shared tags: alignment
 - [[Post-Training]] (related to) — shared tags: alignment
+- [[User Feedback Loop]] (related to) — name overlap
+- [[Alignment]] (related to) — shared tags: alignment
 - [[Pluralism]] (related to) — shared tags: alignment
 - [[Scalable Oversight]] (related to) — shared tags: alignment
 - [[Preference-Based Reward Learning]] (related to) — shared tags: rlhf

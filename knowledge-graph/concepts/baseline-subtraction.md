@@ -19,6 +19,9 @@ sources:
   - course: cs234
     lecture: "06"
     timestamps: ["05:03", "06:08", "12:22"]
+  - course: cs312
+    lecture: "19"
+    timestamps: []
   - course: cs4756
     lecture: "08"
     timestamps: []
@@ -34,6 +37,7 @@ Subtracting any scalar constant b (with respect to action a) from the reward in 
 - **cs224r Lecture 04**
 - **cs234 Lecture 05**
 - **cs234 Lecture 06**
+- **cs312 Lecture 19**
 - **cs4756 Lecture 08**
 
 ## Related Concepts
@@ -48,5 +52,7 @@ Subtracting any scalar constant b (with respect to action a) from the reward in 
 - [[REINFORCE]] (related to) — Applied on top of REINFORCE
 - [[Advantage Function]] (prerequisite for) — A value baseline leads to the advantage
 - [[Policy Gradients]] (component of) — Variance reduction inside the likelihood-ratio gradient
+- [[Value Function]] (uses) — V(s_t) is the natural baseline
+- [[Score Centering]] (prerequisite for) — Centering restores baseline invariance
 - [[Reward-to-Go]] (complementary to) — Both reduce variance and can be combined
 - [[REINFORCE]] (improves) — Baseline is typically added to REINFORCE as a standard variance reduction

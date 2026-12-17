@@ -1,12 +1,15 @@
 ---
 aliases: ["key-value cache", "attention cache"]
-tags: [inference, memory, attention, optimization, infrastructure, context-engineering, architecture]
+tags: [inference, memory, attention, caching, llm-systems, optimization, infrastructure, context-engineering, architecture]
 type: concept
 first_seen: cme295/05
 sources:
   - course: cme295
     lecture: "05"
     timestamps: ["01:22:51", "01:23:35", "01:24:04", "01:24:52"]
+  - course: cme295
+    lecture: "08"
+    timestamps: ["01:35:36", "01:37:11", "01:37:19"]
   - course: cmu-agents-f26
     lecture: "03"
     timestamps: ["35:01", "53:00"]
@@ -27,6 +30,7 @@ During decode, the K and V activations of all previous tokens are kept so each n
 ## Key Points from Sources
 
 - **cme295 Lecture 05**
+- **cme295 Lecture 08**
 - **cmu-agents-f26 Lecture 03**
 - **cs312 Lecture 12**
 - **cs329z Lecture 02**
@@ -36,6 +40,8 @@ During decode, the K and V activations of all previous tokens are kept so each n
 
 - [[PagedAttention]] (related to) — PagedAttention manages KV cache memory allocation
 - [[Grouped-Query Attention]] (related to) — GQA shrinks the number of cached K/V heads
+- [[Prefill vs Decode]] (part of) — Prefill builds the cache that decode reuses
+- [[dLLM-Cache]] (related to) — Exact here, approximate under bidirectional attention
 - [[Prefix Caching]] (part of) — Cross-request prefix reuse persists and shares KV state beyond one decode call.
 - [[Associative Memory Capacity]] (related to) — Largest capacity among the state types
 - [[Attention Sink]] (related to) — Eviction of the sink token raises perplexity

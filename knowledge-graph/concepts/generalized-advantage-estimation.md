@@ -1,6 +1,6 @@
 ---
 aliases: ["GAE"]
-tags: [reinforcement-learning, credit-assignment, optimization, advantage-estimation, policy-gradients, bias-variance]
+tags: [reinforcement-learning, credit-assignment, optimization, advantage-estimation, policy-gradients, bias-variance, variance-reduction]
 type: concept
 first_seen: cmu-agents-f26/11
 sources:
@@ -13,6 +13,9 @@ sources:
   - course: cs234
     lecture: "07"
     timestamps: ["14:17", "18:00", "26:32", "28:25"]
+  - course: cs312
+    lecture: "19"
+    timestamps: []
 ---
 # Generalized Advantage Estimation
 
@@ -23,6 +26,7 @@ An advantage estimator that takes an exponentially weighted average of all k-ste
 - **cmu-agents-f26 Lecture 11**
 - **cs224r Lecture 05**
 - **cs234 Lecture 07**
+- **cs312 Lecture 19**
 
 ## Related Concepts
 
@@ -32,3 +36,5 @@ An advantage estimator that takes an exponentially weighted average of all k-ste
 - [[TD Error]] (uses) — The estimator is a discounted sum of one-step TD errors
 - [[N-Step Return]] (composes) — Weighted average of all k-step advantage estimators
 - [[Bias-Variance Tradeoff]] (related to) — Lambda trades bias against variance
+- [[Bootstrapping in RL]] (uses) — Applies it at any horizon
+- [[Discount Factor]] (related to) — Both down-weight far rewards, but discounting changes the objective

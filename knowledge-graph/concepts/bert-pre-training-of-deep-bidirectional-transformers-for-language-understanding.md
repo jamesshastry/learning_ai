@@ -30,6 +30,7 @@ BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding
 - [[Multi-Headed Attention]] (related to) — shared tags: transformers
 - [[Layer Normalization]] (related to) — shared tags: transformers
 - [[Pre-training]] (related to) — shared tags: pre-training, language-models
+- [[BERT]] (related to) — shared tags: nlp
 - [[Masked Language Modeling]] (related to) — shared tags: language-models
 - [[Large Language Model]] (related to) — shared tags: language-models
 - [[In-Context Learning]] (related to) — shared tags: language-models
@@ -44,6 +45,11 @@ BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding
 - [[Reward Model]] (related to) — shared tags: language-models
 - [[BLEU]] (related to) — shared tags: nlp
 - [[METEOR]] (related to) — shared tags: nlp
+- [[Diffusion Language Model]] (related to) — name overlap
+- [[Autoregressive Language Modeling]] (related to) — shared tags: language-models
+- [[vision_transformer]] (related to) — shared tags: transformers
+- [[Diffusion Transformer]] (related to) — shared tags: transformers
+- [[Looped Transformer]] (related to) — shared tags: transformers
 - [[Code Model Mid-Training]] (related to) — name overlap
 - [[Reinforced Self-Training]] (related to) — name overlap
 - [[Agentic Mid-Training]] (related to) — name overlap
@@ -51,6 +57,8 @@ BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding
 - [[Test-Time Compute]] (related to) — shared tags: language-models
 - [[Tree of Thoughts]] (related to) — shared tags: language-models
 - [[Recursive Language Model]] (related to) — name overlap
+- [[Post-Training]] (related to) — shared tags: language-models
+- [[Serving-Bound Training]] (related to) — name overlap
 - [[Foundation Model]] (related to) — shared tags: transformers, language-models
 - [[One-Hot Encoding]] (related to) — shared tags: nlp
 - [[Rollout]] (related to) — shared tags: language-models
@@ -59,10 +67,8 @@ BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding
 - [[Hidden Markov Model]] (related to) — shared tags: language-models
 - [[Language Model]] (related to) — shared tags: language-models
 - [[Next-Token Prediction]] (related to) — shared tags: language-models
-- [[Autoregressive Language Modeling]] (related to) — shared tags: language-models
 - [[N-gram Language Model]] (related to) — shared tags: language-models
 - [[Multi-Task Learning]] (related to) — shared tags: language-models
-- [[Post-Training]] (related to) — shared tags: language-models
 - [[Jailbreak Attacks]] (related to) — shared tags: language-models
 - [[Open Weight Models]] (related to) — shared tags: language-models
 - [[Memorization vs Extraction]] (related to) — shared tags: language-models
@@ -137,7 +143,6 @@ BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding
 - [[Synthetic Training Grounds]] (related to) — name overlap
 - [[Web Query Language]] (related to) — name overlap
 - [[Harness-as-Training-Data Flywheel]] (related to) — name overlap
-- [[Diffusion Language Model]] (related to) — name overlap
 - [[Ontologically Structured Contrastive Training]] (related to) — name overlap
 - [[World Motion Model]] (related to) — shared tags: transformers
 - [[Competency-Based Training Simulation]] (related to) — name overlap

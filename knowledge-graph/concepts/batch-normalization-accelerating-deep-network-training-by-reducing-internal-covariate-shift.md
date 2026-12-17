@@ -42,12 +42,13 @@ Batch Normalization: Accelerating Deep Network Training by Reducing Internal Cov
 - [[Agentic Mid-Training]] (related to) — name overlap
 - [[Contrastive Embedding Training]] (related to) — name overlap
 - [[AI Workload Reliability Shift]] (related to) — name overlap
+- [[Post-Training]] (related to) — name overlap
+- [[Serving-Bound Training]] (related to) — name overlap
 - [[Computation Graph]] (related to) — shared tags: deep-learning
 - [[PyTorch]] (related to) — shared tags: deep-learning
 - [[Exploding and Vanishing Gradient Problem]] (related to) — shared tags: deep-learning
 - [[Xavier Initialization]] (related to) — shared tags: deep-learning
 - [[Laplace Smoothing]] (related to) — shared tags: regularization
-- [[Post-Training]] (related to) — name overlap
 - [[Decentralized Training]] (related to) — name overlap
 - [[Diffusion Policy]] (related to) — shared tags: deep-learning
 - [[Covariate Shift]] (related to) — name overlap
@@ -92,6 +93,7 @@ Batch Normalization: Accelerating Deep Network Training by Reducing Internal Cov
 - [[Stochastic Depth]] (related to) — shared tags: regularization
 - [[Regularization Non-Composition]] (related to) — shared tags: regularization
 - [[Pre-training Initialization Mismatch]] (related to) — name overlap
+- [[KL Penalty to a Reference Policy]] (related to) — shared tags: regularization
 - [[Retrieval-Aware Training]] (related to) — name overlap
 - [[Negative-Aware Training]] (related to) — name overlap
 - [[Mixed Precision Training]] (related to) — name overlap

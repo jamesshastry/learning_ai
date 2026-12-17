@@ -1,9 +1,12 @@
 ---
 aliases: ["evals as source of truth", "eval-driven development", "Eval-First Training", "Eval Maxing", "Evaluation-Driven Development"]
-tags: [methodology, agent-evaluation, evaluation, process, agents, training, application]
+tags: [evaluation, agents, industry, methodology, agent-evaluation, process, training, application]
 type: concept
-first_seen: cs329z/10
+first_seen: cme295/09
 sources:
+  - course: cme295
+    lecture: "09"
+    timestamps: ["01:36:30", "01:36:48", "01:37:01", "01:40:34"]
   - course: cs329z
     lecture: "10"
     timestamps: ["13:21", "15:23", "25:10"]
@@ -16,16 +19,19 @@ sources:
 ---
 # Eval-Driven Development
 
-The practice at AI labs where evaluation benchmarks define the training roadmap — you first define the hill to climb (the eval), then use RL as an "eval-maxing machine" to climb it. Evals are the most guarded asset at labs. SWE-bench sparked the coding model race. Enterprise evals differ from lab evals and define the specialization opportunity.
+Treating problems as evals problems, because your expertise sits at the output level. Users dictate the inputs and prompts get adjusted more automatically, so you judge what the output should be and build a constrained set of input-output pairs for the system to hill-climb on. Shervine pairs this with studying quality against cost at the task level, since price per token and lines of code both mislead.
 
 ## Key Points from Sources
 
+- **cme295 Lecture 09**
 - **cs329z Lecture 10**
 - **cs329z Lecture 14**
 - **mse435 Lecture 06**
 
 ## Related Concepts
 
+- [[Goodhart's Law]] (related to) — Counting lines of code stops measuring productivity
+- [[AI Task Time Horizon]] (related to) — Longer tasks finish end to end, so aim at the end goal
 - [[Capability Benchmark Hill-Climbing]] (enables) — Offline automated evals give the tightest hill-climbing loop
 - [[Harbor]] (uses)
 - [[Quick-and-Dirty Prototyping]] (contrasts with) — Process should evolve continuously from the quick end to the rigorous end

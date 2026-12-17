@@ -7,6 +7,9 @@ sources:
   - course: cs312
     lecture: "16"
     timestamps: []
+  - course: cs312
+    lecture: "20"
+    timestamps: []
 ---
 # Out-of-Distribution Generalization
 
@@ -15,8 +18,10 @@ Out-of-distribution accuracy is usually linearly correlated with in-distribution
 ## Key Points from Sources
 
 - **cs312 Lecture 16**
+- **cs312 Lecture 20**
 
 ## Related Concepts
 
 - [[Overfitting]] (related to) — ID gains usually carry over to OOD
 - [[Effective Data Transferred]] (related to) — Diverse pre-training data improves transfer
+- [[Domain Randomization]] (contrasts with) — More start variety did not carry over to a different disturbance

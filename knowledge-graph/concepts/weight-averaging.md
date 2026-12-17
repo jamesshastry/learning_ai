@@ -1,6 +1,6 @@
 ---
 aliases: ["Weight Interpolation"]
-tags: [weight-averaging, fine-tuning, optimization, averaging]
+tags: [weight-averaging, fine-tuning, optimization, averaging, reinforcement-learning]
 type: concept
 first_seen: cs312/08
 sources:
@@ -10,6 +10,9 @@ sources:
   - course: cs312
     lecture: "10"
     timestamps: ["00:43", "02:05", "03:09"]
+  - course: cs312
+    lecture: "20"
+    timestamps: []
 ---
 # Weight Averaging
 
@@ -19,6 +22,7 @@ Averaging the parameters of several models, $\theta = (1-\alpha)\theta_A + \alph
 
 - **cs312 Lecture 08**
 - **cs312 Lecture 10**
+- **cs312 Lecture 20**
 
 ## Related Concepts
 
@@ -28,3 +32,4 @@ Averaging the parameters of several models, $\theta = (1-\alpha)\theta_A + \alph
 - [[Linear Mode Connectivity]] (prerequisite for) — Needs connected endpoints
 - [[Exponential Moving Average of Weights]] (related to) — Both average weights to imitate LR decay
 - [[Prediction Ensembling]] (contrasts with) — Averages weights instead of outputs
+- [[Linear Mode Connectivity]] (enabled by) — It worked because there was no barrier

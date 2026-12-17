@@ -1,9 +1,12 @@
 ---
 aliases: ["Off-Policy RL", "Off-Policy Learner"]
-tags: [reinforcement-learning, theory]
+tags: [off-policy, reinforcement-learning, theory]
 type: concept
-first_seen: cs4756/07
+first_seen: cs312/19
 sources:
+  - course: cs312
+    lecture: "19"
+    timestamps: []
   - course: cs4756
     lecture: "07"
     timestamps: []
@@ -14,10 +17,14 @@ A reinforcement learning paradigm where the agent learns the optimal policy inde
 
 ## Key Points from Sources
 
+- **cs312 Lecture 19**
 - **cs4756 Lecture 07**
 
 ## Related Concepts
 
+- [[Importance Sampling]] (uses) — Removes the bias
+- [[Score Centering]] (uses) — Embraces the bias instead
+- [[Quantization]] (related to) — Sampler precision creates the gap
 - [[Q-Learning]] (related to) — Q-learning is the canonical off-policy RL algorithm
 - [[Replay Buffer]] (enables) — Off-policy learning allows storing and reusing transitions from any policy
 - [[On-Policy Learning]] (contrasts with) — On-policy methods (e.g., SARSA) can only use data from the current policy

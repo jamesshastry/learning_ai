@@ -40,6 +40,8 @@ Language Models Can Control Their Own Attention (2026, arXiv). Seminal paper in 
 - [[Prefix Caching]] (related to) — shared tags: kv-cache
 - [[Context Compaction]] (related to) — shared tags: long-context
 - [[Memory Systems (Agentic Systems)]] (related to) — shared tags: long-context
+- [[Diffusion Language Model]] (related to) — name overlap
+- [[Autoregressive Language Modeling]] (related to) — name overlap
 - [[Agent Harness]] (related to) — shared tags: inference-efficiency
 - [[Dense Attention]] (related to) — shared tags: long-context
 - [[Linear Attention]] (related to) — shared tags: long-context
@@ -50,7 +52,6 @@ Language Models Can Control Their Own Attention (2026, arXiv). Seminal paper in 
 - [[Control Variates]] (related to) — name overlap
 - [[Autoregressive Language Model as Bayesian Network]] (related to) — name overlap
 - [[Language Model]] (related to) — name overlap
-- [[Autoregressive Language Modeling]] (related to) — name overlap
 - [[N-gram Language Model]] (related to) — name overlap
 - [[Vision-Language-Action Model]] (related to) — name overlap
 - [[Open-Loop Control]] (related to) — name overlap
@@ -109,7 +110,6 @@ Language Models Can Control Their Own Attention (2026, arXiv). Seminal paper in 
 - [[In-Loop Regression Control]] (related to) — name overlap
 - [[Adaptive Runtime Control Layer]] (related to) — name overlap
 - [[Web Query Language]] (related to) — name overlap
-- [[Diffusion Language Model]] (related to) — name overlap
 - [[Mercury]] (related to) — shared tags: inference-efficiency
 - [[Intelligence Per Unit Cost]] (related to) — shared tags: inference-efficiency
 - [[Kimi Delta Attention]] (related to) — shared tags: kv-cache

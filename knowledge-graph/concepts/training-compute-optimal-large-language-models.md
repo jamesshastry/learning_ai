@@ -28,6 +28,8 @@ Training Compute-Optimal Large Language Models (2022, NeurIPS 2022). Seminal pap
 - [[Mid-training]] (related to) — name overlap
 - [[Long-Context Training]] (related to) — name overlap
 - [[AI Task Time Horizon]] (related to) — shared tags: scaling-laws
+- [[Diffusion Language Model]] (related to) — name overlap
+- [[Autoregressive Language Modeling]] (related to) — name overlap
 - [[Code Model Mid-Training]] (related to) — name overlap
 - [[Reinforced Self-Training]] (related to) — name overlap
 - [[Agentic Mid-Training]] (related to) — name overlap
@@ -38,11 +40,11 @@ Training Compute-Optimal Large Language Models (2022, NeurIPS 2022). Seminal pap
 - [[Compute-Revenue Correlation]] (related to) — name overlap
 - [[Compute Shortage]] (related to) — name overlap
 - [[Compute Distribution Fork]] (related to) — name overlap
+- [[Post-Training]] (related to) — name overlap
+- [[Serving-Bound Training]] (related to) — name overlap
 - [[Autoregressive Language Model as Bayesian Network]] (related to) — name overlap
 - [[Language Model]] (related to) — name overlap
-- [[Autoregressive Language Modeling]] (related to) — name overlap
 - [[N-gram Language Model]] (related to) — name overlap
-- [[Post-Training]] (related to) — name overlap
 - [[Compute Supply Chain Resilience]] (related to) — name overlap
 - [[Decentralized Training]] (related to) — name overlap
 - [[Vision-Language-Action Model]] (related to) — name overlap
@@ -112,7 +114,6 @@ Training Compute-Optimal Large Language Models (2022, NeurIPS 2022). Seminal pap
 - [[Synthetic Training Grounds]] (related to) — name overlap
 - [[Web Query Language]] (related to) — name overlap
 - [[Harness-as-Training-Data Flywheel]] (related to) — name overlap
-- [[Diffusion Language Model]] (related to) — name overlap
 - [[Sparks]] (related to) — shared tags: scaling-laws
 - [[Ontologically Structured Contrastive Training]] (related to) — name overlap
 - [[Feasible Action for Optimal Control]] (related to) — name overlap

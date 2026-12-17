@@ -42,6 +42,9 @@ Training language models to follow instructions with human feedback (2022, NeurI
 - [[Reinforcement Learning with Verifiable Rewards]] (related to) — shared tags: rlhf
 - [[PPO]] (related to) — shared tags: rlhf
 - [[KL Divergence]] (related to) — shared tags: rlhf
+- [[Diffusion Language Model]] (related to) — name overlap
+- [[Autoregressive Language Modeling]] (related to) — shared tags: language-models
+- [[Human Code Review Bottleneck]] (related to) — name overlap
 - [[Code Model Mid-Training]] (related to) — name overlap
 - [[Reinforced Self-Training]] (related to) — name overlap
 - [[Agentic Mid-Training]] (related to) — name overlap
@@ -51,6 +54,9 @@ Training language models to follow instructions with human feedback (2022, NeurI
 - [[Tree of Thoughts]] (related to) — shared tags: language-models
 - [[Recursive Language Model]] (related to) — name overlap
 - [[Preference Feedback Flywheel]] (related to) — name overlap
+- [[Post-Training]] (related to) — shared tags: alignment, language-models
+- [[User Feedback Loop]] (related to) — name overlap
+- [[Serving-Bound Training]] (related to) — name overlap
 - [[Alignment]] (related to) — shared tags: alignment
 - [[Foundation Model]] (related to) — shared tags: language-models
 - [[Rollout]] (related to) — shared tags: language-models
@@ -60,10 +66,8 @@ Training language models to follow instructions with human feedback (2022, NeurI
 - [[Hidden Markov Model]] (related to) — shared tags: language-models
 - [[Language Model]] (related to) — shared tags: language-models
 - [[Next-Token Prediction]] (related to) — shared tags: language-models
-- [[Autoregressive Language Modeling]] (related to) — shared tags: language-models
 - [[N-gram Language Model]] (related to) — shared tags: language-models
 - [[Multi-Task Learning]] (related to) — shared tags: language-models
-- [[Post-Training]] (related to) — shared tags: alignment, language-models
 - [[Jailbreak Attacks]] (related to) — shared tags: language-models
 - [[Open Weight Models]] (related to) — shared tags: language-models
 - [[Pluralism]] (related to) — shared tags: alignment
@@ -125,7 +129,6 @@ Training language models to follow instructions with human feedback (2022, NeurI
 - [[Parametric vs Context Memory]] (related to) — shared tags: fine-tuning
 - [[Human Demonstration Recording]] (related to) — name overlap
 - [[Negative-Aware Training]] (related to) — name overlap
-- [[Human Code Review Bottleneck]] (related to) — name overlap
 - [[Human Graders]] (related to) — name overlap
 - [[SWE-Llama]] (related to) — shared tags: fine-tuning
 - [[Human Signal as Supervision]] (related to) — name overlap
@@ -194,7 +197,6 @@ Training language models to follow instructions with human feedback (2022, NeurI
 - [[Web Query Language]] (related to) — name overlap
 - [[Domain-Specialized Retrieval Models]] (related to) — shared tags: fine-tuning
 - [[Harness-as-Training-Data Flywheel]] (related to) — name overlap
-- [[Diffusion Language Model]] (related to) — name overlap
 - [[Intentional Design]] (related to) — shared tags: alignment
 - [[Reinforcement Learning with Feature Rewards]] (related to) — shared tags: alignment
 - [[Human-Machine Representation Intersection]] (related to) — name overlap

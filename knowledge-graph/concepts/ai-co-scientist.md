@@ -1,9 +1,12 @@
 ---
 aliases: ["AI scientist", "scientific agent", "AI scientists", "AI co-scientists", "agentic scientist", "co-scientist", "AI co-scientist", "Agentic Co-Scientist"]
-tags: [science, paradigm, agents, ai-for-science, scientific-discovery, agentic-systems, enterprise-ai]
+tags: [architecture, application, science, paradigm, agents, ai-for-science, scientific-discovery, agentic-systems, enterprise-ai]
 type: concept
-first_seen: cs294-agentic-f25/08
+first_seen: cs153/15
 sources:
+  - course: cs153
+    lecture: "15"
+    timestamps: ["19:54", "19:59", "20:02", "36:08"]
   - course: cs294-agentic-f25
     lecture: "08"
     timestamps: ["00:00"]
@@ -23,6 +26,7 @@ An AI agent that works alongside bench chemists on discovery, retrieving and rea
 
 ## Key Points from Sources
 
+- **cs153 Lecture 15**
 - **cs294-agentic-f25 Lecture 08**
 - **cs329a Lecture 01**
 - **agentic-ai-summit-2026 Lecture 68**
@@ -30,6 +34,9 @@ An AI agent that works alongside bench chemists on discovery, retrieving and rea
 
 ## Related Concepts
 
+- [[Large Language Model]] (uses) — The language model is the part that thinks and calls the tools.
+- [[Automated Characterization]] (enables) — Tool calls let the system analyze instrument data like a scientist.
+- [[Hypothesis Generation]] (related to) — Coming up with a good hypothesis is still a frontier problem for it.
 - [[Virtual Lab]] (realized by) — Virtual Lab implements the co-scientist paradigm with multi-agent teams
 - [[Deep Research Agent]] (related to) — Extends research agents toward discovery
 - [[Physics-Guided AI]] (enabled by) — Yu's recipe for grounding co-scientists in physical law

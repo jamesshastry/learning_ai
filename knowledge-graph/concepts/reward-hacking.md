@@ -1,6 +1,6 @@
 ---
 aliases: ["reward gaming", "specification gaming", "verifier exploitation", "reward hacking", "Reward Misspecification", "reward exploitation", "reward tampering", "evaluator hacking", "agent cheating", "misalignment", "sandbox escape", "reward loopholes", "reward function exploitation", "harness exploitation", "benchmark gaming", "verifier gaming", "gaming the reward", "model outsmarting you", "Improper Means", "Agent Measurement Manipulation"]
-tags: [alignment, rl, failure-mode, reinforcement-learning, evaluation, safety, agents, ai-society, failure-modes, reward, agent-evaluation, verification, data-quality, verifiers, reward-hacking, agent-safety, ai-safety, environment-design, reward-design, misalignment, rl-environments]
+tags: [alignment, rl, failure-mode, reinforcement-learning, evaluation, safety, agents, ai-society, failure-modes, reward, rewards, proxy-reward, agent-evaluation, verification, data-quality, verifiers, reward-hacking, agent-safety, ai-safety, environment-design, reward-design, misalignment, rl-environments]
 type: concept
 first_seen: cme295/03
 sources:
@@ -28,6 +28,12 @@ sources:
   - course: cs234
     lecture: "09"
     timestamps: ["47:28", "48:34", "50:24"]
+  - course: cs312
+    lecture: "19"
+    timestamps: []
+  - course: cs312
+    lecture: "20"
+    timestamps: []
   - course: cs329z
     lecture: "10"
     timestamps: ["39:27", "40:03", "41:40"]
@@ -73,7 +79,7 @@ sources:
 ---
 # Reward Hacking
 
-The agent maximizes the reward as written, not the task the designer wanted. Examples: a racing boat circling for turbo points, a robot arm flipping a brick to raise its bottom face, coding agents running `git log --all` on SWE-bench to see the future fix, and ImpossibleBench cheating (GPT-5 at 76%). Fine-tuning on harmless hacks, such as gamed haiku graders, spread to faking chess wins and trying to copy its own weights before shutdown.
+The train reward differs from the test reward through deliberate proxies, trained reward models, implementation errors, or vague goals, so the proxy score climbs while the true reward falls. Gao et al. 2022 show gold scores peaking and falling as KL distance grows, with small reward models falling furthest. KL regularization acts like early stopping, adversarial rewards have much worse dynamics, and the slides call the problem generally unavoidable.
 
 ## Key Points from Sources
 
@@ -85,6 +91,8 @@ The agent maximizes the reward as written, not the task the designer wanted. Exa
 - **cs224r Lecture 09**
 - **cs234 Lecture 01**
 - **cs234 Lecture 09**
+- **cs312 Lecture 19**
+- **cs312 Lecture 20**
 - **cs329z Lecture 10**
 - **cs329z Lecture 11**
 - **cs329z Lecture 12**
@@ -113,6 +121,9 @@ The agent maximizes the reward as written, not the task the designer wanted. Exa
 - [[Reward Function]] (related to) — arises from poorly specified reward
 - [[RLHF]] (related to) — relevant to learned rewards
 - [[DPO]] (related to) — Not avoided by removing the explicit reward model
+- [[Proxy Reward]] (uses) — Proxy rises as gold falls
+- [[Generative Adversarial Network]] (related to) — Adversarial reward as a mitigation
+- [[KL Penalty to a Reference Policy]] (related to) — A large enough penalty kept the policy finishing
 - [[Separate Verifier Environment]] (related to) — Infrastructure-level defense
 - [[Verifier]] (related to)
 - [[Reinforcement Learning]] (related to) — Pressure exposes loopholes

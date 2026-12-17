@@ -36,6 +36,8 @@ Language Models are Few-Shot Learners (2020, NeurIPS 2020). Seminal paper in lan
 - [[Reward Model]] (related to) — shared tags: language-models
 - [[Value Function]] (related to) — shared tags: scaling
 - [[DAPO]] (related to) — shared tags: scaling
+- [[Diffusion Language Model]] (related to) — name overlap
+- [[Autoregressive Language Modeling]] (related to) — shared tags: language-models
 - [[Test-Time Compute]] (related to) — shared tags: language-models, scaling
 - [[Tree of Thoughts]] (related to) — shared tags: language-models
 - [[Recursive Language Model]] (related to) — name overlap
@@ -43,6 +45,7 @@ Language Models are Few-Shot Learners (2020, NeurIPS 2020). Seminal paper in lan
 - [[Forward-Deployed Revenue Model]] (related to) — shared tags: scaling
 - [[Compute-Revenue Correlation]] (related to) — shared tags: scaling
 - [[Recursive Self-Improvement]] (related to) — shared tags: scaling
+- [[Post-Training]] (related to) — shared tags: language-models
 - [[Foundation Model]] (related to) — shared tags: language-models
 - [[Rollout]] (related to) — shared tags: language-models
 - [[Verifier]] (related to) — shared tags: language-models
@@ -51,10 +54,8 @@ Language Models are Few-Shot Learners (2020, NeurIPS 2020). Seminal paper in lan
 - [[Hidden Markov Model]] (related to) — shared tags: language-models
 - [[Language Model]] (related to) — shared tags: language-models
 - [[Next-Token Prediction]] (related to) — shared tags: language-models
-- [[Autoregressive Language Modeling]] (related to) — shared tags: language-models
 - [[N-gram Language Model]] (related to) — shared tags: language-models
 - [[Multi-Task Learning]] (related to) — shared tags: language-models
-- [[Post-Training]] (related to) — shared tags: language-models
 - [[Jailbreak Attacks]] (related to) — shared tags: language-models
 - [[Open Weight Models]] (related to) — shared tags: language-models
 - [[Memorization vs Extraction]] (related to) — shared tags: language-models
@@ -129,7 +130,6 @@ Language Models are Few-Shot Learners (2020, NeurIPS 2020). Seminal paper in lan
 - [[Problem Difficulty Wheel]] (related to) — shared tags: scaling
 - [[Context Length Ceiling]] (related to) — shared tags: scaling
 - [[Solution Length as Accuracy Proxy]] (related to) — shared tags: scaling
-- [[Diffusion Language Model]] (related to) — name overlap
 - [[Agentic Scaling]] (related to) — shared tags: scaling
 - [[Strong Scaling]] (related to) — shared tags: scaling
 - [[Game of Nines]] (related to) — shared tags: scaling

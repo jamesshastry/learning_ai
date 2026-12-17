@@ -1,6 +1,6 @@
 ---
 aliases: ["Proximal Policy Optimization"]
-tags: [reinforcement-learning, rlhf, preference-tuning, ppo, algorithm, policy-gradients, trust-region, policy-gradient, quiz, policy-optimization, weight-optimization, training, distribution-shift]
+tags: [reinforcement-learning, rlhf, preference-tuning, ppo, algorithm, policy-gradients, trust-region, policy-gradient, quiz, off-policy, policy-optimization, weight-optimization, training, distribution-shift]
 type: concept
 first_seen: cme295/04
 sources:
@@ -25,6 +25,9 @@ sources:
   - course: cs234
     lecture: "16"
     timestamps: ["01:45", "02:06", "56:25"]
+  - course: cs312
+    lecture: "19"
+    timestamps: []
   - course: cs329a
     lecture: "04"
     timestamps: ["29:07", "30:17", "32:22"]
@@ -54,6 +57,7 @@ Proximal Policy Optimization (Schulman et al., 2017). A practical alternative to
 - **cs234 Lecture 08**
 - **cs234 Lecture 09**
 - **cs234 Lecture 16**
+- **cs312 Lecture 19**
 - **cs329a Lecture 04**
 - **cs329a Lecture 06**
 - **cs329z Lecture 09**
@@ -77,6 +81,8 @@ Proximal Policy Optimization (Schulman et al., 2017). A practical alternative to
 - [[DPO]] (contrasts with) — The DPO-vs-PPO debate is a main theme
 - [[Importance Sampling Ratio]] (uses) — Ratio over actions only
 - [[Distribution Shift]] (related to) — Clipping limits extrapolation and state distribution change
+- [[Importance Sampling]] (uses) — Clips the importance ratio
+- [[RLHF]] (related to) — Policy step in the RLHF diagram
 - [[RLEF]] (enables) — Training algorithm for execution-feedback RL
 - [[Actor-Critic]] (example of) — PPO uses a learned critic
 - [[Group Relative Policy Optimization]] (prerequisite for) — GRPO removes the value model

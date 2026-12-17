@@ -1,6 +1,6 @@
 ---
 aliases: ["value model", "critic", "value of a policy", "state value function", "V-function", "State-Value Function", "V^pi", "State Value Function", "Critic", "Value Network", "value function", "Q-value function", "advantage function", "Bellman equations", "expected discounted reward", "V(s)", "V_pi(s)", "value vector", "V", "value functions", "learned value estimate", "Critic Network", "Value and Q Functions"]
-tags: [reinforcement-learning, credit-assignment, training, mdp, evaluation, value, value-estimation, scaling, actor-critic, theory, value-functions, neural-networks, decision-making, model-free, value-function, open-problem]
+tags: [reinforcement-learning, credit-assignment, training, mdp, evaluation, value, value-estimation, scaling, actor-critic, variance-reduction, theory, value-functions, neural-networks, decision-making, model-free, value-function, open-problem]
 type: concept
 first_seen: cme295/04
 sources:
@@ -22,6 +22,9 @@ sources:
   - course: cs224r
     lecture: "18"
     timestamps: ["16:17", "16:31", "16:54"]
+  - course: cs312
+    lecture: "19"
+    timestamps: []
   - course: cs4756
     lecture: "06"
     timestamps: []
@@ -59,6 +62,7 @@ Core RL quantities. The value function V^π(s) = E[Σ γ^t R(s_t,a_t) | s_0=s, �
 - **cs224r Lecture 01**
 - **cs224r Lecture 04**
 - **cs224r Lecture 18**
+- **cs312 Lecture 19**
 - **cs4756 Lecture 06**
 - **cs4756 Lecture 09**
 - **cs4756 Lecture 09**
@@ -79,6 +83,7 @@ Core RL quantities. The value function V^π(s) = E[Σ γ^t R(s_t,a_t) | s_0=s, �
 - [[Baseline Subtraction]] (enables) — V serves as the natural baseline
 - [[PPO]] (related to) — PPO uses the value function for variance reduction
 - [[Actor-Critic]] (prerequisite for) — Accuracy matters for direct policy optimization
+- [[Bootstrapping in RL]] (enables) — Estimates replace future rewards
 - [[Bellman Equation]] (enables) — The value function satisfies the Bellman self-consistency recursion by definition
 - [[Actor Template]] (related to) — The critic provides low-variance advantage estimates to train the actor
 - [[Bootstrapped Estimation]] (related to) — Bootstrapped targets use the critic itself to form next-step estimates

@@ -1,25 +1,29 @@
 ---
-aliases: ["lightweight harness", "minimal scaffold", "thin harness", "adaptive agent workflow"]
-tags: [agent-harness, coding-agents, tooling, comparison, architecture, agent-design, maintainability]
+aliases: ["lightweight harness", "minimal scaffold"]
+tags: [agents, harness, coding-agents, agent-harness, tooling, comparison]
 type: concept
-first_seen: agentic-ai-summit-2026/107
+first_seen: cme295/09
 sources:
+  - course: cme295
+    lecture: "09"
+    timestamps: ["01:28:37", "01:30:59", "01:31:07", "01:31:12"]
   - course: agentic-ai-summit-2026
     lecture: "107"
     timestamps: ["04:28", "05:02"]
-  - course: agentic-ai-summit-2026
-    lecture: "139"
-    timestamps: ["06:47", "08:49"]
 ---
 # Minimal Agent Harness
 
-The design principle of keeping the custom agent scaffolding as thin as possible over a general coding agent. NVIDIA migrated its training workflow off a deep-agent stack because general coding agents evolved to subsume it, so a thin harness inherits foundation-model progress instead of duplicating it.
+Keeping almost nothing in the harness, with Pi as the example: a 200-word prompt, just four tools, and good performance anyway. Minimalism gains traction because memory can pollute context, self-updating docs turn stale in patches, and skills carry oddities from previous models. Shervine keeps all his own memory off and tells students to revisit every fancy feature.
 
 ## Key Points from Sources
 
+- **cme295 Lecture 09**
 - **agentic-ai-summit-2026 Lecture 107**
-- **agentic-ai-summit-2026 Lecture 139**
 
 ## Related Concepts
 
+- [[Pi Agent Harness]] (related to) — Pi is the example given
+- [[Agentic Harness]] (contrasts with) — Fewer features, by choice
+- [[Agent Skill]] (related to) — Skills can carry old model failure modes forward
+- [[Memory Systems (Agentic Systems)]] (related to) — Saved preferences can pollute the context
 - [[Context Minimization for Small LLMs]] (enables) — Small harnesses keep the prompt surface small enough for tiny local models.

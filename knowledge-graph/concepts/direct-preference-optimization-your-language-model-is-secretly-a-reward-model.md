@@ -33,6 +33,8 @@ Direct Preference Optimization: Your Language Model is Secretly a Reward Model (
 - [[Reinforcement Learning with Verifiable Rewards]] (related to) — shared tags: rlhf
 - [[PPO]] (related to) — shared tags: rlhf
 - [[KL Divergence]] (related to) — shared tags: rlhf
+- [[Diffusion Language Model]] (related to) — name overlap
+- [[Autoregressive Language Modeling]] (related to) — name overlap
 - [[Long-Horizon Progress Reward]] (related to) — name overlap
 - [[Reward-Filtered Distillation]] (related to) — name overlap
 - [[Reward Baseline]] (related to) — name overlap
@@ -42,13 +44,12 @@ Direct Preference Optimization: Your Language Model is Secretly a Reward Model (
 - [[Recursive Language Model]] (related to) — name overlap
 - [[Proxy Reward]] (related to) — name overlap
 - [[Preference Feedback Flywheel]] (related to) — name overlap
+- [[Post-Training]] (related to) — shared tags: alignment
 - [[Alignment]] (related to) — shared tags: alignment
 - [[Autoregressive Language Model as Bayesian Network]] (related to) — name overlap
 - [[Rejection Sampling]] (related to) — shared tags: fine-tuning
 - [[Language Model]] (related to) — name overlap
-- [[Autoregressive Language Modeling]] (related to) — name overlap
 - [[N-gram Language Model]] (related to) — name overlap
-- [[Post-Training]] (related to) — shared tags: alignment
 - [[Pluralism]] (related to) — shared tags: alignment
 - [[Scalable Oversight]] (related to) — shared tags: alignment
 - [[Reward Function]] (related to) — name overlap
@@ -152,7 +153,6 @@ Direct Preference Optimization: Your Language Model is Secretly a Reward Model (
 - [[Intent Governance]] (related to) — shared tags: alignment
 - [[Web Query Language]] (related to) — name overlap
 - [[Domain-Specialized Retrieval Models]] (related to) — shared tags: fine-tuning
-- [[Diffusion Language Model]] (related to) — name overlap
 - [[Intentional Design]] (related to) — shared tags: alignment
 - [[Reinforcement Learning with Feature Rewards]] (related to) — shared tags: alignment
 - [[Ontologically Structured Contrastive Training]] (related to) — shared tags: fine-tuning

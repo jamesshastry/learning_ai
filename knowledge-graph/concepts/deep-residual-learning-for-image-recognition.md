@@ -29,6 +29,9 @@ Deep Residual Learning for Image Recognition (2015, CVPR 2016). Seminal paper in
 - [[Transfer Learning]] (related to) — shared tags: deep-learning
 - [[Residual Connection]] (related to) — shared tags: deep-learning
 - [[Layer Normalization]] (related to) — shared tags: deep-learning
+- [[Diffusion Models]] (related to) — shared tags: computer-vision
+- [[Native Image Generation]] (related to) — name overlap
+- [[Image Editing]] (related to) — name overlap
 - [[Computation Graph]] (related to) — shared tags: deep-learning
 - [[PyTorch]] (related to) — shared tags: deep-learning
 - [[Feature Map]] (related to) — shared tags: computer-vision

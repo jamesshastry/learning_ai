@@ -1,12 +1,15 @@
 ---
 aliases: ["partial reward", "reward shaping", "shaped reward", "potential-based shaping", "auxiliary reward", "shaped reward function", "potential-based reward shaping", "sparse vs dense rewards"]
-tags: [reinforcement-learning, training, rewards, reward, reward-design, robot-learning, shaping, rl, technique, model-based, theory]
+tags: [reinforcement-learning, training, rewards, variance-reduction, reward, reward-design, robot-learning, shaping, rl, technique, model-based, theory]
 type: concept
 first_seen: cmu-agents-f26/11
 sources:
   - course: cmu-agents-f26
     lecture: "11"
     timestamps: ["56:08", "56:55", "57:50"]
+  - course: cs312
+    lecture: "19"
+    timestamps: []
   - course: cs4756
     lecture: "03"
     timestamps: []
@@ -24,6 +27,7 @@ Modifying the reward to speed learning: R'(s,a,s') = R(s,a,s') + F(s,a,s'), trad
 ## Key Points from Sources
 
 - **cmu-agents-f26 Lecture 11**
+- **cs312 Lecture 19**
 - **cs4756 Lecture 03**
 - **cs4756 Lecture 13**
 - **cs4756 Lecture 20**
@@ -31,6 +35,7 @@ Modifying the reward to speed learning: R'(s,a,s') = R(s,a,s') + F(s,a,s'), trad
 ## Related Concepts
 
 - [[Reward Hacking]] (related to) — The model may chase the bonus at the cost of the main goal.
+- [[Proxy Reward]] (enables) — Shaped terms become the proxy
 - [[Reward Function]] (related to) — Reward shaping produces the R component of an MDP.
 - [[Sparse Reward]] (contrasts with) — Shaping is used to create dense rewards that supplement or replace sparse rewards.
 - [[Potential-Based Reward Shaping]] (related to) — Potential-based form guarantees optimal policy is preserved

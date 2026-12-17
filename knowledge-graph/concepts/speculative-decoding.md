@@ -1,12 +1,15 @@
 ---
 aliases: ["speculative sampling", "draft-and-verify decoding", "spec decoding", "speculative execution", "spec decode", "draft-verify decoding"]
-tags: [inference, decoding, sampling, efficiency, optimization, infrastructure]
+tags: [inference, decoding, sampling, llm-systems, diffusion-llms, efficiency, optimization, infrastructure]
 type: concept
 first_seen: cme295/05
 sources:
   - course: cme295
     lecture: "05"
     timestamps: ["01:32:58", "01:33:52", "01:35:00", "01:41:53", "01:44:08"]
+  - course: cme295
+    lecture: "08"
+    timestamps: ["01:46:01", "01:46:20", "01:46:37"]
   - course: cs329z
     lecture: "02"
     timestamps: ["57:39", "58:29", "59:20"]
@@ -24,6 +27,7 @@ A draft model proposes k tokens and the target model scores them all in one para
 ## Key Points from Sources
 
 - **cme295 Lecture 05**
+- **cme295 Lecture 08**
 - **cs329z Lecture 02**
 - **cs336 Lecture 01**
 - **cs336 Lecture 10**
@@ -33,5 +37,7 @@ A draft model proposes k tokens and the target model scores them all in one para
 - [[Rejection Sampling]] (uses) — Acceptance/residual rule guarantees the target distribution
 - [[Distillation]] (uses) — Distilling the draft from the target raises acceptance rates
 - [[Multi-Token Prediction]] (related to) — Self-drafting alternative to a separate draft model
+- [[Diffusion Language Model]] (uses) — The diffusion model plays the parallel drafter
+- [[Autoregressive Language Modeling]] (uses) — The autoregressive model verifies the draft
 - [[Prefill vs Decode]] (related to) — Turns memory-bound decode into more compute-efficient parallel verification
 - [[KV Cache]] (related to) — Speculative decoding leverages KV cache for efficient parallel verification

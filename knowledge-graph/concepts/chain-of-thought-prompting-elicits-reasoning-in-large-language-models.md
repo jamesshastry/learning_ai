@@ -45,6 +45,11 @@ Chain-of-Thought Prompting Elicits Reasoning in Large Language Models (2022, Neu
 - [[Grammar-Constrained Decoding]] (related to) — shared tags: agents
 - [[Agent Evaluation]] (related to) — shared tags: agents
 - [[AI Task Time Horizon]] (related to) — shared tags: agents
+- [[Diffusion Language Model]] (related to) — name overlap
+- [[Autoregressive Language Modeling]] (related to) — name overlap
+- [[Looped Transformer]] (related to) — shared tags: reasoning
+- [[Minimal Agent Harness]] (related to) — shared tags: agents
+- [[Eval-Driven Development]] (related to) — shared tags: agents
 - [[Perception-Action Loop]] (related to) — shared tags: agents
 - [[Agent Harness]] (related to) — shared tags: agents
 - [[Agent Sandbox]] (related to) — shared tags: agents
@@ -110,10 +115,10 @@ Chain-of-Thought Prompting Elicits Reasoning in Large Language Models (2022, Neu
 - [[Cascaded Audio Architecture]] (related to) — shared tags: agents
 - [[Fused Audio Architecture]] (related to) — shared tags: agents
 - [[Recursive Self-Improvement]] (related to) — shared tags: agents
+- [[AI Co-Scientist]] (related to) — shared tags: agents
 - [[Agent]] (related to) — shared tags: agents
 - [[Autoregressive Language Model as Bayesian Network]] (related to) — name overlap
 - [[Language Model]] (related to) — name overlap
-- [[Autoregressive Language Modeling]] (related to) — name overlap
 - [[N-gram Language Model]] (related to) — name overlap
 - [[Partially Observable Markov Decision Process]] (related to) — shared tags: agents
 - [[Vision-Language-Action Model]] (related to) — name overlap
@@ -129,7 +134,6 @@ Chain-of-Thought Prompting Elicits Reasoning in Large Language Models (2022, Neu
 - [[Multi-Turn Agentic Training]] (related to) — shared tags: agents
 - [[Agentic Model Requirements]] (related to) — shared tags: agents
 - [[Virtual Lab]] (related to) — shared tags: agents
-- [[AI Co-Scientist]] (related to) — shared tags: agents
 - [[Paper2Agent]] (related to) — shared tags: agents
 - [[Agent School]] (related to) — shared tags: agents
 - [[Scientific Critic Agent]] (related to) — shared tags: agents
@@ -180,7 +184,6 @@ Chain-of-Thought Prompting Elicits Reasoning in Large Language Models (2022, Neu
 - [[Bootstrap Few-Shot]] (related to) — shared tags: prompting
 - [[Darwin Gödel Machine]] (related to) — shared tags: agents
 - [[Auto Research]] (related to) — shared tags: agents
-- [[Eval-Driven Development]] (related to) — shared tags: agents
 - [[Agent Benchmark]] (related to) — shared tags: agents
 - [[Error Analysis for Agentic Workflows]] (related to) — shared tags: agents
 - [[Quick-and-Dirty Prototyping]] (related to) — shared tags: agents
@@ -259,7 +262,6 @@ Chain-of-Thought Prompting Elicits Reasoning in Large Language Models (2022, Neu
 - [[Problem Difficulty Wheel]] (related to) — shared tags: reasoning
 - [[Thinking Time Axis]] (related to) — shared tags: reasoning
 - [[Solution Length as Accuracy Proxy]] (related to) — shared tags: reasoning
-- [[Diffusion Language Model]] (related to) — name overlap
 - [[Graph-Native Reasoning Model]] (related to) — name overlap
 - [[Adaptive Reasoning Loop]] (related to) — name overlap
 - [[Context Asymmetry]] (related to) — shared tags: agents

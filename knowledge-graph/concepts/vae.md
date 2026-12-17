@@ -1,12 +1,15 @@
 ---
 aliases: ["Variational Autoencoder", "variational autoencoder", "VAE"]
-tags: [architecture, generative-models, VAE, ELBO, KL-divergence]
+tags: [architecture, image-generation, latent-space, generative-models, VAE, ELBO, KL-divergence]
 type: concept
 first_seen: MIT15.773/11
 sources:
   - course: MIT15.773
     lecture: "11"
     timestamps: ["00:00", "50:00"]
+  - course: cme295
+    lecture: "09"
+    timestamps: ["53:09", "53:26", "53:32"]
   - course: cs4756
     lecture: "24"
     timestamps: []
@@ -24,6 +27,7 @@ The KL term regularizes the posterior toward the prior N(0,I), ensuring that sam
 ## Key Points from Sources
 
 - **MIT15.773 Lecture 11**
+- **cme295 Lecture 09**
 - **cs4756 Lecture 24**
 - **mit-6s191 Lecture 04**
 
@@ -31,6 +35,7 @@ The KL term regularizes the posterior toward the prior N(0,I), ensuring that sam
 
 - [[Latent Diffusion]] (enables) — The VAE provides the compressed latent space where diffusion operates
 - [[Diffusion Models]] (contrasts with) — VAEs were an earlier generative approach producing blurrier results than diffusion
+- [[Latent Space]] (enables) — Generation works in the smaller space, not in pixels
 - [[Autoencoder]] (variant of)
 - [[Generative Adversarial Network]] (compared to)
 - [[Diffusion Models]] (compared to)

@@ -1,12 +1,15 @@
 ---
 aliases: ["effective step size"]
-tags: [optimization, learning-rate, norms]
+tags: [optimization, learning-rate, norms, depth]
 type: concept
 first_seen: cs312/05
 sources:
   - course: cs312
     lecture: "05"
     timestamps: ["01:00:03", "01:01:09", "01:08:03"]
+  - course: cs312
+    lecture: "20"
+    timestamps: []
 ---
 # Effective Learning Rate
 
@@ -15,8 +18,10 @@ For scale-invariant weights the angular step size is about $\eta/\|\theta\|_2^2$
 ## Key Points from Sources
 
 - **cs312 Lecture 05**
+- **cs312 Lecture 20**
 
 ## Related Concepts
 
 - [[Learning Rate]] (related to) — The nominal LR is modulated by the norm
 - [[Hyperball Optimizer]] (prerequisite for) — Motivates pinning the norm
+- [[fair() Tuning]] (contrasts with) — Tuning held the step size down

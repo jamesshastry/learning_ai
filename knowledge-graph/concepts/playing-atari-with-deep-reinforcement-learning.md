@@ -59,6 +59,8 @@ Playing Atari with Deep Reinforcement Learning (2013, NIPS 2013 Deep Learning Wo
 - [[Grammar-Constrained Decoding]] (related to) — shared tags: agents
 - [[Agent Evaluation]] (related to) — shared tags: agents
 - [[AI Task Time Horizon]] (related to) — shared tags: agents
+- [[Minimal Agent Harness]] (related to) — shared tags: agents
+- [[Eval-Driven Development]] (related to) — shared tags: agents
 - [[Perception-Action Loop]] (related to) — shared tags: agents
 - [[Agent Harness]] (related to) — shared tags: agents
 - [[Agent Sandbox]] (related to) — shared tags: agents
@@ -122,6 +124,7 @@ Playing Atari with Deep Reinforcement Learning (2013, NIPS 2013 Deep Learning Wo
 - [[Environment-Grounded Search]] (related to) — shared tags: agents
 - [[World Model]] (related to) — shared tags: reinforcement-learning, agents
 - [[Recursive Language Model]] (related to) — shared tags: agents
+- [[Proxy Reward]] (related to) — shared tags: reinforcement-learning
 - [[Autonomy Levels]] (related to) — shared tags: agents
 - [[AI Coding Agents]] (related to) — shared tags: agents
 - [[Agentic Computing]] (related to) — shared tags: agents
@@ -132,6 +135,10 @@ Playing Atari with Deep Reinforcement Learning (2013, NIPS 2013 Deep Learning Wo
 - [[Fused Audio Architecture]] (related to) — shared tags: agents
 - [[Recursive Self-Improvement]] (related to) — shared tags: agents
 - [[Reinforcement Learning Environment]] (related to) — name overlap
+- [[Reinforcement Learning]] (related to) — shared tags: reinforcement-learning
+- [[AI Co-Scientist]] (related to) — shared tags: agents
+- [[Sample Efficiency]] (related to) — shared tags: reinforcement-learning
+- [[Model-Based Reinforcement Learning]] (related to) — shared tags: reinforcement-learning
 - [[Agent]] (related to) — shared tags: reinforcement-learning, agents
 - [[Computation Graph]] (related to) — shared tags: deep-learning
 - [[PyTorch]] (related to) — shared tags: deep-learning
@@ -146,9 +153,7 @@ Playing Atari with Deep Reinforcement Learning (2013, NIPS 2013 Deep Learning Wo
 - [[Policy Evaluation]] (related to) — shared tags: reinforcement-learning
 - [[Bootstrapping in RL]] (related to) — shared tags: reinforcement-learning
 - [[Value Iteration]] (related to) — shared tags: reinforcement-learning
-- [[Reinforcement Learning]] (related to) — shared tags: reinforcement-learning
 - [[RL Agent]] (related to) — shared tags: reinforcement-learning
-- [[Model-Based Reinforcement Learning]] (related to) — shared tags: reinforcement-learning
 - [[Estimated MDP]] (related to) — shared tags: reinforcement-learning
 - [[Model-Free Monte Carlo]] (related to) — shared tags: reinforcement-learning
 - [[Epsilon-Greedy Exploration]] (related to) — shared tags: reinforcement-learning
@@ -249,6 +254,7 @@ Playing Atari with Deep Reinforcement Learning (2013, NIPS 2013 Deep Learning Wo
 - [[Task-Cycle Autonomous Learning]] (related to) — shared tags: reinforcement-learning
 - [[Single-Life Reinforcement Learning]] (related to) — shared tags: reinforcement-learning
 - [[Recovery Policy]] (related to) — shared tags: reinforcement-learning
+- [[Domain Randomization]] (related to) — shared tags: reinforcement-learning
 - [[Enabling Ingredients for On-Policy RL]] (related to) — shared tags: reinforcement-learning
 - [[Batch Online Reinforcement Learning]] (related to) — name overlap
 - [[Fitted Q-Value Iteration]] (related to) — shared tags: reinforcement-learning
@@ -279,7 +285,6 @@ Playing Atari with Deep Reinforcement Learning (2013, NIPS 2013 Deep Learning Wo
 - [[Temporal Structure in Policy Gradients]] (related to) — shared tags: reinforcement-learning
 - [[Inverse Reinforcement Learning]] (related to) — name overlap
 - [[Maximum Entropy Inverse Reinforcement Learning]] (related to) — name overlap
-- [[Sample Efficiency]] (related to) — shared tags: reinforcement-learning
 - [[AlphaZero]] (related to) — shared tags: games
 - [[Reward Density]] (related to) — shared tags: games
 - [[Minimax Equilibrium]] (related to) — shared tags: games
@@ -292,7 +297,6 @@ Playing Atari with Deep Reinforcement Learning (2013, NIPS 2013 Deep Learning Wo
 - [[Multi-Turn Agentic Training]] (related to) — shared tags: agents
 - [[Agentic Model Requirements]] (related to) — shared tags: agents
 - [[Virtual Lab]] (related to) — shared tags: agents
-- [[AI Co-Scientist]] (related to) — shared tags: agents
 - [[Paper2Agent]] (related to) — shared tags: agents
 - [[Agent School]] (related to) — shared tags: agents
 - [[Scientific Critic Agent]] (related to) — shared tags: agents
@@ -304,6 +308,15 @@ Playing Atari with Deep Reinforcement Learning (2013, NIPS 2013 Deep Learning Wo
 - [[Compound AI Systems]] (related to) — shared tags: agents
 - [[Agentic AI Attack Surface]] (related to) — shared tags: agents
 - [[Deep Learning Alchemy]] (related to) — shared tags: deep-learning
+- [[Learning Rate and Batch Size Surface]] (related to) — shared tags: reinforcement-learning
+- [[Weight Averaging]] (related to) — shared tags: reinforcement-learning
+- [[Linear Mode Connectivity]] (related to) — shared tags: reinforcement-learning
+- [[Exponential Moving Average of Weights]] (related to) — shared tags: reinforcement-learning
+- [[Off-Policy Learning]] (related to) — shared tags: reinforcement-learning
+- [[Forward Progress]] (related to) — shared tags: reinforcement-learning
+- [[CoinLoop]] (related to) — shared tags: reinforcement-learning
+- [[KL Penalty to a Reference Policy]] (related to) — shared tags: reinforcement-learning
+- [[KL Target per Update]] (related to) — shared tags: reinforcement-learning
 - [[Large Reasoning Models]] (related to) — shared tags: agents
 - [[Agentic Workflow]] (related to) — shared tags: agents
 - [[Prompt Chaining]] (related to) — shared tags: agents
@@ -344,7 +357,6 @@ Playing Atari with Deep Reinforcement Learning (2013, NIPS 2013 Deep Learning Wo
 - [[Generative Agents]] (related to) — shared tags: agents
 - [[Darwin Gödel Machine]] (related to) — shared tags: agents
 - [[Auto Research]] (related to) — shared tags: agents
-- [[Eval-Driven Development]] (related to) — shared tags: agents
 - [[RL Environment]] (related to) — shared tags: reinforcement-learning
 - [[Learnable Task Screening]] (related to) — shared tags: reinforcement-learning
 - [[Self-Evolving Curriculum]] (related to) — shared tags: reinforcement-learning
@@ -368,7 +380,6 @@ Playing Atari with Deep Reinforcement Learning (2013, NIPS 2013 Deep Learning Wo
 - [[Contextual Markov Decision Process]] (related to) — shared tags: reinforcement-learning
 - [[RL Algorithm Anatomy]] (related to) — shared tags: reinforcement-learning
 - [[Q-Value Iteration]] (related to) — shared tags: reinforcement-learning
-- [[Off-Policy Learning]] (related to) — shared tags: reinforcement-learning
 - [[Update-to-Data Ratio]] (related to) — shared tags: reinforcement-learning
 - [[QT-Opt]] (related to) — shared tags: reinforcement-learning
 - [[PointNet++]] (related to) — shared tags: deep-learning

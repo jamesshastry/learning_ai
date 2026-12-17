@@ -24,6 +24,8 @@ Efficient Memory Management for Large Language Model Serving with PagedAttention
 - [[PagedAttention]] (related to) — name overlap
 - [[Prefix Caching]] (related to) — shared tags: kv-cache
 - [[Memory Systems (Agentic Systems)]] (related to) — name overlap
+- [[Diffusion Language Model]] (related to) — name overlap
+- [[Autoregressive Language Modeling]] (related to) — name overlap
 - [[External Agent Memory]] (related to) — name overlap
 - [[Episodic Memory]] (related to) — name overlap
 - [[Semantic Memory]] (related to) — name overlap
@@ -32,9 +34,9 @@ Efficient Memory Management for Large Language Model Serving with PagedAttention
 - [[Sleep-Time Memory Update]] (related to) — name overlap
 - [[Recursive Language Model]] (related to) — name overlap
 - [[Transparency in Crisis Management]] (related to) — name overlap
+- [[Serving-Bound Training]] (related to) — name overlap
 - [[Autoregressive Language Model as Bayesian Network]] (related to) — name overlap
 - [[Language Model]] (related to) — name overlap
-- [[Autoregressive Language Modeling]] (related to) — name overlap
 - [[N-gram Language Model]] (related to) — name overlap
 - [[Vision-Language-Action Model]] (related to) — name overlap
 - [[Language-Conditioned Behavior Cloning]] (related to) — name overlap
@@ -83,7 +85,6 @@ Efficient Memory Management for Large Language Model Serving with PagedAttention
 - [[Memory as a Data Problem]] (related to) — name overlap
 - [[Graph-Vector Memory Layers]] (related to) — name overlap
 - [[Web Query Language]] (related to) — name overlap
-- [[Diffusion Language Model]] (related to) — name overlap
 - [[Kimi Delta Attention]] (related to) — shared tags: kv-cache
 - [[Tiered KV Cache]] (related to) — shared tags: kv-cache
 - [[Decode Context Parallelism]] (related to) — shared tags: kv-cache

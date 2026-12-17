@@ -27,11 +27,12 @@ LoRA: Low-Rank Adaptation of Large Language Models (2021, ICLR 2022). Seminal pa
 - [[LoRA Fine-Tuning]] (related to) — shared tags: fine-tuning, lora
 - [[Catastrophic Forgetting]] (related to) — shared tags: fine-tuning
 - [[Supervised Fine-Tuning]] (related to) — shared tags: fine-tuning
+- [[Diffusion Language Model]] (related to) — name overlap
+- [[Autoregressive Language Modeling]] (related to) — name overlap
 - [[Recursive Language Model]] (related to) — name overlap
 - [[Autoregressive Language Model as Bayesian Network]] (related to) — name overlap
 - [[Rejection Sampling]] (related to) — shared tags: fine-tuning
 - [[Language Model]] (related to) — name overlap
-- [[Autoregressive Language Modeling]] (related to) — name overlap
 - [[N-gram Language Model]] (related to) — name overlap
 - [[Vision-Language-Action Model]] (related to) — name overlap
 - [[Few-Shot Adaptation]] (related to) — name overlap
@@ -86,7 +87,6 @@ LoRA: Low-Rank Adaptation of Large Language Models (2021, ICLR 2022). Seminal pa
 - [[Specialty-Specific Models]] (related to) — shared tags: fine-tuning
 - [[Web Query Language]] (related to) — name overlap
 - [[Domain-Specialized Retrieval Models]] (related to) — shared tags: fine-tuning
-- [[Diffusion Language Model]] (related to) — name overlap
 - [[Ontologically Structured Contrastive Training]] (related to) — shared tags: fine-tuning
 - [[Language as Design Medium]] (related to) — name overlap
 - [[Model vs Harness Routing]] (related to) — shared tags: fine-tuning

@@ -32,6 +32,8 @@ Scaling Laws for Neural Language Models (2020, arXiv). Seminal paper in scaling.
 - [[Compute-Optimal Training]] (related to) — shared tags: compute
 - [[Reward Model]] (related to) — shared tags: language-models
 - [[AI Task Time Horizon]] (related to) — shared tags: scaling-laws
+- [[Diffusion Language Model]] (related to) — name overlap
+- [[Autoregressive Language Modeling]] (related to) — shared tags: language-models
 - [[Agent Sandbox]] (related to) — shared tags: compute
 - [[Test-Time Compute]] (related to) — shared tags: scaling-laws, language-models
 - [[Horizontal Scaling (Best-of-N)]] (related to) — name overlap
@@ -40,6 +42,7 @@ Scaling Laws for Neural Language Models (2020, arXiv). Seminal paper in scaling.
 - [[Capital as a Weapon]] (related to) — shared tags: compute
 - [[Compute Fungibility]] (related to) — shared tags: compute
 - [[Compute-Revenue Correlation]] (related to) — shared tags: compute
+- [[Post-Training]] (related to) — shared tags: language-models
 - [[Foundation Model]] (related to) — shared tags: language-models
 - [[Rollout]] (related to) — shared tags: language-models
 - [[Verifier]] (related to) — shared tags: language-models
@@ -47,10 +50,8 @@ Scaling Laws for Neural Language Models (2020, arXiv). Seminal paper in scaling.
 - [[Hidden Markov Model]] (related to) — shared tags: language-models
 - [[Language Model]] (related to) — shared tags: language-models
 - [[Next-Token Prediction]] (related to) — shared tags: language-models
-- [[Autoregressive Language Modeling]] (related to) — shared tags: language-models
 - [[N-gram Language Model]] (related to) — shared tags: language-models
 - [[Multi-Task Learning]] (related to) — shared tags: language-models
-- [[Post-Training]] (related to) — shared tags: language-models
 - [[Jailbreak Attacks]] (related to) — shared tags: language-models
 - [[Open Weight Models]] (related to) — shared tags: language-models
 - [[Memorization vs Extraction]] (related to) — shared tags: language-models
@@ -130,7 +131,6 @@ Scaling Laws for Neural Language Models (2020, arXiv). Seminal paper in scaling.
 - [[AV 3.0 Closed-Loop Scaling]] (related to) — name overlap
 - [[Inference Demand Ceiling]] (related to) — shared tags: compute
 - [[Web Query Language]] (related to) — name overlap
-- [[Diffusion Language Model]] (related to) — name overlap
 - [[Sparks]] (related to) — shared tags: scaling-laws
 - [[Agentic Scaling]] (related to) — name overlap
 - [[Strong Scaling]] (related to) — name overlap

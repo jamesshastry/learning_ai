@@ -31,6 +31,6 @@ A conditional probability distribution P(s' | s, a) specifying the probability o
 - [[Markov Decision Process]] (part of) — P is one of the four components of an MDP tuple.
 - [[Trajectory]] (enables) — The transition model governs how states evolve along a trajectory.
 - [[Markov Assumption]] (related to) — The transition model is Markovian — it only conditions on the current (s, a) pair.
-- [[Model-Based RL]] (part of) — The learned dynamics model is the core component of model-based RL
+- [[Model-Based Reinforcement Learning]] (part of) — The learned dynamics model is the core component of model-based RL
 - [[Residual Dynamics Model]] (related to) — Residual formulation improves conditioning of regression targets
 - [[Compounding Error]] (enables) — Imperfect dynamics models lead to compounding error in rollouts

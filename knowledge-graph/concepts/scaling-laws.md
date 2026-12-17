@@ -10,6 +10,9 @@ sources:
   - course: cs153
     lecture: "13"
     timestamps: ["05:40", "08:33", "10:49", "27:44"]
+  - course: cs153
+    lecture: "14"
+    timestamps: ["47:15", "48:33", "49:30", "49:50", "50:03"]
   - course: cs221
     lecture: "17"
     timestamps: ["32:01", "34:00", "34:39"]
@@ -46,6 +49,7 @@ Predictable, often log-log linear relationships between loss or error and data, 
 
 - **cme295 Lecture 02**
 - **cs153 Lecture 13**
+- **cs153 Lecture 14**
 - **cs221 Lecture 17**
 - **cs294-agentic-f25 Lecture 01**
 - **cs312 Lecture 01**
@@ -62,9 +66,10 @@ Predictable, often log-log linear relationships between loss or error and data, 
 - [[Scale as Systems Lever]] (example of) — Model scaling is the canonical example of scale providing returns beyond consensus.
 - [[Compute Shortage]] (related to) — Continued scaling and inference demand drive persistent compute shortages.
 - [[Identity Trap in Science]] (contrasts with) — Certainty about scaling limits, tied to identity, held back a generation of scientists.
+- [[IsoFLOP Curves]] (related to) — One fixed budget test does not show the full scaling trend.
+- [[Compute-Optimal Training]] (related to) — Riachi points to Chinchilla for modeling this relationship.
 - [[Pre-training]] (related to) — predicts returns on pre-training compute
 - [[Large Language Model]] (enables) — motivates ever larger models
-- [[Compute-Optimal Training]] (related to) — Chinchilla uses scaling laws to derive optimal data-to-parameter ratios
 - [[Bitter Lesson]] (supports) — Scaling laws empirically validate that more compute yields better performance
 - [[Small-Scale Model Organism]] (enables) — Why a small testbed is informative
 - [[Validation Loss]] (uses) — Extrapolates this clean metric

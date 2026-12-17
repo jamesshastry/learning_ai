@@ -1,6 +1,6 @@
 ---
 aliases: ["MDP", "sequential decision making formalism", "POMDP", "Partially Observable MDP", "Markov decision process for RL"]
-tags: [mdp, formalism, reinforcement-learning, connections, foundations, theory, decision-making, sequential-decision-making, robot-learning, fundamentals, markov-decision-process]
+tags: [mdp, formalism, reinforcement-learning, connections, foundations, objective, theory, decision-making, sequential-decision-making, robot-learning, fundamentals, markov-decision-process]
 type: concept
 first_seen: cs221/07
 sources:
@@ -19,6 +19,9 @@ sources:
   - course: cs234
     lecture: "02"
     timestamps: ["14:03", "16:01"]
+  - course: cs312
+    lecture: "19"
+    timestamps: []
   - course: cs4756
     lecture: "01"
     timestamps: []
@@ -43,6 +46,7 @@ The standard mathematical framework for formalizing sequential decision making u
 - **cs224r Lecture 01**
 - **cs234 Lecture 01**
 - **cs234 Lecture 02**
+- **cs312 Lecture 19**
 - **cs4756 Lecture 01**
 - **cs4756 Lecture 03**
 - **cs4756 Lecture 20**
@@ -63,6 +67,7 @@ The standard mathematical framework for formalizing sequential decision making u
 - [[Markov Reward Process]] (contrasts with) — MDP adds decisions; MDP plus policy equals an MRP
 - [[Policy Evaluation]] (enables) — Reducing to an MRP lets MRP methods evaluate a policy
 - [[Mars Rover MDP]] (example of) — Running example of the lecture
+- [[Reinforcement Learning]] (part of) — Formal setting for the lecture
 - [[Reinforcement Learning]] (enables) — MDP provides the formal framework that RL algorithms optimize within
 - [[Robot Control]] (related to) — Robotic control as an MDP is a key fundamentals lecture topic
 - [[Markov Assumption]] (part of) — The Markov assumption is the foundational property that makes an MDP well-defined.

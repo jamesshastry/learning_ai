@@ -29,6 +29,7 @@ ImageNet Classification with Deep Convolutional Neural Networks (2012, NeurIPS 2
 - [[Transformer Architecture]] (related to) — shared tags: deep-learning
 - [[Residual Connection]] (related to) — shared tags: deep-learning
 - [[Layer Normalization]] (related to) — shared tags: deep-learning
+- [[Diffusion Models]] (related to) — shared tags: computer-vision
 - [[Computation Graph]] (related to) — shared tags: deep-learning
 - [[PyTorch]] (related to) — shared tags: deep-learning
 - [[Feature Map]] (related to) — shared tags: computer-vision

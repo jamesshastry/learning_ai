@@ -28,6 +28,7 @@ Adam: A Method for Stochastic Optimization (2015, ICLR 2015). Seminal paper in f
 - [[Adam Optimizer]] (related to) — shared tags: adam
 - [[Group Relative Policy Optimization]] (related to) — name overlap
 - [[Prompt Optimization]] (related to) — name overlap
+- [[Bayesian Optimization]] (related to) — name overlap
 - [[Distributionally Robust Optimization]] (related to) — name overlap
 - [[Reward Model Over-Optimization]] (related to) — name overlap
 - [[Sampling-Based Optimization]] (related to) — name overlap
@@ -70,7 +71,6 @@ Adam: A Method for Stochastic Optimization (2015, ICLR 2015). Seminal paper in f
 - [[Delphi Method for Human-AI Collaboration]] (related to) — name overlap
 - [[Nested Model Optimization Loop]] (related to) — name overlap
 - [[Cross-Stack Optimization]] (related to) — name overlap
-- [[Bayesian Optimization]] (related to) — name overlap
 - [[Black Box Optimization]] (related to) — name overlap
 - [[Optimization-Trust Coin]] (related to) — name overlap
 - [[Eval-Driven Agent Optimization]] (related to) — name overlap

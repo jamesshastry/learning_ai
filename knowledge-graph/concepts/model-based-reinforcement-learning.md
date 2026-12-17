@@ -1,9 +1,12 @@
 ---
-aliases: ["model-based value iteration", "model-based RL", "MBRL", "Model-Based RL"]
-tags: [reinforcement-learning, model-based, model-based-rl, planning, dynamics]
+aliases: ["Model-Based RL", "model-based value iteration", "model-based RL", "MBRL"]
+tags: [training, architecture, reinforcement-learning, model-based, model-based-rl, planning, dynamics]
 type: concept
-first_seen: cs221/08
+first_seen: cs153/15
 sources:
+  - course: cs153
+    lecture: "15"
+    timestamps: ["30:53", "31:29", "31:31"]
   - course: cs221
     lecture: "08"
     timestamps: ["25:46", "43:45", "01:02:40"]
@@ -23,6 +26,7 @@ RL that learns a predictive model of the environment (a "simulator" of s_{t+1} g
 
 ## Key Points from Sources
 
+- **cs153 Lecture 15**
 - **cs221 Lecture 08**
 - **cs224r Lecture 11**
 - **cs224r Lecture 12**
@@ -30,6 +34,8 @@ RL that learns a predictive model of the environment (a "simulator" of s_{t+1} g
 
 ## Related Concepts
 
+- [[Reinforcement Learning]] (example of) — It is the form of reinforcement learning the team focuses on here.
+- [[Sample Efficiency]] (enables) — A model of the system helps the team learn from few experiments.
 - [[Estimated MDP]] (uses) — Builds it from counts
 - [[Value Iteration]] (uses) — Plans in the estimated MDP
 - [[Model-Free Monte Carlo]] (contrasts with) — Model-free skips estimating T and R

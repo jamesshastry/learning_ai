@@ -22,6 +22,9 @@ sources:
   - course: cs234
     lecture: "06"
     timestamps: ["12:38", "13:20"]
+  - course: cs312
+    lecture: "19"
+    timestamps: []
   - course: cs4756
     lecture: "06"
     timestamps: []
@@ -44,6 +47,7 @@ A family of on-policy RL methods that directly optimize J(θ) = E_{τ~p_θ}[R(τ
 - **cs224r Lecture 09**
 - **cs234 Lecture 05**
 - **cs234 Lecture 06**
+- **cs312 Lecture 19**
 - **cs4756 Lecture 06**
 - **cs4756 Lecture 20**
 - **mit-6s191 Lecture 05**
@@ -63,6 +67,7 @@ A family of on-policy RL methods that directly optimize J(θ) = E_{τ~p_θ}[R(τ
 - [[Policy Gradient Variance]] (related to) — The estimator is unbiased but noisy
 - [[Baseline Subtraction]] (uses) — Advantage is return minus a re-fit baseline
 - [[Actor-Critic]] (prerequisite for) — Critic targets replace the Monte Carlo returns
+- [[Off-Policy Learning]] (related to) — Sampler may differ from the learner
 - [[RL Algorithm Anatomy]] (part of) — Policy gradients estimate return via MC rollout and improve policy via gradient ascent
 - [[Q-Function]] (related to) — Actor-critic methods augment policy gradients with a fitted Q or V as a baseline
 - [[Value Function]] (related to) — Baselines and advantage estimates draw on value/Q functions

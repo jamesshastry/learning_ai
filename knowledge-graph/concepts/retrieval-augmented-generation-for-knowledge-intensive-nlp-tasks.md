@@ -26,8 +26,10 @@ Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (2020, NeurIPS 
 - [[Bag-of-Words]] (related to) — shared tags: nlp
 - [[Out-of-Vocabulary]] (related to) — shared tags: nlp
 - [[Vector Space Models]] (related to) — shared tags: nlp
+- [[BERT]] (related to) — shared tags: nlp
 - [[RAG]] (related to) — shared tags: retrieval, agents
 - [[Subword Tokenization]] (related to) — shared tags: nlp
+- [[Diffusion Models]] (related to) — shared tags: generation
 - [[Byte Pair Encoding]] (related to) — shared tags: nlp
 - [[Reward Hacking]] (related to) — shared tags: agents
 - [[Reinforcement Learning with Verifiable Rewards]] (related to) — shared tags: agents
@@ -54,6 +56,13 @@ Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (2020, NeurIPS 
 - [[Grammar-Constrained Decoding]] (related to) — shared tags: agents
 - [[Agent Evaluation]] (related to) — shared tags: agents
 - [[AI Task Time Horizon]] (related to) — shared tags: agents
+- [[Diffusion Language Model]] (related to) — shared tags: generation
+- [[Autoregressive Language Modeling]] (related to) — shared tags: generation
+- [[Continuous Text Diffusion]] (related to) — shared tags: generation
+- [[Discrete Diffusion]] (related to) — shared tags: generation
+- [[Text Infilling]] (related to) — shared tags: generation
+- [[Minimal Agent Harness]] (related to) — shared tags: agents
+- [[Eval-Driven Development]] (related to) — shared tags: agents
 - [[Perception-Action Loop]] (related to) — shared tags: agents
 - [[Agent Harness]] (related to) — shared tags: agents
 - [[Agent Sandbox]] (related to) — shared tags: agents
@@ -118,6 +127,9 @@ Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (2020, NeurIPS 
 - [[Cascaded Audio Architecture]] (related to) — shared tags: agents
 - [[Fused Audio Architecture]] (related to) — shared tags: agents
 - [[Recursive Self-Improvement]] (related to) — shared tags: agents
+- [[Native Image Generation]] (related to) — name overlap
+- [[AI Co-Scientist]] (related to) — shared tags: agents
+- [[Hypothesis Generation]] (related to) — name overlap
 - [[Agent]] (related to) — shared tags: agents
 - [[One-Hot Encoding]] (related to) — shared tags: nlp
 - [[Rollout]] (related to) — shared tags: generation
@@ -131,7 +143,6 @@ Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (2020, NeurIPS 
 - [[Multi-Turn Agentic Training]] (related to) — shared tags: agents
 - [[Agentic Model Requirements]] (related to) — shared tags: agents
 - [[Virtual Lab]] (related to) — shared tags: agents
-- [[AI Co-Scientist]] (related to) — shared tags: agents
 - [[Paper2Agent]] (related to) — shared tags: knowledge, agents
 - [[Agent School]] (related to) — shared tags: agents
 - [[Scientific Critic Agent]] (related to) — shared tags: agents
@@ -181,7 +192,6 @@ Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (2020, NeurIPS 
 - [[Generative Agents]] (related to) — shared tags: agents
 - [[Darwin Gödel Machine]] (related to) — shared tags: agents
 - [[Auto Research]] (related to) — shared tags: agents
-- [[Eval-Driven Development]] (related to) — shared tags: agents
 - [[Semantic Versioning for Tasks]] (related to) — name overlap
 - [[Agent Benchmark]] (related to) — shared tags: agents
 - [[Error Analysis for Agentic Workflows]] (related to) — shared tags: agents

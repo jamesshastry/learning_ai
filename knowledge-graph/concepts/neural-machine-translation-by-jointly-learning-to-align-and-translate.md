@@ -27,6 +27,7 @@ Neural Machine Translation by Jointly Learning to Align and Translate (2015, ICL
 - [[Multi-Headed Attention]] (related to) — shared tags: attention
 - [[Query, Key, Value Matrices]] (related to) — shared tags: attention
 - [[Transformer Architecture]] (related to) — shared tags: attention
+- [[BERT]] (related to) — shared tags: nlp
 - [[RLHF]] (related to) — shared tags: alignment
 - [[Subword Tokenization]] (related to) — shared tags: nlp
 - [[Byte Pair Encoding]] (related to) — shared tags: nlp
@@ -49,9 +50,10 @@ Neural Machine Translation by Jointly Learning to Align and Translate (2015, ICL
 - [[METEOR]] (related to) — shared tags: machine-translation, nlp
 - [[Linear Attention]] (related to) — shared tags: attention
 - [[Hill Climbing Machine]] (related to) — name overlap
+- [[Post-Training]] (related to) — shared tags: alignment
+- [[Machine-Learned Force Fields]] (related to) — name overlap
 - [[Alignment]] (related to) — shared tags: alignment
 - [[One-Hot Encoding]] (related to) — shared tags: nlp
-- [[Post-Training]] (related to) — shared tags: alignment
 - [[Pluralism]] (related to) — shared tags: alignment
 - [[Scalable Oversight]] (related to) — shared tags: alignment
 - [[RLAIF]] (related to) — shared tags: alignment
@@ -105,7 +107,6 @@ Neural Machine Translation by Jointly Learning to Align and Translate (2015, ICL
 - [[Goal Drift]] (related to) — shared tags: alignment
 - [[What-If Machine Flywheel]] (related to) — name overlap
 - [[Eureka Machine]] (related to) — name overlap
-- [[Machine-Learned Force Fields]] (related to) — name overlap
 - [[Personalization]] (related to) — shared tags: alignment
 - [[Intent Governance]] (related to) — shared tags: alignment
 - [[Intentional Design]] (related to) — shared tags: alignment

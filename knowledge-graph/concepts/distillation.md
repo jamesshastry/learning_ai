@@ -1,9 +1,12 @@
 ---
 aliases: ["sequence knowledge distillation", "knowledge distillation", "teacher-student training", "teacher-student distillation"]
-tags: [distillation, data-efficiency, training, teacher-student, inference-cost, latency, model-compression]
+tags: [training, optimization, distillation, data-efficiency, teacher-student, inference-cost, latency, model-compression]
 type: concept
-first_seen: cs312/16
+first_seen: cs153/14
 sources:
+  - course: cs153
+    lecture: "14"
+    timestamps: ["06:44", "07:32", "07:38"]
   - course: cs312
     lecture: "16"
     timestamps: []
@@ -20,12 +23,15 @@ Transferring capability from a teacher into a student model. Chen frames most of
 
 ## Key Points from Sources
 
+- **cs153 Lecture 14**
 - **cs312 Lecture 16**
 - **agentic-ai-summit-2026 Lecture 19**
 - **own-your-intelligence-2026 Lecture 04**
 
 ## Related Concepts
 
+- [[Post-Training]] (related to) — On the applied team he might distill a model, then post-train it a little and ship it.
+- [[Pre-training]] (prerequisite for) — Distillation work was his path closer and closer to pre-training.
 - [[Model Ensembling]] (uses) — Compresses an ensemble into a single model
 - [[Synthetic Data]] (uses) — Student trains on teacher samples
 - [[Synthetic Data]] (contrasts with) — RL, distillation, and synthetic data are alternative routes to the same improvement
