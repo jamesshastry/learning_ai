@@ -1,0 +1,326 @@
+concepts:
+  - name: Diffusion Language Model
+    aliases: [diffusion LLM, dLLM]
+    definition: >-
+      A model that starts with a fully noisy answer and cleans the whole sequence in a
+      fixed number of steps. The step count is O(diffusion steps), not O(output tokens).
+      It usually uses an encoder-only transformer, so each pass sees the full noisy input
+      with bidirectional attention. Long answers and infilling look good for it. Training
+      cost is the main problem today.
+    tags: [diffusion-llms, generation, architectures]
+    timestamps: ["00:13", "17:05", "18:40", "19:56"]
+    relations:
+      - target: Autoregressive Language Modeling
+        type: contrasts_with
+        note: Whole sequence in fixed steps, not one token at a time
+      - target: Transformer Architecture
+        type: uses
+        note: Encoder-only transformer with bidirectional attention
+      - target: Discrete Diffusion
+        type: uses
+        note: The lecture's main formulation masks tokens directly
+
+  - name: Autoregressive Language Modeling
+    aliases: []
+    definition: >-
+      Generation that makes one token at a time. Each new token depends on the tokens
+      before it, and a decoder uses causal attention. The chain rule over tokens gives
+      cross-entropy training. The lecture lists three limits. Long answers are slow,
+      the model sees only the past, and past errors stay fixed.
+    tags: [generation, architectures]
+    timestamps: ["03:45", "05:08", "08:25", "52:35"]
+    relations:
+      - target: Cross-Entropy Loss
+        type: uses
+        note: Chain rule over tokens gives a direct training loss
+      - target: Teacher Forcing
+        type: uses
+        note: Every true token in one pass, so the signal is strong
+      - target: Diffusion Language Model
+        type: contrasts_with
+        note: Step count grows with answer length
+
+  - name: Diffusion Models
+    aliases: [DDPM]
+    definition: >-
+      The image diffusion setup the lecture starts from. A forward process q adds
+      Gaussian noise to a clean image in steps. The model learns a reverse process that
+      predicts the noise to remove. An L2 loss compares the added noise with the
+      predicted noise. Score matching and flow matching are related views.
+    tags: [diffusion, computer-vision, generation]
+    timestamps: ["13:12", "24:10", "25:44"]
+    relations:
+      - target: Continuous Text Diffusion
+        type: prerequisite_for
+        note: Text work first copied this embedding-space setup
+      - target: Diffusion Language Model
+        type: related_to
+        note: Same clean-the-whole-output idea, moved to text
+
+  - name: Continuous Text Diffusion
+    aliases: []
+    definition: >-
+      Diffusion in embedding space. Token embeddings form a matrix, and Gaussian noise
+      damages that matrix until it is fully noisy. A nearest embedding maps vectors back
+      to tokens. The approach has three problems. Embeddings have thousands of dimensions
+      and most points match no token. The L2 loss trains embeddings instead of tokens.
+      Gaussian noise also may not mean much for text. Clamping and whole-sequence
+      embeddings are two fixes the lecture names.
+    tags: [diffusion-llms, embeddings, generation]
+    timestamps: ["21:30", "26:44", "31:05", "32:40"]
+    relations:
+      - target: Discrete Diffusion
+        type: contrasts_with
+        note: Discrete work skips embeddings and corrupts tokens
+      - target: Diffusion Models
+        type: enabled_by
+        note: It copies the image forward and reverse processes
+
+  - name: Discrete Diffusion
+    aliases: []
+    definition: >-
+      Diffusion where the damage process lives in token space. A categorical distribution
+      and a vocabulary-size transition matrix Q give the chance that token i becomes
+      token j at time t. The lecture uses a mask token as noise and names the formulation
+      D3PM. The captions garble the full expansion of that name.
+    tags: [diffusion-llms, discrete-diffusion, generation]
+    timestamps: ["34:55", "36:26", "39:20", "41:25"]
+    relations:
+      - target: Absorbing-State Masking
+        type: uses
+        note: Masked tokens stay masked in this formulation
+      - target: ELBO
+        type: uses
+        note: The lower bound gives a trainable loss
+      - target: BERT
+        type: related_to
+        note: Both predict masked tokens with an encoder
+
+  - name: Absorbing-State Masking
+    aliases: [absorbing state formulation]
+    definition: >-
+      A forward process where a clean token becomes a mask with probability beta_t at
+      step t, and a masked token never comes back. Alpha_t is the chance that a token
+      stays unmasked from step 0 to step t. With independent steps, alpha_t is the product
+      of (1 - beta_k). A linear schedule sets alpha_t = 1 - t, so the mask probability
+      is exactly t.
+    tags: [diffusion-llms, discrete-diffusion, probability]
+    timestamps: ["42:08", "43:17", "43:49", "01:21:55"]
+    relations:
+      - target: Discrete Diffusion
+        type: part_of
+        note: This is the noise process the lecture derives from
+      - target: Masked Language Modeling
+        type: related_to
+        note: Both hide tokens, but masking here runs over noise levels
+
+  - name: ELBO
+    aliases: [evidence lower bound]
+    definition: >-
+      A lower bound on log likelihood that you can compute when the likelihood itself is
+      not tractable. Here the sum over masking trajectories is far too large. So the
+      derivation brings in the known forward process q and applies Jensen's inequality to
+      the log. The bound then breaks into KL terms. One key term is
+      (1 - alpha_{t-1}) / (1 - alpha_t), the chance a masked token was already masked.
+      The captions garble the exact weight on the final log term.
+    tags: [probability, training, diffusion-llms]
+    timestamps: ["01:02:03", "01:07:41", "01:10:06", "01:18:01"]
+    relations:
+      - target: KL Divergence
+        type: uses
+        note: The bound breaks into KL terms between q and p_theta
+      - target: Maximum Likelihood Estimation
+        type: related_to
+        note: Raising the bound stands in for raising the likelihood
+      - target: Markov Assumption
+        type: uses
+        note: Each reverse step depends only on the noisier state
+
+  - name: KL Divergence
+    aliases: []
+    definition: >-
+      A measure of distance between two distributions, written as the sum of
+      p_i log(p_i / q_i). It is never negative. It is zero only when the distributions
+      match. In this lecture it compares the known forward process with the learned
+      reverse process, one token and one noise level at a time.
+    tags: [probability, training]
+    timestamps: ["01:09:40", "01:10:22", "01:11:09"]
+    relations:
+      - target: ELBO
+        type: component_of
+        note: Each computable piece of the bound is a KL term
+
+  - name: BERT
+    aliases: []
+    definition: >-
+      An encoder model that predicts masked tokens. It looks close to discrete diffusion,
+      but three things differ. Masking was a pretext task for learning features, not for
+      generation. It took one step instead of T steps. It also fixed the mask rate at 15%,
+      where diffusion runs from fully masked to fully revealed.
+    tags: [architectures, masked-language-modeling, nlp]
+    timestamps: ["17:08", "01:27:10", "01:28:05"]
+    relations:
+      - target: Diffusion Language Model
+        type: contrasts_with
+        note: Features in one step, not generation over steps
+      - target: Masked Language Modeling
+        type: uses
+        note: A fixed 15% of tokens get masked
+
+  - name: Parallel Token Mismatch
+    aliases: []
+    definition: >-
+      A failure mode where tokens sampled together do not agree. The teddy bear sentence
+      allows a plural subject and a singular subject with a matching verb. No position
+      knows what another position just chose, though. So the result can mix the two good
+      forms. The captions garble the exact bad sentence.
+    tags: [diffusion-llms, decoding, failure-modes]
+    timestamps: ["01:28:45", "01:29:13", "01:32:34"]
+    relations:
+      - target: Diffusion Language Model
+        type: part_of
+        note: The cost of decoding many tokens in one step
+      - target: Token Remasking
+        type: related_to
+        note: Remasking is the fix the lecture explores
+
+  - name: Token Remasking
+    aliases: [re-masking tokens]
+    definition: >-
+      Masking some already fixed tokens and predicting them again. The new prediction can
+      see its neighbors, so it can repair a parallel mismatch. Random choice may remask a
+      good token, though. Token probability does not solve it, because a wrong token can
+      look likely in its old context. Some papers train a classifier that scores a token
+      given the current context.
+    tags: [diffusion-llms, decoding, inference]
+    timestamps: ["01:30:02", "01:30:34", "01:33:15"]
+    relations:
+      - target: Parallel Token Mismatch
+        type: related_to
+        note: A repair step for tokens that do not agree
+      - target: Diffusion Language Model
+        type: enables
+        note: It gives the model a way to fix its own past output
+
+  - name: dLLM-Cache
+    aliases: [DLLM cache]
+    definition: >-
+      A prompt cache for diffusion LLMs. The prompt stays fixed, but bidirectional
+      attention still changes its representations a little each step. Studies found that
+      the change is small. So the cache refreshes rarely, at a rate the paper calls K_p.
+      Accuracy sometimes rises when you do not update it, because new tokens may add noise
+      to the prompt representation.
+    tags: [diffusion-llms, inference, caching]
+    timestamps: ["01:38:10", "01:39:08", "01:39:21"]
+    relations:
+      - target: KV Cache
+        type: related_to
+        note: Both reuse work, but bidirectional attention makes it approximate
+      - target: Diffusion Language Model
+        type: enables
+        note: Each pass gets cheaper when the prompt is large
+
+  - name: Block Diffusion
+    aliases: []
+    definition: >-
+      A split of the answer into blocks. Inside one block, attention stays bidirectional
+      and diffusion fills the tokens together. Finished blocks stay fixed and cached.
+      Later blocks attend to them in a causal way. The design buys back some of the speed
+      that autoregression gets from exact caching.
+    tags: [diffusion-llms, inference, architectures]
+    timestamps: ["01:40:09", "01:40:20", "01:40:36"]
+    relations:
+      - target: Diffusion Language Model
+        type: enables
+        note: Cheaper passes once early blocks are done
+      - target: KV Cache
+        type: uses
+        note: Finished blocks give exact cached representations
+      - target: Autoregressive Language Modeling
+        type: related_to
+        note: Causal across blocks, parallel inside one
+
+  - name: Diffusion Step Distillation
+    aliases: []
+    definition: >-
+      Training a student to do in one step what a teacher does in two. The loss compares
+      the student's token distribution with the teacher's richer one, since the teacher saw
+      the intermediate tokens. Repeating the trick halves the step count each time. You
+      stop when quality is still good. One cited paper reached about 10 steps.
+    tags: [diffusion-llms, distillation, inference]
+    timestamps: ["01:41:01", "01:41:22", "01:42:21", "01:42:32"]
+    relations:
+      - target: Diffusion Language Model
+        type: enables
+        note: Fewer passes for the same answer
+      - target: Distillation
+        type: example_of
+        note: A teacher's two steps become a student's one step
+
+  - name: KV Cache
+    aliases: [key-value cache]
+    definition: >-
+      Stored keys and values from prefill and earlier decode steps. It makes each
+      autoregressive decode pass small, because the model handles only one new token. That
+      is why autoregression can beat diffusion when the prompt is large and the answer is
+      short. Diffusion passes cover the whole sequence instead.
+    tags: [inference, caching, llm-systems]
+    timestamps: ["01:35:36", "01:37:11", "01:37:19"]
+    relations:
+      - target: Prefill vs Decode
+        type: part_of
+        note: Prefill builds the cache that decode reuses
+      - target: dLLM-Cache
+        type: related_to
+        note: Exact here, approximate under bidirectional attention
+
+  - name: Teacher Forcing
+    aliases: []
+    definition: >-
+      Training that feeds in every true token at once. Each output then has a true label in
+      a single pass, so the learning signal is strong. Diffusion reveals only a subset of
+      tokens per pass, and they attend to unresolved representations. Similar loss can need
+      about 10 times more compute, though the captions garble the unit.
+    tags: [training, efficiency]
+    timestamps: ["01:35:46", "01:42:58", "01:45:08"]
+    relations:
+      - target: Autoregressive Language Modeling
+        type: enables
+        note: All token targets come from one parallel pass
+      - target: Diffusion Language Model
+        type: contrasts_with
+        note: The missing advantage behind the training gap
+
+  - name: Speculative Decoding
+    aliases: []
+    definition: >-
+      A fast draft model proposes tokens, and a stronger model checks them. Accepted
+      tokens put you several tokens ahead. The old draft model was still sequential. A
+      diffusion model can draft in parallel instead, with an autoregressive model as the
+      verifier. The lecture says the speedup shows up in practice.
+    tags: [inference, llm-systems, diffusion-llms]
+    timestamps: ["01:46:01", "01:46:20", "01:46:37"]
+    relations:
+      - target: Diffusion Language Model
+        type: uses
+        note: The diffusion model plays the parallel drafter
+      - target: Autoregressive Language Modeling
+        type: uses
+        note: The autoregressive model verifies the draft
+
+  - name: Text Infilling
+    aliases: [infilling]
+    definition: >-
+      Filling a gap when context exists on both sides. Coding is the lecture's example,
+      since new code often sits between code that is already written. Causal attention
+      cannot see what comes after. Bidirectional attention can, and fast feedback loops
+      make the speed useful too. The captions mangle the term a bit.
+    tags: [coding, generation, diffusion-llms]
+    timestamps: ["07:12", "01:47:19", "01:47:32"]
+    relations:
+      - target: Diffusion Language Model
+        type: enabled_by
+        note: The whole noisy answer and its context stay visible
+      - target: Autoregressive Language Modeling
+        type: contrasts_with
+        note: Past-only context is the limit this task exposes

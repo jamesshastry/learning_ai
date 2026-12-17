@@ -1,0 +1,267 @@
+concepts:
+  - name: Reinforcement Learning
+    aliases: [RL]
+    definition: >-
+      Training where the model collects its own data by sampling actions, and the environment returns a state and a reward instead of a loss. Inputs depend on the current policy and its past actions. The lecture studies deep policy gradients, because sampling brings variance, sampler mismatch, and collapse, while rewards may be misspecified.
+    tags: [reinforcement-learning, sampling]
+    timestamps: []
+    relations:
+      - target: Markov Decision Process
+        type: uses
+        note: States, actions, and rewards in an MDP
+      - target: Policy Gradients
+        type: enables
+        note: Main algorithm in this lecture
+      - target: Contextual Bandit
+        type: contrasts_with
+        note: RL inputs depend on prior actions
+
+  - name: Markov Decision Process
+    aliases: [MDP]
+    definition: >-
+      The agent picks an action from the current state, a_i ~ pi_theta(s_i). The action then sets the reward and the next state, s_i and r_(i-1) ~ P(s_(i-1), a_(i-1)). The objective is to maximize E[sum r_i | pi_theta] over whole trajectories.
+    tags: [reinforcement-learning, objective]
+    timestamps: []
+    relations:
+      - target: Reinforcement Learning
+        type: part_of
+        note: Formal setting for the lecture
+
+  - name: Policy Gradients
+    aliases: []
+    definition: >-
+      The log-gradient trick gives grad E[f(x)] = E[f(x) grad log pi(x)] even when the reward f is not differentiable. For a trajectory, only the action terms depend on theta. Each action is weighted by G_t, the reward that remains after it, so high-reward trajectories become more likely.
+    tags: [reinforcement-learning, optimization]
+    timestamps: []
+    relations:
+      - target: Baseline Subtraction
+        type: uses
+        note: First variance reduction step
+      - target: REINFORCE
+        type: related_to
+        note: On-policy form used as the reference
+      - target: Off-Policy Learning
+        type: related_to
+        note: Sampler may differ from the learner
+
+  - name: Baseline Subtraction
+    aliases: []
+    definition: >-
+      Subtracting a constant C that does not depend on the action leaves the on-policy gradient unchanged in expectation, because E[grad log pi(x)] = 0. A near optimal C is the expected reward. Off-policy the same constant changes the expected gradient, and its sign decides whether the policy clones the sampler or drifts away.
+    tags: [variance-reduction, policy-gradients]
+    timestamps: []
+    relations:
+      - target: Value Function
+        type: uses
+        note: V(s_t) is the natural baseline
+      - target: Score Centering
+        type: prerequisite_for
+        note: Centering restores baseline invariance
+
+  - name: Value Function
+    aliases: []
+    definition: >-
+      A learned prediction V_phi(s_t) of E[G_t] for a state, trained with the squared error to the remaining reward. It can be a head on the policy network, which shares features, or a separate model with simpler training dynamics. Value training is unstable, so Phasic Policy Gradient alternates policy and value phases instead of training jointly.
+    tags: [variance-reduction, reinforcement-learning]
+    timestamps: []
+    relations:
+      - target: Advantage Function
+        type: enables
+        note: Advantage is reward minus value
+      - target: Bootstrapping in RL
+        type: enables
+        note: Estimates replace future rewards
+
+  - name: Advantage Function
+    aliases: []
+    definition: >-
+      A_t = G_t - E[G_t] measures how much an action beat expectations in its state. Weighting the score by advantage keeps the on-policy gradient unbiased while cutting variance. RLOO, value functions, bootstrapping, and GAE are different ways to estimate it.
+    tags: [variance-reduction, policy-gradients]
+    timestamps: []
+    relations:
+      - target: Generalized Advantage Estimation
+        type: related_to
+        note: Mixes horizons to estimate it
+      - target: Baseline Subtraction
+        type: enabled_by
+        note: Advantage is the baselined return
+
+  - name: REINFORCE Leave-One-Out
+    aliases: [RLOO]
+    definition: >-
+      The simplest advantage estimator in the lecture. Roll out the same input K times, then use the average return of the other K-1 trajectories as the baseline for each one. It needs no value function, but Monte Carlo baselines may still vary too much.
+    tags: [variance-reduction, policy-gradients]
+    timestamps: []
+    relations:
+      - target: REINFORCE
+        type: example_of
+        note: Leave-one-out baseline variant
+      - target: Value Function
+        type: contrasts_with
+        note: Sampled baseline instead of a learned one
+
+  - name: Generalized Advantage Estimation
+    aliases: [GAE]
+    definition: >-
+      A (1-lambda)[A(1) + lambda A(2) + lambda^2 A(3) + ...] mixture of bootstrapped advantages at every horizon. Horizon 1 uses r_t + V(s_(t+1)) - V(s_t), and longer horizons add more real rewards with lower bias and higher variance. Lambda = 0 is one-step, and lambda = 1 is pure Monte Carlo.
+    tags: [variance-reduction, policy-gradients]
+    timestamps: []
+    relations:
+      - target: Bootstrapping in RL
+        type: uses
+        note: Applies it at any horizon
+      - target: Discount Factor
+        type: related_to
+        note: Both down-weight far rewards, but discounting changes the objective
+
+  - name: Off-Policy Learning
+    aliases: []
+    definition: >-
+      The sampler pi_gen differs from the learner pi_theta, through several gradient updates per sample, stale weights in asynchronous RL, or different precision. The naive gradient is then not equal in expectation to the on-policy one. In the slide plots, FP8 and INT8 rollouts can collapse training while BF16 stays fine.
+    tags: [off-policy, reinforcement-learning]
+    timestamps: []
+    relations:
+      - target: Importance Sampling
+        type: uses
+        note: Removes the bias
+      - target: Score Centering
+        type: uses
+        note: Embraces the bias instead
+      - target: Quantization
+        type: related_to
+        note: Sampler precision creates the gap
+
+  - name: Importance Sampling
+    aliases: []
+    definition: >-
+      Reweighting the off-policy gradient by s_tau = pi_theta(tau) / pi_gen(tau) preserves the expectation. Samples with low coverage under pi_gen get huge weights, so variance likely rises. Clipping the ratio to [1-epsilon, 1+epsilon], as in CISPO, accepts bias to control that variance.
+    tags: [off-policy, variance]
+    timestamps: []
+    relations:
+      - target: PPO
+        type: prerequisite_for
+        note: PPO clips the same ratio
+      - target: Score Centering
+        type: contrasts_with
+        note: Unbiased but high variance
+
+  - name: PPO
+    aliases: [Proximal Policy Optimization]
+    definition: >-
+      Schulman et al. 2017 take the minimum of a clipped-ratio term and the unclipped term, so the gradient is zero when the clipped term is selected. The aim is a conservative upper bound on advantage, inspired by trust regions. The slides call the many clipping variants unsatisfying, with upper bounds tuned from 0.2 to 0.26 and dynamic or length-normalized versions besides.
+    tags: [off-policy, policy-gradients]
+    timestamps: []
+    relations:
+      - target: Importance Sampling
+        type: uses
+        note: Clips the importance ratio
+      - target: RLHF
+        type: related_to
+        note: Policy step in the RLHF diagram
+
+  - name: Score Centering
+    aliases: []
+    definition: >-
+      Centering the score, s_tilde = s_x - E[s_x] under pi_gen, restores baseline invariance for the off-policy gradient. The update becomes Cov_q(R, s), so only the sampling distribution differs from the on-policy update, and the gradient stays biased. On slide 56 it reaches about 30% training accuracy under INT8 with INT4 KV, while truncated importance sampling reaches about 13%.
+    tags: [off-policy, policy-gradients]
+    timestamps: []
+    relations:
+      - target: Baseline Subtraction
+        type: enables
+        note: Baseline is free again
+      - target: Cross-Entropy Loss
+        type: related_to
+        note: The removed term drives cloning and drifting
+
+  - name: Exploration vs Exploitation
+    aliases: []
+    definition: >-
+      RL minimizes reverse KL, so it traditionally collapses onto one mode and exploits instead of exploring. Cui et al. 2025 show 95% of the accuracy improvement and 95% of the entropy consumption early in a run. The lecture still calls pre-training the more effective exploration method in practice, because forward KL rewards diverse coverage.
+    tags: [exploration, reinforcement-learning]
+    timestamps: []
+    relations:
+      - target: Intrinsic Motivation
+        type: prerequisite_for
+        note: Curiosity as the fix
+      - target: Pre-training
+        type: related_to
+        note: Practical source of coverage
+      - target: KL Divergence
+        type: uses
+        note: Reverse KL collapses, forward KL spreads
+      - target: Upper Confidence Bound
+        type: related_to
+        note: Optimism in the face of uncertainty
+
+  - name: Intrinsic Motivation
+    aliases: []
+    definition: >-
+      Curiosity should target states that are hard to predict but learnable, not merely unvisited ones (Schmidhuber 1991). A noisy TV has high state entropy and can hold an agent near zero extrinsic reward. Pathak et al. 2017 use the error of a model that predicts next-state features, and that method learns even when extrinsic reward is very sparse.
+    tags: [exploration, curiosity]
+    timestamps: []
+    relations:
+      - target: Reward Shaping
+        type: example_of
+        note: An added intrinsic reward term
+      - target: Diversity Is All You Need
+        type: contrasts_with
+        note: Curiosity versus diversity
+
+  - name: Diversity Is All You Need
+    aliases: [DIAYN]
+    definition: >-
+      DIAYN learns diverse skills with no extrinsic reward. For skills Z, actions A, and states S, it wants high H(Z), high H(A | S, Z), and low H(Z | S). A fixed high-entropy skill prior, an entropy bonus, and a learned discriminator supply those terms, so a skill stays identifiable from the states it visits.
+    tags: [exploration, diversity]
+    timestamps: []
+    relations:
+      - target: Entropy
+        type: uses
+        note: Three entropy targets
+      - target: Exploration vs Exploitation
+        type: related_to
+        note: Diversity as an auxiliary prediction task
+
+  - name: Reward Shaping
+    aliases: []
+    definition: >-
+      Domain-specific terms that improve the reward landscape, which changes the objective instead of the estimator. The class recipe pays a robot 1.25 times forward velocity plus 5 per step it stays up, minus small torque and contact costs. Standing still then earns about 5,000 in proxy return with zero forward progress.
+    tags: [rewards, variance-reduction]
+    timestamps: []
+    relations:
+      - target: Proxy Reward
+        type: enables
+        note: Shaped terms become the proxy
+      - target: Reward Hacking
+        type: related_to
+        note: The standing robot is the warning case
+
+  - name: Reward Model
+    aliases: []
+    definition: >-
+      A learned R_phi that predicts the true reward when verification is scarce or expensive, trained with squared error in the slide's form. RLHF is the language model version, with supervised fine-tuning, a reward model from human preferences, and PPO against it. Because R_phi may not equal the true reward, limited evaluation reduces to reward misspecification.
+    tags: [rewards, rlhf]
+    timestamps: []
+    relations:
+      - target: RLHF
+        type: component_of
+        note: Middle step of the pipeline
+      - target: Reward Hacking
+        type: enables
+        note: The policy can exploit the model
+
+  - name: Reward Hacking
+    aliases: []
+    definition: >-
+      The train reward differs from the test reward through deliberate proxies, trained reward models, implementation errors, or vague goals, so the proxy score climbs while the true reward falls. Gao et al. 2022 show gold scores peaking and falling as KL distance grows, with small reward models falling furthest. KL regularization acts like early stopping, adversarial rewards have much worse dynamics, and the slides call the problem generally unavoidable.
+    tags: [rewards, failure-modes]
+    timestamps: []
+    relations:
+      - target: Proxy Reward
+        type: uses
+        note: Proxy rises as gold falls
+      - target: Generative Adversarial Network
+        type: related_to
+        note: Adversarial reward as a mitigation
+      - target: KL Divergence
+        type: related_to
+        note: KL penalty and KL distance

@@ -5,7 +5,7 @@ Stanford · Fall 2026 · Tatsunori Hashimoto, Suhas Kotha
 
 **Links:** [Course website](https://deep-learning-alchemy.github.io/) · [YouTube playlist](https://www.youtube.com/playlist?list=PLXRTcAYPI4AU)
 
-**Progress:** 18 of 20 lectures have notes.
+**Progress:** 20 of 20 lectures have notes.
 
 Each row links to the original video or slides, so you can check the source. Notes and transcripts are in the `lectures/` folder. The full list is in [course.yaml](course.yaml).
 
@@ -29,5 +29,5 @@ Each row links to the original video or slides, so you can check the source. Not
 | 16 | Generalization 1: Regularization & Fine-Tuning | [Notes](lectures/16-generalization-1-regularization-fine-tuning/notes.md) | — | — | [PDF](https://deep-learning-alchemy.github.io/assets/slides/lecture_10.pdf) |
 | 17 | Generalization 2: Compression | [Notes](lectures/17-generalization-2-compression/notes.md) | — | — | [PDF](https://deep-learning-alchemy.github.io/assets/slides/lecture_11.pdf) |
 | 18 | Quiz Review: Generalization | [Notes](lectures/18-quiz-review-generalization/notes.md) | — | — | [PDF](https://deep-learning-alchemy.github.io/assets/quizzes/generalization_answer_slides.pdf) |
-| 19 | Exotic | Not yet | — | — | — |
-| 20 | Quiz: Exotic | Not yet | — | — | — |
+| 19 | Exotic: Reinforcement Learning (Deep Policy Gradients) | [Notes](lectures/19-exotic-reinforcement-learning/notes.md) | — | — | [PDF](https://deep-learning-alchemy.github.io/assets/slides/lecture_12.pdf) |
+| 20 | Quiz Review: Reinforcement Learning | [Notes](lectures/20-quiz-review-reinforcement-learning/notes.md) | — | — | [PDF](https://deep-learning-alchemy.github.io/assets/quizzes/reinforcement_learning_answer_slides.pdf) |

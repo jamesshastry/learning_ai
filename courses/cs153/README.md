@@ -5,7 +5,7 @@ Stanford
 
 **Links:** [Course website](https://cs153.stanford.edu/) · [YouTube playlist](https://www.youtube.com/playlist?list=PLoROMvodv4rN447WKQ5oz_YdYbS74M5IA)
 
-**Progress:** 13 of 13 lectures have notes.
+**Progress:** 15 of 15 lectures have notes.
 
 Each row links to the original video or slides, so you can check the source. Notes and transcripts are in the `lectures/` folder. The full list is in [course.yaml](course.yaml).
 
@@ -24,3 +24,5 @@ Each row links to the original video or slides, so you can check the source. Not
 | 11 | Stanford CS153 Frontier Systems \| Anjney Midha from AMP PBC on Frontier Systems | [Notes](lectures/11-stanford-cs153-frontier-systems-anjney-midha-from-amp-pbc-on/notes.md) | [Transcript](lectures/11-stanford-cs153-frontier-systems-anjney-midha-from-amp-pbc-on/transcript.txt) | [YouTube](https://www.youtube.com/watch?v=O5PfU_uDhS0) | — |
 | 12 | Stanford CS153 Frontier Systems \| Building the Frontier Ecosystem | [Notes](lectures/12-stanford-cs153-frontier-systems-building-the-frontier-ecosys/notes.md) | [Transcript](lectures/12-stanford-cs153-frontier-systems-building-the-frontier-ecosys/transcript.txt) | [YouTube](https://www.youtube.com/watch?v=d0Pfu6B7gIM) | — |
 | 13 | Stanford CS153 Frontier Systems \| Scale, AGI, and the Future of Everything | [Notes](lectures/13-stanford-cs153-frontier-systems-scale-agi-and-the-future-of-/notes.md) | [Transcript](lectures/13-stanford-cs153-frontier-systems-scale-agi-and-the-future-of-/transcript.txt) | [YouTube](https://www.youtube.com/watch?v=F_7M4Hc-usM) | — |
+| 14 | Stanford CS153 Frontier Systems \| Nano Banana: How Frontier Models Get Built with Robert Riachi | [Notes](lectures/14-stanford-cs153-frontier-systems-nano-banana-how-frontier-mod/notes.md) | [Transcript](lectures/14-stanford-cs153-frontier-systems-nano-banana-how-frontier-mod/transcript.txt) | [YouTube](https://www.youtube.com/watch?v=TyXdoxxVgYU) | — |
+| 15 | Stanford CS153 Frontier Systems \| Teaching AI to Touch Atoms | [Notes](lectures/15-stanford-cs153-frontier-systems-teaching-ai-to-touch-atoms/notes.md) | [Transcript](lectures/15-stanford-cs153-frontier-systems-teaching-ai-to-touch-atoms/transcript.txt) | [YouTube](https://www.youtube.com/watch?v=8cAQdELWYuo) | — |
