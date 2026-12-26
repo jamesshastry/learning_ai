@@ -1,4 +1,4 @@
-# learning_ai — Project Guide for Claude
+# learning_ai — Project Guide for Coding Agents
 
 Self-study tracker for AI/ML courses, books, conferences, papers, and technical
 platforms. Notes are generated from source material (slides, transcripts, PDFs,
@@ -15,7 +15,11 @@ and web books) and committed as markdown.
 - `platforms/<name>/*.pdf` — platform source PDFs (gitignored, never committed)
 - `platforms/<name>/*.md` — curated platform overviews, summaries, and learning plans
 - `platforms/<name>/extracted-text/*.txt` — searchable text extracted from the source PDFs
-- `papers/`, `knowledge-graph/`, `templates/`, `scripts/`, `src/` — supporting material and tooling
+- `papers/<topic>/*.md` — paper summaries (YAML frontmatter with `resource:`, then Summary → Key Contributions → Why It Matters → Connections); `papers/index.md` links them all
+- `knowledge-graph/` — built graph: `concepts/*.md`, `graph.json`, `index.html`, and `merge-log.yaml` for matches that weren't clear
+- `docs/learning_ai-product-brief.md` — the one product brief; its diagram is in `docs/assets/`
+- `src/` — the `learn` command-line tool; `tests/`, `scripts/`, and `templates/` hold its tests and helpers
+- `site/` and `exports/` are built output and stay out of Git. The site covers courses, conferences, papers, progress, and the graph. Books and platform guides aren't in the site or the graph yet.
 
 ## Artifact kinds
 
@@ -35,6 +39,10 @@ Loaded configs are **normalized**: items are always on `.lectures`, whatever the
 kind, and `TalkEntry extends LectureEntry` so conference-only fields (speaker,
 org, track, session_type) ride along untouched. `saveArtifact` renames back to
 `talks` on write and throws if handed a non-normalized config.
+
+Some older call sites still build `courses/.../lectures` paths by hand. Don't
+copy them. New and changed code goes through `artifacts.ts`, or conferences
+will quietly drop out of that path.
 
 `platforms/` is a reference collection, not a video-backed artifact kind. Do
 not add it to `ArtifactKind` or route it through the lecture/talk pipeline.
@@ -57,6 +65,23 @@ script can find them.
    reports a match count so markup drift is visible).
 3. `learn ingest <name> --auto` to process the talks.
 
+### Traps the pipeline already hit
+- **Playlist pages stop at 100 videos.** The tool uses `yt-dlp` to get the whole
+  list, and the page scraper is only a fallback. If a collection lands on
+  exactly 100 items, don't trust it until you've checked the full list.
+- **A video that's gone gets `unavailable`.** Ingest skips it, even with
+  `--force`. Don't turn it back into `error`, or every run will retry it.
+- **The graph won't join ideas on weak matches.** Short and common aliases
+  never merge two concepts, because that once joined ideas that weren't the
+  same. Unclear pairs go to `knowledge-graph/merge-log.yaml`. Rebuild the graph
+  after notes or concepts change, and read the log before you trust the count.
+- **Notes need YAML frontmatter.** Every set of notes has it, but the pipeline
+  prompts don't ask a model to write it. Add it yourself, and match a nearby
+  lecture or talk for the fields.
+- **Pipeline state isn't learner state.** `completed` means the tool finished.
+  It says nothing about whether the lecture got watched, so don't set
+  `watched` or `confidence` while processing.
+
 ## Book summaries
 
 ### PDF books (in `books/`)
@@ -68,11 +93,11 @@ script can find them.
 
 ### HTML / web books (e.g. mlc.ai online books)
 Some books are hosted as multi-page HTML sites rather than PDFs. Approach:
-1. **Fetch the index/TOC page** with `WebFetch` and ask it to return every chapter
+1. **Fetch the index/TOC page** with your web tool and collect every chapter
    title plus the exact relative URL/href (e.g. `chapter_*/index.html`). The per-chapter
    URLs replace page ranges as the unit of work.
-2. **Dispatch parallel `general-purpose` agents**, each assigned a small batch of chapter
-   URLs (2–3 dense technical chapters per agent). Each agent uses `WebFetch` per URL and
+2. **Dispatch parallel agents**, each assigned a small batch of chapter
+   URLs (2–3 dense technical chapters per agent). Each agent fetches its URLs and
    returns markdown only (no file writes) — the orchestrator assembles the final file.
 3. Give agents the **exact absolute URLs** to fetch (base URL + relative href). Bounding
    each agent to specific URLs is the HTML equivalent of explicit page ranges.
@@ -84,6 +109,16 @@ Some books are hosted as multi-page HTML sites rather than PDFs. Approach:
 YAML frontmatter (include a `url:` to the book's official page), then a line
 `**Original:** [label](url)` under the title, then per-chapter sections. Each section: `### TL;DR`,
 `### Key Concepts`, `### Notable Techniques/Frameworks`, `### Key Takeaway`.
+
+## Checks and the live site
+- Run `npm run typecheck` and `npm test` after code changes. Node 22 or newer
+  is required, and `yt-dlp` needs to be installed for playlists and captions.
+- `learn audit [name]` checks for missing files and repeats. Add `--live` to
+  also check for videos that can't be reached. `npm run report` shows what's
+  finished, based on the files on disk rather than the status fields.
+- GitHub Actions builds the site and publishes it to GitHub Pages on every push
+  to `main`. Keys and source PDFs stay local, so the public site can search and
+  quiz but can't answer AI questions. That part needs `learn serve`.
 
 ## Conventions
 - Commit only generated notes/summaries and searchable text extracts, never
