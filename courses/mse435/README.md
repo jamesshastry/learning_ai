@@ -3,7 +3,7 @@
 
 Stanford
 
-**Links:** [Course website](https://mse435.stanford.edu/) · [YouTube channel](https://www.youtube.com/@MSE435EconomicsofAI)
+**Links:** [Course website](https://mse435.stanford.edu/) · [YouTube channel](https://www.youtube.com/@MSE435EconomicsofAI) · [Course materials](https://mse435.stanford.edu/materials.html)
 
 **Progress:** 9 of 9 lectures have notes.
 

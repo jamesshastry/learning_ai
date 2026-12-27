@@ -10,6 +10,7 @@ and web books) and committed as markdown.
 - `courses/<name>/lectures/<id>/concepts.yaml` — concept graph (aliases, tags, relations)
 - `conferences/<name>/conference.yaml` — conference metadata (tracks, sessions, talks)
 - `conferences/<name>/talks/<id>/` — same per-item layout as a course lecture
+- `course slides/<name>/*.pdf` — slides saved for private use, because course pages take them down over time. The whole folder is gitignored, so it isn't a backup by itself.
 - `books/*.pdf` — source PDFs (gitignored, never committed)
 - `books/summaries/<kebab-title>.md` — committed chapter-by-chapter summaries
 - `platforms/<name>/*.pdf` — platform source PDFs (gitignored, never committed)

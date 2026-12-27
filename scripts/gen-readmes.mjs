@@ -47,6 +47,7 @@ function linkLine(cfg, isConf = false) {
   if (isUrl(cfg.website)) links.push(`[${isConf ? 'Website' : 'Course website'}](${cfg.website})`);
   // Skip the playlist link if it is the same page as the website.
   if (isUrl(cfg.playlist) && cfg.playlist !== cfg.website) links.push(`[${playlistLabel(cfg.playlist)}](${cfg.playlist})`);
+  if (isUrl(cfg.materials_url)) links.push(`[Course materials](${cfg.materials_url})`);
   if (isUrl(cfg.github)) links.push(`[GitHub](${cfg.github})`);
   if (isUrl(cfg.schedule)) links.push(`[Schedule](${cfg.schedule})`);
   return links;

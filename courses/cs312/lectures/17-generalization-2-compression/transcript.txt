@@ -1,0 +1,2358 @@
+[00:06] Hey everybody.
+[00:08] we're going to have our second
+[00:09] generalization lecture today.
+[00:11] Hope everybody's excited.
+[00:14] Cool. So to go over last week, there
+[00:16] were a couple of intuitions that we
+[00:18] wanted to go over for generalization.
+[00:20] last week we went over two perspectives.
+[00:22] one perspective was regularization
+[00:24] from statistics, which is that you
+[00:26] either have deep learning like when
+[00:28] you do deep learning, you can either
+[00:29] implicitly or explicitly regularize your
+[00:31] model so that you get better
+[00:32] generalization.
+[00:34] And the other thing that we went
+[00:35] over is how pre-training leads into fine
+[00:37] tuning and how, you know, pre-training
+[00:39] gives you these good features and
+[00:41] representations that you can use
+[00:43] actually fine tune on some downstream
+[00:44] tasks where you're limited by data, and
+[00:45] that's another way to.
+[00:49] So, that's what we went over last week.
+[00:51] this week we're going to go over the
+[00:52] other three intuitions. So we're going
+[00:54] to go over the relationship between
+[00:55] generalization and sharpness which is
+[00:58] one of the ways in which optimization is
+[01:00] most useful for data efficiency.
+[01:02] we're going to go over how we can
+[01:04] actually design architectures that are
+[01:05] more data efficient and this is also a
+[01:07] very nascent field, but one common
+[01:09] intuition here is reasoning about
+[01:10] description length.
+[01:12] And finally we're also going to talk
+[01:13] about how to set up our data to do well
+[01:15] in this regime where we're limited by
+[01:16] the amount of data that we have
+[01:17] available.
+[01:19] There's two things that you might want
+[01:20] to do here. One is you might want to
+[01:21] revisit how you normally do data
+[01:23] filtering and another thing is you might
+[01:24] want to revisit if you can actually
+[01:26] generate more data that's actually
+[01:28] useful for you to train that's useful
+[01:30] for you to train on.
+[01:33] So as an outline we have a couple of
+[01:36] applications that we want to discuss,
+[01:37] which is architecture optimization and
+[01:39] data. But to start, there is this mental
+[01:41] model that we're going to start with,
+[01:42] which is like a pretty unifying
+[01:45] mental model that will be somewhat like
+[01:47] somewhat like useful for all of these
+[01:49] applications, more helpful for some than
+[01:50] others. But it's this intuition that
+[01:53] that people have used a lot and it comes
+[01:55] from algorithmic information theory.
+[01:56] After we go over these intuitions, then
+[01:58] we'll go over of the individual
+[01:59] applications.
+[02:03] Cool.
+[02:04] So, to start, we're going to go over
+[02:06] these concepts from algorithmic
+[02:08] information theory.
+[02:09] so
+[02:11] the main theme underlying all of what
+[02:13] we're going to talk about today is
+[02:14] related to compression. And that
+[02:16] compression is like very tied to two
+[02:20] branches of mathematics. The math is
+[02:22] very very like the math is not that
+[02:24] complicated compared to other math that
+[02:25] you might have seen, but it's math that
+[02:26] ends up being very powerful. These two
+[02:28] branches that we're going to talk about
+[02:29] today are information theory and
+[02:31] Kolmogorov complexity.
+[02:32] information theory is maybe a more
+[02:34] statistical view on how to do
+[02:35] compression, and Kolmogorov complexity
+[02:36] is more of an algorithmic view of how
+[02:38] you would want to do compression. And
+[02:40] you know these two fields don't
+[02:43] literally give you the exact correct
+[02:45] algorithm to run, but they often give
+[02:47] very good inspiration on what types of
+[02:48] algorithms make sense or don't make
+[02:50] sense or reasoning about what types of
+[02:51] algorithms might you might want to
+[02:53] design when you're actually reasoning
+[02:54] about stuff in practice. So, for
+[02:55] example, Ilya, who's a really famous
+[02:58] machine learning researcher, often cites
+[03:00] information theory and Kolmogorov
+[03:01] complexity as some primary inspirations
+[03:03] for how he designs his algorithms in
+[03:06] addition to reasoning about brain and
+[03:07] neuroscience and stuff. But he has
+[03:09] this cool talk called an Observation on
+[03:10] Generalization, which might be a little
+[03:11] bit more high-level than what we'll go
+[03:12] over today, but can also be useful for
+[03:15] learning about this type of stuff.
+[03:20] So, again, we're going to go over a
+[03:22] brief crash course in the mathematical
+[03:23] concepts underlying all of this. This is
+[03:25] all pretty basic. you know I think
+[03:28] I've taught the information theory stuff
+[03:29] to high schoolers before. I think you
+[03:30] guys will get it, too.
+[03:33] so you know first we'll go over
+[03:36] information theory.
+[03:37] then we're going to go over
+[03:39] complexity theory. So, as we said, the
+[03:41] first one is more probabilistic and the
+[03:42] second one is more algorithmic.
+[03:44] after this, we'll notice that
+[03:45] information theory and complexity theory
+[03:47] are pretty linked to each other, and
+[03:49] then we'll go over how our like how we
+[03:51] should actually design algorithms using
+[03:53] each of these corresponding intuitions.
+[03:57] yes. the algorithms that we
+[03:59] discuss we'll go over this one like
+[04:01] really you know, theoretically
+[04:03] principled and beautiful algorithm
+[04:04] called Shannon's induction, which know,
+[04:06] would give you really good data
+[04:07] efficiency if you could do it. This is a
+[04:09] thing that might be a little intractable
+[04:10] to run, but we can also come up with
+[04:12] this other more alternative like minimum
+[04:14] description length principle which is a
+[04:16] little easier to operationalize and
+[04:17] something that we can reason about when
+[04:19] we're actually designing our model
+[04:20] ourselves.
+[04:24] And you know, the warning is that for
+[04:26] the next math, it's not going to be like
+[04:28] super rigorous. I'm going to be doing
+[04:30] like some hand-wavy stuff about the math
+[04:32] because I don't want to like define like
+[04:34] formally define like a semi measure and
+[04:35] computability and all these things that
+[04:37] you would need to do a proper treatment
+[04:38] of this. So if there are any questions
+[04:40] or mistakes, you should ask me because
+[04:42] it's likely that I'm not being precise
+[04:43] in the slides, so you should ask me for
+[04:44] clarification or like ask me questions.
+[04:48] Cool. So first we'll go over information
+[04:50] theory.
+[04:51] So information theory is this like
+[04:53] branch of math that was developed by
+[04:55] Claude Shannon and is developed a long
+[04:56] long time ago and even though it's you
+[04:59] know, in some sense it's actually pretty
+[05:00] recent considering how simple it is, but
+[05:02] the actual theory was developed when
+[05:04] Claude was working at Bell Labs. And
+[05:06] Bell Labs as you might know was like a
+[05:08] research lab that did a lot of crazy
+[05:10] stuff, but they were mostly affiliated
+[05:11] with like you know, what is like AT&T
+[05:13] now? And they were basically trying to
+[05:15] figure out how to communicate messages
+[05:17] from one place to another. They want to
+[05:18] like make they want to like support
+[05:20] phone lines and stuff like this. And so
+[05:22] even though Claude was a mathematician,
+[05:24] he was at this place and he was
+[05:25] constantly seeing this problem of
+[05:27] there's person A and person B and person
+[05:29] A wants to communicate a message from
+[05:32] their source to their destination and
+[05:34] they want to reason about how can I
+[05:35] communicate this message as efficiently
+[05:37] as possible?
+[05:38] If I need to transmit a sequence of bits
+[05:40] to get from person A to person B, what
+[05:42] is the least number of bits I need to
+[05:44] transmit this message?
+[05:46] So you're thinking about how can you
+[05:47] compress this message so that you can
+[05:48] communicate it
+[05:50] later.
+[05:51] So we'll start off with a very simple
+[05:53] example to reason about this. Let's say
+[05:55] that we only have like four specific
+[05:57] symbols like A, B, C, and D and each of
+[06:00] these symbols have some given
+[06:01] probabilities. So the probabilities
+[06:04] might be like 1/2, 1/4, 1/8, 1/8. So
+[06:07] some symbols are likelier than others
+[06:08] and some symbols are less likely.
+[06:10] And what we want to do is we want to
+[06:12] come up with some code. So like some
+[06:14] function F that accepts this symbol as
+[06:16] input and outputs a bit string as
+[06:18] output. And to communicate a sequence of
+[06:21] symbols, what we're going to do is we're
+[06:22] going to convert each of the symbols
+[06:24] into some string of bits and then
+[06:26] concatenate all the bit strings and send
+[06:28] that message across the channel.
+[06:31] So we might map A to like 0 1 and then
+[06:33] we would have 0 1 over here. We might
+[06:35] map B to some other characters and then
+[06:37] after mapping each of those to some bit
+[06:39] string, we would concatenate all of the
+[06:40] bits and then send that message over the
+[06:43] channel.
+[06:44] Now our goal is to do this in the least
+[06:47] number of bits possible. And the other
+[06:49] constraint that we'll have is that we
+[06:50] won't have any delimiters. So we kind of
+[06:52] need to know when a symbol starts and
+[06:54] when a symbol ends without actually
+[06:56] having any explicit
+[06:57] like marking of where the symbol start
+[06:59] or end.
+[07:01] So one possible code that you can do in
+[07:04] this world is that you can have the four
+[07:06] symbols with all of their assigned
+[07:08] probabilities. The simplest code that
+[07:10] you can kind of do is that for symbol A
+[07:11] you can assign a 0 0, symbol 1 B you
+[07:14] assign a 0 1, 1 0, 1 1. If you want to
+[07:17] communicate any length of symbols across
+[07:19] the channel, this is pretty easy. You
+[07:21] would just have these pairs of bits
+[07:22] concatenated together and then to decode
+[07:24] the message you would roughly just take
+[07:26] that pair of bits and then you would
+[07:27] just you know
+[07:29] like decode like map it back to the
+[07:31] symbol.
+[07:32] So
+[07:33] because of this, like the length of each
+[07:36] symbol, the number of bits each symbol
+[07:37] takes is two. And on expectation for
+[07:40] every symbol you're going to need two
+[07:41] bits to like code it.
+[07:43] So this is like the simplest code that
+[07:45] you can do.
+[07:47] Does anybody have any suggestions for
+[07:48] other codes that you might want to do to
+[07:49] communicate across the channel?
+[07:55] Or any thoughts on how you change this
+[07:56] code at least?
+[07:59] >> Yeah.
+[08:04] >> Yeah. For the more common things you
+[08:05] want to have a shorter code length.
+[08:07] That's a great idea.
+[08:08] do you have any specific suggestions
+[08:09] before I show the
+[08:11] I like a different code that you could
+[08:12] use?
+[08:14] Yeah.
+[08:21] >> And then like
+[08:22] C
+[08:24] one
+[08:25] two
+[08:26] >> Yeah, so that's a great suggestion. So
+[08:27] you can have A B zero, B B one, and then
+[08:29] C one zero, D B one one.
+[08:32] Now this makes sense and then the
+[08:34] issue with this is that you know when
+[08:36] you're communicating this across the
+[08:37] channel you might not know which bits
+[08:38] correspond to which symbol. So for
+[08:40] example if somebody communicates a one
+[08:41] zero you wouldn't have known is it a B A
+[08:44] or is it a C? So now you have to come up
+[08:46] with some different scheme to make sure
+[08:48] that you distinguish between all of the
+[08:50] symbols.
+[08:54] Is there anybody Yeah. Mhm.
+[08:56] >> Would it be then like zero, one zero,
+[08:59] one one zero, and then one one one?
+[09:00] >> Great. That's a great suggestion.
+[09:02] So what you could do is that you can
+[09:04] have each of the symbols map to zero,
+[09:07] one zero, one one zero, one one one. And
+[09:09] the nice part about this is that now the
+[09:11] shorter symbols sorry the symbols with
+[09:13] higher probability get shorter code
+[09:14] words. and the symbols with higher
+[09:17] probability have longer code words.
+[09:19] now if you have these lengths you
+[09:21] have one two three three now and if you
+[09:23] take the expected value you find that
+[09:25] this code only takes 1.75 bits to
+[09:27] communicate across the channel rather
+[09:28] than two bits across the channel.
+[09:32] does anybody know like the specific
+[09:34] property we're using over here to make
+[09:35] sure that we don't confuse all of the
+[09:36] symbols with each other?
+[09:42] Cool. So this code is the cool
+[09:43] property that it has is that it's prefix
+[09:45] free in that every single symbol does
+[09:47] not form the prefix of another symbol.
+[09:49] So therefore we are not going to confuse
+[09:51] any of the symbols with each other.
+[09:53] Cool. So
+[09:55] you know we set this up and now we're
+[09:56] going to start getting into things that
+[09:58] are going to start looking a bit more
+[09:59] fitting a distribution. Let's
+[10:01] say that we have some arbitrary symbols
+[10:03] with the arbitrary probabilities
+[10:06] like P one, P two, P three, P four. The
+[10:08] specific scheme that we were exploiting
+[10:09] in the earlier part was that for shorter
+[10:12] symbols for
+[10:14] sorry, for higher probability symbols,
+[10:16] we were giving them shorter code words
+[10:18] and for lower probability ones, we were
+[10:20] giving them longer code words. The way
+[10:22] in which we can make this precise is
+[10:23] that what we were doing over here is
+[10:26] that one half had length one and one
+[10:27] eighth had length three. Implicitly,
+[10:29] what we're doing is that we're using the
+[10:31] log of the probability to assign the
+[10:32] length to each symbol.
+[10:34] So, for P1, we actually want
+[10:37] something that's close to negative log
+[10:38] probability. P2, we want something
+[10:40] that's close to negative log
+[10:41] probability. this is like close to
+[10:44] what you can do for the optimal code if
+[10:46] you have these given probabilities too.
+[10:49] And this same idea has an inverse,
+[10:52] which is that if you were given a code
+[10:54] that had length S1, S2, S3, S4, what
+[10:57] it's implicitly mapping to is it like
+[10:59] you can map back to what like
+[11:01] probability distribution would make
+[11:03] these length the optimal code. So, what
+[11:05] you can do is you can take these length
+[11:07] and map it to you know some specific
+[11:08] probability distribution that's the
+[11:10] inverse of the negative log. So, it's
+[11:12] the X of the negative log.
+[11:17] So, now we're going to get into like the
+[11:19] important result over here in
+[11:20] information theory. So, this is the
+[11:22] Shannon source coding theorem. And
+[11:23] roughly what it says is that there's two
+[11:25] parts to it. So, first is we can measure
+[11:28] the expected code length under the
+[11:29] distribution.
+[11:31] And the first thing is that the expected
+[11:33] code length is always greater than or
+[11:35] equal to this quantity over here. So,
+[11:37] expectation of the negative log
+[11:38] probability. This is what we were
+[11:40] stating earlier that the optimal code
+[11:41] would assign negative log probability
+[11:43] bits to each sample.
+[11:44] And similarly Shannon it also comes
+[11:46] with the other direction, which is not
+[11:48] as important to us today, but the other
+[11:49] direction that you can get with is that
+[11:51] there does exist some code that gets up
+[11:53] to the optimal compression rate plus at
+[11:55] most one additional bit.
+[11:58] Now, the reason we're bringing all of
+[12:00] this up is that this might these
+[12:01] quantities might seem familiar to you.
+[12:03] So, first of all, what is the
+[12:04] expectation of the negative log
+[12:06] probability? this is defined as the
+[12:08] entropy of the underlying distribution.
+[12:10] So, H of P.
+[12:12] And what the theorem is basically saying
+[12:14] is that when you're trying to compress a
+[12:16] distribution, the most that you can
+[12:18] compress a distribution is entropy bits.
+[12:20] If you wanted to communicate this this
+[12:22] distribution across the channel, the
+[12:25] the strongest compression that you can
+[12:26] get is on expectation you're paying
+[12:29] entropy bits per symbol.
+[12:31] And you can also get close to the
+[12:32] entropy bits as the other direction, but
+[12:34] the more important direction is this
+[12:35] lower bound.
+[12:40] So the entropy is specifically trying to
+[12:42] connect to aspects of the probability
+[12:44] distribution. One is that colloquially
+[12:46] entropy is like, you know, kind of
+[12:48] corresponds to the randomness in the
+[12:49] underlying distribution. The more random
+[12:51] a distribution is, the higher its
+[12:53] entropy is. And this is connected to the
+[12:55] difficulty of communicating that concept
+[12:56] across the channel. The more random
+[12:58] something is, the harder it is to
+[13:00] communicate and the more bits it takes
+[13:01] to communicate this across the channel.
+[13:09] Cool. And now
+[13:11] one thing that we can do is that instead
+[13:13] of just measuring the error of the
+[13:15] optimal code, we can instead try to see
+[13:18] if we had a suboptimal code, what error
+[13:20] would it get.
+[13:21] So instead, as we talked about earlier,
+[13:24] if you had some code that had length SI
+[13:26] per code per codeword, you can map it
+[13:29] implicitly to some probability
+[13:30] distribution that's proportional to this
+[13:32] SI. So whatever words you assign shorter
+[13:35] symbol, like whatever symbols you assign
+[13:38] shorter codewords are implicitly having
+[13:40] lower probability
+[13:42] higher probability, and the ones that
+[13:44] have longer codewords have lower
+[13:46] probability.
+[13:48] So then if we map our code to its
+[13:51] implicit distribution, we can measure
+[13:53] the
+[13:54] we can measure the description length of
+[13:56] our
+[13:57] like the expected description length for
+[14:00] this distribution.
+[14:02] And
+[14:03] for some arbitrary choice SI, the error
+[14:05] is measured as
+[14:06] how like negative log Q of X under
+[14:09] samples from P.
+[14:13] So you might be familiar with this term
+[14:14] because what this term corresponds to is
+[14:16] the cross entropy rather than the
+[14:18] entropy.
+[14:19] So, when we take an arbitrary
+[14:21] distribution Q and we're measuring how
+[14:23] well it's compressing some distribution
+[14:25] P,
+[14:26] like, what we're actually measuring is
+[14:27] the cross entropy error between Q and P.
+[14:32] So, you know, this is the cross entropy;
+[14:34] if you recall, is the loss that you guys
+[14:36] have been optimizing for all of your
+[14:37] assignments up till this point. What
+[14:38] you're effectively trying to do is for
+[14:40] all of these symbols that the model is
+[14:41] getting, you're trying to minimize the
+[14:44] amount of like expected bits it takes to
+[14:46] describe the data.
+[14:48] So, you know, you can also rewrite
+[14:50] Shannon's source coding theorem now,
+[14:52] which is the fact that the cross entropy
+[14:55] so for any given code that you pick F,
+[14:57] it'll map to some arbitrary distribution
+[14:58] Q. And what Shannon's source coding
+[15:00] theorem is stating is that the cross
+[15:02] entropy is greater than the entropy at
+[15:03] all times. So the entropy is like a
+[15:04] lower bound on the best possible error
+[15:06] that you can get and when you're
+[15:07] minimizing the cross entropy you're
+[15:08] getting closer to that lowest possible
+[15:10] error you can achieve.
+[15:12] And there's a more explicit connection
+[15:13] between the quantities. So if you took
+[15:15] the cross entropy between P and Q and
+[15:16] subtracted out the entropy,
+[15:18] what you'd find is that you know you can
+[15:20] write out the expression. It's
+[15:22] expectation of the negative logs.
+[15:24] You can then just bring in the
+[15:26] expressions together, and what you find
+[15:28] is that the cross entropy minus the
+[15:30] entropy is also equivalent to the KL
+[15:32] divergence between P and Q. So, this is
+[15:35] another sense in which, when you are
+[15:36] minimizing the cross entropy between P
+[15:38] and Q by picking better and better Q by
+[15:40] training, what you're doing is you're
+[15:41] minimizing the distance between P and Q
+[15:44] under KL divergence.
+[15:51] Cool. So just to summarize the
+[15:52] information theory aspect of what we've
+[15:54] been discussing so far,
+[15:57] the main point is that the difficulty of
+[15:59] compressing a the samples from a
+[16:01] distribution is equivalent to the
+[16:03] difficulty of like communicating those
+[16:04] samples across a channel.
+[16:07] And what we what we're doing by
+[16:09] minimizing the cross entropy is that
+[16:11] we're actually minimizing the number of
+[16:13] bits used in compressing the samples.
+[16:15] And you know we're minimizing the cross
+[16:18] entropy is bringing our distribution Q
+[16:19] closer and closer to P.
+[16:22] from a
+[16:23] from the perspective of compressing the
+[16:25] samples that are drawn from it.
+[16:27] Cool.
+[16:28] any questions about the part?
+[16:36] Cool.
+[16:37] So now we can go over into the
+[16:38] complexity theory aspect of what we want
+[16:40] to discuss. So so far we've discussed
+[16:43] how to optimally compress these samples
+[16:45] from a distribution. Now we're going to
+[16:46] take a different more algorithmic
+[16:48] perspective on compression. And what
+[16:50] we're going to do is we're going to
+[16:51] define this notion of compression for a
+[16:52] sample that's almost independent of the
+[16:54] distribution. It doesn't matter what
+[16:55] distribution was drawn from and reason
+[16:57] about
+[16:58] how much we can compress samples without
+[17:00] thinking about what distribution they
+[17:01] came from.
+[17:03] So
+[17:04] this setup what we're going to do
+[17:07] is we're going to first define this
+[17:08] Turing machine and what a Turing machine
+[17:10] does in this quote like in this lecture
+[17:12] is very simple. All it does is accepts a
+[17:14] program H and then it outputs some
+[17:17] output X. So you know, you can think
+[17:20] of the Turing machine as just like you
+[17:21] know, the Python compiler or something
+[17:22] and then you're outputting you're
+[17:23] inputting Python programs and you're
+[17:25] checking how long the like if it can
+[17:28] get the target output that you care
+[17:29] about.
+[17:31] we have some technical definitions
+[17:33] here which is that this Turing machine
+[17:34] will only accept prefix-free programs so
+[17:36] like programs that do not form prefixes
+[17:38] of each other and also we have some
+[17:40] universal Turing machine which can
+[17:41] simulate other Turing machines.
+[17:44] what the universal Turing machine
+[17:45] does is that if there's some other
+[17:47] Turing machine, you can accept that
+[17:49] Turing machine as input along with the
+[17:50] program under that and then it will
+[17:52] produce the output as if you had run
+[17:54] Turing machine T instead.
+[18:00] So now we're going to define the sample
+[18:02] sample level complexity. So we're going
+[18:04] to define the Kolmogorov complexity of a
+[18:05] string X. The Kolmogorov complexity is
+[18:08] the length of the shortest program that
+[18:11] produces X under your Turing machine.
+[18:14] So more formally, all we're going to do
+[18:16] is we're going to go over the space of
+[18:17] programs and we're going to check which
+[18:19] of these programs
+[18:21] when run actually outputs a string that
+[18:23] we care about.
+[18:24] And the shortest one will correspond to
+[18:26] the Kolmogorov complexity of the string.
+[18:36] Cool. So just first of like intuition,
+[18:39] if you have these really regular strings
+[18:41] like the string 00000
+[18:43] and you just have that string, you can
+[18:44] imagine there's a really short Python
+[18:46] program that outputs that string. So
+[18:47] this string has very low Kolmogorov
+[18:49] complexity.
+[18:50] Similarly like things with regular
+[18:51] patterns like 010101 you would this is
+[18:54] also expect to have low Kolmogorov
+[18:55] complexity. But if I randomly generate
+[18:57] some arbitrary string, there's really no
+[18:59] structure in it and the only way I can
+[19:01] actually write down this sample is by
+[19:02] memorizing it and like writing down
+[19:04] every sample in the program, every bit
+[19:06] in the program. So randomly generated
+[19:08] strings almost always have high
+[19:09] Kolmogorov complexity as opposed to
+[19:11] these strings that have more structure
+[19:12] in them.
+[19:17] You know, one concern that you might
+[19:19] have is that the Kolmogorov complexity
+[19:20] depends on Turing machine. This is more
+[19:22] of a way to get around technicalities,
+[19:24] but interestingly, if there was a
+[19:27] different Turing machine that had a
+[19:28] very, a much shorter program than you
+[19:31] like some Turing machine U prime that
+[19:32] was much, that had a much shorter
+[19:34] representation than you roughly what you
+[19:36] can do is you can just implement,
+[19:38] because the Turing machine is universal,
+[19:40] you can implement U prime and the
+[19:42] program under U prime to write out the
+[19:44] original string.
+[19:46] So
+[19:47] all this is saying is that it doesn't
+[19:49] really depend on which Turing machine
+[19:50] you use because each Turing machine can
+[19:52] simulate other ones if there's shorter
+[19:53] programs in different Turing machines,
+[19:55] but
+[19:56] I bring this up just so you can continue
+[19:57] to ignore the Turing machine for the
+[19:58] rest of this lecture.
+[20:04] The second notion of Kolmogorov
+[20:05] complexity that we're going to have
+[20:07] is instead of reasoning about the
+[20:08] Kolmogorov complexity of a sample, we're
+[20:11] also going to reason about the
+[20:12] Kolmogorov complexity of a distribution.
+[20:14] So when we're thinking about a
+[20:15] distribution P, distribution P has
+[20:18] Kolmogorov complexity K
+[20:19] of P if you can write a program that
+[20:21] implements likelihood evaluation. So for
+[20:23] some distribution P, if you can accept
+[20:25] an arbitrary string and then output the
+[20:27] likelihood of that string, then
+[20:29] you you know you implemented that
+[20:31] distribution and that's the that's their
+[20:33] description length.
+[20:36] Cool. So now here is the main really
+[20:39] cool connection between everything that
+[20:42] we've discussed so far.
+[20:44] So what we can do is let's say we had
+[20:47] some arbitrary distribution P
+[20:49] and we just compressed each sample from
+[20:52] P as if it was like without reasoning
+[20:55] about what distribution that like sample
+[20:57] came from. All we're going to do is
+[21:00] we're going to assign that sample,
+[21:02] whatever the shortest program that
+[21:03] generates is, that's what's going to be
+[21:04] our code when we're communicating in the
+[21:06] Shannon sense.
+[21:07] So when we're communicating across this
+[21:08] channel, if I want to communicate my
+[21:10] string, what I'm going to do instead is
+[21:12] I'm just going to find the shortest
+[21:13] program that implements my string and
+[21:15] then communicate the program across the
+[21:17] channel instead of the original string.
+[21:20] This has some expected code length.
+[21:22] as we know, the expected code length
+[21:24] is lower bounded by the entropy. We
+[21:26] can't beat the entropy. But the really
+[21:28] cool thing is is that the error that
+[21:31] this compression gets is
+[21:34] H of P plus K of P.
+[21:36] So what that means is that whatever the
+[21:39] entropy of the underlying distribution
+[21:41] is,
+[21:42] your compressor of just always assigning
+[21:44] the shortest program is always going to
+[21:46] only pay a constant number of bits
+[21:48] extra. So you're only going to pay K of
+[21:50] P extra bits of error independent of
+[21:53] whatever the distribution is. It's only
+[21:55] going to be paying like this constant K
+[21:57] of P.
+[22:00] in this sense, you can see that
+[22:02] using the Kolmogorov complexity as a
+[22:04] compressor for your samples actually
+[22:06] achieves optimal compression and gets
+[22:08] the, like, gets optimal compression up
+[22:11] to some constants, which means that
+[22:13] there is this compressor that,
+[22:15] independent of the data distribution,
+[22:16] does a very good job of compressing all
+[22:18] the data that the distribution came
+[22:19] from, and this is in some sense like a
+[22:20] universal compressor.
+[22:22] So again, the lower bound is pretty
+[22:24] simple. the compression is always
+[22:27] going to be lower bounded by the
+[22:28] entropy.
+[22:30] for the upper bound, what we're
+[22:32] going to do is that we're roughly going
+[22:34] to show that K of X does this
+[22:35] compression at a sample level correctly
+[22:37] as well. So, K of X is Earlier, we
+[22:41] were reasoning about the expectation of
+[22:42] K of X. Here, we're going to do is we're
+[22:44] going to reason about K of X and show
+[22:45] that it's less than or equal to the
+[22:47] negative log probability of X plus K of
+[22:49] P for any choice of P.
+[22:55] So, the proof of this fact is you
+[22:57] know a relatively simple. To show that K
+[23:00] of X is upper bounded by something, we
+[23:01] simply need to provide one program that
+[23:03] witnesses the string X.
+[23:06] So, what we're going to do is that we're
+[23:08] going to provide one program that would
+[23:09] generate X given information that, like,
+[23:12] for some arbitrary distribution P.
+[23:14] So, one way in which you could do it is
+[23:16] you could first write down the
+[23:17] distribution P using K of P bits, like
+[23:19] write down likelihood evaluation for it.
+[23:22] Then, what you could do is you can build
+[23:23] a prefix code under P, and then you only
+[23:26] need negative log P of X bits to
+[23:28] compress that sample from P. So, what
+[23:31] we're doing is, to compress the sample
+[23:32] X, we first write down the distribution
+[23:35] itself, and then we encode X as a sample
+[23:38] from that distribution.
+[23:40] So, this is one way in which you can
+[23:41] show K of X is upper bounded.
+[23:47] So, then once we take the expectation,
+[23:48] we get the result of this theorem, which
+[23:50] is that
+[23:52] you know you get a constant error for
+[23:54] using this universal compressor that
+[23:56] doesn't actually use any information
+[23:58] about the underlying data distribution.
+[24:00] so you can use this 2 to the
+[24:01] negative K of X. this is called the
+[24:03] universal distribution, and a 2 to the
+[24:05] negative K of X as a distribution would
+[24:08] do a really good job in modeling any
+[24:09] target data that we care about.
+[24:13] So, you know there's a couple of
+[24:15] different representations of 2 to the
+[24:16] negative K of X. We're going to go over
+[24:18] one of the most important
+[24:19] representations, and we can connect this
+[24:21] back to what we were talking about last
+[24:22] time with pre-training implementing some
+[24:24] sort of Bayesian inference.
+[24:26] we we show that we can also write 2
+[24:28] to the negative K of X instead as a
+[24:30] mixture of all possible programs. So
+[24:33] what that means is let's say we took PI,
+[24:35] which like we just enumerate every
+[24:37] single possible program that you could
+[24:38] ever write down
+[24:40] and then we assign each of those
+[24:41] programs, we assign them a prior weight.
+[24:44] So in this case the prior weight will be
+[24:45] two to the negative K of P of I.
+[24:48] What we're doing is two to the negative
+[24:50] K of X, what it's implicitly doing is
+[24:51] it's taking every possible distribution
+[24:53] that you might target.
+[24:55] It's then assigning it a prior weight
+[24:57] that's weighted by the simplicity of
+[24:58] that distribution. So you're having a
+[25:00] prior which up weights distributions
+[25:02] that are very simple and down weights
+[25:04] distributions that are very complex. And
+[25:06] by using this prior, as we've shown,
+[25:08] this prior gets really good error on
+[25:10] compressing the samples.
+[25:16] So now we'll tie it all back in with how
+[25:18] we're going to do learning. So how we're
+[25:19] going to do induction. So so far we've
+[25:21] discussed how to compress samples from a
+[25:23] distribution and what we're actually
+[25:24] interested in is predicting the next
+[25:26] sample from the distribution.
+[25:28] So suppose you had a lot of samples and
+[25:30] you had some unknown bits that were
+[25:32] generated. How can we actually end up
+[25:34] predicting what the next bit is going to
+[25:36] be?
+[25:37] This is kind of similar to how when you
+[25:38] have N samples in machine learning,
+[25:40] you're trying to evaluate what the N
+[25:41] plus one sample is in a validation set.
+[25:45] So there's two principles that we're
+[25:46] going to use. First is Occam's razor,
+[25:48] which is that given a ton of different
+[25:50] theories that might be possible, we want
+[25:52] to pick the simplest theory that's
+[25:54] consistent with the data.
+[25:57] And finally we also want to use Bayes'
+[25:59] rule, which basically states that given
+[26:02] a data set
+[26:03] the likelihood of a given hypothesis is
+[26:05] roughly
+[26:07] reweighted by two terms. One is is the
+[26:09] data likely under this hypothesis and
+[26:12] second what is the prior that we have on
+[26:14] this hypothesis?
+[26:17] When we combine both of these
+[26:18] principles, we get the algorithm which
+[26:20] is called Solomonoff induction. So the
+[26:23] algorithm is quite simple.
+[26:25] Let's say that you had some sequence of
+[26:26] bit strings,
+[26:27] sequence of bits S, and you want to
+[26:29] predict the next sample and you don't
+[26:31] know what distribution it was drawn
+[26:33] from.
+[26:34] All you do is you have a prior over all
+[26:36] of the sequences. So you maintain a
+[26:38] prior over it could have been any of
+[26:39] these possible hypotheses.
+[26:41] You then look at the data to see which
+[26:43] of the hypotheses were most plausible,
+[26:45] and then you reweigh all of these
+[26:47] hypotheses by how simple they are. So
+[26:50] you give more likelihood to hypotheses
+[26:52] that represent a simpler version of the
+[26:55] underlying data.
+[27:00] So just to make the Bayesian inference
+[27:02] aspect of this more explicit,
+[27:05] you're combining two principles over
+[27:06] here. You're combining Occam's Razor and
+[27:08] Bayes' Rule. So the likelihood of a
+[27:11] given
+[27:13] probability distribution having given
+[27:15] rise like
+[27:16] sorry, given the sequence S
+[27:18] is P of I, the distribution that
+[27:20] generated S is what you want to ask. And
+[27:22] roughly to answer this question, you ask
+[27:25] what is the likelihood that this
+[27:26] distribution would have generated the
+[27:27] samples in the first place.
+[27:29] So this is like checking whether the the
+[27:32] evidence supports this hypothesis, and
+[27:34] then you reweigh by how complex this
+[27:35] hypothesis is. So you want to select for
+[27:38] simpler hypotheses.
+[27:40] And this gives you a very simple rule
+[27:42] for predicting whether the next bit is
+[27:43] going to be zero or one.
+[27:49] The great part about all of this is that
+[27:51] if we think about having to make n
+[27:53] predictions on a distribution P, we can
+[27:55] measure how much error we get. So we can
+[27:57] measure the KL between our probability
+[27:59] distribution P and using the Solomonoff
+[28:02] prior as our predictor.
+[28:04] We know that the KL is simply taking
+[28:07] samples from the ground truth data and
+[28:08] measuring your negative log likelihood.
+[28:12] Or I guess sorry, this is the cross
+[28:13] entropy.
+[28:17] You can upper bound the error that
+[28:19] you're getting by just saying, you know,
+[28:21] this summation is marginalizing over all
+[28:24] possible distributions. What if we just
+[28:26] took the term in the summation that
+[28:27] corresponded with the distribution that
+[28:29] we cared about? So P you can like, you
+[28:31] know, P is part of this mixture because
+[28:33] it covers all possible distributions. So
+[28:35] you have P. And then after taking the
+[28:37] log likelihood over here, after
+[28:39] simplifying this, you get that the
+[28:41] maximum maximum error that you're going
+[28:42] to get is K of P plus H of P. So you get
+[28:45] a similar bound to earlier where, you
+[28:46] know, you can't beat H of P in terms of
+[28:48] cross entropy, but you're only going to
+[28:50] pay some constant error regardless of
+[28:52] how many predictions you have
+[28:54] you have to make.
+[28:56] So putting this all together, the cross
+[28:58] entropy between P and this mixture is
+[29:00] going to be upper bounded by K of P plus
+[29:02] H of P, which means that your error
+[29:04] scales at a rate that looks like K of P
+[29:06] over N regardless of like once you fix
+[29:09] the distribution,
+[29:10] you have this algorithm that doesn't
+[29:11] care about what distribution you're
+[29:13] fitting on. It just gets this one over N
+[29:14] scaling rate in theory.
+[29:16] Now this should be very appealing to us
+[29:18] because earlier when we were measuring
+[29:20] these data scaling rates from last
+[29:21] lecture, we were finding this scaling
+[29:23] exponent look something like D to the
+[29:24] 0.23 and that every time you want to
+[29:27] half your error, you have to like kind
+[29:28] of like 16 X your samples. But these
+[29:31] algorithms from theory, both linear
+[29:32] regression but also Solomonoff induction
+[29:34] get these K of P over N rates which are
+[29:35] much better and you know, they're it's a
+[29:37] very universal algorithm.
+[29:41] Now now to bring it all back into
+[29:44] reality, operationalizing Solomonoff
+[29:46] induction is really really hard. You
+[29:47] know, the algorithm is actually by
+[29:48] definition incomputable and it does not
+[29:50] yield feasible algorithms.
+[29:52] But we can reformulate the algorithm as
+[29:54] an objective
+[29:56] and instead of optimizing for the loss
+[29:57] of Q, we can optimize for the
+[29:59] description length of the total process,
+[30:02] which means that instead of just
+[30:04] optimizing for your cross entropy error
+[30:06] between P and Q, you can also add a term
+[30:09] which corresponds to the description
+[30:10] length of the distribution as well. And
+[30:14] you have to minimize the joint sum of
+[30:15] both of these terms rather than
+[30:17] minimizing just the cross entropy term.
+[30:20] This is the core insight that you might
+[30:22] get after you have done Solomonoff
+[30:23] induction. Doing something like this
+[30:25] would get you something that also not
+[30:27] only cares about minimizing your error,
+[30:30] but also weighs the simplicity of your
+[30:31] algorithm as well.
+[30:34] of your function as well.
+[30:35] And so for example, Solomonoff induction
+[30:37] would, you know, get HFP error plus KFP.
+[30:41] So in some sense, this gives some bound
+[30:42] on what the MDL should be. Yeah.
+[30:44] >> Is the idea behind Occam's Razor
+[30:46] minimizing description length or
+[30:47] weakness considered
+[30:49] a form of regularization?
+[30:50] >> perfect.
+[30:53] So, yeah, exactly. So the minimum
+[30:55] description length is one like really
+[30:57] formal way to go over why we care about
+[31:00] regularization in the first place.
+[31:02] Instead of simply just minimizing the
+[31:03] train loss, we also want to minimize the
+[31:05] description length.
+[31:06] So in some sense, this isn't any
+[31:08] different from the regularization stuff
+[31:09] that we were talking about earlier. But
+[31:11] the main point that I want to get to
+[31:12] over here is that reasoning going
+[31:14] through this reasoning path gives you a
+[31:16] different way of designing these
+[31:17] regularizers. Earlier, we didn't know
+[31:19] what regularizers should correspond to.
+[31:21] We don't Like they're kind of pulled out
+[31:22] of thin air. Here we have a very
+[31:24] concrete prescription for designing all
+[31:25] of these regularizers. We want to design
+[31:28] these regularizers which minimize the
+[31:29] description length of our function.
+[31:32] So whatever What There's many different
+[31:34] ways of defining description length. And
+[31:36] as we define different ways of defining
+[31:37] description length, we're going to get a
+[31:38] different regularizer and then we can
+[31:40] try it empirically to see if it works.
+[31:42] So for example, one application is
+[31:44] weight decay.
+[31:45] So one like, you know, weight decay's
+[31:48] regularizer is pretty simple. Instead of
+[31:50] just minimizing the cross entropy, you
+[31:52] also minimize like the squared sum of
+[31:54] the weights.
+[31:56] And you know, there's actually a
+[31:58] standard interpretation of weight decay
+[32:00] as
+[32:01] being like the description length of
+[32:03] encoding all of the parameters. There's
+[32:05] one method of encoding all the
+[32:06] parameters which would make it such that
+[32:08] the norm of the parameters is what
+[32:09] governs what the description length is.
+[32:11] So this is one of the original
+[32:13] motivations for, you know, or one of the
+[32:16] at least retrospective motivations for
+[32:18] why weight decay became a thing.
+[32:19] But we're going to go over maybe some
+[32:21] more proactive stuff soon.
+[32:28] So yeah, before I move on, any questions
+[32:29] about this entire information theory
+[32:32] aspect of the talk?
+[32:37] Cool. So now we're going to get to the
+[32:39] practical stuff, like what actually the
+[32:41] what does the operational I think this
+[32:42] principle look like for experiments and
+[32:43] for deep learning.
+[32:45] So, we're going to start off with
+[32:46] architecture.
+[32:47] So, you know, let's say that we took
+[32:49] this minimum description length
+[32:50] principle like extremely seriously. How
+[32:52] would we minimize the description length
+[32:54] of our architectures?
+[32:55] Now, you know, the standard way in which
+[32:57] you would think about description length
+[32:58] is just parameter count. You know,
+[33:00] larger parameter count means that I have
+[33:02] a more complex model and I have to
+[33:03] describe it more. We've already
+[33:05] discussed last talk in two different
+[33:06] ways how parameter count is a really
+[33:08] poor predictor of description length.
+[33:10] So, for example, the we showed earlier
+[33:12] that there is many ways to actually just
+[33:14] continue scaling your parameter count
+[33:15] monotonically, and you just continue to
+[33:17] get better performance, which suggests
+[33:19] that parameter count of the regularizer
+[33:20] doesn't really make that much sense.
+[33:22] Then the second thing that we talked
+[33:24] about more concretely is that we took a
+[33:26] eight ensemble and we showed that we are
+[33:28] able to compress the eight ensemble into
+[33:30] a single 300M model and got a better
+[33:32] model.
+[33:33] What this is specifically showing is
+[33:34] that even though the model itself takes
+[33:37] a lot of parameters, like it takes eight
+[33:39] x 300 million parameters to actually
+[33:41] express, the actual function that is
+[33:43] expressing is actually much simpler and
+[33:45] can be expressed by a 300 million
+[33:46] parameter model. The fact that we can
+[33:48] distill a model while performing almost
+[33:50] while retaining almost all of the loss
+[33:51] suggests that parameter count is a very
+[33:53] poor predictor of the actual complexity
+[33:55] of the function that we're implementing.
+[33:57] So, we have to get more sophisticated by
+[33:58] how we define this.
+[34:01] So, there's an important intuition here
+[34:03] that comes up in architecture design and
+[34:04] I want to credit Minh Huy for sharing
+[34:06] this intuition with me. Or I think it's
+[34:08] a good insight by him. But specifically,
+[34:10] when you specify a parameter count, not
+[34:13] only are you specifying a description
+[34:15] length, but you're also specifying an
+[34:16] amount of runtime that the algorithm can
+[34:18] take at inference time. So, when you
+[34:21] have more and more parameters, like
+[34:23] doubling the parameter count, you're
+[34:25] also doubling the amount of compute that
+[34:27] can be spent at inference time.
+[34:31] On the other hand, what we want to do is
+[34:33] we don't want to like sometimes we want
+[34:35] to keep the description length fixed,
+[34:37] but rather express more and more
+[34:38] complicated functions. So, ideally, at
+[34:41] least in the Solomonoff what we were
+[34:42] doing is we were having algorithms with
+[34:43] fixed description length, but arbitrary
+[34:45] runtimes. They could run for as long as
+[34:47] they wanted to.
+[34:48] in the standard parameter scaling
+[34:50] world, there isn't a way to decouple
+[34:51] both of these things and you kind of
+[34:53] have to increase both the runtime and
+[34:55] the description at the same time.
+[34:57] Now we can come up with different
+[34:59] scaling axes where we pin the
+[35:01] description length and increase the
+[35:02] amount of runtime that the algorithm can
+[35:03] get. And this connects to some of the
+[35:05] themes that we were talking about from
+[35:06] the capacity unit of architecture, which
+[35:08] is that we want high capacity
+[35:09] architectures. The specific way to
+[35:11] operationalize this in the
+[35:12] generalization world is we want high
+[35:14] capacity architectures that also have a
+[35:15] short description length.
+[35:18] So now we can go over a couple of
+[35:19] predictions that this framework makes.
+[35:22] So we'll go over how this influences
+[35:24] how we should scale in depth, how we
+[35:26] should scale in width, and how we should
+[35:27] scale along the sequence dimension.
+[35:30] So the first architecture that you guys
+[35:32] are familiar with is looping. So looping
+[35:34] is something you guys tried in the
+[35:35] capacity assignment and you know, it's
+[35:36] kind of a pity, but in the compute
+[35:37] efficient world, it never really made
+[35:39] sense to do looping. It kind of always
+[35:40] hurt relative to our dense models.
+[35:42] However, a different perspective on
+[35:44] looping is that you get to pin the
+[35:46] description length to just be, you know,
+[35:47] the description length of one layer and
+[35:49] then you get to iteratively increase the
+[35:51] amount of compute that the model spends
+[35:52] at training time. This is one way in
+[35:54] which you can increase the runtime of
+[35:55] the program without actually increasing
+[35:57] its description length.
+[35:59] And people have found so in capacity,
+[36:02] you know, you found that always
+[36:03] increasing this loop count, like
+[36:04] increasing this loop count almost always
+[36:06] hurt loss rather than help loss.
+[36:08] But in you know, the data efficient
+[36:10] regime, people in the literature have
+[36:11] found different conclusions for what
+[36:13] looping does. So what people so in this
+[36:15] top plot over here, we're measuring loss
+[36:17] and on the x-axis, we have compute. And
+[36:20] this black line, one loop, kind of
+[36:22] corresponds to a baseline where you just
+[36:24] have like a model that just has one
+[36:25] unique like like all unique
+[36:27] parameters versus all of these other
+[36:29] algorithms that have like larger and
+[36:31] larger loop counts.
+[36:33] What you find is that and the like low
+[36:35] compute regime, it doesn't really make
+[36:37] sense to use looping architectures. Like
+[36:39] one loop is totally fine. But what at
+[36:41] least this paper has found is that as
+[36:43] you increase the total compute budget,
+[36:45] the optimal number of loops increases
+[36:47] and it's actually better to instead of
+[36:48] having unique parameters, it's better to
+[36:50] tie some of your parameters together and
+[36:51] improve data efficiency.
+[36:53] So, you know, there like so looping is
+[36:55] this thing where it might not make sense
+[36:57] in the compute efficient regime, but it
+[36:59] might be this thing that helps you in
+[37:00] the data efficient regime and improves
+[37:01] your generalization. And you know, you
+[37:03] can connect looping back to this idea of
+[37:05] minimizing the description length while
+[37:06] maximizing the runtime.
+[37:11] Another algorithm that you guys
+[37:12] considered in the capacity unit is a
+[37:14] mixture of experts. So, mixture of
+[37:15] experts actually have the complete
+[37:17] opposite motivation where the number of
+[37:18] parameters that are activated at
+[37:19] inference time are fixed and the total
+[37:22] parameters that are available to the
+[37:23] model is much higher. So, in some sense,
+[37:25] you're pinning the inference runtime,
+[37:27] but you're also maximizing the
+[37:28] description length.
+[37:31] people have found in in capacity, you
+[37:34] guys have found that MOEs are a great
+[37:36] performance improvement and it's a good
+[37:37] idea to do MOEs relative to the dense
+[37:39] models.
+[37:40] But the conclusions are a little bit
+[37:42] trickier in the data efficient regime.
+[37:45] So, there are papers that basically show
+[37:47] that if you are in a regime where you're
+[37:48] only epoching the data once, it's good
+[37:50] to keep bumping up your sparsity as we
+[37:52] kind of found in our assignment as well
+[37:54] that it's better to train more and more
+[37:55] sparse models. But they find that in
+[37:57] this heavily epoch regime, it can
+[37:59] actually hurt you to do MOEs. MOEs are
+[38:01] way less tolerant to epoching than a
+[38:03] standard model and in some sense,
+[38:05] standard model might be more data
+[38:06] efficient than an MOE.
+[38:08] again, this is a bit tricky because
+[38:10] it does depend on your recipe. For
+[38:12] example, if you have the correct form of
+[38:13] explicit regularization in this paper,
+[38:15] they found that with dropout, maybe you
+[38:16] can continue scaling the MOE sparsity.
+[38:19] But you know, I I think the
+[38:21] but you know you know in this plot,
+[38:23] they're also I think they're also
+[38:24] hurting the dense model performance, so
+[38:26] I don't know how meaningful this is.
+[38:28] So,
+[38:29] you know, the point is is that MOEs in
+[38:31] some sense
+[38:32] they might look really really good in
+[38:34] this one pass regime, but they're
+[38:35] actually have different trade-offs. They
+[38:37] might be worse if not worse, they're at
+[38:39] least much worse than the compute
+[38:40] efficient regime when you have to epoch
+[38:42] the data and such.
+[38:45] So, this is in some sense the opposite
+[38:47] of looping and a bad idea to do in the
+[38:49] data
+[38:53] So just to in the assignment you're
+[38:54] going to revisit looping and MOEs with a
+[38:56] fresh eye for data efficiency. It's not
+[38:58] necessarily going to be the exact same
+[38:59] as the slides we just showed so you guys
+[39:00] are going to have to do the experiments
+[39:01] to figure out what makes sense or not.
+[39:05] Oh
+[39:06] another axis in which you can
+[39:09] increase the this like program runtime
+[39:12] while keeping the description length
+[39:13] fixed is to increase compute that's
+[39:16] spent along the sequence dimension of
+[39:18] pre-training. So instead of spending
+[39:19] extra compute along depth or extra
+[39:21] compute along width you can spend extra
+[39:23] compute per token in just computing the
+[39:25] likelihood for the next token.
+[39:28] So we're going to go over three kind of
+[39:31] naive ways to do this.
+[39:33] So the first way is that you can change
+[39:36] how you tokenize your data. So you know
+[39:39] instead of using a large vocab size you
+[39:40] can simply swap out for a model that has
+[39:42] a smaller vocab size. I don't think the
+[39:44] experiments for this are very rigorous
+[39:46] in the literature but
+[39:47] there is a blog post I don't know I
+[39:49] think it was like two weeks ago now or
+[39:50] something that basically measured how
+[39:53] pre-trained like data efficient
+[39:54] pre-training looks like under different
+[39:56] vocab sizes.
+[39:57] what you find so on this plot on the
+[39:59] x-axis they have the total amount of
+[40:01] unique data and they train for the same
+[40:03] fixed number of steps regardless of the
+[40:04] unique data. So going to the left means
+[40:06] that you're epoching the data more and
+[40:07] different colors correspond to different
+[40:09] vocab sizes. So it's the exact same
+[40:11] underlying data. It's just represented
+[40:12] as smaller vocab size versus larger
+[40:14] vocab size.
+[40:16] What you find is that in the one-pass
+[40:17] regime it's better to have these larger
+[40:19] vocab sizes. So you want to have you
+[40:21] know models that like larger vocab sizes
+[40:23] end up improving your compute efficiency
+[40:24] a lot which kind of makes sense because
+[40:26] if you have a smaller vocab size then
+[40:28] you're kind of representing the same
+[40:29] information but just in a way such that
+[40:30] the model has to do unnecessary forward
+[40:33] passes to compute the same likelihoods.
+[40:36] interestingly if you go further and
+[40:38] further to the left on this plot what
+[40:40] they find is that in this regime where
+[40:42] you're constrained by the amount of data
+[40:43] it's better to have smaller vocab sizes
+[40:45] and you can interpret smaller vocab
+[40:47] sizes as representing the same data
+[40:49] but the difference is that your function
+[40:51] now gets to do multiple forward passes
+[40:53] for the same number of bits. So if you
+[40:55] you know, if you like square rooted your
+[40:57] vocab size, for the same amount of data,
+[40:59] you're now taking twice as many forward
+[41:01] passes. So you can spend more compute
+[41:03] for the same number of bits.
+[41:09] Now you don't have to stop here.
+[41:11] The next two are more like open research
+[41:13] directions related to like spending more
+[41:14] compute along the sequence dimension.
+[41:17] One another way that you could like
+[41:19] reason about increasing the amount of
+[41:20] compute that's spent along the sequence
+[41:21] dimension is adding these like pause
+[41:23] tokens or basically just these like
+[41:26] pillar positions where you allow the
+[41:27] model to like spend some time thinking
+[41:30] before it's allowed to output the final
+[41:31] output. So this is another way which you
+[41:33] can scale the compute in the sequence
+[41:35] dimension rather than just you know,
+[41:38] like what is it? Rather than just
+[41:40] decreasing the vocab size. And there are
+[41:42] some preliminary papers that kind of
+[41:44] find that this type of performance is
+[41:46] when you pre-train and fine-tune with
+[41:48] this type of objective, it can be a good
+[41:49] idea to do so. But I think this is
+[41:50] definitely like an open research
+[41:51] question for pre-training. Like people
+[41:53] haven't really done this for
+[41:54] pre-training type stuff that well.
+[41:57] And another idea which you can take the
+[42:00] natural extension of having these filler
+[42:01] tokens and you can have this like chain
+[42:03] of thought type idea, which means that
+[42:06] instead of like you let the model have a
+[42:08] chain of thought every time it decodes
+[42:10] the next token. So there's this cool
+[42:12] paper called Quiet Star and roughly when
+[42:14] they're modeling text, what they will do
+[42:16] is that they will give you some
+[42:17] intermediate thought
+[42:19] time to think where you get to output a
+[42:22] couple of chain of thought tokens to
+[42:23] reason about how you're going to get
+[42:24] into that ending value over here.
+[42:27] And you know, chain of thought is this
+[42:29] idea that's pretty widely successful for
+[42:30] reinforcement learning and post-training
+[42:32] type things where giving the model the
+[42:34] ability to use like chain of thought
+[42:36] allows it to do way more complicated
+[42:38] functions than it would have been able
+[42:39] to do otherwise.
+[42:40] There are some original like there's
+[42:42] some like nascent works that do this.
+[42:43] Like there's these works called like
+[42:44] reinforcement learning for pre-training
+[42:46] that try to introduce these types of
+[42:47] objectives. But again, I think this is
+[42:49] still totally open for pre-training,
+[42:51] especially from like the valid loss
+[42:52] minimization perspective. This is also
+[42:54] an interesting research question that
+[42:55] allows you to spend more compute token.
+[43:03] Cool.
+[43:04] Any questions about architecture before
+[43:06] we move on?
+[43:07] Yeah.
+[43:09] >> There seems to be
+[43:10] a kind of like inverse relationship
+[43:13] between
+[43:14] description length or complexity and
+[43:16] runtime.
+[43:17] So I wonder
+[43:19] if you had
+[43:20] had concepts of runtime as formally
+[43:23] addressed in any of those frameworks?
+[43:26] >> Yeah. So there is definitely like you
+[43:28] can go into like, you know, call the
+[43:30] graph complexity type stuff and you can
+[43:31] define everything as like some time
+[43:33] bounded. So you only restrict all the
+[43:35] programs to have like a specific runtime
+[43:37] or something. And then you could get
+[43:38] like you can get like similar types of
+[43:40] results, but they'd only be universal
+[43:42] over the functions that are also time
+[43:43] bounded themselves.
+[43:45] And so
+[43:46] actually the time bounded universal over
+[43:48] is actually less than the time bounded
+[43:50] that you're doing the inference over.
+[43:51] It's like a bit
+[43:53] involved.
+[43:54] The maybe the way I would reason about
+[43:56] this like description
+[43:59] way I'd reason about the description
+[44:00] length and runtime is that
+[44:02] at the end of the day you're going to
+[44:03] send both to infinity anyway. Like for
+[44:05] example, you're going to do the infinite
+[44:07] parameter limit where you just keep
+[44:08] making models larger and larger and if
+[44:09] you do that correctly, you can just
+[44:10] continue training better and better
+[44:11] models. And maybe it's about the ratio
+[44:14] that these two have as you take that
+[44:15] limit as as you increase both of these.
+[44:17] So you will like for a fixed description
+[44:19] length you want maximal runtime and then
+[44:21] you can kind of increase them in tandem.
+[44:26] Yeah.
+[44:27] >> What makes those two methods open
+[44:29] problems in pre-training? Like people
+[44:31] not try it or
+[44:32] try it
+[44:32] >> I think that maybe in
+[44:34] pre-training in this class has a pretty
+[44:36] narrow perspective, which is that, you
+[44:38] know, it's like minimizing like held out
+[44:40] validation loss given like some training
+[44:41] data set, which I I don't know. I'm
+[44:43] biased, but I think that's a really good
+[44:45] definition of like what pre-training is
+[44:47] versus I, think some of these papers
+[44:48] will often like evaluate on downstream
+[44:50] benchmarks where, like, these benchmarks
+[44:51] like, for example, if you're going to
+[44:52] evaluate on math, we know that having
+[44:54] chain of thought tokens is like a good
+[44:55] idea for math problems. So, in some
+[44:57] sense, you're conflating the benefits of
+[44:58] post training these models to do math
+[45:00] versus also pre-training just like the
+[45:01] general intelligence and being able to,
+[45:03] like, do
+[45:04] so. I think that if people showed
+[45:05] compelling wins for these types of
+[45:07] algorithms, purely measured on
+[45:09] validation loss, that would be a lot
+[45:10] more compelling for these types of
+[45:12] algorithms.
+[45:14] Yeah.
+[45:28] >> Yeah, that seems right. You can frame
+[45:29] the increasing the test time compute as
+[45:31] kind of like, you know, increasing the
+[45:33] runtime of the program at inference and
+[45:35] hopefully that should make you more
+[45:36] expressive and express more complicated
+[45:37] functions. Yeah.
+[45:40] >> Well, but you don't want to pay for the
+[45:41] test time compute, right? I mean, either
+[45:42] as the customer or as the people serving
+[45:44] the model. So it's like a
+[45:46] interesting question of you want more
+[45:47] test time compute without paying for the
+[45:49] test time
+[45:58] Yeah, yeah. That's true. I also think
+[46:00] there's another perspective which is
+[46:01] that the algorithms might be like really
+[46:03] expensive. So training might be really
+[46:04] expensive because of how much compute
+[46:06] you spend at inference time. But after
+[46:07] you've trained these algorithms, you can
+[46:08] spend some time distilling them into
+[46:10] like cheaper algorithms. So maybe test
+[46:12] time compute is something that you
+[46:13] really need at training time and then
+[46:15] you can kind of
+[46:16] compress into like some
+[46:18] like small model when you're actually
+[46:20] serving the model.
+[46:22] >> When you get a constraint, I guess there
+[46:24] is a kind of free lunch where you can
+[46:25] like train the really big model, very
+[46:26] big expensive model and then distill it
+[46:28] because, you know, you're not as worried
+[46:29] about compute as you are about data. So
+[46:31] yeah, distillation becomes very
+[46:33] important.
+[46:35] >> And also all this architecture stuff is
+[46:36] just one specific perspective. It's not
+[46:38] the only way to design more data
+[46:39] efficient architectures. There's like
+[46:40] many other different types of ways to do
+[46:41] it. This is just like one unifying
+[46:42] perspective on like a couple of things
+[46:44] that have worked so far.
+[46:47] Cool. Now we're going to reason about
+[46:48] optimization.
+[46:49] So we're going to reason about, you
+[46:51] know, our favorite mysterious quantity
+[46:52] sharpness. So, you know, as we talked
+[46:55] about, there's a folklore intuition that
+[46:57] models that end up in flatter minima
+[46:58] actually generalize better. So this plot
+[47:01] is from like this 2016 paper that if
+[47:04] you think of the test function as being
+[47:05] some small perturbation of the training
+[47:06] function, you want to be in flatter
+[47:08] minima so you generalize better for
+[47:09] minimizing training loss.
+[47:12] you know and empirically sharpness
+[47:14] this is a slide repeated from like the
+[47:16] original sharpness sharpness lecture.
+[47:20] this is one of the few like complexity
+[47:22] measures that actually correlates with
+[47:24] downstream performance. So now like
+[47:25] after we've talked about regularization,
+[47:27] a lot of these different complexity
+[47:28] measures make sense. They're different
+[47:29] ways of counting like how complex the
+[47:32] actual model is and we want to find a
+[47:33] complexity measure such that like
+[47:35] minimizing this complexity measure is a
+[47:36] good idea. Like we want to find good
+[47:38] regularizers to train against.
+[47:40] you know when they did this empirical
+[47:42] study, most of them are not very good
+[47:44] but at least sharpness is one of the
+[47:45] more promising ones on terms of
+[47:47] things that empirically correlate with
+[47:49] how well your model generalizes.
+[47:51] and there are many many arguments for
+[47:53] why lower sharpness is a good idea for
+[47:55] generalization. Though actually the
+[47:57] first paper that posited that flatter
+[47:58] minima are a good idea is actually this
+[48:00] paper by
+[48:01] Hochreiter and Schmidhuber from 1997 and
+[48:04] they were positing that flat minima
+[48:06] are a better idea than sharp minima. And
+[48:08] they were actually motivated from this.
+[48:10] They were explicitly motivated from like
+[48:11] an MDL perspective, like a minimum
+[48:13] description length principle perspective
+[48:14] when they were posing this hypothesis.
+[48:17] to go over the high level of their
+[48:18] argument,
+[48:19] they want to make the claim that flatter
+[48:21] solution have a lower description length
+[48:23] than sharper solutions.
+[48:25] So, if, let's say, they're going to
+[48:27] use the following encoding scheme for
+[48:29] the weights let's say you have some box
+[48:31] of all possible weights that your model
+[48:32] might take then they're going to think
+[48:34] about: "How many bits do I need to
+[48:36] specify the model weights up to some
+[48:38] specific, like tolerance on the
+[48:40] error?"
+[48:41] So, for example, one way to specify what
+[48:43] weight I have is that I first specify
+[48:45] bit zero to say I'm in the first half,
+[48:47] then bit one to say I'm in the second
+[48:48] half, bit zero, and you know, you can
+[48:49] like kind of just like you can imagine
+[48:51] that as you get more bits, you can
+[48:52] specify more precisely where you are in
+[48:53] the loss landscape. And they're going to
+[48:55] be happy with this description if it
+[48:57] gets like all of the solutions within
+[48:58] this area get like low loss or maybe all
+[49:00] of the solutions after you run gradient
+[49:01] descent in this area get low loss. Like
+[49:03] this is kind of their operationalization
+[49:05] of a different way of describing the
+[49:06] description length of the model.
+[49:09] You know, once you take this method of
+[49:12] describing the model weights, it kind of
+[49:14] sharpness kind of intuitively pops out
+[49:16] as the thing that you care about. Let's
+[49:18] say that you have a flat minima. The
+[49:19] number of bits that you need to specify
+[49:21] your model up to some specific error
+[49:23] threshold is actually a small number of
+[49:24] bits.
+[49:25] Versus if you have a really sharp
+[49:27] minima, you need to be really precise
+[49:29] about where you are because if you're
+[49:30] off by any number like off by a small
+[49:32] amount, then you would you know, you'd
+[49:34] be in a totally different area. You'd
+[49:36] get really poor loss.
+[49:37] So in some sense,
+[49:39] you know, we had this issue where
+[49:41] large parameter counts, we didn't really
+[49:43] know how to specify how complex
+[49:45] or rather than how
+[49:46] this is one sense in which a flatter
+[49:48] solution even with the same parameter
+[49:50] count would be easier to specify than a
+[49:51] sharper solution. So flatter like
+[49:54] flatter
+[49:55] minima have shorter description length.
+[50:02] And there's a conceptual counterpart to
+[50:04] things like quantization as well over
+[50:06] here like when we're thinking about how
+[50:07] many bits it takes to specify the
+[50:08] algorithm.
+[50:10] You know, you can also reason about
+[50:11] functions having like so quantization is
+[50:13] roughly taking models that are in like
+[50:14] some high precision and then converting
+[50:16] them to some low precision so you get to
+[50:17] save compute at inference time or
+[50:19] something. The other thing that you're
+[50:20] also doing is that you're like you're
+[50:22] reducing the description length of your
+[50:23] function. Like you're taking everything
+[50:25] in FP32 and taking it to int4 instead.
+[50:28] And another intuition that you can have
+[50:30] is that a function is simpler if it can
+[50:31] be quantized without as much error.
+[50:34] This means that the function admits like
+[50:36] shorter description length
+[50:38] representations.
+[50:41] So just to make this all very explicit,
+[50:44] if we have some
+[50:45] tradeoff between the amount of error
+[50:47] that we're willing to tolerate and the
+[50:48] description length that we need to
+[50:50] achieve this, we have the fact that
+[50:52] flatter minima are going to be much
+[50:54] better on this tradeoff relative to
+[50:55] sharp minima. So if we were going from a
+[50:57] minimum description length perspective
+[50:59] and our goal was to minimize the sum of
+[51:01] the error and the description length.
+[51:03] Flatter solutions are just always going
+[51:05] to dominate because they're like at the
+[51:06] same loss level,
+[51:08] they're going to be much better at this
+[51:09] tradeoff than a sharp minima.
+[51:14] So now that we have this intuition that
+[51:16] sharpness might be related to
+[51:17] generalization, we can think about how
+[51:19] we can actually reduce the sharpness in
+[51:21] our empirical training runs and whether
+[51:23] these actually do improve
+[51:24] generalization.
+[51:26] So the three things that we're going to
+[51:27] consider is low batch size, high
+[51:29] learning rate, and sharpness aware
+[51:30] minimization.
+[51:33] So to think about batch size and
+[51:35] learning rate, just to recollect what
+[51:37] the relationship was, we reasoned about
+[51:39] how earlier if we have more stochastic
+[51:42] training, like our training is more
+[51:43] random or more oscillatory, we're going
+[51:45] to end up in flatter regions of the loss
+[51:46] landscape.
+[51:47] This is specifically because, if you
+[51:48] have a lower batch size or a higher
+[51:50] learning rate and you end up in a sharp
+[51:51] minima, then you'll just bounce out of
+[51:53] that sharp minima and you'll be seeking
+[51:54] a different type of minima. Versus, and
+[51:56] then you'll be more likely to end up in
+[51:58] flat minima, because you want to end up
+[52:00] in places where you're not going to
+[52:02] oscillate out. So
+[52:04] reducing your batch size or increasing
+[52:06] your learning rate are things that
+[52:07] improve your like that reduce your
+[52:09] sharpness and increase your flatness.
+[52:14] And you know, there's a lot of empirical
+[52:16] evidence. So first we'll start off with
+[52:17] batch size. There's a lot of empirical
+[52:19] evidence that training with smaller
+[52:21] batch sizes end up generalizing better.
+[52:23] So in this plot, what we're going to do
+[52:25] over here is that we have this SV and
+[52:26] this LB regime. So SV is small batch, LB
+[52:29] is large batch. And on the x-axis we
+[52:31] have training time, y-axis we have
+[52:32] accuracy. And we're going to measure the
+[52:34] train performance and the test
+[52:35] performance of different methods.
+[52:37] So we find that first of all, on train
+[52:39] performance small batch is better, but
+[52:40] actually after training for a long
+[52:42] amount of time the large batch does
+[52:43] catch up. So there is like some
+[52:44] optimization slowdown, but it is
+[52:46] recoverable with more samples.
+[52:48] But on the generalization, which is the
+[52:51] test loss, what we find is that there's
+[52:53] a pretty big gap between using the large
+[52:55] batch and the small batch, which is that
+[52:57] the small batch settles on a solution
+[53:00] that generalizes much better than the
+[53:01] large batch model. So using smaller
+[53:04] batch sizes, which we know reduce your
+[53:07] sharpness, can also increase your
+[53:09] generalization. So this is one effective
+[53:10] in which you can design your
+[53:12] optimization stack around improving
+[53:13] generalization.
+[53:21] you know and there's there's more
+[53:22] recent experiments that also demonstrate
+[53:24] this for like you know bigger language
+[53:27] model pre-training type regime. So in
+[53:29] this paper, what they did was they
+[53:30] evaluated a couple of different
+[53:31] optimizers, and they just went over
+[53:34] which batch sizes they used. And you
+[53:36] find that, batch size one, all the
+[53:37] optimizers perform pretty similarly, and
+[53:39] it's always better to use batch size or
+[53:41] like, it's better to use batch size one
+[53:42] relative to the larger batch sizes in
+[53:44] the setting of this paper. But this is
+[53:46] like a one pass regime so it's not
+[53:47] exactly the data efficient regime.
+[53:49] There's also this paper recently that
+[53:52] was like a you know operating under the
+[53:54] infinite compute regime for language
+[53:55] model pre-training and what they found
+[53:57] is that also reducing the batch size is
+[53:59] a good idea.
+[54:00] You know this paper also has this
+[54:01] finding that if you make the batch size
+[54:03] too small it's a bad idea but I also
+[54:05] think there's some nuance in that you
+[54:06] have to tune the beta two when you do
+[54:08] your batch size scaling so maybe you
+[54:09] could do even better if you tune your
+[54:10] beta two.
+[54:11] Roughly the point is that generalization
+[54:14] benefits a lot from having smaller batch
+[54:15] sizes because this is one of the ways we
+[54:17] know that we can increase flatness.
+[54:23] similarly we have empirically we can
+[54:26] talk about the learning rate. So there's
+[54:28] two different ways to make your learning
+[54:29] rate higher. One way is that you could
+[54:31] increase your total peak learning rate
+[54:33] and as we reasoned about earlier
+[54:35] increasing your peak learning rate means
+[54:36] that you're going to have lower
+[54:37] sharpness because the threshold of
+[54:39] sharpness is like two over Ada. So
+[54:40] larger learning rates means flatter
+[54:42] solutions.
+[54:43] Another way in which you can play with
+[54:44] your learning rate is not only just
+[54:46] change the peak learning rate but change
+[54:47] the learning rate schedule itself.
+[54:50] I don't want to say too much over here
+[54:52] because this is what you're going to
+[54:53] explore in your assignment.
+[54:55] you can see how different learning
+[54:56] rate schedules interact with how the
+[54:58] sharpness actually like you can measure
+[55:00] either the relationship with sharpness
+[55:01] but you can also just more directly
+[55:02] measure how different learning rate
+[55:04] schedules interact with generalization
+[55:05] in this
+[55:06] you know generalization regime.
+[55:15] Cool. And finally we have sharpness
+[55:17] aware minimization. So this is an
+[55:19] algorithm that explicitly takes gradient
+[55:21] updates on the sharpness as well. So it
+[55:23] really tries to reduce the sharpness in
+[55:25] addition to everything else.
+[55:27] it's not exactly like the main lesson
+[55:29] that I want to talk about over here is
+[55:30] that the way that they operationalize
+[55:32] sharpness is reasoning about a
+[55:33] perturbation
+[55:35] around the point itself. So you know
+[55:38] sharpness aware minimization tries to at
+[55:40] least tries to minimize like a worst
+[55:41] case perturbation which corresponds with
+[55:43] the top eigenvalue of the Hessian.
+[55:45] There's also different types of
+[55:47] sharpness. So instead of thinking about
+[55:48] a worst case perturbation you can also
+[55:49] reason about an average case
+[55:50] perturbation and these all give
+[55:52] different types of algorithms.
+[55:54] There's no like strong reason to prefer
+[55:55] one type of sharpness over another. So
+[55:57] it's an empirical investigation about
+[55:58] what type of sharpness makes sense to
+[55:59] minimize when you're thinking about
+[56:00] generalization.
+[56:05] Cool. So just to summarize what we've
+[56:07] talked about sharpness
+[56:09] interestingly like lower sharpness
+[56:11] actually means lower description length.
+[56:14] So, we can try to do empirical
+[56:16] interventions which reduce the sharpness
+[56:18] and see if they improve generalization,
+[56:20] and things like batch size or SAM
+[56:22] actually might have some effect on
+[56:24] generalization. And, you know,
+[56:26] I also want to draw attention to the
+[56:28] fact that sharpness is not like the end
+[56:30] all be all of all of this, similar to
+[56:31] architecture where we had, like, some
+[56:32] mental model. There are some papers that
+[56:34] show that sharpness really depends on
+[56:36] the way you parameterize the model and
+[56:37] there's also papers that find negative
+[56:39] correlations between sharpness and
+[56:40] generalization rather than the positive
+[56:41] correlations we've been discussing
+[56:42] today. So as with everything else it's
+[56:45] inspiration for algorithms to try but
+[56:46] not necessarily like the final predictor
+[56:48] of whether an algorithm's going to work
+[56:49] or not.
+[56:54] Cool. Finally we're going to end on some
+[56:56] conclusions from data. So this is
+[56:59] maybe the least connected to a
+[57:00] compression of the two that we talked
+[57:02] about so far.
+[57:03] So there's a pretty and it's also you
+[57:06] know you guys haven't been touching that
+[57:07] much data stuff so this might be a
+[57:08] little bit different from what you guys
+[57:09] have been hearing before.
+[57:11] the question is, how should we
+[57:12] process our data when we're limited by
+[57:14] the number of data points that we have?
+[57:16] And there's kind of two intuitive
+[57:17] conclusions that you'd have over here.
+[57:18] If you're limited by the data points,
+[57:19] you kind of don't want to throw out any
+[57:21] of them. And second of all, if you're
+[57:23] limited by data points, the cooler thing
+[57:25] that you can do is you can actually
+[57:26] generate more data points that might be
+[57:27] useful for your learning.
+[57:30] So just for filtering, to introduce
+[57:33] what filtering is, like roughly like the
+[57:34] actual data that you guys are training
+[57:36] on, DCLM, comes from a pretty
+[57:38] complicated process. You start off with
+[57:40] like the raw download of the internet,
+[57:41] but then you, you know, you filter out
+[57:43] things that aren't English, things that
+[57:44] repeat documents too much, things that
+[57:46] are like deemed low quality by some
+[57:47] weird estimator, and you keep only the
+[57:49] highest quality data because you only
+[57:51] have a limited amount of compute that
+[57:52] you're going to train on. If you're
+[57:53] going to train for like one pass over
+[57:54] these data points, you're ideally going
+[57:56] to keep only the highest quality data
+[57:57] points to train on.
+[58:02] Interestingly, when you're constrained
+[58:03] by data, it's instead of throwing out
+[58:05] some data points, it's better to just
+[58:07] compress all of your samples rather than
+[58:09] just the the highest quality ones.
+[58:11] So this has been studied by in
+[58:13] CLIP and also in the language model
+[58:14] regime. So maybe the CLIP plot is the
+[58:16] simplest one. So here what we're going
+[58:18] to do is we're going to train either on
+[58:20] 640 million samples, which is a no
+[58:22] filtering baseline, or you can
+[58:24] sample down to the 128 million samples
+[58:26] at 1/5 of this training run. You can
+[58:28] sample down the highest quality of that
+[58:30] data and then repeat it. What you'll
+[58:32] find is that in one pass, it's a better
+[58:34] idea to just keep your highest quality
+[58:35] data and don't just train on all of your
+[58:37] data. But as you repeat the data, it
+[58:39] seems to be a better idea to just leave
+[58:40] in all of your data rather than filter
+[58:42] any of the data.
+[58:45] You can have a similar conclusion for
+[58:46] language model land, and this is like a
+[58:48] more complicated like this is like a
+[58:49] more full tradeoff of exactly what we're
+[58:50] reasoning about. So you can have
+[58:52] different filters. CC, common crawl,
+[58:55] the black one is just like no filtering,
+[58:57] and all the other ones are various
+[58:58] filters that people think about when
+[58:59] they're actually training these models.
+[59:02] what you find is that in the small
+[59:05] model, small token regime, it's a really
+[59:08] good idea to do filtering. even if
+[59:09] you're epoching, it's a really good idea
+[59:11] to have filtering, and you shouldn't
+[59:12] just train on the raw data by itself.
+[59:14] But both as you make your model larger
+[59:16] and as you
+[59:18] so when you're less capacity constrained
+[59:20] and less compute constrained you find it
+[59:22] to be a better idea. Actually, you
+[59:23] shouldn't toss out any of your data
+[59:24] points. You might as well just keep all
+[59:25] of them lying around and you can train
+[59:27] on all of the data to get better
+[59:29] on you know, even measured on high
+[59:32] quality data.
+[59:35] And this is like a general intuition
+[59:37] that like from like the compression type
+[59:40] literature, which is that if you are
+[59:42] going to if you're doing optimal
+[59:43] compression, it shouldn't hurt you to
+[59:45] add any data points. You can just
+[59:46] compress those as well. You would rather
+[59:48] just take any bits that are valuable
+[59:49] from any of the data points that exist
+[59:51] rather than being selective about which
+[59:52] data points you think might be useful.
+[59:57] So you know, now that we're just
+[59:58] compressing everything, you know, our
+[59:59] thing's pretty simple. We have data, we
+[01:00:01] just chuck it into some algorithm, the
+[01:00:02] algorithm compresses it, gives us some
+[01:00:04] parameters.
+[01:00:05] Are are we done? Like should we just
+[01:00:08] stop touching the data? Like should we
+[01:00:10] just keep working on the algorithm?
+[01:00:15] And this is kind of a common intuition
+[01:00:17] that people have. So there's this
+[01:00:18] intuition that you might reason about.
+[01:00:20] This is also related to the information
+[01:00:21] theory stuff. It's called data
+[01:00:22] processing inequality. And the
+[01:00:24] inequality kind of has a pretty
+[01:00:26] intuitive takeaway, which is let's say
+[01:00:28] you have some variable Y that you're
+[01:00:30] trying to predict given variable X. So
+[01:00:32] some output condition on some input. We
+[01:00:34] can measure this mutual information and
+[01:00:36] the mutual information corresponds to
+[01:00:38] how useful it is to use X as a predictor
+[01:00:41] for Y. So the mutual information is
+[01:00:43] defined as the entropy of Y if you had
+[01:00:44] no additional information minus the
+[01:00:47] entropy in Y if you are allowed to
+[01:00:48] condition on X. Like how much additional
+[01:00:50] information does X have that can help
+[01:00:51] you predict Y? So high mutual
+[01:00:53] information means that X is predictive
+[01:00:54] of Y and low mutual information means
+[01:00:56] that they're basically independent.
+[01:00:59] If you're
+[01:01:00] considering the mutual information, you
+[01:01:02] can now think about what happens if I
+[01:01:04] take my data set X and apply some post
+[01:01:07] processing function on top of my data
+[01:01:08] set X. So apply some function F, you get
+[01:01:11] X prime. Can I use this to get better
+[01:01:13] predictions for my model.
+[01:01:15] The literature on like like compression
+[01:01:18] basically says that no, you cannot use
+[01:01:21] any transformation. Basically, this
+[01:01:23] transformation cannot inject any new
+[01:01:25] information. It's like some just some
+[01:01:27] arbitrary deterministic transformation
+[01:01:28] of the original data. You know, it kind
+[01:01:31] of makes sense that X prime is not going
+[01:01:32] to be more helpful for you to use as a
+[01:01:34] predictor than X when
+[01:01:37] trying to predict Y.
+[01:01:40] So this is a common intuition people had
+[01:01:42] at least about how like okay, once you
+[01:01:44] have your data and you've kept all of
+[01:01:45] it, you can't
+[01:01:47] But empirically, this is just completely
+[01:01:49] actually just completely you know
+[01:01:51] violated. So
+[01:01:53] you can have all of this
+[01:01:56] And you know, you can actually perturb
+[01:01:58] the images in many different ways and
+[01:02:00] you can actually somehow generate more
+[01:02:02] information that's useful even in this
+[01:02:04] regime where you're limited by data.
+[01:02:07] So
+[01:02:08] this kind of the fact that you can do
+[01:02:10] all of these perturbations and generate
+[01:02:11] like new information suggests that, you
+[01:02:14] know, models are not optimal compressors
+[01:02:16] of the original data that you were given
+[01:02:17] them that you were giving them, and that
+[01:02:19] since they're not optimal compressors,
+[01:02:21] there's all these hacks that exist so
+[01:02:22] that you can get extra value from the
+[01:02:24] limited data that you've already given
+[01:02:25] the model.
+[01:02:27] So
+[01:02:28] just to talk about how great data
+[01:02:30] augmentation has been for classical
+[01:02:32] deep learning, so it's like one of the
+[01:02:34] most popular tricks for like all of
+[01:02:36] these like image benchmarks like CIFAR
+[01:02:37] and MNIST.
+[01:02:39] And so on this right plot over left plot
+[01:02:41] over here, we have this blue baseline
+[01:02:43] which is training a model with no
+[01:02:44] augmentation. And what you find is you
+[01:02:46] can epoch the data, but the model loss
+[01:02:48] eventually starts plateauing off at some
+[01:02:49] point. Interestingly, you can add these
+[01:02:51] things like just randomly flipping the
+[01:02:54] image or also randomly cropping the
+[01:02:56] image. And what you find is that the
+[01:02:58] loss actually like the performance keeps
+[01:03:00] getting better as you train with these
+[01:03:02] types of augmentations.
+[01:03:04] In the image case, it happens to be the
+[01:03:06] case that you can train for any longer.
+[01:03:08] Oh sorry, you can continue training for
+[01:03:09] longer. You can just keep training on
+[01:03:11] the real data and you're never going to
+[01:03:12] overfit. In other cases, actually if you
+[01:03:15] train for too long on the real data,
+[01:03:16] you're going start overfitting. And you
+[01:03:18] need
+[01:03:19] and but with data augmentation, you can
+[01:03:21] just continue training and just keep
+[01:03:23] improving performance in a way that you
+[01:03:24] just can't do when you're limited.
+[01:03:26] But really though.
+[01:03:28] So, yeah.
+[01:03:32] Another thing is that a lot of these
+[01:03:33] augmentations are actually, you know,
+[01:03:35] pretty cursed. So, one augmentation that
+[01:03:37] I want to talk about that's really
+[01:03:38] strange is a mixup. So, you know, you
+[01:03:40] might think these augmentations are like
+[01:03:42] semantically meaningful, just like
+[01:03:43] jittering the images or like, you know,
+[01:03:45] rotating the images, you know,
+[01:03:46] preserving the class. What mixup does is
+[01:03:48] it takes two completely separate images
+[01:03:50] from completely different classes and
+[01:03:52] just averages the inputs.
+[01:03:55] And then also averages the outputs. And
+[01:03:58] then you use that as training data. And
+[01:04:00] that this is this is like one of the
+[01:04:01] best augmentations that exists for the
+[01:04:03] image people is to just keep like
+[01:04:04] remixing all of their random data points
+[01:04:06] with each other and make these like, you
+[01:04:07] know, like aberrations of God and just
+[01:04:09] train on them.
+[01:04:12] So, you know, we don't have a very good
+[01:04:14] intuition about what data augmentations
+[01:04:15] are good or bad.
+[01:04:19] >> Oh, there's a question there.
+[01:04:20] >> Oh, yes.
+[01:04:21] >> So, the image classifier calls this a
+[01:04:23] half dog, half koala. Okay, whatever,
+[01:04:26] whatever.
+[01:04:26] >> Yeah, like you like a red panda and a
+[01:04:28] koala or something and yeah, it's
+[01:04:29] >> I think the probability is 50/50.
+[01:04:31] >> Yeah, like instead like, you know, you
+[01:04:32] have like the one-hot labels, like 0 0 1
+[01:04:35] 0 0, whatever, you average those to be
+[01:04:36] 0.5 and 0.5 in two positions and then
+[01:04:38] you train on it.
+[01:04:40] And this is one of the greatest
+[01:04:41] augmentations of all time, yeah.
+[01:04:49] So, yeah, data augmentation is really
+[01:04:51] some
+[01:04:52] it's also some pretty alchemy stuff.
+[01:04:55] The really annoying part about data
+[01:04:57] augmentation relative to all the other
+[01:04:58] algorithms that we talked about in this
+[01:04:59] class, as with all data things, is that
+[01:05:02] the conclusions are really really domain
+[01:05:04] specific. So, the the correct
+[01:05:06] augmentation when you're doing vision
+[01:05:08] like first of all depends on whether
+[01:05:09] you're doing vision or language. You
+[01:05:10] have to design like jittering the images
+[01:05:12] versus rephrasing the text. There are
+[01:05:14] different types of augmentations that
+[01:05:15] you have to design for domain. And even
+[01:05:16] within a domain, like for some specific
+[01:05:19] task, it might be the case that
+[01:05:20] jittering is a good idea, but for
+[01:05:21] another task, horizontal flipping is a
+[01:05:23] good idea. And this is like less
+[01:05:25] universal than, you know, transformers,
+[01:05:27] which like transformers out of the box
+[01:05:29] work pretty well on most domains. So
+[01:05:31] this is something that's very domain
+[01:05:32] specific that people haven't really
+[01:05:33] generalized that well.
+[01:05:36] One of the main approaches Like one of
+[01:05:37] the main approaches that people have
+[01:05:38] considered to try to generalize this
+[01:05:40] It's a kind of convoluted. But what you
+[01:05:43] do is you train a model to like try to
+[01:05:45] find good augmentation in the first
+[01:05:47] place. Like maybe you'll you'll try an
+[01:05:50] augmentation, see how well it does,
+[01:05:51] update a model to generate a better
+[01:05:52] augmentation. And you have like this
+[01:05:53] meta model that's generating
+[01:05:55] augmentations.
+[01:05:56] I don't know how much mileage these
+[01:05:58] methods have gotten. Like I think the
+[01:05:59] handcrafted augmentations still do
+[01:06:01] pretty well. Like these offer some
+[01:06:02] additional mileage, but not that much.
+[01:06:04] So it's a very open research question to
+[01:06:06] figure out. Can you find like a data
+[01:06:08] augmentation algorithm that in some
+[01:06:09] sense is independent of the domain and
+[01:06:11] doesn't need any domain specific hand
+[01:06:13] wiring to make work.
+[01:06:18] So just to like for the last part of
+[01:06:21] this lecture, we're basically just going
+[01:06:22] to go over some intuition about why
+[01:06:23] augmentation might help in the first
+[01:06:25] place.
+[01:06:26] So there's a lot of different
+[01:06:27] perspectives, and one common perspective
+[01:06:29] that people say independent of this one
+[01:06:30] is just that like augmentation is like
+[01:06:32] some form of regularization. this is
+[01:06:34] like true, but is perhaps not very
+[01:06:36] specific about what the specific form of
+[01:06:37] regularization is.
+[01:06:39] Another perspective that people have is
+[01:06:40] that augmentations allow you to specify
+[01:06:42] some invariances of the data
+[01:06:43] distribution that, you know, the
+[01:06:45] compressor hasn't inferred from the
+[01:06:46] data. Like maybe if you had an optimal
+[01:06:48] compressor, it could infer things like
+[01:06:50] shifting the image should it change
+[01:06:52] the class. But since your compressor is
+[01:06:54] so optimal, you need to hand wire these
+[01:06:56] things in. It's quite unsatisfying
+[01:06:58] from a deep learning perspective, but it
+[01:07:00] is what it is.
+[01:07:02] So for example, this is often used
+[01:07:05] These types of invariances are actually
+[01:07:06] used a lot more in biology rather than
+[01:07:08] language models. So, for example, you
+[01:07:10] can apply like if you have like a
+[01:07:12] molecule that you're forming a
+[01:07:13] generative model of you might want to
+[01:07:14] have invariances such as that
+[01:07:16] translating this molecule in
+[01:07:17] three-dimensional space doesn't change
+[01:07:19] the output; rotating the molecule
+[01:07:21] doesn't change the output; permuting the
+[01:07:23] like, indices doesn't like,
+[01:07:24] matter that much. So these are types of
+[01:07:27] invariances that you can bake into your
+[01:07:28] architecture, so you can make these
+[01:07:30] things like message passing neural
+[01:07:31] networks, like MPNNs that enforce these
+[01:07:34] types of things specific like
+[01:07:36] specifically. And what you'll find is
+[01:07:38] that you get better scaling and better
+[01:07:40] loss as you actually like impose these
+[01:07:43] invariances explicitly, even though
+[01:07:45] in principle the model should have been
+[01:07:46] able to learn it from the data.
+[01:07:50] you can also, like be, you can go
+[01:07:53] and do some very involved stuff with the
+[01:07:55] architecture, so you can actually,
+[01:07:57] like, put these equivalences or
+[01:07:58] invariances directly into your model
+[01:08:00] itself, such that you can be, like, the
+[01:08:02] model, like, for a fact it will not give
+[01:08:04] different predictions if the image is
+[01:08:05] rotated, or it will not give different
+[01:08:07] predictions if the image is perturbed.
+[01:08:08] You can kind of enforce these by design
+[01:08:10] by designing these types of
+[01:08:11] architectures, but it's really involved.
+[01:08:13] And the reason people really like data
+[01:08:14] augmentation is that you can actually
+[01:08:16] induce these invariances without
+[01:08:18] actually ever having to touch the
+[01:08:19] architecture. You can specify your
+[01:08:21] invariance at a very high level, such
+[01:08:22] that like jittering should not change
+[01:08:24] the image, and then you just apply this
+[01:08:25] invariance at the data set level. So
+[01:08:27] then it's like really easy to just like
+[01:08:29] enforce. You don't have to change
+[01:08:31] anything else, you just train on more
+[01:08:32] samples.
+[01:08:35] and maybe we'll go on on a detour
+[01:08:38] about one specific perspective on why
+[01:08:40] data augmentation might be helping. So
+[01:08:42] there's this perspective from
+[01:08:44] contrastive learning. So contrastive
+[01:08:45] learning is a different type of learning
+[01:08:47] algorithm that we haven't considered
+[01:08:49] so far in this class. We're basically
+[01:08:51] going to show how data augmentation
+[01:08:53] influences Contrastive learning you can
+[01:08:55] write down exactly how data augmentation
+[01:08:56] influences the final function that
+[01:08:58] you're creating.
+[01:09:00] So just to go over how contrastive
+[01:09:02] learning works. So contrastive learning
+[01:09:04] is a type of learning algorithm where
+[01:09:06] you'll take images and you'll do you'll
+[01:09:09] have two competing parts of the
+[01:09:10] objective. One is that for the same
+[01:09:12] image you're going to augment it twice
+[01:09:14] with whatever augmentation function you
+[01:09:15] like.
+[01:09:16] then you're going to pass the
+[01:09:18] augmentation through your model
+[01:09:20] and then you're going to get some
+[01:09:21] embeddings out from your model. The
+[01:09:24] whole goal of contrastive learning like
+[01:09:25] the goal of contrastive learning is
+[01:09:26] simply to learn good embeddings such
+[01:09:28] that similar images are close to each
+[01:09:30] other and different images are far apart
+[01:09:32] from each other. So when you have two
+[01:09:33] augmentations of an image that you know
+[01:09:35] is the same, then you're going to have a
+[01:09:37] loss term that pushes these embeddings
+[01:09:38] to be closer to each other.
+[01:09:41] On the other hand, what you can do is
+[01:09:43] you can sample two random images which
+[01:09:45] are with high likelihood not going to be
+[01:09:46] from the same class. You can apply the
+[01:09:48] same augmentation functions and you can
+[01:09:50] make sure that their embeddings are far
+[01:09:51] away from each other.
+[01:09:52] So this is one way in which you can
+[01:09:55] learn these features and what we're
+[01:09:56] going to reason about is what these
+[01:09:57] features end up looking like.
+[01:09:59] The reason you want to learn these
+[01:10:01] features is that you can use these for
+[01:10:02] all sorts of downstream tasks like
+[01:10:04] self-supervised learning. So you can
+[01:10:05] view contrastive learning as a
+[01:10:06] pre-training phase where you're just
+[01:10:08] learning good embeddings and then you
+[01:10:09] can fine-tune these embeddings or use
+[01:10:11] these embeddings as like inputs for some
+[01:10:13] sort of data constraint task that you
+[01:10:14] might have later.
+[01:10:17] So again, the dominant algorithm is for
+[01:10:19] randomly sampled points that come from
+[01:10:21] the same data, make sure there's some
+[01:10:23] similarity is high versus randomly
+[01:10:25] sampled points that are from a different
+[01:10:27] data, like different samples.
+[01:10:29] Make sure that their similarity is low.
+[01:10:34] So we can reason about what embeddings
+[01:10:36] the self-supervised
+[01:10:38] learning, like this like contrastive
+[01:10:39] learning algorithm actually finds.
+[01:10:41] So to reason about this, what we're
+[01:10:43] first going to do is we're going to
+[01:10:45] enumerate all the data points and make
+[01:10:46] this like matrix that's like, you know,
+[01:10:48] infinite by infinite. Like each row
+[01:10:50] corresponds to one of your images and
+[01:10:52] each column also corresponds to one of
+[01:10:53] your images and you want to know what is
+[01:10:55] the similarity between these images.
+[01:10:58] So
+[01:10:59] we are going to construct some arbitrary
+[01:11:01] similarity graph and we're going to show
+[01:11:03] that what contrastive learning is
+[01:11:05] actually doing is it's solving for this
+[01:11:07] similarity graph.
+[01:11:08] So the similarity graph that we're going
+[01:11:10] to build is the relationship between a
+[01:11:12] sample X and a sample X prime is simply
+[01:11:16] going to be what is the likelihood that
+[01:11:18] one of the real data points when
+[01:11:20] augmented would produce the like sample
+[01:11:24] X or sample X prime. So we're going to
+[01:11:26] do is we're going to like integrate over
+[01:11:27] all possible real samples that exist.
+[01:11:29] And for each real sample, we're going to
+[01:11:31] ask, how likely are you to produce X,
+[01:11:32] and how likely are you to produce X
+[01:11:34] prime? And using this, we're going to
+[01:11:35] induce some similarity metric over all
+[01:11:37] of the images. If two images are likely
+[01:11:39] to be generated from the same data
+[01:11:40] point, then, you know, then they're very
+[01:11:42] similar to each other. And if they're
+[01:11:44] not, then they're very distinct from
+[01:11:45] each other.
+[01:11:46] Yeah.
+[01:11:47] >> Is similarity metrics like
+[01:11:55] >> I think it's slightly different from
+[01:11:57] mutual information, but I can imagine
+[01:11:58] like you could also have like some
+[01:12:00] mutual information type metric as a
+[01:12:02] similarity graph instead.
+[01:12:04] >> I also like there are some
+[01:12:11] >> Oh, I see.
+[01:12:12] Well, I'm not familiar with this paper.
+[01:12:13] That's not interesting.
+[01:12:16] So, yes. So, you can have this type of
+[01:12:18] similarity graph that corresponds to
+[01:12:20] whether two images are likely to be
+[01:12:22] generated from the same augmentation.
+[01:12:23] And now we have a very concrete sense on
+[01:12:25] what the augmentation is doing. The
+[01:12:26] augmentation is positing like is giving
+[01:12:29] like a similarity structure between two
+[01:12:30] different samples. They're more similar
+[01:12:32] if they can be generated via that
+[01:12:33] augmentation. Otherwise, they're very
+[01:12:34] different from each other.
+[01:12:37] Once you have this augmentation
+[01:12:39] structure, what you can do is that for
+[01:12:41] each ground truth sample, you can assign
+[01:12:43] it an embedding vector, which is its
+[01:12:45] relationship with all of the other data
+[01:12:47] points. So, you can imagine for each
+[01:12:49] sample, you can annotate that sample
+[01:12:51] with, you know, what's its relationship
+[01:12:53] with X1, X2, X3? And you can imagine
+[01:12:55] that if you had this similarity graph,
+[01:12:57] you could optimally solve all of your
+[01:12:59] downstream tasks pretty easily. If you
+[01:13:00] manage to have that similarity graph,
+[01:13:01] that's like a lot of useful information
+[01:13:03] that you can use for all sorts of
+[01:13:04] downstream tasks. The issue is is that
+[01:13:06] this similarity graph is like like, you
+[01:13:08] know, infinite, and each embedding for
+[01:13:10] each data point is also infinite.
+[01:13:13] What we would like to do is to have some
+[01:13:16] low-rank approximation of all of these
+[01:13:17] samples. So, instead of having the
+[01:13:19] infinite dimensional versions, we would
+[01:13:21] just like the top three eigenvalues of
+[01:13:22] the similarity graph and only keep three
+[01:13:25] features or like some finite number of
+[01:13:26] features per data point.
+[01:13:29] The The thing that you can show is that
+[01:13:31] if you minimize this contrastive loss,
+[01:13:33] which is similar to like what most
+[01:13:34] people like minimize in practice, you
+[01:13:36] can show that the loss minimizer of this
+[01:13:38] objective corresponds to precisely that
+[01:13:40] low rank approximation we're talking
+[01:13:42] about, that low rank approximation of
+[01:13:44] similarity induced by augmentation. So
+[01:13:47] the type of features that you're
+[01:13:48] learning when you're doing this
+[01:13:49] contrastive learning with data
+[01:13:51] augmentation corresponds to what is the
+[01:13:53] relationship between all these data
+[01:13:54] points specified by our augmentation
+[01:13:56] function. And in this sense, the
+[01:13:57] augmentation function is actually
+[01:13:59] specifying some new information. Without
+[01:14:01] that augmentation function, the
+[01:14:02] similarity graph doesn't exist, but we
+[01:14:04] are giving some additional prior about
+[01:14:05] what that similarity function should
+[01:14:06] look like when we specify an
+[01:14:07] augmentation.
+[01:14:12] So yes.
+[01:14:14] So just to summarize what we've talked
+[01:14:16] about so far,
+[01:14:17] the filtering aspect is that when we're
+[01:14:18] constrained by the amount of data that
+[01:14:20] we have available, we should just keep
+[01:14:21] all of it around. And also since models
+[01:14:23] are not optimal compressors, we kind of
+[01:14:25] have to give the data in a way that's
+[01:14:27] more amenable for the model to learn so
+[01:14:29] that we can actually give the same data
+[01:14:32] in different presentations and violating
+[01:14:34] the data processing inequality, we can
+[01:14:35] actually improve performance by doing
+[01:14:36] this.
+[01:14:38] And just overall, hopefully this you
+[01:14:41] know, this type of reasoning about
+[01:14:42] compression and information theory is
+[01:14:43] helpful to think about how we can
+[01:14:45] actually design better optimizers,
+[01:14:47] architectures, and also better data
+[01:14:48] pipelines.
+[01:14:50] >> Yeah, cool. That's it. Thanks.
